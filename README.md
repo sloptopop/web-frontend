@@ -1,18 +1,20 @@
 # sloptopop.dev (frontend)
 
 The public website, served as static files by Vercel (owner's infrastructure
-plan, 2026-10-16). The dynamic parts (waitlist, sign-in, dashboard) call the
-website backend at `https://web-api.sloptopop.dev`, which lives in the `web`
-repository and runs as a Docker service on Render.
+plan, 2026-10-16). It shows the four plans; "Connect GitHub" and invite codes
+go to the user dashboard at `https://app.sloptopop.dev`, and the Pricing
+page's register-interest form posts to the control plane at
+`https://api.app.sloptopop.dev` (redesign, 2026-11-30).
 
 - `public/`: everything Vercel serves; no build step, no JavaScript framework.
   **Generated, never edited by hand:** the `web` repository renders every
   page from its Askama templates and `web/scripts/export-frontend.sh
-  <this repo>` replaces `public/` with the result. htmx (vendored and
-  hash-pinned, `public/assets/htmx-2.0.11.min.js`) is the only script, and
-  only on the Pricing page, which sends the waitlist form to the backend.
+  <this repo>` replaces `public/` with the result. The only script a page
+  loads is the site's own `public/assets/interest.js` (versioned and
+  hash-pinned), only on the Pricing page, which sends the register-interest
+  form to the control plane.
 - `vercel.json`: strict CSP (no inline script or style; fetches only to
-  `https://web-api.sloptopop.dev`, forms to it or to this site: the
+  `https://api.app.sloptopop.dev`, forms to it or to this site: the
   compliance search box is a same-site `GET`), HSTS, no framing, the same
   Permissions-Policy as the backend, and one day of caching for `/assets/`
   (the backend's value; the asset names are not content-hashed, so longer
@@ -27,7 +29,7 @@ repository and runs as a Docker service on Render.
 
 `middleware.js` is Vercel Routing Middleware: server-side code Vercel runs
 at the edge before serving any file (the browser never runs it, so the
-site still ships no JavaScript of its own except htmx on Pricing). It
+site still ships no JavaScript except its one small script on Pricing). It
 requires HTTP Basic auth on every path with the password in the Vercel
 environment variable `SITE_PASSWORD` (any user name, or `SITE_USER` if
 set). If `SITE_PASSWORD` is unset it answers `503` for everything (fail
