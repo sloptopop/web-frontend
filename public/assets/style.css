@@ -9,6 +9,8 @@
  * planned, rebuilt and checked as the reader scrolls through four stages.
  */
 
+/* BEGIN design tokens v1: vendored byte for byte from the design repo
+   (tokens/tokens.css at 3fde470). Change them there first. */
 :root {
   --ink: #111111;
   --paper: #fffaf0;
@@ -32,7 +34,79 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --halftone: radial-gradient(circle, rgb(17 17 17 / 0.13) 1.3px, transparent 1.7px);
   --starburst: polygon(50% 0%, 61% 17%, 81% 6%, 80% 29%, 100% 34%, 85% 51%, 98% 71%, 76% 74%, 73% 97%, 54% 83%, 35% 100%, 30% 78%, 6% 79%, 16% 58%, 0% 39%, 21% 31%, 17% 7%, 39% 17%);
+  --cream: #f3e6c4;
+  --atomic-teal: #2bb3a3;
+  --tangerine: #ff8a1f;
+  --sepia: #5b4636;
+  --surface: var(--paper);
+  --surface-raised: var(--white);
+  --text: var(--ink);
+  --text-muted: var(--sepia);
+  --outline: var(--ink);
+  --accent: var(--red);
+  --highlight: var(--yellow);
+  --link: var(--blue);
+  --success: var(--green);
+  --danger: var(--red-text);
+  --slop-surface: var(--slop);
+  --slop-text: var(--slop-ink);
+  --severity-info: var(--cyan);
+  --severity-low: var(--green);
+  --severity-medium: var(--yellow);
+  --severity-high: var(--tangerine);
+  --severity-critical: var(--red);
+  --outline-width: 3px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --duration-fast: 120ms;
+  --duration-base: 240ms;
+  --duration-slow: 480ms;
+  --ease-bounce: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-snap: cubic-bezier(.2, 0, 0, 1);
+  --boil-fps: 12;
 }
+
+[data-theme="dark"] {
+  --surface: var(--ink);
+  --surface-raised: var(--slop);
+  --text: var(--paper);
+  --text-muted: var(--slop-ink);
+  --outline: var(--paper);
+  --link: var(--cyan);
+  --danger: var(--red-light);
+  --shadow: 6px 6px 0 var(--paper);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface: var(--ink);
+    --surface-raised: var(--slop);
+    --text: var(--paper);
+    --text-muted: var(--slop-ink);
+    --outline: var(--paper);
+    --link: var(--cyan);
+    --danger: var(--red-light);
+    --shadow: 6px 6px 0 var(--paper);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+    --ease-bounce: linear;
+    --ease-snap: linear;
+    --boil-fps: 0;
+  }
+}
+/* END design tokens v1 */
 
 /* ---------- Base ---------- */
 
@@ -50,8 +124,8 @@ html {
 body {
   margin: 0;
   overflow-x: clip;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--text);
   font: 1.0625rem/1.6 var(--font-body);
   -webkit-text-size-adjust: 100%;
 }
@@ -83,13 +157,13 @@ h3 {
 }
 
 a {
-  color: var(--blue);
+  color: var(--link);
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
 
 a:hover {
-  color: var(--red-text);
+  color: var(--danger);
 }
 
 :focus-visible {
@@ -154,15 +228,15 @@ code {
   gap: 0.5rem 1.5rem;
   min-height: var(--header-h);
   padding: 0.6rem clamp(1rem, 4vw, 2.5rem);
-  border-bottom: 4px solid var(--ink);
-  background: var(--paper);
+  border-bottom: 4px solid var(--outline);
+  background: var(--surface);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  color: var(--ink);
+  color: var(--text);
   text-decoration: none;
 }
 
@@ -190,23 +264,22 @@ code {
   padding: 0.35rem 0.85rem;
   border: 3px solid transparent;
   border-radius: 999px;
-  color: var(--ink);
+  color: var(--text);
   font-weight: 800;
   text-decoration: none;
 }
 
 .site-nav a:hover {
-  border-color: var(--ink);
+  border-color: var(--outline);
   background: var(--yellow);
   color: var(--ink);
 }
 
 .site-footer {
   padding: 2.5rem clamp(1rem, 4vw, 2.5rem);
-  border-top: 4px solid var(--ink);
+  border-top: 4px solid var(--outline);
   background: var(--ink);
   color: var(--white);
-  text-align: center;
 }
 
 .site-footer a {
@@ -232,26 +305,26 @@ code {
 .button {
   display: inline-block;
   padding: 0.8em 1.35em;
-  border: 3px solid var(--ink);
+  border: 3px solid var(--outline);
   border-radius: 999px;
   background: var(--white);
   color: var(--ink);
   font: 900 1rem/1.1 var(--font-display);
   text-decoration: none;
   text-transform: uppercase;
-  box-shadow: 4px 4px 0 var(--ink);
-  transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
+  box-shadow: 4px 4px 0 var(--outline);
+  transition: transform var(--duration-fast) ease-out, box-shadow var(--duration-fast) ease-out;
 }
 
 .button:hover {
   color: var(--ink);
   transform: translate(-2px, -2px);
-  box-shadow: 7px 7px 0 var(--ink);
+  box-shadow: 7px 7px 0 var(--outline);
 }
 
 .button:active {
   transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--ink);
+  box-shadow: 1px 1px 0 var(--outline);
 }
 
 .button--pop {
@@ -269,15 +342,6 @@ code {
   vertical-align: 0.1em;
 }
 
-.tag--slop {
-  background: var(--slop-moss);
-  color: var(--white);
-}
-
-.tag--pop {
-  background: var(--yellow);
-}
-
 .section-head {
   max-width: 48rem;
   margin: 0 auto 2.5rem;
@@ -293,17 +357,17 @@ code {
   display: inline-block;
   margin-bottom: 0.3rem;
   padding: 0.2rem 0.8rem;
-  border: 3px solid var(--ink);
+  border: 3px solid var(--outline);
   border-radius: 999px;
   background: var(--yellow);
+  color: var(--ink);
   font: 900 0.85rem/1.3 var(--font-display);
   text-transform: uppercase;
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--outline);
 }
 
 .how,
 .standards,
-.install,
 .coverage {
   max-width: 76rem;
   margin: 0 auto;
@@ -321,108 +385,7 @@ code {
   text-align: center;
 }
 
-.hero__halftone {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image: var(--halftone);
-  background-size: 14px 14px;
-  mask-image: linear-gradient(100deg, transparent 35%, #000 75%);
-}
-
-.hero__kicker {
-  display: inline-block;
-  margin: 0;
-  padding: 0.3rem 0.9rem;
-  border: 3px solid var(--ink);
-  border-radius: 999px;
-  background: var(--white);
-  font-weight: 800;
-  box-shadow: 3px 3px 0 var(--ink);
-}
-
-.hero__title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.05em 0.25em;
-  margin: 0.25em 0 0.3em;
-  font-size: clamp(3.4rem, 14vw, 10rem);
-  line-height: 0.95;
-  text-transform: none;
-}
-
-.hero__slop {
-  position: relative;
-  display: inline-block;
-  color: var(--slop-moss);
-  text-shadow: 0.035em 0 rgb(232 0 43 / 0.5), -0.035em 0 rgb(0 170 255 / 0.5);
-  transform: skewX(-9deg) rotate(-3deg) translateY(0.04em);
-  filter: blur(0.5px);
-}
-
 /* The melt: drips of the word's own colour hanging off its baseline. */
-.hero__slop::after {
-  position: absolute;
-  top: 82%;
-  right: 6%;
-  left: 6%;
-  height: 0.55em;
-  background:
-    radial-gradient(0.07em 0.5em at 12% 0, var(--slop-moss) 98%, transparent),
-    radial-gradient(0.05em 0.3em at 31% 0, var(--slop-moss) 98%, transparent),
-    radial-gradient(0.08em 0.62em at 55% 0, var(--slop-moss) 98%, transparent),
-    radial-gradient(0.045em 0.24em at 74% 0, var(--slop-moss) 98%, transparent),
-    radial-gradient(0.06em 0.42em at 90% 0, var(--slop-moss) 98%, transparent);
-  transform-origin: top;
-  content: "";
-}
-
-.hero__arrow {
-  font-size: 0.6em;
-}
-
-.hero__pop {
-  position: relative;
-  isolation: isolate;
-  display: inline-block;
-  padding: 0.12em 0.3em;
-  color: var(--yellow);
-  -webkit-text-stroke: 0.035em var(--ink);
-  paint-order: stroke fill;
-  text-shadow: 0.06em 0.06em 0 var(--ink);
-  transform: rotate(-4deg);
-}
-
-.hero__pop::before {
-  position: absolute;
-  inset: -0.18em -0.12em;
-  z-index: -1;
-  background: radial-gradient(circle, var(--red-light) 28%, transparent 31%) 0 0 / 0.12em 0.12em, var(--red);
-  clip-path: var(--starburst);
-  content: "";
-}
-
-.hero__lede {
-  max-width: 44rem;
-  margin: 0 auto 1.8rem;
-  font-size: clamp(1.1rem, 2.4vw, 1.35rem);
-}
-
-.hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1rem;
-  margin: 0;
-}
-
-.hero__scroll {
-  margin: 2.5rem 0 0;
-  font: 900 0.95rem var(--font-display);
-  text-transform: uppercase;
-}
 
 /* ---------- Pipeline diagram ---------- */
 
@@ -436,91 +399,7 @@ code {
   list-style: none;
 }
 
-.pipeline__engine {
-  position: relative;
-  padding: 1rem;
-  border: 3px solid var(--ink);
-  border-radius: var(--radius);
-  text-align: center;
-  box-shadow: var(--shadow);
-}
-
-.pipeline__engine:not(:last-child)::after {
-  position: absolute;
-  top: 50%;
-  right: -1.25rem;
-  font: 900 1.8rem/1 var(--font-display);
-  transform: translate(50%, -50%);
-  content: "→" / "";
-}
-
-.pipeline__engine--detector {
-  background: var(--cyan);
-}
-
-.pipeline__engine--architect {
-  background: var(--blue);
-  color: var(--white);
-}
-
-.pipeline__engine--implementor {
-  background: var(--yellow);
-}
-
-.pipeline__name {
-  display: block;
-  font: 900 1.3rem/1.2 var(--font-display);
-  text-transform: uppercase;
-}
-
-.pipeline__guider {
-  max-width: 56rem;
-  margin: 1.5rem auto 0;
-  padding: 0.75rem 1rem;
-  border: 3px dashed var(--ink);
-  border-radius: var(--radius);
-  background: var(--green);
-  font-weight: 700;
-  text-align: center;
-}
-
-.pipeline__guider .pipeline__name {
-  display: inline;
-  margin-right: 0.3rem;
-}
-
 /* ---------- The journey: static before/after (default) ---------- */
-
-.journey {
-  margin-top: clamp(3rem, 7vw, 5rem);
-}
-
-.journey__stage {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-  gap: 3rem 2.5rem;
-  align-items: start;
-}
-
-.code-card {
-  position: relative;
-  margin: 0;
-  border: 4px solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--white);
-  box-shadow: 10px 10px 0 var(--ink);
-}
-
-.code-card__bar {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 2.6rem;
-  padding: 0.5rem 0.8rem;
-  border-radius: calc(var(--radius) - 4px) calc(var(--radius) - 4px) 0 0;
-  background: var(--ink);
-  color: var(--white);
-}
 
 .dot {
   width: 0.8rem;
@@ -535,11 +414,6 @@ code {
 
 .dot:nth-child(3) {
   background: var(--green);
-}
-
-.code-card__file {
-  margin-left: 0.5rem;
-  font: 600 0.85rem var(--font-mono);
 }
 
 .code-card__layers {
@@ -599,14 +473,6 @@ code {
   user-select: none;
 }
 
-.code-card__caption {
-  padding: 0.85rem 1rem;
-  border-top: 4px solid var(--ink);
-  border-radius: 0 0 calc(var(--radius) - 4px) calc(var(--radius) - 4px);
-  background: var(--white);
-  font-weight: 600;
-}
-
 /* ---------- The codebase explorer inside the after card ---------- */
 
 .explorer {
@@ -643,7 +509,7 @@ code {
 .explorer__dir {
   grid-column: 1 / -1;
   overflow-wrap: anywhere;
-  opacity: 0.6;
+  opacity: 0.75;
 }
 
 .explorer__name {
@@ -670,11 +536,8 @@ code {
   display: none;
 }
 
-/* One demo per language; the generated block below shows the chosen one
-   and pairs each example's radio with its label and panel. */
-.demo {
-  display: none;
-}
+/* One language's demo per page; the generated block below pairs each
+   example's radio with its label and panel. */
 
 .demo__summary,
 .demo__also {
@@ -726,25 +589,7 @@ code {
 
 /* ---------- BEGIN generated by scripts/site/build-demo.py ---------- */
 
-/* Shows the chosen language's examples, and pairs each example's radio
-
-   with its file label and panel. */
-
-main:has(#lang-cli:checked) .demo--cli,
-main:has(#lang-python:checked) .demo--python,
-main:has(#lang-node:checked) .demo--node,
-main:has(#lang-go:checked) .demo--go,
-main:has(#lang-java:checked) .demo--java,
-main:has(#lang-kotlin:checked) .demo--kotlin,
-main:has(#lang-dotnet:checked) .demo--dotnet,
-main:has(#lang-cpp:checked) .demo--cpp,
-main:has(#lang-php:checked) .demo--php,
-main:has(#lang-powershell:checked) .demo--powershell,
-main:has(#lang-shell:checked) .demo--shell,
-main:has(#lang-rust:checked) .demo--rust,
-main:has(#lang-swift:checked) .demo--swift {
-  display: var(--demo-display, block);
-}
+/* Pairs each example's radio with its file label and panel. */
 
 #demo-cli-1:checked ~ .explorer__files label[for="demo-cli-1"],
 #demo-cli-2:checked ~ .explorer__files label[for="demo-cli-2"],
@@ -765,6 +610,11 @@ main:has(#lang-swift:checked) .demo--swift {
 #demo-cli-17:checked ~ .explorer__files label[for="demo-cli-17"],
 #demo-cli-18:checked ~ .explorer__files label[for="demo-cli-18"],
 #demo-cli-19:checked ~ .explorer__files label[for="demo-cli-19"],
+#demo-cli-20:checked ~ .explorer__files label[for="demo-cli-20"],
+#demo-cli-21:checked ~ .explorer__files label[for="demo-cli-21"],
+#demo-cli-22:checked ~ .explorer__files label[for="demo-cli-22"],
+#demo-cli-23:checked ~ .explorer__files label[for="demo-cli-23"],
+#demo-cli-24:checked ~ .explorer__files label[for="demo-cli-24"],
 #demo-python-1:checked ~ .explorer__files label[for="demo-python-1"],
 #demo-python-2:checked ~ .explorer__files label[for="demo-python-2"],
 #demo-python-3:checked ~ .explorer__files label[for="demo-python-3"],
@@ -775,6 +625,9 @@ main:has(#lang-swift:checked) .demo--swift {
 #demo-python-8:checked ~ .explorer__files label[for="demo-python-8"],
 #demo-python-9:checked ~ .explorer__files label[for="demo-python-9"],
 #demo-python-10:checked ~ .explorer__files label[for="demo-python-10"],
+#demo-python-11:checked ~ .explorer__files label[for="demo-python-11"],
+#demo-python-12:checked ~ .explorer__files label[for="demo-python-12"],
+#demo-python-13:checked ~ .explorer__files label[for="demo-python-13"],
 #demo-node-1:checked ~ .explorer__files label[for="demo-node-1"],
 #demo-node-2:checked ~ .explorer__files label[for="demo-node-2"],
 #demo-node-3:checked ~ .explorer__files label[for="demo-node-3"],
@@ -792,11 +645,15 @@ main:has(#lang-swift:checked) .demo--swift {
 #demo-node-15:checked ~ .explorer__files label[for="demo-node-15"],
 #demo-node-16:checked ~ .explorer__files label[for="demo-node-16"],
 #demo-node-17:checked ~ .explorer__files label[for="demo-node-17"],
+#demo-node-18:checked ~ .explorer__files label[for="demo-node-18"],
+#demo-node-19:checked ~ .explorer__files label[for="demo-node-19"],
+#demo-node-20:checked ~ .explorer__files label[for="demo-node-20"],
 #demo-go-1:checked ~ .explorer__files label[for="demo-go-1"],
 #demo-go-2:checked ~ .explorer__files label[for="demo-go-2"],
 #demo-go-3:checked ~ .explorer__files label[for="demo-go-3"],
 #demo-go-4:checked ~ .explorer__files label[for="demo-go-4"],
 #demo-go-5:checked ~ .explorer__files label[for="demo-go-5"],
+#demo-go-6:checked ~ .explorer__files label[for="demo-go-6"],
 #demo-java-1:checked ~ .explorer__files label[for="demo-java-1"],
 #demo-java-2:checked ~ .explorer__files label[for="demo-java-2"],
 #demo-java-3:checked ~ .explorer__files label[for="demo-java-3"],
@@ -868,6 +725,11 @@ main:has(#lang-swift:checked) .demo--swift {
 #demo-cli-17:focus-visible ~ .explorer__files label[for="demo-cli-17"],
 #demo-cli-18:focus-visible ~ .explorer__files label[for="demo-cli-18"],
 #demo-cli-19:focus-visible ~ .explorer__files label[for="demo-cli-19"],
+#demo-cli-20:focus-visible ~ .explorer__files label[for="demo-cli-20"],
+#demo-cli-21:focus-visible ~ .explorer__files label[for="demo-cli-21"],
+#demo-cli-22:focus-visible ~ .explorer__files label[for="demo-cli-22"],
+#demo-cli-23:focus-visible ~ .explorer__files label[for="demo-cli-23"],
+#demo-cli-24:focus-visible ~ .explorer__files label[for="demo-cli-24"],
 #demo-python-1:focus-visible ~ .explorer__files label[for="demo-python-1"],
 #demo-python-2:focus-visible ~ .explorer__files label[for="demo-python-2"],
 #demo-python-3:focus-visible ~ .explorer__files label[for="demo-python-3"],
@@ -878,6 +740,9 @@ main:has(#lang-swift:checked) .demo--swift {
 #demo-python-8:focus-visible ~ .explorer__files label[for="demo-python-8"],
 #demo-python-9:focus-visible ~ .explorer__files label[for="demo-python-9"],
 #demo-python-10:focus-visible ~ .explorer__files label[for="demo-python-10"],
+#demo-python-11:focus-visible ~ .explorer__files label[for="demo-python-11"],
+#demo-python-12:focus-visible ~ .explorer__files label[for="demo-python-12"],
+#demo-python-13:focus-visible ~ .explorer__files label[for="demo-python-13"],
 #demo-node-1:focus-visible ~ .explorer__files label[for="demo-node-1"],
 #demo-node-2:focus-visible ~ .explorer__files label[for="demo-node-2"],
 #demo-node-3:focus-visible ~ .explorer__files label[for="demo-node-3"],
@@ -895,11 +760,15 @@ main:has(#lang-swift:checked) .demo--swift {
 #demo-node-15:focus-visible ~ .explorer__files label[for="demo-node-15"],
 #demo-node-16:focus-visible ~ .explorer__files label[for="demo-node-16"],
 #demo-node-17:focus-visible ~ .explorer__files label[for="demo-node-17"],
+#demo-node-18:focus-visible ~ .explorer__files label[for="demo-node-18"],
+#demo-node-19:focus-visible ~ .explorer__files label[for="demo-node-19"],
+#demo-node-20:focus-visible ~ .explorer__files label[for="demo-node-20"],
 #demo-go-1:focus-visible ~ .explorer__files label[for="demo-go-1"],
 #demo-go-2:focus-visible ~ .explorer__files label[for="demo-go-2"],
 #demo-go-3:focus-visible ~ .explorer__files label[for="demo-go-3"],
 #demo-go-4:focus-visible ~ .explorer__files label[for="demo-go-4"],
 #demo-go-5:focus-visible ~ .explorer__files label[for="demo-go-5"],
+#demo-go-6:focus-visible ~ .explorer__files label[for="demo-go-6"],
 #demo-java-1:focus-visible ~ .explorer__files label[for="demo-java-1"],
 #demo-java-2:focus-visible ~ .explorer__files label[for="demo-java-2"],
 #demo-java-3:focus-visible ~ .explorer__files label[for="demo-java-3"],
@@ -970,6 +839,11 @@ main:has(#lang-swift:checked) .demo--swift {
 #demo-cli-17:checked ~ .explorer__panels > #panel-cli-17,
 #demo-cli-18:checked ~ .explorer__panels > #panel-cli-18,
 #demo-cli-19:checked ~ .explorer__panels > #panel-cli-19,
+#demo-cli-20:checked ~ .explorer__panels > #panel-cli-20,
+#demo-cli-21:checked ~ .explorer__panels > #panel-cli-21,
+#demo-cli-22:checked ~ .explorer__panels > #panel-cli-22,
+#demo-cli-23:checked ~ .explorer__panels > #panel-cli-23,
+#demo-cli-24:checked ~ .explorer__panels > #panel-cli-24,
 #demo-python-1:checked ~ .explorer__panels > #panel-python-1,
 #demo-python-2:checked ~ .explorer__panels > #panel-python-2,
 #demo-python-3:checked ~ .explorer__panels > #panel-python-3,
@@ -980,6 +854,9 @@ main:has(#lang-swift:checked) .demo--swift {
 #demo-python-8:checked ~ .explorer__panels > #panel-python-8,
 #demo-python-9:checked ~ .explorer__panels > #panel-python-9,
 #demo-python-10:checked ~ .explorer__panels > #panel-python-10,
+#demo-python-11:checked ~ .explorer__panels > #panel-python-11,
+#demo-python-12:checked ~ .explorer__panels > #panel-python-12,
+#demo-python-13:checked ~ .explorer__panels > #panel-python-13,
 #demo-node-1:checked ~ .explorer__panels > #panel-node-1,
 #demo-node-2:checked ~ .explorer__panels > #panel-node-2,
 #demo-node-3:checked ~ .explorer__panels > #panel-node-3,
@@ -997,11 +874,15 @@ main:has(#lang-swift:checked) .demo--swift {
 #demo-node-15:checked ~ .explorer__panels > #panel-node-15,
 #demo-node-16:checked ~ .explorer__panels > #panel-node-16,
 #demo-node-17:checked ~ .explorer__panels > #panel-node-17,
+#demo-node-18:checked ~ .explorer__panels > #panel-node-18,
+#demo-node-19:checked ~ .explorer__panels > #panel-node-19,
+#demo-node-20:checked ~ .explorer__panels > #panel-node-20,
 #demo-go-1:checked ~ .explorer__panels > #panel-go-1,
 #demo-go-2:checked ~ .explorer__panels > #panel-go-2,
 #demo-go-3:checked ~ .explorer__panels > #panel-go-3,
 #demo-go-4:checked ~ .explorer__panels > #panel-go-4,
 #demo-go-5:checked ~ .explorer__panels > #panel-go-5,
+#demo-go-6:checked ~ .explorer__panels > #panel-go-6,
 #demo-java-1:checked ~ .explorer__panels > #panel-java-1,
 #demo-java-2:checked ~ .explorer__panels > #panel-java-2,
 #demo-java-3:checked ~ .explorer__panels > #panel-java-3,
@@ -1077,8 +958,8 @@ main:has(#lang-swift:checked) .demo--swift {
 }
 
 .explorer__licence {
+  color: var(--text-muted);
   font-weight: 400;
-  opacity: 0.65;
 }
 
 .code--pop .str {
@@ -1102,7 +983,6 @@ main:has(#lang-swift:checked) .demo--swift {
   text-decoration: none;
   outline: 2px solid var(--ink);
 }
-
 
 @media (max-width: 40rem) {
   .explorer {
@@ -1145,31 +1025,6 @@ main:has(#lang-swift:checked) .demo--swift {
   text-decoration-thickness: 1.5px;
   text-underline-offset: 4px;
 }
-
-.drips {
-  position: relative;
-  z-index: 2;
-  height: 0;
-  pointer-events: none;
-}
-
-.drip {
-  position: absolute;
-  top: 0;
-  left: var(--x);
-  width: var(--w, 0.8rem);
-  height: var(--h);
-  border-radius: 0 0 999px 999px;
-  background: var(--slop-moss);
-  transform-origin: top;
-}
-
-.drip-1 { --x: 5%; --h: 2.6rem; }
-.drip-2 { --x: 19%; --h: 1.2rem; --w: 0.55rem; }
-.drip-3 { --x: 46%; --h: 3.1rem; --w: 1rem; }
-.drip-4 { --x: 63%; --h: 1.6rem; --w: 0.6rem; }
-.drip-5 { --x: 80%; --h: 2.2rem; }
-.drip-6 { --x: 93%; --h: 1rem; --w: 0.5rem; }
 
 /* Pop: crisp grid, bold outlines, halftone dots. */
 .code--pop {
@@ -1254,60 +1109,13 @@ main:has(#lang-swift:checked) .demo--swift {
   content: "✓" / "";
 }
 
-.stage-tags {
-  position: absolute;
-  top: 0.45rem;
-  right: 0.7rem;
-  z-index: 4;
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.stage-tag {
-  grid-area: 1 / 1;
-  justify-self: end;
-  padding: 0.1em 0.75em;
-  border: 2px solid var(--white);
-  border-radius: 999px;
-  font: 900 0.72rem/1.5 var(--font-display);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.stage-tag--slop { background: var(--slop-moss); color: var(--white); }
-.stage-tag--detector { background: var(--cyan); color: var(--ink); }
-.stage-tag--architect { background: var(--blue); color: var(--white); }
-.stage-tag--implementor { background: var(--yellow); color: var(--ink); }
-.stage-tag--guider { background: var(--green); color: var(--ink); }
-
-/* The static card shows each file before and after, stacked; the drips, the
-   plan wireframe and the burst exist only in the scroll story. */
-.code-card--after .drips,
-.code-card--after .wireframe,
-.code-card--after .pop-burst,
-.stage-tag:not(.stage-tag--guider) {
+/* The home page's report card shows each file before and after, stacked;
+   the plan wireframe and the burst belonged to the retired scroll story,
+   and the repository-wide list lives on /results. */
+.home-report__card .wireframe,
+.home-report__card .pop-burst,
+.home-report__card .demo__also {
   display: none;
-}
-
-.code-card--after .code--slop::before,
-.code-card--after .code--pop::before {
-  display: block;
-  margin-bottom: 0.6rem;
-  font: 900 0.72rem/1.5 var(--font-display);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.code-card--after .code--slop::before {
-  content: "Before: the Detector's findings";
-  color: var(--yellow);
-}
-
-.code-card--after .code--pop::before {
-  content: "After: the edit sloptopop applies";
-  color: var(--ink);
 }
 
 /* The Architect's plan: HTML boxes on a blueprint grid. Text keeps its
@@ -1385,17 +1193,6 @@ main:has(#lang-swift:checked) .demo--swift {
   margin: 0;
 }
 
-.step--detector { border-top-color: var(--cyan); }
-.step--architect { border-top-color: var(--blue); }
-.step--implementor { border-top-color: var(--yellow); }
-.step--guider { border-top-color: var(--green); }
-
-.step__icon {
-  width: 4rem;
-  height: 4rem;
-  margin-bottom: 0.6rem;
-}
-
 .step .step__number {
   font: 900 0.8rem var(--font-display);
   letter-spacing: 0.06em;
@@ -1437,146 +1234,11 @@ main:has(#lang-swift:checked) .demo--swift {
   margin: 0;
 }
 
-/* ---------- Install: the language selector (CSS-only tabs) ---------- */
+/* ---------- Examples: the language tabs ---------- */
 
-/* A full-screen step under the sticky header: the reader picks a language
-   here before the story below, and the scroll settles on it on the way. */
-html {
-  scroll-snap-type: y proximity;
-}
-
-.install {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  max-width: none;
-  min-height: calc(100dvh - var(--header-h) - 1rem);
-  padding-block: clamp(1.5rem, 4vh, 3rem);
-  border-bottom: 4px solid var(--ink);
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-}
-
-.install .section-head {
-  margin-bottom: clamp(1rem, 3vh, 2rem);
-}
-
-.install .lang {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
-  gap: 0.75rem;
-}
-
-.install .lang__tab {
-  display: grid;
-  place-items: center;
-  margin: 0;
-  padding: clamp(0.6rem, 2vh, 1.1rem) 0.75rem;
-  border-radius: var(--radius);
-  font-size: 1.1rem;
-  text-align: center;
-}
-
-.install .lang__radio:checked + .lang__tab {
-  box-shadow: 5px 5px 0 var(--ink);
-}
-
-.install .lang__panel {
-  grid-column: 1 / -1;
-  margin-top: 0.5rem;
-}
-
-/* Phones: the header wraps and grows, so no snapping; tighter tiles. */
-@media (max-width: 40rem) {
-  html {
-    scroll-snap-type: none;
-  }
-
-  .install .lang {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem;
-  }
-
-  .install .lang__tab {
-    padding: 0.5rem 0.3rem;
-    font-size: 0.9rem;
-  }
-}
-
-/* The reader picks a language before the page goes on: until one is
-   chosen, nothing below the picker is shown, and the picker fills the
-   screen. Once one is chosen it contracts to a compact bar and the
-   examples for that language follow. */
-main:not(:has(.lang__radio:checked)) .install ~ * {
-  display: none;
-}
-
-main:not(:has(.lang__radio:checked)) .install {
-  min-height: calc(100dvh - var(--header-h));
-}
-
-.install__pick {
-  margin: 0 0 1rem;
-  text-align: center;
-  font: 900 clamp(1rem, 2vw, 1.3rem)/1.3 var(--font-display);
-  text-transform: uppercase;
-}
-
-main:has(.lang__radio:checked) .install__pick {
-  display: none;
-}
-
-main:has(.lang__radio:checked) .install {
-  min-height: 0;
-  padding-block: 1.25rem;
-}
-
-main:has(.lang__radio:checked) .install .section-head {
-  display: none;
-}
-
-main:has(.lang__radio:checked) .install .lang {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
-  gap: 0.4rem;
-}
-
-main:has(.lang__radio:checked) .install .lang__tab {
-  padding: 0.3rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.9rem;
-}
-
-main:not(:has(.lang__radio:checked)) .install__next {
-  display: none;
-}
-
-/* Scrolling into the picker grows it from a card to the whole screen. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    main:not(:has(.lang__radio:checked)) .install {
-      animation: engulf 1ms linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 45%;
-    }
-  }
-}
-
-@keyframes engulf {
-  from { clip-path: inset(8% 6% round 28px); }
-  to { clip-path: inset(0 round 0); }
-}
-
-.install__next {
-  margin: clamp(1rem, 3vh, 2rem) 0 0;
-  text-align: center;
-  font: 900 0.95rem/1.3 var(--font-display);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-/* A native radio group styled as tabs. The inputs stay in the document
-   (visually hidden) so the group is keyboard-accessible; `:checked ~`
-   shows the matching panel and `:checked +` highlights its label. */
+/* Links, one per language: each page carries only the chosen language's
+   examples (the home page for all languages, /lang/<id> for one), and
+   aria-current marks the chosen tab. */
 
 .lang {
   min-width: 0;
@@ -1585,95 +1247,28 @@ main:not(:has(.lang__radio:checked)) .install__next {
   border: 0;
 }
 
-.lang__tab,
-.tool__tab {
+.lang__tab {
   display: inline-block;
   margin: 0 0.5rem 0.6rem 0;
   padding: 0.4rem 1rem;
-  border: 3px solid var(--ink);
+  border: 3px solid var(--outline);
   border-radius: 999px;
-  background: var(--white);
+  background: var(--surface-raised);
+  color: var(--text);
   font-weight: 800;
-  cursor: pointer;
+  text-decoration: none;
 }
 
-.lang__radio:checked + .lang__tab,
-.tool__radio:checked + .tool__tab {
+.lang__tab[aria-current="true"] {
   background: var(--yellow);
-  box-shadow: 3px 3px 0 var(--ink);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--outline);
 }
 
-.lang__radio:focus-visible + .lang__tab,
-.tool__radio:focus-visible + .tool__tab {
+.lang__tab:focus-visible {
   outline: 4px solid var(--blue);
   outline-offset: 3px;
   box-shadow: 0 0 0 9px var(--yellow);
-}
-
-.lang__panel {
-  display: none;
-  margin-top: 0.6rem;
-  padding: 1.25rem;
-  border: 3px solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--white);
-  box-shadow: var(--shadow);
-}
-
-.lang__radio:nth-of-type(1):checked ~ .lang__panel:nth-of-type(1),
-.lang__radio:nth-of-type(2):checked ~ .lang__panel:nth-of-type(2),
-.lang__radio:nth-of-type(3):checked ~ .lang__panel:nth-of-type(3),
-.lang__radio:nth-of-type(4):checked ~ .lang__panel:nth-of-type(4),
-.lang__radio:nth-of-type(5):checked ~ .lang__panel:nth-of-type(5),
-.lang__radio:nth-of-type(6):checked ~ .lang__panel:nth-of-type(6),
-.lang__radio:nth-of-type(7):checked ~ .lang__panel:nth-of-type(7),
-.lang__radio:nth-of-type(8):checked ~ .lang__panel:nth-of-type(8),
-.lang__radio:nth-of-type(9):checked ~ .lang__panel:nth-of-type(9),
-.lang__radio:nth-of-type(10):checked ~ .lang__panel:nth-of-type(10),
-.lang__radio:nth-of-type(11):checked ~ .lang__panel:nth-of-type(11),
-.lang__radio:nth-of-type(12):checked ~ .lang__panel:nth-of-type(12),
-.lang__radio:nth-of-type(13):checked ~ .lang__panel:nth-of-type(13) {
-  display: block;
-}
-
-.tool__tab {
-  margin-bottom: 0.4rem;
-  padding: 0.15rem 0.7rem;
-  border-width: 2px;
-  font-size: 0.85rem;
-}
-
-.lang__command {
-  display: none;
-  margin: 0.5rem 0 0;
-  padding: 0.85rem 1rem;
-  overflow-x: auto;
-  border-radius: 8px;
-  background: var(--ink);
-  color: var(--white);
-  font: 0.9rem/1.6 var(--font-mono);
-}
-
-/* One click selects the whole command; no clipboard script needed. */
-.lang__command code {
-  user-select: all;
-}
-
-.lang__command:only-of-type,
-.tool__radio:nth-of-type(1):checked ~ .lang__command:nth-of-type(1),
-.tool__radio:nth-of-type(2):checked ~ .lang__command:nth-of-type(2),
-.tool__radio:nth-of-type(3):checked ~ .lang__command:nth-of-type(3),
-.tool__radio:nth-of-type(4):checked ~ .lang__command:nth-of-type(4) {
-  display: block;
-}
-
-.lang__guide {
-  margin: 0.9rem 0 0;
-  font-size: 0.95rem;
-}
-
-.lang__guide a {
-  font-weight: 700;
 }
 
 /* ---------- Coverage ---------- */
@@ -1800,13 +1395,6 @@ main:not(:has(.lang__radio:checked)) .install__next {
     gap: 2.2rem;
   }
 
-  .pipeline__engine:not(:last-child)::after {
-    top: auto;
-    right: 50%;
-    bottom: -1.15rem;
-    transform: translate(50%, 50%) rotate(90deg);
-  }
-
   .code {
     padding: 1rem;
     font-size: 0.74rem;
@@ -1820,45 +1408,6 @@ main:not(:has(.lang__radio:checked)) .install__next {
   .pop-burst span {
     font-size: 1.7rem;
   }
-}
-
-/* ---------- Motion (time-based) ---------- */
-
-@media (prefers-reduced-motion: no-preference) {
-  .hero__slop::before {
-    position: absolute;
-    inset: 0;
-    color: var(--red-light);
-    clip-path: inset(100% 0 0 0);
-    animation: glitch 3.2s steps(1, end) infinite;
-    content: attr(data-text);
-    content: attr(data-text) / "";
-  }
-
-  .hero__slop::after {
-    animation: melt 3.5s ease-in-out infinite alternate;
-  }
-
-  .hero__pop {
-    animation: boing 2.6s ease-in-out infinite;
-  }
-}
-
-@keyframes glitch {
-  0%, 84%, 100% { clip-path: inset(100% 0 0 0); transform: none; }
-  86% { clip-path: inset(12% 0 68% 0); transform: translateX(0.06em); }
-  90% { clip-path: inset(55% 0 22% 0); transform: translateX(-0.05em); }
-  94% { clip-path: inset(32% 0 48% 0); transform: translateX(0.03em); }
-}
-
-@keyframes melt {
-  from { transform: scaleY(0.55); }
-  to { transform: scaleY(1.35); }
-}
-
-@keyframes boing {
-  0%, 100% { transform: rotate(-4deg) scale(1); }
-  50% { transform: rotate(-1deg) scale(1.06); }
 }
 
 /* ---------- Motion (scroll-driven): the Slop → Pop story ---------- */
@@ -1876,143 +1425,16 @@ main:not(:has(.lang__radio:checked)) .install__next {
       animation-timeline: scroll(root block);
     }
 
-    .hero__title {
-      animation: hero-exit 1ms linear both;
-      animation-timeline: view();
-      animation-range: exit 0% exit 100%;
-    }
-
-    .journey {
-      display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-      gap: clamp(1.5rem, 4vw, 4rem);
-      align-items: start;
-      view-timeline: --journey block;
-    }
-
-    .journey__stage {
-      position: sticky;
-      top: calc(var(--header-h) + 2.5rem);
-      z-index: 1;
-      display: block;
-    }
-
-    .code-card--before {
-      display: none;
-    }
-
     .steps {
       display: block;
       margin: 0;
     }
 
-    .journey .step {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      min-height: 32rem;
-      margin-bottom: 40vh;
-      animation: step-in 1ms linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 45%;
-    }
-
-    .journey .step:last-child {
-      margin-bottom: 10vh;
-    }
-
-    /* Every layer of the after card exists during the story, overlaid. */
-    .code-card__layers > * {
-      grid-area: 1 / 1;
-    }
-
-    .code-card--after .drips {
-      display: block;
-    }
-
-    /* Grids: the plan and the burst centre their content. */
-    .code-card--after .wireframe,
-    .code-card--after .pop-burst {
-      display: grid;
-    }
-
-    .code-card--after .code--slop::before,
-    .code-card--after .code--pop::before {
-      display: none;
-    }
-
-    .code-card--after .code--slop {
-      display: block;
-    }
-
-    .stage-tag:not(.stage-tag--guider) {
-      display: block;
-    }
-
-    /* All story animations run over the whole journey; the keyframe
-       percentages are the stages: Detector 5–25, Architect 25–50,
-       Implementor 50–75, Guider 75–100. */
-    .code-card--after,
-    .code-card--after .stage-tag,
-    .code-card--after .drip,
-    .code-card--after .code--slop,
-    .code-card--after .finding,
-    .code-card--after .ln--finding::after,
-    .code-card--after .wireframe,
-    .code-card--after .wire,
-    .code-card--after .code--pop,
-    .code-card--after .pop-burst,
-    .code-card--after .checks,
-    .code-card--after .check {
-      animation-duration: 1ms;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: --journey;
-      animation-range: contain 0% contain 100%;
-    }
-
-    .code-card--after { animation-name: card; }
-    .stage-tag--slop { animation-name: tag-slop; }
-    .stage-tag--detector { animation-name: tag-detector; }
-    .stage-tag--architect { animation-name: tag-architect; }
-    .stage-tag--implementor { animation-name: tag-implementor; }
-    .stage-tag--guider { animation-name: tag-guider; }
-    .code-card--after .drip { animation-name: drip; }
-    .code-card--after .code--slop { animation-name: slop-layer; }
-    .code-card--after .finding { animation-name: finding; }
-    .code-card--after .ln--finding::after { animation-name: note; }
-    .code-card--after .wireframe { animation-name: wire-layer; }
-    .code-card--after .wire { animation-name: wire-draw; }
-    .code-card--after .code--pop { animation-name: pop-layer; }
-    .code-card--after .pop-burst { animation-name: burst; }
-    .code-card--after .checks { animation-name: checks; }
-    .code-card--after .check { animation-name: check; }
-    .code-card--after .check:nth-child(1) { animation-range: contain 78% contain 83%; }
-    .code-card--after .check:nth-child(2) { animation-range: contain 82% contain 87%; }
-    .code-card--after .check:nth-child(3) { animation-range: contain 86% contain 91%; }
-    .code-card--after .check:nth-child(4) { animation-range: contain 90% contain 95%; }
   }
 }
 
 @media (prefers-reduced-motion: no-preference) and (max-width: 56rem) {
   @supports (animation-timeline: view()) {
-    .journey {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .journey__stage {
-      top: calc(var(--header-h) + 0.5rem);
-    }
-
-    .code-card--after .code-card__caption {
-      display: none;
-    }
-
-    .journey .step {
-      min-height: 0;
-      margin-bottom: 70vh;
-      background: rgb(255 255 255 / 0.96);
-    }
 
     .steps {
       position: relative;
@@ -2022,214 +1444,9 @@ main:not(:has(.lang__radio:checked)) .install__next {
   }
 }
 
-/* Wide screens: the story turns the card into a full-width editor that
-   fills the screen under the header: the code on the left, as wide and tall
-   as it can be (it scrolls inside), the four stages down the right. */
-@media (prefers-reduced-motion: no-preference) and (min-width: 56.0625rem) {
-  @supports (animation-timeline: view()) {
-    .journey {
-      grid-template-columns: minmax(0, 1fr) minmax(17rem, 24rem);
-      gap: clamp(1rem, 2vw, 2rem);
-      margin-inline: calc(50% - 50vw + clamp(1rem, 2vw, 2rem));
-    }
-
-    .journey__stage {
-      top: calc(var(--header-h) + 0.75rem);
-      height: calc(100dvh - var(--header-h) - 1.75rem);
-    }
-
-    .code-card--after {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-    }
-
-    .code-card--after .explorer {
-      flex: 1;
-      min-height: 0;
-    }
-
-    .code-card--after .explorer__panels {
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-    }
-
-    .code-card--after {
-      --demo-display: flex;
-      --panel-display: flex;
-    }
-
-    .code-card--after .demo {
-      flex: 1;
-      flex-direction: column;
-      min-height: 0;
-    }
-
-    .code-card--after .explorer__files {
-      overflow-y: auto;
-    }
-
-    .code-card--after .explorer__panel {
-      flex: 1;
-      flex-direction: column;
-      min-height: 0;
-    }
-
-    .code-card--after .code-card__layers {
-      flex: 1;
-      min-height: 0;
-      overflow: auto;
-      background: var(--slop);
-    }
-
-    .code-card--after .code {
-      font-size: clamp(0.88rem, 0.95vw, 1rem);
-    }
-
-    /* Readability first: no drips over the summary, links or code. */
-    .code-card--after .drips {
-      display: none;
-    }
-
-    .code-card--after .explorer {
-      grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr);
-    }
-
-    .code-card--after .explorer__name {
-      overflow-wrap: break-word;
-    }
-
-    .code-card--after .pop-burst {
-      top: 8.5rem;
-      right: 1.5rem;
-      bottom: auto;
-      width: 8.5rem;
-    }
-
-    .code-card--after .pop-burst span {
-      font-size: 1.75rem;
-    }
-
-    .code-card--after .checks {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      padding-block: 0.7rem;
-      font-size: 0.9rem;
-    }
-
-    .code-card--after .code-card__caption {
-      padding-block: 0.45rem;
-      font-size: 0.9rem;
-    }
-
-    .journey .step {
-      min-height: calc(100dvh - var(--header-h) - 4rem);
-      margin-bottom: 20vh;
-    }
-  }
-}
-
 @keyframes progress {
   from { clip-path: inset(0 100% 0 0); }
   to { clip-path: inset(0); }
-}
-
-@keyframes hero-exit {
-  from { opacity: 1; transform: none; }
-  to { opacity: 0.2; transform: translateY(-1.5rem) scale(0.94); }
-}
-
-@keyframes step-in {
-  from { opacity: 0.15; transform: translateY(3rem) rotate(-2deg); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes card {
-  0%, 52% { border-color: #4b503d; box-shadow: 0 0 0 var(--ink); }
-  58%, 100% { border-color: var(--ink); box-shadow: 10px 10px 0 var(--ink); }
-}
-
-@keyframes tag-slop {
-  0%, 4% { opacity: 1; }
-  6%, 100% { opacity: 0; }
-}
-
-@keyframes tag-detector {
-  0%, 4% { opacity: 0; }
-  6%, 24% { opacity: 1; }
-  26%, 100% { opacity: 0; }
-}
-
-@keyframes tag-architect {
-  0%, 24% { opacity: 0; }
-  26%, 49% { opacity: 1; }
-  51%, 100% { opacity: 0; }
-}
-
-@keyframes tag-implementor {
-  0%, 49% { opacity: 0; }
-  51%, 74% { opacity: 1; }
-  76%, 100% { opacity: 0; }
-}
-
-@keyframes tag-guider {
-  0%, 74% { opacity: 0; }
-  76%, 100% { opacity: 1; }
-}
-
-@keyframes drip {
-  0% { transform: scaleY(0.45); }
-  48% { transform: scaleY(1.3); }
-  55%, 100% { transform: scaleY(0); }
-}
-
-@keyframes slop-layer {
-  0%, 25% { opacity: 1; }
-  30%, 52% { opacity: 0.4; }
-  60%, 100% { opacity: 0; visibility: hidden; }
-}
-
-@keyframes finding {
-  0%, 5% { background-size: 0% 100%; text-decoration-color: transparent; }
-  18%, 100% { background-size: 100% 100%; text-decoration-color: var(--red-light); }
-}
-
-@keyframes note {
-  0%, 9% { opacity: 0; transform: translateX(1rem); }
-  20%, 100% { opacity: 1; transform: none; }
-}
-
-@keyframes wire-layer {
-  0%, 25% { opacity: 0; }
-  30%, 50% { opacity: 1; }
-  55%, 100% { opacity: 0; visibility: hidden; }
-}
-
-@keyframes wire-draw {
-  0%, 28% { clip-path: inset(0 100% 0 0); }
-  46%, 100% { clip-path: inset(0 -1rem -3rem 0); }
-}
-
-@keyframes pop-layer {
-  0%, 54% { opacity: 0; visibility: hidden; transform: scale(0.97); }
-  60% { opacity: 1; visibility: visible; transform: scale(1.01); }
-  64%, 100% { opacity: 1; visibility: visible; transform: none; }
-}
-
-@keyframes burst {
-  0%, 58% { opacity: 0; transform: scale(0) rotate(-90deg); }
-  64% { opacity: 1; transform: scale(1.3) rotate(-4deg); }
-  70%, 100% { opacity: 1; transform: scale(1) rotate(-10deg); }
-}
-
-@keyframes checks {
-  0%, 74% { opacity: 0.25; }
-  77%, 100% { opacity: 1; }
-}
-
-@keyframes check {
-  from { opacity: 0; transform: translateX(-1rem) scale(0.9); }
-  to { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2363,24 +1580,26 @@ main:not(:has(.lang__radio:checked)) .install__next {
 .results,
 .compliance,
 .pricing,
-.legal,
-.waitlist-page {
+.legal {
   max-width: 76rem;
   margin: 0 auto;
   padding: clamp(3.5rem, 8vw, 6.5rem) clamp(1rem, 4vw, 2.5rem);
 }
 
-.pricing,
-.legal,
-.waitlist-page {
+.legal {
   max-width: 48rem;
+}
+
+.pricing .notice,
+.pricing__limits {
+  max-width: 48rem;
+  margin-inline: auto;
 }
 
 .results h1,
 .compliance h1,
 .pricing h1,
-.legal h1,
-.waitlist-page h1 {
+.legal h1 {
   margin: 0.2em 0 0.4em;
   font-size: clamp(2rem, 5.5vw, 3.6rem);
   text-transform: uppercase;
@@ -2644,72 +1863,18 @@ main:not(:has(.lang__radio:checked)) .install__next {
   margin-top: 0;
 }
 
-.waitlist__field label {
-  display: block;
-  margin-bottom: 0.3rem;
-  font-weight: 800;
-}
-
-.waitlist__field input {
-  width: 100%;
-  max-width: 28rem;
-  padding: 0.6rem 0.75rem;
-  border: 3px solid var(--ink);
-  border-radius: 8px;
-  font: inherit;
-}
-
 .waitlist input:focus-visible,
 .waitlist button:focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
 
-.waitlist__consent {
-  display: flex;
-  gap: 0.6rem;
-  align-items: flex-start;
-}
-
-.waitlist__consent input {
-  width: 1.2rem;
-  height: 1.2rem;
-  margin-top: 0.15rem;
-  flex: none;
-}
-
-.waitlist__consent a,
 .notice a,
 .legal a {
-  color: var(--blue);
+  color: var(--link);
 }
 
 /* The honeypot: off-screen for people, still in the form for bots. */
-.waitlist__trap {
-  position: absolute;
-  left: -10000px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
-
-.waitlist__reply {
-  margin: 0.8rem 0 0;
-  padding: 0.6rem 0.9rem;
-  border: 3px solid var(--ink);
-  border-radius: 8px;
-  font-weight: 700;
-}
-
-.waitlist__reply--joined {
-  background: var(--green);
-}
-
-.waitlist__reply--error {
-  background: var(--paper);
-  border-color: var(--red-text);
-  color: var(--red-text);
-}
 
 .notice ul {
   padding-left: 1.2rem;
@@ -3163,9 +2328,14 @@ main:not(:has(.lang__radio:checked)) .install__next {
 /* The landing page's coverage section. */
 
 .cover-home {
+  --text: var(--ink);
+  --outline: var(--ink);
+  --link: var(--blue);
+  --shadow: 6px 6px 0 var(--ink);
   max-width: none;
-  border-block: 4px solid var(--ink);
+  border-block: 4px solid var(--outline);
   background: var(--yellow);
+  color: var(--ink);
 }
 
 .cover-home > * {
@@ -3425,4 +2595,701 @@ main:not(:has(.lang__radio:checked)) .install__next {
 
 .fix--found .code {
   border-top: 0;
+}
+
+/* ---------- Transforms (the release support table) ---------- */
+
+.support__release {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1.2rem;
+  margin: 0 0 2rem;
+}
+
+.support__release dt {
+  font-weight: 800;
+}
+
+.support__release dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.support__projects,
+.support__evidence {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.support__evidence {
+  margin-top: 0.3rem;
+  font-size: 0.85em;
+}
+
+.support__cell {
+  display: inline-block;
+  padding: 0.05em 0.5em;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+.support__cell--fix {
+  background: var(--yellow);
+}
+
+.support__cell--none {
+  border-style: dashed;
+  font-weight: 400;
+}
+
+.support__note,
+.support__empty {
+  font-weight: 700;
+}
+
+.families {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.family {
+  padding: 1.1rem 1.25rem 1.25rem;
+  border: 3px solid var(--ink);
+  border-top-width: 12px;
+  border-top-color: var(--cyan);
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.family h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.25rem;
+}
+
+.family__counts {
+  display: grid;
+  grid-template-columns: 1fr max-content;
+  gap: 0.2rem 1rem;
+  margin: 0;
+}
+
+.family__counts dd {
+  margin: 0;
+  font-weight: 800;
+  text-align: right;
+}
+
+.family__dev,
+.family .support__empty {
+  margin: 0.6rem 0 0;
+}
+
+.view-tabs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.view-tabs a {
+  display: inline-block;
+  padding: 0.35em 1em;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.view-tabs a[aria-current="page"] {
+  background: var(--yellow);
+  box-shadow: var(--shadow);
+}
+
+/* ---------- Plans: the four cards (landing page and Pricing) ---------- */
+
+.plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+  gap: 1.5rem;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  padding: 1.4rem 1.3rem;
+  border: 3px solid var(--outline);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.plan--transform,
+.plan--enterprise {
+  border-style: dashed;
+}
+
+.plan__name {
+  margin: 0;
+  font-size: 1.6rem;
+  text-transform: uppercase;
+}
+
+.plan__status {
+  align-self: flex-start;
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.1em 0.65em;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--green);
+  color: var(--ink);
+  font: 900 0.75rem/1.5 var(--font-display);
+  text-transform: uppercase;
+}
+
+.plan__status--invite {
+  background: var(--paper);
+}
+
+.plan__price {
+  margin: 0;
+  line-height: 1.2;
+}
+
+.plan__amount {
+  font: 900 clamp(1.7rem, 3.5vw, 2.2rem)/1.1 var(--font-display);
+}
+
+.plan__per,
+.plan__alternative,
+.plan__note {
+  font-size: 0.9rem;
+}
+
+.plan__alternative {
+  margin: 0.2rem 0 0;
+}
+
+.plan__lead {
+  margin: 0.9rem 0 0.4rem;
+  font-weight: 800;
+}
+
+.plan__features {
+  margin: 0 0 0.8rem;
+  padding-left: 1.1rem;
+}
+
+.plan__features li {
+  margin: 0 0 0.35rem;
+}
+
+.plan__note {
+  margin: 0 0 0.8rem;
+  color: var(--text-muted);
+}
+
+.plan__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7rem;
+  margin-top: auto;
+}
+
+.plan__invite {
+  color: var(--link);
+  font-weight: 800;
+}
+
+/* The register-interest form inside an invite-only card. */
+
+.interest {
+  width: 100%;
+}
+
+.interest p {
+  margin: 0 0 0.6rem;
+}
+
+.interest__field label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: 800;
+}
+
+.interest__field input {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.interest input:focus-visible,
+.interest button:focus-visible,
+.plan__actions a:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.interest button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.interest__reply:empty {
+  display: none;
+}
+
+.interest__reply {
+  padding: 0.5rem 0.8rem;
+  border: 3px solid var(--outline);
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.interest__reply--sent {
+  background: var(--green);
+  color: var(--ink);
+}
+
+.interest__reply--error {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* ---------- Site chrome (RD-HOME, 2026-12-01) ---------- */
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+}
+
+.site-nav__account {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.site-nav .site-nav__account .button {
+  border-color: var(--outline);
+  color: var(--ink);
+}
+
+.site-nav .site-nav__account .button:hover {
+  background: var(--yellow);
+}
+
+.button--small {
+  padding: 0.55em 1em;
+  font-size: 0.85rem;
+}
+
+/* The secondary action: same shape, no fill, no shadow, so it never
+   competes with the primary. */
+.button--quiet {
+  background: transparent;
+  color: var(--text);
+  box-shadow: none;
+}
+
+.button--quiet:hover {
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: 4px 4px 0 var(--outline);
+}
+
+@media (max-width: 47.99rem) {
+  .site-header {
+    position: static;
+  }
+
+  .site-nav {
+    width: 100%;
+  }
+
+  .site-nav a {
+    padding: 0.3rem 0.6rem;
+  }
+}
+
+.site-footer__cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 2rem;
+  max-width: 76rem;
+  margin: 0 auto 2rem;
+  text-align: left;
+}
+
+.site-footer__about {
+  grid-column: span 2;
+}
+
+@media (max-width: 47.99rem) {
+  .site-footer__about {
+    grid-column: auto;
+  }
+}
+
+.site-footer__brand {
+  font: 900 1.4rem/1 var(--font-display);
+}
+
+.site-footer .site-footer__about p {
+  margin: 0 0 0.8rem;
+}
+
+.site-footer .button {
+  border-color: var(--white);
+  box-shadow: 4px 4px 0 var(--white);
+  color: var(--ink);
+}
+
+.site-footer__heading {
+  margin: 0 0 0.6rem;
+  color: var(--yellow);
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+
+.site-footer__nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__nav li {
+  margin: 0 0 0.4rem;
+}
+
+.site-footer .site-footer__small {
+  max-width: 76rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* A part of a page that stays in the light scheme in both schemes: the
+   real-report explorer and other generated panels drawn for paper. */
+.theme-paper {
+  --surface: var(--paper);
+  --surface-raised: var(--white);
+  --text: var(--ink);
+  --text-muted: var(--sepia);
+  --outline: var(--ink);
+  --link: var(--blue);
+  --danger: var(--red-text);
+  --shadow: 6px 6px 0 var(--ink);
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* ---------- The home page ---------- */
+
+.home-hero {
+  --text: var(--ink);
+  --outline: var(--ink);
+  --link: var(--blue);
+  padding: clamp(3rem, 9vw, 7rem) clamp(1rem, 4vw, 2.5rem) clamp(3rem, 8vw, 6rem);
+  border-bottom: 4px solid var(--outline);
+  background-color: var(--yellow);
+  background-image: var(--halftone);
+  background-size: 12px 12px;
+  color: var(--ink);
+  text-align: center;
+}
+
+.home-hero__inner {
+  max-width: 60rem;
+  margin: 0 auto;
+}
+
+.home-hero__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1.2rem;
+  padding: 0.3rem 1rem;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: 3px 3px 0 var(--ink);
+  font: 900 0.95rem/1.3 var(--font-display);
+  text-transform: uppercase;
+}
+
+.home-hero__slop {
+  color: var(--slop-moss);
+  text-decoration: line-through wavy var(--slop-moss);
+}
+
+.home-hero__pop {
+  color: var(--red-text);
+}
+
+.home-hero__title {
+  margin: 0 auto 0.5em;
+  max-width: 18ch;
+  font-size: clamp(2.2rem, 6.5vw, 4.6rem);
+  line-height: 1;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.home-hero__lede {
+  max-width: 44rem;
+  margin: 0 auto 2rem;
+  font-size: clamp(1.1rem, 2.2vw, 1.3rem);
+}
+
+.home-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin: 0 0 1.8rem;
+}
+
+.home-hero .button--quiet {
+  background: var(--white);
+  color: var(--ink);
+}
+
+.home-hero__facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  font-weight: 800;
+  list-style: none;
+}
+
+.home-hero__facts li::before {
+  content: "✓ ";
+  color: var(--ink);
+}
+
+.home-section {
+  padding: clamp(3.5rem, 8vw, 6rem) clamp(1rem, 4vw, 2.5rem);
+}
+
+.home-section + .home-section {
+  border-top: 4px solid var(--outline);
+}
+
+.home-section > * {
+  max-width: 76rem;
+  margin-inline: auto;
+}
+
+.home-section .section-head {
+  max-width: 48rem;
+}
+
+.home-report__lang {
+  text-align: center;
+}
+
+.home-report__legend {
+  width: 100%;
+  margin: 0 0 0.6rem;
+  font-weight: 800;
+}
+
+.home-report__card {
+  margin-top: 1rem;
+  overflow: hidden;
+  border: 4px solid var(--outline);
+  border-radius: var(--radius);
+  box-shadow: 10px 10px 0 var(--outline);
+}
+
+.home-report__card .code--slop::before,
+.home-report__card .code--pop::before {
+  display: block;
+  margin-bottom: 0.6rem;
+  font: 900 0.72rem/1.5 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.home-report__card .code--slop::before {
+  content: "Before: the finding";
+  color: var(--yellow);
+}
+
+.home-report__card .code--pop::before {
+  content: "After: the fix sloptopop applied";
+  color: var(--ink);
+}
+
+.home-report__more,
+.home-trust__more,
+.home-how__note {
+  margin-top: 2rem;
+  text-align: center;
+  font-weight: 800;
+}
+
+.home-steps,
+.home-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.home-step,
+.home-fact {
+  padding: 1.4rem 1.3rem;
+  border: 3px solid var(--outline);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow);
+}
+
+.home-step h3,
+.home-fact h3 {
+  margin: 0 0 0.5rem;
+  text-transform: uppercase;
+}
+
+.home-step p,
+.home-fact p {
+  margin: 0;
+}
+
+.home-step .home-step__number {
+  display: inline-grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  margin: 0 0 0.8rem;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--ink);
+  font: 900 1.4rem/1 var(--font-display);
+}
+
+.home-fact {
+  border-top-width: 10px;
+}
+
+.home-plans .plans {
+  max-width: 52rem;
+}
+
+.home-invite .plan {
+  border-style: dashed;
+}
+
+.home-faq__list {
+  max-width: 48rem;
+}
+
+.home-faq__item {
+  margin: 0 0 0.8rem;
+  border: 3px solid var(--outline);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+
+.home-faq__item summary {
+  padding: 1rem 1.2rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.home-faq__item[open] summary {
+  border-bottom: 2px solid var(--outline);
+}
+
+.home-faq__item p {
+  margin: 0;
+  padding: 1rem 1.2rem;
+}
+
+.home-final {
+  --text: var(--white);
+  padding: clamp(3.5rem, 8vw, 6rem) clamp(1rem, 4vw, 2.5rem);
+  border-top: 4px solid var(--outline);
+  background: var(--blueprint);
+  color: var(--white);
+  text-align: center;
+}
+
+.home-final h2 {
+  margin-top: 0;
+}
+
+.home-final .button {
+  border-color: var(--white);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+/* ---------- The Security page ---------- */
+
+.security-page {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: clamp(3.5rem, 8vw, 6.5rem) clamp(1rem, 4vw, 2.5rem);
+}
+
+.security-page h1 {
+  margin: 0.2em 0 0.4em;
+  font-size: clamp(2rem, 5.5vw, 3.4rem);
+  text-transform: uppercase;
+}
+
+.security-fact {
+  margin: 0 0 1.5rem;
+  padding: 1.4rem 1.5rem;
+  border: 3px solid var(--outline);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow);
+}
+
+.security-fact h2 {
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.25rem, 3vw, 1.6rem);
+}
+
+.security-fact ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.security-fact li {
+  margin: 0 0 0.5rem;
+}
+
+.security-page__cta {
+  margin-top: 2.5rem;
+  text-align: center;
 }
