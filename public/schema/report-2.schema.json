@@ -1,0 +1,501 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sloptopop.dev/schema/report-2.schema.json",
+  "title": "sloptopop Report v2",
+  "description": "PROPRIETARY. The one normalised output of a sloptopop detection: native rules and analyzer results merged per finding (backend-engine docs/api.md, 'The Report v2'). Producer: backend-engine passes::detect. Consumers: the control plane (stores it), the dashboards (render it), the CLI. Members marked optional appear only when they hold something, so every other Report keeps its bytes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "tool", "engine", "snapshot", "rules", "analyzers", "root",
+    "ecosystems", "findings", "controls", "passed", "analysis"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "const": "sloptopop" },
+        "version": { "$ref": "#/$defs/version" }
+      }
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "detector", "ruleSet"],
+      "properties": {
+        "version": { "$ref": "#/$defs/version" },
+        "detector": { "$ref": "#/$defs/version" },
+        "ruleSet": { "$ref": "#/$defs/blake3" }
+      }
+    },
+    "snapshot": {
+      "description": "The snapshot's digest; null for a directory scanned in place.",
+      "oneOf": [{ "$ref": "#/$defs/blake3" }, { "type": "null" }]
+    },
+    "rules": {
+      "description": "The rules this run's plan applies, each with its version (a version goes up whenever its semantics change): on a Report of a plan, only the rules its profile shows (D-1533 § 1.2); on every other Report, every rule of the Detector.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "version"],
+        "properties": {
+          "id": { "$ref": "#/$defs/ruleId" },
+          "version": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "analyzers": {
+      "description": "Every analyzer report read, sorted by tool.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/analyzer" }
+    },
+    "root": { "const": "." },
+    "ecosystems": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+    "controls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "status"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "title": { "type": "string" },
+          "status": { "enum": ["pass", "fail", "notChecked"] }
+        }
+      }
+    },
+    "passed": { "type": "boolean" },
+    "analysis": { "$ref": "#/$defs/analysis" },
+    "accepted": {
+      "description": "Sites a rule accepts instead of reporting (a documented swallowed error); never findings.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rule", "path", "line", "reason", "comment", "origins"],
+        "properties": {
+          "rule": { "$ref": "#/$defs/ruleId" },
+          "path": { "$ref": "#/$defs/path" },
+          "line": { "$ref": "#/$defs/line" },
+          "reason": { "enum": ["documented"] },
+          "comment": { "type": "string", "maxLength": 200 },
+          "origins": {
+            "description": "The analyzers whose results on the site the acceptance absorbed; empty when only the rule saw it.",
+            "type": "array",
+            "items": { "$ref": "#/$defs/origin" }
+          }
+        }
+      }
+    },
+    "rerunsLeftOut": {
+      "description": "Server analyzer runs left out, and why: a scan that could not run is never read as one that found nothing.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tool", "version", "component", "reason"],
+        "properties": {
+          "tool": { "$ref": "#/$defs/tool" },
+          "version": { "type": "string" },
+          "component": { "type": "string" },
+          "reason": { "$ref": "#/$defs/reason" },
+          "exitCode": { "type": "integer" },
+          "ecosystem": { "type": "string", "minLength": 1 },
+          "lockfiles": { "type": "array", "items": { "$ref": "#/$defs/path" } }
+        },
+        "dependentRequired": { "exitCode": ["reason"], "ecosystem": ["lockfiles"] }
+      }
+    },
+    "rerunLists": {
+      "description": "The rule list and paths each server re-run whose command depends on the tree read.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tool", "paths"],
+        "properties": {
+          "tool": { "$ref": "#/$defs/tool" },
+          "paths": { "enum": ["in-scope", "all"] },
+          "rules": { "enum": ["stated", "repository"] },
+          "attributesUnread": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["file", "form"],
+              "properties": {
+                "file": { "$ref": "#/$defs/path" },
+                "form": { "enum": ["macro", "quoted", "not-uploaded"] },
+                "line": { "$ref": "#/$defs/line" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "defectMembers": {
+      "description": "The version of the defect members, on a Report holding a defect finding.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "plan": {
+      "description": "RD-ENGINE: the plan profile a GitHub-sourced run ran under; absent on every other Report.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "profile"],
+      "properties": {
+        "id": { "enum": ["free", "detect"] },
+        "profile": { "$ref": "#/$defs/blake3" }
+      }
+    },
+    "source": {
+      "description": "RD-ENGINE: the repository and commit a GitHub-sourced run read; absent on every other Report.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repo", "commit"],
+      "properties": {
+        "repo": { "type": "string", "pattern": "^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$" },
+        "commit": { "type": "string", "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$" }
+      }
+    },
+    "analyzerCoverage": {
+      "description": "RD-ENGINE: which of the plan's analyzers ran, which did not and why, which started and were left out, and the languages no plan analyzer names; `ran`, `notRun` and `failed` are disjoint and together are exactly the plan's analyzers (D-1533 § 3.3); absent on every other Report.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ran", "notRun", "failed", "unchecked", "uncovered", "configurationNotRead"],
+      "properties": {
+        "ran": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/tool" } },
+        "failed": {
+          "description": "The plan's analyzers that started and were left out (D-1533 § 3.2): none of the not-run reasons; each has its cause in `rerunsLeftOut`.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/tool" }
+        },
+        "configurationNotRead": {
+          "description": "The analyzers of `ran` started with our pinned configuration alone, every route to the repository's own closed and shown by a planted proof (D-1526 § 1.4): their findings may differ from the user's own run of the tool.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/tool" }
+        },
+        "uncovered": {
+          "description": "Languages of the run's inventory (its ecosystems, code only) that no analyzer of the plan names (D-1533 § 2): sloptopop's own rules ran, the plan holds no analyzer for them; disjoint from `unchecked`, never shown or counted as clean. A file whose type the inventory does not recognise is not named.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "unchecked": {
+          "description": "Ecosystems of this Report one of whose plan analyzers did not run for any reason but not-applicable, started and was left out, or kept a result short of some dependency files (D-1523 § 3.4, D-1526 § 1.3, D-1533 § 3.4); `*` when such an analyzer covers every ecosystem or a short file names none: never shown or counted as clean.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "notRun": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["analyzer", "reason", "cause"],
+            "properties": {
+              "analyzer": { "$ref": "#/$defs/tool" },
+              "cause": {
+                "description": "Whose cause (D-1526 § 1.3): tree (nothing to check), ours (licence-frozen, osv-data-refused, no-component: a user cannot fix it), hosted (the hosted mode never starts it).",
+                "enum": ["tree", "ours", "hosted"]
+              },
+              "reason": {
+                "description": "The closed list of D-1523 § 3.4 as D-1526 § 1 rules it, in precedence order; exactly one per analyzer and run.",
+                "enum": [
+                  "not-applicable",
+                  "licence-frozen",
+                  "osv-data-refused",
+                  "no-component",
+                  "needs-build",
+                  "needs-modules",
+                  "needs-history",
+                  "config-loads-code"
+                ]
+              },
+              "ecosystem": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    }
+  },
+  "dependentRequired": {
+    "plan": ["source", "analyzerCoverage"],
+    "source": ["plan"],
+    "analyzerCoverage": ["plan"]
+  },
+  "$defs": {
+    "version": { "type": "string", "minLength": 1 },
+    "blake3": { "type": "string", "pattern": "^blake3:[0-9a-f]{64}$" },
+    "component": { "type": "string", "pattern": "^(sha256|sha512|blake3):[0-9a-f]{32,128}$" },
+    "ruleId": { "type": "string", "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9][a-z0-9_-]*)+$" },
+    "tool": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+    "reason": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "path": { "type": "string", "minLength": 1 },
+    "line": { "type": "integer", "minimum": 1 },
+    "count": { "type": "integer", "minimum": 0 },
+    "source": { "enum": ["native", "server", "client"] },
+    "applicability": { "enum": ["safe", "unsafe", "suggestion"] },
+    "analyzer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool", "version", "component", "source", "report"],
+      "properties": {
+        "tool": { "$ref": "#/$defs/tool" },
+        "version": { "oneOf": [{ "$ref": "#/$defs/version" }, { "type": "null" }] },
+        "component": { "oneOf": [{ "$ref": "#/$defs/component" }, { "type": "null" }] },
+        "source": { "enum": ["server", "client"] },
+        "report": { "$ref": "#/$defs/blake3" }
+      }
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool", "rule", "source", "version", "component"],
+      "properties": {
+        "tool": { "$ref": "#/$defs/tool" },
+        "rule": { "type": "string", "minLength": 1 },
+        "source": { "$ref": "#/$defs/source" },
+        "version": { "oneOf": [{ "$ref": "#/$defs/version" }, { "type": "null" }] },
+        "component": { "oneOf": [{ "$ref": "#/$defs/component" }, { "type": "null" }] }
+      }
+    },
+    "origins": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/origin" } },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule", "severity", "path", "message", "remediation"],
+      "properties": {
+        "rule": { "$ref": "#/$defs/ruleId" },
+        "severity": { "enum": ["error", "warning", "info"] },
+        "path": { "$ref": "#/$defs/path" },
+        "line": { "$ref": "#/$defs/line" },
+        "message": { "type": "string" },
+        "remediation": { "type": "string" },
+        "control": { "type": "string", "minLength": 1 },
+        "fix": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "path", "template"],
+          "properties": {
+            "kind": { "const": "createFile" },
+            "path": { "$ref": "#/$defs/path" },
+            "template": { "type": "string", "minLength": 1 }
+          }
+        },
+        "origins": { "$ref": "#/$defs/origins" },
+        "analyzerFix": { "$ref": "#/$defs/analyzerFix" },
+        "relatedLocations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path"],
+            "properties": {
+              "path": { "$ref": "#/$defs/path" },
+              "startLine": { "$ref": "#/$defs/line" },
+              "endLine": { "$ref": "#/$defs/line" }
+            },
+            "dependentRequired": { "startLine": ["endLine"], "endLine": ["startLine"] }
+          }
+        },
+        "defect": { "type": "object" },
+        "environment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": { "status": { "enum": ["notCaptured"] } }
+        },
+        "repair": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["candidates"],
+          "properties": {
+            "candidates": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id"],
+                "properties": { "id": { "type": "string", "minLength": 1 } }
+              }
+            }
+          }
+        }
+      },
+      "dependentRequired": {
+        "defect": ["environment", "repair"],
+        "environment": ["defect"],
+        "repair": ["defect"]
+      }
+    },
+    "analyzerFix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tool", "version", "component", "source", "rule", "applicability",
+        "toolApplicability", "description", "path", "file", "edits", "report"
+      ],
+      "properties": {
+        "tool": { "$ref": "#/$defs/tool" },
+        "version": { "oneOf": [{ "$ref": "#/$defs/version" }, { "type": "null" }] },
+        "component": { "oneOf": [{ "$ref": "#/$defs/component" }, { "type": "null" }] },
+        "source": { "$ref": "#/$defs/source" },
+        "rule": { "type": "string", "minLength": 1 },
+        "applicability": { "$ref": "#/$defs/applicability" },
+        "toolApplicability": { "type": "string" },
+        "description": { "type": "string" },
+        "path": { "$ref": "#/$defs/path" },
+        "file": { "$ref": "#/$defs/blake3" },
+        "edits": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["start", "end", "digest", "text"],
+            "properties": {
+              "start": { "$ref": "#/$defs/count" },
+              "end": { "$ref": "#/$defs/count" },
+              "digest": { "$ref": "#/$defs/blake3" },
+              "text": { "type": "string" }
+            }
+          }
+        },
+        "report": { "$ref": "#/$defs/blake3" }
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inputs", "observations", "coverage", "fixes", "dependencies", "disagreements"],
+      "properties": {
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "outcome", "tools"],
+            "properties": {
+              "path": { "$ref": "#/$defs/path" },
+              "outcome": { "enum": ["read", "rejected", "unrecognised"] },
+              "format": { "enum": ["sarif", "lcov"] },
+              "reason": { "type": "string", "minLength": 1 },
+              "tools": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["name", "version"],
+                  "properties": {
+                    "name": { "type": "string", "minLength": 1 },
+                    "version": { "oneOf": [{ "type": "string" }, { "type": "null" }] }
+                  }
+                }
+              }
+            },
+            "allOf": [
+              { "if": { "properties": { "outcome": { "const": "read" } } }, "then": { "required": ["format"], "not": { "required": ["reason"] } } },
+              { "if": { "properties": { "outcome": { "const": "rejected" } } }, "then": { "required": ["format", "reason"], "properties": { "tools": { "maxItems": 0 } } } },
+              { "if": { "properties": { "outcome": { "const": "unrecognised" } } }, "then": { "not": { "anyOf": [{ "required": ["format"] }, { "required": ["reason"] }] }, "properties": { "tools": { "maxItems": 0 } } } }
+            ]
+          }
+        },
+        "observations": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["error", "warning", "note", "none", "suppressed"],
+          "properties": {
+            "error": { "$ref": "#/$defs/count" },
+            "warning": { "$ref": "#/$defs/count" },
+            "note": { "$ref": "#/$defs/count" },
+            "none": { "$ref": "#/$defs/count" },
+            "suppressed": { "$ref": "#/$defs/count" }
+          }
+        },
+        "coverage": {
+          "description": "Line coverage read from LCOV reports (not the analyzers' coverage: that is analyzerCoverage).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["files", "covered", "total"],
+          "properties": {
+            "files": { "$ref": "#/$defs/count" },
+            "covered": { "$ref": "#/$defs/count" },
+            "total": { "$ref": "#/$defs/count" }
+          }
+        },
+        "fixes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["carried", "dropped"],
+          "properties": {
+            "carried": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["tool", "level", "n"],
+                "properties": {
+                  "tool": { "$ref": "#/$defs/tool" },
+                  "level": { "$ref": "#/$defs/applicability" },
+                  "n": { "$ref": "#/$defs/count" }
+                }
+              }
+            },
+            "dropped": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["tool", "rule", "path", "reason"],
+                "properties": {
+                  "tool": { "$ref": "#/$defs/tool" },
+                  "rule": { "type": "string", "minLength": 1 },
+                  "path": { "type": "string" },
+                  "reason": { "type": "string", "pattern": "^fix\\.[a-z][a-z0-9-]*$" }
+                }
+              }
+            }
+          }
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["tool", "outcome", "n"],
+            "properties": {
+              "tool": { "$ref": "#/$defs/tool" },
+              "outcome": { "$ref": "#/$defs/reason" },
+              "n": { "$ref": "#/$defs/count" }
+            }
+          }
+        },
+        "disagreements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["tool", "clientOnly", "serverOnly"],
+            "properties": {
+              "tool": { "$ref": "#/$defs/tool" },
+              "clientOnly": { "$ref": "#/$defs/count" },
+              "serverOnly": { "$ref": "#/$defs/count" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
