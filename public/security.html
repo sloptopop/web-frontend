@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=1116605045624774769">
+<link rel="stylesheet" href="/assets/style.css?v=14848008825284401357">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -37,9 +37,22 @@
   <header class="section-head">
     <p class="eyebrow">Security</p>
     <h1 id="security-title">How sloptopop handles your code</h1>
-    <p>What sloptopop can reach, what a run does with your code, what we keep and who takes your payment. Each answer names the mechanism behind it.</p>
+    <p>What sloptopop can reach, what a run does with your code, where your data is and how it is protected, what we keep, and how to report a problem. Each answer names the mechanism behind it.</p>
+    <nav class="security-toc" aria-label="On this page">
+      <ul>
+        <li><a href="#access">Access</a></li>
+        <li><a href="#runs">Runs</a></li>
+        <li><a href="#ai">AI</a></li>
+        <li><a href="#location">Location</a></li>
+        <li><a href="#encryption">Encryption</a></li>
+        <li><a href="#data">Retention</a></li>
+        <li><a href="#uninstall">Uninstalling</a></li>
+        <li><a href="#admin">Our access</a></li>
+        <li><a href="#incidents">Incidents</a></li>
+        <li><a href="#report">Reporting</a></li>
+      </ul>
+    </nav>
   </header>
-
   <section class="security-fact" id="access" aria-labelledby="access-title">
     <h2 id="access-title">Read-only access, to the repositories you choose</h2>
     <ul>
@@ -49,26 +62,76 @@
       <li>For each run it uses a short-lived installation token for that run's repository, not a token of your account.</li>
     </ul>
   </section>
-
   <section class="security-fact" id="runs" aria-labelledby="runs-title">
     <h2 id="runs-title">Your code is read, never run</h2>
     <ul>
       <li>A run checks out the latest commit of the tracked branch and reads the files as text.</li>
       <li>It never builds your project, installs its dependencies, or executes anything from your repository: no scripts, no tests, no hooks.</li>
-      <li>The analysis runs with no network access. A separate fetcher downloads the commit from GitHub, and the GitHub token never reaches the analysis.</li>
+      <li>The analysis runs with no network access. A separate fetcher, which can reach only GitHub, downloads the commit, and the GitHub token never reaches the analysis.</li>
+      <li>The fetched copy of your code is deleted when the run ends, within 2 hours at most.</li>
       <li>A check that would need a build or the repository's own toolchain is listed in the report as not run, with the reason. It is never counted as clean.</li>
     </ul>
   </section>
-
+  <section class="security-fact" id="ai" aria-labelledby="ai-title">
+    <h2 id="ai-title">No AI model reads your code</h2>
+    <ul>
+      <li>In Free and Detect, findings come from our own rule-based detectors and from open-source analyzers. No language model or other AI model takes part in a run.</li>
+      <li>No AI provider is among our <a href="/subprocessors">sub-processors</a>, so your code is never sent to one.</li>
+      <li>We don't use your code to train or improve machine-learning models (<a href="/terms">Terms of Service</a>).</li>
+    </ul>
+  </section>
+  <section class="security-fact" id="location" aria-labelledby="location-title">
+    <h2 id="location-title">Where your data is</h2>
+    <ul>
+      <li>Your account, repositories, runs and findings are stored in the EU, on Oracle Cloud in Frankfurt, Germany. The analysis runs there too.</li>
+      <li>Backups are stored with Google Cloud in Iowa, United States, encrypted before they leave our servers.</li>
+      <li>Connections to the dashboard's API arrive at our network edge on Google Cloud in Iowa and travel on to Frankfurt through an encrypted tunnel.</li>
+      <li>Every company that processes personal data for us is on the <a href="/subprocessors">sub-processor list</a>, with what it does and where. You can <a href="/subprocessors.atom">follow changes to the list</a> as an Atom feed.</li>
+    </ul>
+  </section>
+  <section class="security-fact" id="encryption" aria-labelledby="encryption-title">
+    <h2 id="encryption-title">Encrypted in transit and at rest</h2>
+    <ul>
+      <li>Every connection over the internet uses TLS, and browsers are told to use nothing else (HSTS). From our network edge to our servers, traffic runs inside a WireGuard tunnel.</li>
+      <li>Backups are encrypted with age before they are written to disk. Our servers hold only the public key, so they can write backups but can't read them; the key that decrypts them is kept on no server.</li>
+      <li>The GitHub token of your sign-in is sealed with ChaCha20-Poly1305 before it is stored, under a key kept outside the database.</li>
+      <li>The storage volumes are also encrypted at rest by the hosting provider.</li>
+    </ul>
+  </section>
   <section class="security-fact" id="data" aria-labelledby="data-title">
     <h2 id="data-title">We keep the minimum, and you can take it out or delete it</h2>
     <ul>
       <li>We keep your GitHub account's login and id, the repositories you connect, and the findings of their runs.</li>
+      <li>How long we keep each kind of data is in the Privacy Policy's <a href="/privacy#retention">retention table</a>. Your code itself is kept only for its run, and no backup copy is older than 30 days.</li>
       <li>You can download everything we hold about you from the dashboard.</li>
       <li>You can delete your account from the dashboard. That deletes your data, cancels any subscription and removes the App's installations you own.</li>
     </ul>
   </section>
-
+  <section class="security-fact" id="uninstall" aria-labelledby="uninstall-title">
+    <h2 id="uninstall-title">Uninstalling the App deletes what it brought in</h2>
+    <ul>
+      <li>When you uninstall the GitHub App, GitHub tells us at once. We then delete that installation together with every repository tracked through it, their runs, findings and reports, your dismissals, and the one-way keys of their commit authors.</li>
+      <li>Your sloptopop account stays until you delete it, and the audit log keeps a record that the installation was removed, under an internal number only.</li>
+      <li>If you only take one repository out of the App's reach, its runs stop and its history stays until you remove the repository in the dashboard or delete your account.</li>
+      <li>Deleted data leaves our backups as they expire, within 30 days.</li>
+    </ul>
+  </section>
+  <section class="security-fact" id="admin" aria-labelledby="admin-title">
+    <h2 id="admin-title">How we reach your data</h2>
+    <ul>
+      <li>Our administration console can be reached only over our private WireGuard network, never from the internet.</li>
+      <li>Administrators sign in only with passkeys, and confirm again before any destructive action. Destructive actions wait, and can be cancelled, before they run.</li>
+      <li>Opening a customer's findings for support needs a recorded reason and a ticket, and the access ends after 30 minutes.</li>
+      <li>Every administrative action and every view of personal data is written to an append-only audit log, hash-chained so that a changed or removed entry shows.</li>
+    </ul>
+  </section>
+  <section class="security-fact" id="incidents" aria-labelledby="incidents-title">
+    <h2 id="incidents-title">If something goes wrong, we tell you</h2>
+    <ul>
+      <li>If a personal data breach affects your data, we notify you without undue delay and no later than 72 hours after we become aware of it, as section 8 of the <a href="/dpa#d-breach">Data Processing Addendum</a> promises.</li>
+      <li>The notice says what happened, which data is concerned, its likely consequences and what we are doing about it, and we add details as we learn them.</li>
+    </ul>
+  </section>
   <section class="security-fact" id="payments" aria-labelledby="payments-title">
     <h2 id="payments-title">Payments go through Stripe</h2>
     <ul>
@@ -77,7 +140,6 @@
       <li>What your plan includes changes only on Stripe's signed notifications, never on a redirect a browser could fake.</li>
     </ul>
   </section>
-
   <section class="security-fact" id="site" aria-labelledby="site-title">
     <h2 id="site-title">This website</h2>
     <ul>
@@ -85,13 +147,12 @@
       <li>A strict Content Security Policy allows only this site's own styles, images and that one script.</li>
     </ul>
   </section>
-
   <section class="security-fact" id="report" aria-labelledby="report-title">
     <h2 id="report-title">Reporting a vulnerability</h2>
     <ul>
-      <li>If you find a security problem in sloptopop, write to <mark class="owner-fill">[[OWNER: security contact]]</mark>. Please give us a reasonable time to fix it before you make it public.</li>
+      <li>If you find a security problem in sloptopop, write to <mark class="owner-fill">[[OWNER: security contact]]</mark>.</li>
+      <li>Our <a href="/security/disclosure">vulnerability disclosure policy</a> says what is in scope, what to include, the rules for testing, how quickly we answer, and that we won't take legal action against good-faith research within those rules.</li>
       <li>Our contact details are also in <a href="/.well-known/security.txt">/.well-known/security.txt</a>, the standard place for them (RFC 9116).</li>
-      <li>Test only against your own account and repositories, and never read, change or delete other people's data.</li>
     </ul>
   </section>
 
@@ -112,6 +173,7 @@
         <li><a href="/#how">How it works</a></li>
         <li><a href="/pricing">Pricing</a></li>
         <li><a href="/security">Security</a></li>
+        <li><a href="/security/disclosure">Vulnerability disclosure</a></li>
         <li><a href="/docs">Docs</a></li>
         <li><a href="/results">Results</a></li>
         <li><a href="/transforms">Transforms</a></li>
@@ -134,6 +196,7 @@
         <li><a href="/subprocessors">Sub-processors</a></li>
         <li><a href="/refunds">Refunds and cancellation</a></li>
         <li><a href="/imprint">Company information</a></li>
+        <li><a href="/accessibility">Accessibility</a></li>
       </ul>
     </nav>
   </div>
