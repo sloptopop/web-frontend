@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://sloptopop.dev/schema/report-2.schema.json",
   "title": "sloptopop Report v2",
-  "description": "PROPRIETARY. The one normalised output of a sloptopop detection: native rules and analyzer results merged per finding (backend-engine docs/api.md, 'The Report v2'). Producer: backend-engine passes::detect. Consumers: the control plane (stores it), the dashboards (render it), the CLI. Members marked optional appear only when they hold something, so every other Report keeps its bytes.",
+  "description": "PROPRIETARY. The one normalised output of a sloptopop detection: native rules and analyzer results merged per finding. Written by the sloptopop engine; read by the control plane (which stores it), the dashboards (which render it) and the CLI. Members marked optional appear only when they hold something, so every other Report keeps its bytes.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -35,7 +35,7 @@
       "oneOf": [{ "$ref": "#/$defs/blake3" }, { "type": "null" }]
     },
     "rules": {
-      "description": "The rules this run's plan applies, each with its version (a version goes up whenever its semantics change): on a Report of a plan, only the rules its profile shows (D-1533 § 1.2); on every other Report, every rule of the Detector.",
+      "description": "The rules this run's plan applies, each with its version (a version goes up whenever its semantics change): on a Report of a plan, only the rules its profile shows; on every other Report, every rule of the Detector.",
       "type": "array",
       "items": {
         "type": "object",
@@ -147,7 +147,7 @@
       "minimum": 1
     },
     "plan": {
-      "description": "RD-ENGINE: the plan profile a GitHub-sourced run ran under; absent on every other Report.",
+      "description": "The plan profile a GitHub-sourced run ran under; absent on every other Report.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "profile"],
@@ -157,7 +157,7 @@
       }
     },
     "source": {
-      "description": "RD-ENGINE: the repository and commit a GitHub-sourced run read; absent on every other Report.",
+      "description": "The repository and commit a GitHub-sourced run read; absent on every other Report.",
       "type": "object",
       "additionalProperties": false,
       "required": ["repo", "commit"],
@@ -167,32 +167,32 @@
       }
     },
     "analyzerCoverage": {
-      "description": "RD-ENGINE: which of the plan's analyzers ran, which did not and why, which started and were left out, and the languages no plan analyzer names; `ran`, `notRun` and `failed` are disjoint and together are exactly the plan's analyzers (D-1533 § 3.3); absent on every other Report.",
+      "description": "Which of the plan's analyzers ran, which did not and why, which started and were left out, and the languages no plan analyzer names; `ran`, `notRun` and `failed` are disjoint and together are exactly the plan's analyzers; absent on every other Report.",
       "type": "object",
       "additionalProperties": false,
       "required": ["ran", "notRun", "failed", "unchecked", "uncovered", "configurationNotRead"],
       "properties": {
         "ran": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/tool" } },
         "failed": {
-          "description": "The plan's analyzers that started and were left out (D-1533 § 3.2): none of the not-run reasons; each has its cause in `rerunsLeftOut`.",
+          "description": "The plan's analyzers that started and were left out, for none of the not-run reasons; each has its cause in `rerunsLeftOut`.",
           "type": "array",
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/tool" }
         },
         "configurationNotRead": {
-          "description": "The analyzers of `ran` started with our pinned configuration alone, every route to the repository's own closed and shown by a planted proof (D-1526 § 1.4): their findings may differ from the user's own run of the tool.",
+          "description": "The analyzers of `ran` started with our pinned configuration alone, every route to the repository's own closed and shown by a planted proof: their findings may differ from the user's own run of the tool.",
           "type": "array",
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/tool" }
         },
         "uncovered": {
-          "description": "Languages of the run's inventory (its ecosystems, code only) that no analyzer of the plan names (D-1533 § 2): sloptopop's own rules ran, the plan holds no analyzer for them; disjoint from `unchecked`, never shown or counted as clean. A file whose type the inventory does not recognise is not named.",
+          "description": "Languages of the run's inventory (its ecosystems, code only) that no analyzer of the plan names: sloptopop's own rules ran, the plan holds no analyzer for them; disjoint from `unchecked`, never shown or counted as clean. A file whose type the inventory does not recognise is not named.",
           "type": "array",
           "uniqueItems": true,
           "items": { "type": "string", "minLength": 1 }
         },
         "unchecked": {
-          "description": "Ecosystems of this Report one of whose plan analyzers did not run for any reason but not-applicable, started and was left out, or kept a result short of some dependency files (D-1523 § 3.4, D-1526 § 1.3, D-1533 § 3.4); `*` when such an analyzer covers every ecosystem or a short file names none: never shown or counted as clean.",
+          "description": "Ecosystems of this Report one of whose plan analyzers did not run for any reason but not-applicable, started and was left out, or kept a result short of some dependency files; `*` when such an analyzer covers every ecosystem or a short file names none: never shown or counted as clean.",
           "type": "array",
           "uniqueItems": true,
           "items": { "type": "string", "minLength": 1 }
@@ -206,11 +206,11 @@
             "properties": {
               "analyzer": { "$ref": "#/$defs/tool" },
               "cause": {
-                "description": "Whose cause (D-1526 § 1.3): tree (nothing to check), ours (licence-frozen, osv-data-refused, no-component: a user cannot fix it), hosted (the hosted mode never starts it).",
+                "description": "Whose cause: tree (nothing to check), ours (licence-frozen, osv-data-refused, no-component: a user cannot fix it), hosted (the hosted mode never starts it).",
                 "enum": ["tree", "ours", "hosted"]
               },
               "reason": {
-                "description": "The closed list of D-1523 § 3.4 as D-1526 § 1 rules it, in precedence order; exactly one per analyzer and run.",
+                "description": "Why the analyzer did not run: one of a closed list of reasons, listed in precedence order; exactly one per analyzer and run.",
                 "enum": [
                   "not-applicable",
                   "licence-frozen",
@@ -267,7 +267,14 @@
         "rule": { "type": "string", "minLength": 1 },
         "source": { "$ref": "#/$defs/source" },
         "version": { "oneOf": [{ "$ref": "#/$defs/version" }, { "type": "null" }] },
-        "component": { "oneOf": [{ "$ref": "#/$defs/component" }, { "type": "null" }] }
+        "component": { "oneOf": [{ "$ref": "#/$defs/component" }, { "type": "null" }] },
+        "helpUri": {
+          "description": "The tool's own page on the rule or advisory: written only when it is an https URL on the one host recorded for that tool; left out otherwise. Optional and additive: no schema version bump.",
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[A-Za-z0-9.-]+(/[^\\s]*)?$",
+          "maxLength": 2048
+        }
       }
     },
     "origins": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/origin" } },
