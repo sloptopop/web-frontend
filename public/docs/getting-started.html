@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started · Docs · sloptopop</title>
+<meta name="description" content="sloptopop checks the code in your GitHub repositories for what AI-written code gets wrong: our own detectors and open-source analyzers in one report, read-only, on our servers.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffd400">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=14848008825284401357">
+</head>
+<body>
+<div class="scroll-progress" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/">
+    <img class="brand__logo" src="/assets/logo.svg" alt="" width="40" height="40">
+    <span class="brand__name">sloptopop</span>
+  </a>
+  <nav class="site-nav" aria-label="Main">
+    <ul class="site-nav__links">
+      <li><a href="/#how">How it works</a></li>
+      <li><a href="/pricing">Pricing</a></li>
+      <li><a href="/compliance">Compliance</a></li>
+      <li><a href="/results">Results</a></li>
+      <li><a href="/security">Security</a></li>
+      <li><a href="/docs">Docs</a></li>
+    </ul>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+
+<article class="docs-page" aria-labelledby="docs-title">
+  <nav class="docs-nav" aria-label="Docs">
+  <ul>
+    <li><a href="/docs">Docs home</a></li>
+    <li><a href="/docs/getting-started">Getting started</a></li>
+    <li><a href="/docs/reading-a-report">Reading a report</a></li>
+    <li><a href="/docs/plans-and-billing">Plans and billing</a></li>
+    <li><a href="/docs/data-and-security">Data and security</a></li>
+    <li><a href="/docs/detections">What we detect</a></li>
+    <li><a href="/docs/rules">Rule reference</a></li>
+    <li><a href="/docs/report-format">Report format</a></li>
+  </ul>
+</nav>
+  <header class="docs-head">
+    <p class="eyebrow">Docs</p>
+    <h1 id="docs-title">Getting started</h1>
+    <p>Free and Detect run entirely through the sloptopop GitHub App: there is nothing to install on your machine and no command line.</p>
+  </header>
+
+  <section class="docs-section" id="connect" aria-labelledby="connect-title">
+    <h2 id="connect-title">Connect GitHub</h2>
+    <ol>
+      <li>Open the <a href="https://app.sloptopop.dev/">dashboard</a> and choose <strong>Sign in with GitHub</strong>. GitHub asks you to authorize sloptopop; that only tells us who you are.</li>
+      <li>Install the sloptopop GitHub App on your personal account or on an organisation. In an organisation where you can't install apps, GitHub sends the request to an owner, and the dashboard says it is waiting.</li>
+    </ol>
+    <p>The App asks for two repository permissions and nothing else:</p>
+    <ul>
+      <li><strong>Contents: read</strong>, to fetch the commit a run checks.</li>
+      <li><strong>Metadata: read</strong>, to list your repositories and their branches.</li>
+    </ul>
+    <p>It has no write permission: it can't push, comment, or open issues or pull requests. GitHub tells it when you push, and when you add or remove repositories from the installation. For each run it uses a token for that one repository that expires within the hour. <a href="/security">How sloptopop handles your code</a>.</p>
+  </section>
+
+  <section class="docs-section" id="repositories" aria-labelledby="repositories-title">
+    <h2 id="repositories-title">Choose repositories</h2>
+    <p>When you install the App, GitHub lets you give it all your repositories or only the ones you select. You can change that choice at any time in <a href="https://github.com/settings/installations">GitHub's installation settings</a>.</p>
+    <p>Then, in the dashboard, import the repositories you want checked. An import is refused, before anything runs, when:</p>
+    <ul>
+      <li>you already have as many repositories as your plan allows (<a href="/docs/plans-and-billing#limits">the limits</a>);</li>
+      <li>the repository is empty;</li>
+      <li>GitHub reports it as far larger than your plan's line limit. The exact count of lines happens at the first run.</li>
+    </ul>
+    <p>If you later take a repository away from the App, sloptopop stops checking it and marks it as having lost access. Its past runs stay until you remove it from the dashboard; giving access back resumes it.</p>
+  </section>
+
+  <section class="docs-section" id="branch" aria-labelledby="branch-title">
+    <h2 id="branch-title">Which branch is checked</h2>
+    <ul>
+      <li>If the repository has both <code>main</code> and <code>master</code>, sloptopop takes the one GitHub names as the default branch, or <code>main</code> if the default branch is neither.</li>
+      <li>If it has only one of them, sloptopop takes that one.</li>
+      <li>If it has neither, the dashboard asks you to pick a branch.</li>
+    </ul>
+    <p>A run always checks the latest commit of that branch. You can change the branch later; that starts a run on the new branch.</p>
+  </section>
+
+  <section class="docs-section" id="first-run" aria-labelledby="first-run-title">
+    <h2 id="first-run-title">Your first run</h2>
+    <p>Importing a repository starts its first run. A run goes through these steps, which the dashboard shows as it goes:</p>
+    <ol>
+      <li><strong>Queued</strong>: waiting for a free worker.</li>
+      <li><strong>Fetching</strong>: the commit is fetched from GitHub. Nothing is checked out and nothing from it runs: no hooks, no scripts, no submodules. Its lines of code are counted here; a repository over your plan's limit ends the run as too large.</li>
+      <li><strong>Analyzing</strong>: sloptopop's rules and the <a href="/docs#analyzers-title">open-source analyzers</a> read the files, with no network access.</li>
+      <li><strong>Storing</strong>: the findings are saved, the fetched copy is deleted, and the report is ready.</li>
+    </ol>
+    <p>After that, every push to the tracked branch starts a run. Pushes that arrive while a run is waiting are folded into it, so it checks the newest commit. You can also start a run from the dashboard.</p>
+    <p>On Free, a repository gets 3 runs a day, counted per UTC day; runs you start count too. Over the limit, a push is not checked: the dashboard shows the run as limit reached, and the count starts again at midnight UTC. Detect has no daily limit.</p>
+    <p>A run that can't finish says why: the repository was too large, fetching it took too long, sloptopop lost access to it, or an internal error happened. An internal error comes with a reference you can quote to support.</p>
+    <p>Next: <a href="/docs/reading-a-report">reading a report</a>.</p>
+  </section>
+</article>
+
+</main>
+<footer class="site-footer">
+  <div class="site-footer__cols">
+    <div class="site-footer__about">
+      <p class="site-footer__brand"><strong>sloptopop</strong></p>
+      <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+    </div>
+    <nav class="site-footer__nav" aria-label="Product">
+      <h2 class="site-footer__heading">Product</h2>
+      <ul>
+        <li><a href="/#how">How it works</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/security">Security</a></li>
+        <li><a href="/security/disclosure">Vulnerability disclosure</a></li>
+        <li><a href="/docs">Docs</a></li>
+        <li><a href="/results">Results</a></li>
+        <li><a href="/transforms">Transforms</a></li>
+        <li><a href="/transformations">Transformations, A to Z</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Compliance">
+      <h2 class="site-footer__heading">Compliance</h2>
+      <ul>
+        <li><a href="/compliance">Every framework, point by point</a></li>
+        <li><a href="/coverage">What each check evidences</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Legal">
+      <h2 class="site-footer__heading">Legal</h2>
+      <ul>
+        <li><a href="/terms">Terms of Service</a></li>
+        <li><a href="/privacy">Privacy Policy</a></li>
+        <li><a href="/dpa">Data Processing Addendum</a></li>
+        <li><a href="/subprocessors">Sub-processors</a></li>
+        <li><a href="/refunds">Refunds and cancellation</a></li>
+        <li><a href="/imprint">Company information</a></li>
+        <li><a href="/accessibility">Accessibility</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="site-footer__small">This site sets no cookies and runs no analytics or third-party scripts. Its only script is a small one of its own on the Pricing page, which sends the register-interest form. sloptopop is a service of Kotto LLC.</p>
+</footer>
+</body>
+</html>

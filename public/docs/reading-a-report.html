@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading a report · Docs · sloptopop</title>
+<meta name="description" content="sloptopop checks the code in your GitHub repositories for what AI-written code gets wrong: our own detectors and open-source analyzers in one report, read-only, on our servers.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffd400">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=14848008825284401357">
+</head>
+<body>
+<div class="scroll-progress" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/">
+    <img class="brand__logo" src="/assets/logo.svg" alt="" width="40" height="40">
+    <span class="brand__name">sloptopop</span>
+  </a>
+  <nav class="site-nav" aria-label="Main">
+    <ul class="site-nav__links">
+      <li><a href="/#how">How it works</a></li>
+      <li><a href="/pricing">Pricing</a></li>
+      <li><a href="/compliance">Compliance</a></li>
+      <li><a href="/results">Results</a></li>
+      <li><a href="/security">Security</a></li>
+      <li><a href="/docs">Docs</a></li>
+    </ul>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+
+<article class="docs-page" aria-labelledby="docs-title">
+  <nav class="docs-nav" aria-label="Docs">
+  <ul>
+    <li><a href="/docs">Docs home</a></li>
+    <li><a href="/docs/getting-started">Getting started</a></li>
+    <li><a href="/docs/reading-a-report">Reading a report</a></li>
+    <li><a href="/docs/plans-and-billing">Plans and billing</a></li>
+    <li><a href="/docs/data-and-security">Data and security</a></li>
+    <li><a href="/docs/detections">What we detect</a></li>
+    <li><a href="/docs/rules">Rule reference</a></li>
+    <li><a href="/docs/report-format">Report format</a></li>
+  </ul>
+</nav>
+  <header class="docs-head">
+    <p class="eyebrow">Docs</p>
+    <h1 id="docs-title">Reading a report</h1>
+    <p>A report is one run on one commit: the findings, what changed since the last run, and exactly what was and wasn't checked.</p>
+  </header>
+
+  <section class="docs-section" id="severity" aria-labelledby="severity-title">
+    <h2 id="severity-title">Severity</h2>
+    <p>Each rule reports at one of three levels: error, warning or info. The dashboard turns them into these severities:</p>
+    <table class="docs-table">
+      <thead><tr><th scope="col">Rule level</th><th scope="col">Security rule</th><th scope="col">Any other rule</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">error</th><td>critical</td><td>high</td></tr>
+        <tr><th scope="row">warning</th><td>high</td><td>medium</td></tr>
+        <tr><th scope="row">info</th><td>info</td><td>info</td></tr>
+      </tbody>
+    </table>
+    <p>Security rules are the secrets, vulnerable-dependency, TLS, cryptography and security rules, the database rules about sensitive data and row-level security, a privileged key in client code, a hard-coded host and an insecure default; an analyzer's own result counts as security when it comes from bandit, gitleaks, gosec, govulncheck, OSV-Scanner or zizmor. No rule reports at low today. Findings are listed most severe first, then by file and line.</p>
+  </section>
+
+  <section class="docs-section" id="new-and-fixed" aria-labelledby="new-title">
+    <h2 id="new-title">New and fixed</h2>
+    <p>Each run is compared with the repository's previous finished run on the same plan. A finding is <strong>new</strong> if that run didn't have it, and the run counts as <strong>fixed</strong> what that run had and this one doesn't.</p>
+    <p>A finding is recognised across runs by its rule, its file and the text of the line it points at, so it keeps its identity when lines above it move. Where no line is kept, as for a secret, the message stands in for the line.</p>
+  </section>
+
+  <section class="docs-section" id="never-paywalled" aria-labelledby="paywall-title">
+    <h2 id="paywall-title">What "never paywalled" means</h2>
+    <p>Free counts every finding of a run. It shows the first 50 in full, in the order above, and the report says how many there are in all.</p>
+    <p>Every critical or high security finding is shown in full on every plan, even past those 50. Free never holds back a security problem until you pay.</p>
+  </section>
+
+  <section class="docs-section" id="dismissals" aria-labelledby="dismissals-title">
+    <h2 id="dismissals-title">Dismissals, and how they carry over</h2>
+    <p>You can dismiss a finding as a <strong>false positive</strong> or as <strong>won't fix</strong>, or without a reason. A dismissed finding:</p>
+    <ul>
+      <li>stays in the list, marked dismissed and placed after the others;</li>
+      <li>leaves every count of the run;</li>
+      <li>stays dismissed in every later run of the repository, because it is recognised the same way as new and fixed findings are, even when lines move.</li>
+    </ul>
+    <p>You can undo a dismissal at any time. Dismissals belong to the repository; removing the repository removes them.</p>
+  </section>
+
+  <section class="docs-section" id="coverage" aria-labelledby="coverage-title">
+    <h2 id="coverage-title">Coverage: what was checked</h2>
+    <p>Every report says which analyzers of your plan ran, and what that leaves unchecked. Nothing in these lists is ever shown as clean: no findings for a language that wasn't checked means nothing was looked at, not that nothing is wrong.</p>
+    <dl class="docs-terms">
+      <dt>Ran</dt>
+      <dd>The analyzers that ran on the commit. Their findings are in the report.</dd>
+      <dt>Not run</dt>
+      <dd>The plan's analyzers that did not run, each with the one reason that applies (the first in this order):
+        <ul>
+          <li><strong>not-applicable</strong>: the commit has no file the analyzer reads. Nothing was left out.</li>
+          <li><strong>licence-frozen</strong>: we keep this analyzer at its last release under an open licence, and the version available is not that one. This is on our side; you can't fix it.</li>
+          <li><strong>osv-data-refused</strong>: the vulnerability data it needs comes from a source whose licence we don't accept. On our side.</li>
+          <li><strong>no-component</strong>: our servers can't run this analyzer yet. On our side.</li>
+          <li><strong>needs-build</strong>: it needs your project built, and a hosted run never builds your code.</li>
+          <li><strong>needs-modules</strong>: it needs your dependencies downloaded, and a hosted run has no network.</li>
+          <li><strong>needs-history</strong>: it reads the commit history, and a hosted run fetches only the latest commit.</li>
+          <li><strong>config-loads-code</strong>: its configuration can load code from your repository, and we haven't yet proven a way to run it that never does. Hosted runs execute nothing from your repository, so it doesn't run.</li>
+        </ul>
+      </dd>
+      <dt>Failed</dt>
+      <dd>Analyzers that started but whose result could not be used. What they cover counts as unchecked.</dd>
+      <dt>Unchecked</dt>
+      <dd>Languages in your repository that an analyzer of your plan covers, but which no analyzer fully checked in this run, because it did not run, failed or read only part of them.</dd>
+      <dt>Uncovered</dt>
+      <dd>Languages in your repository that no analyzer of your plan covers at all.</dd>
+    </dl>
+    <p>sloptopop's own rules run in every run either way; coverage is about the open-source analyzers.</p>
+  </section>
+
+  <section class="docs-section" id="export" aria-labelledby="export-title">
+    <h2 id="export-title">Export as JSON or SARIF</h2>
+    <ul>
+      <li><strong>JSON</strong>, on every plan: the run's findings as the dashboard shows them.</li>
+      <li><strong>SARIF 2.1.0</strong>, on Detect: for code-scanning tools and editors. Each result carries a stable fingerprint, so tools can follow it across runs.</li>
+    </ul>
+    <p>An export holds at most 10,000 findings. A Free export holds what Free shows: the first 50 and every critical or high security finding.</p>
+  </section>
+</article>
+
+</main>
+<footer class="site-footer">
+  <div class="site-footer__cols">
+    <div class="site-footer__about">
+      <p class="site-footer__brand"><strong>sloptopop</strong></p>
+      <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+    </div>
+    <nav class="site-footer__nav" aria-label="Product">
+      <h2 class="site-footer__heading">Product</h2>
+      <ul>
+        <li><a href="/#how">How it works</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/security">Security</a></li>
+        <li><a href="/security/disclosure">Vulnerability disclosure</a></li>
+        <li><a href="/docs">Docs</a></li>
+        <li><a href="/results">Results</a></li>
+        <li><a href="/transforms">Transforms</a></li>
+        <li><a href="/transformations">Transformations, A to Z</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Compliance">
+      <h2 class="site-footer__heading">Compliance</h2>
+      <ul>
+        <li><a href="/compliance">Every framework, point by point</a></li>
+        <li><a href="/coverage">What each check evidences</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Legal">
+      <h2 class="site-footer__heading">Legal</h2>
+      <ul>
+        <li><a href="/terms">Terms of Service</a></li>
+        <li><a href="/privacy">Privacy Policy</a></li>
+        <li><a href="/dpa">Data Processing Addendum</a></li>
+        <li><a href="/subprocessors">Sub-processors</a></li>
+        <li><a href="/refunds">Refunds and cancellation</a></li>
+        <li><a href="/imprint">Company information</a></li>
+        <li><a href="/accessibility">Accessibility</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="site-footer__small">This site sets no cookies and runs no analytics or third-party scripts. Its only script is a small one of its own on the Pricing page, which sends the register-interest form. sloptopop is a service of Kotto LLC.</p>
+</footer>
+</body>
+</html>
