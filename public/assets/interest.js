@@ -1,4 +1,4 @@
-// sloptopop.dev: sends the Pricing page's register-interest forms.
+// sloptopop.dev: sends the register-interest forms.
 // Proprietary, all rights reserved.
 //
 // POST /api/interest (control plane API v0) takes JSON {email, plan} with
@@ -25,7 +25,7 @@
 
   const answer = (status) => {
     if (status === 202) {
-      return ["Thanks. Check your inbox: we sent one e-mail to confirm the address.", "sent"];
+      return ["Thank you! We will let you know when it opens.", "sent"];
     }
     if (status === 429) {
       return ["Too many requests from your network. Please try again in a few minutes.", "error"];
