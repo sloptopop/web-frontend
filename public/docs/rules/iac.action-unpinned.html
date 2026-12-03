@@ -3,13 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>iac.action-unpinned · Rule reference · sloptopop</title>
-<meta name="description" content="sloptopop checks the code in your GitHub repositories for what AI-written code gets wrong: our advanced deterministic analyzers in one report, read-only, on our servers.">
+
+
+
+
+<title>An automation uses code that its owner can swap · What we detect · sloptopop</title>
+<meta name="description" content="An automation uses code that its owner can swap: what goes wrong, why it matters and how to fix it.">
+<link rel="canonical" href="https://sloptopop.dev/docs/rules/iac.action-unpinned">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="sloptopop">
+<meta property="og:title" content="An automation uses code that its owner can swap · What we detect · sloptopop">
+<meta property="og:description" content="An automation uses code that its owner can swap: what goes wrong, why it matters and how to fix it.">
+<meta property="og:url" content="https://sloptopop.dev/docs/rules/iac.action-unpinned">
+<meta property="og:image" content="https://sloptopop.dev/assets/logo.svg">
+<meta property="og:image:type" content="image/svg+xml">
+<meta property="og:image:alt" content="sloptopop logo">
+
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=14848008825284401379">
+<link rel="stylesheet" href="/assets/style.css?v=14848008825284401391">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -198,65 +212,27 @@
     <li><a href="/docs/plans-and-billing">Plans and billing</a></li>
     <li><a href="/docs/data-and-security">Data and security</a></li>
     <li><a href="/docs/detections">What we detect</a></li>
-    <li><a href="/docs/rules">Rule reference</a></li>
     <li><a href="/docs/report-format">Report format</a></li>
   </ul>
 </nav>
   <header class="docs-head">
-    <p class="eyebrow">Rule · Infrastructure as code and CI</p>
-    <h1 id="docs-title" class="docs-rule-id"><code>iac.action-unpinned</code></h1>
-    <p>A GitHub Actions step or job uses an action or workflow by a tag or branch, which its owner can move, instead of a commit SHA.</p>
+    <p class="eyebrow">Security</p>
+    <h1 id="docs-title">An automation uses code that its owner can swap</h1>
+    <p>Your GitHub automation uses someone else&#39;s action through a name that can later point to other code.</p>
+    <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>iac.action-unpinned</code> in your report file.</span></p>
   </header>
-
-  <section class="docs-section" id="plans" aria-labelledby="plans-title">
-    <h2 id="plans-title">Runs in</h2>
-    <p><span class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span></span> Only Detect runs this rule.</p>
-    <p class="docs-note">Its findings come from open-source analyzers (zizmor) on the Detect plan. A hosted run starts each of them once it is proven to run safely on a hosted copy of the code; until then, the report&#39;s coverage lists it as not run, with the reason.</p>
-  </section>
-
-  <section class="docs-section" id="detects" aria-labelledby="detects-title">
-    <h2 id="detects-title">What it detects</h2>
-    <p>A GitHub Actions step or job uses an action or workflow by a tag or branch, which its owner can move, instead of a commit SHA.</p>
-  </section>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>A tag or branch can be moved by the action&#39;s owner, or by whoever takes over their account, to run other code in your workflow with its secrets.</p>
+    <p>If that account were hijacked, the new code could run in your project and read its secrets.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
-    <p>Pin the action to a full commit SHA and keep the version as a comment (<code>uses: owner/action@&#60;sha&#62; # v4.1.0</code>).</p>
+    <p>Replace the name with the full commit ID (a fixed fingerprint) and note the version next to it.</p>
   </section>
 
-  <section class="docs-section" id="example" aria-labelledby="example-title">
-    <h2 id="example-title">A real example</h2>
-    <p>Examples come only from public repositories that are not archived.</p>
-    <p>No published run shows this rule's code yet. The real finding below says where one was found.</p>
-  </section>
-    <section class="docs-section" id="report" aria-labelledby="report-title">
-    <h2 id="report-title">In a Report</h2>
-    <p>A real finding as <a href="/docs/report-format">Report v2</a> records it, from <a href="https://github.com/tirth8205/code-review-graph/blob/d72e8fbf7ef5/action.yml#L58" rel="noopener noreferrer">tirth8205/code-review-graph @ d72e8fb</a>:</p>
-    <pre class="code docs-json" tabindex="0" aria-label="The finding as Report v2 JSON"><code>{
-  &#34;line&#34;: 58,
-  &#34;message&#34;: &#34;zizmor zizmor/unpinned-uses: unpinned action reference: action is not pinned to a hash (required by blanket policy)&#34;,
-  &#34;origins&#34;: [
-    {
-      &#34;component&#34;: &#34;sha256:eafae3367172f920e64fbd833cc53f9409ba49e828855aa63b39aa428f2ab81a&#34;,
-      &#34;rule&#34;: &#34;zizmor/unpinned-uses&#34;,
-      &#34;source&#34;: &#34;client&#34;,
-      &#34;tool&#34;: &#34;zizmor&#34;,
-      &#34;version&#34;: &#34;1.31.1&#34;
-    }
-  ],
-  &#34;path&#34;: &#34;action.yml&#34;,
-  &#34;remediation&#34;: &#34;Pin the action to a full commit SHA, with the tag in a comment (`uses: owner/action@&#60;40 hex&#62; # v4`) (CWE-829). Not applied automatically: the SHA has to be looked up and checked against the tag.&#34;,
-  &#34;rule&#34;: &#34;iac.action-unpinned&#34;,
-  &#34;severity&#34;: &#34;warning&#34;
-}</code></pre>
-  </section>
-
-  <p><a href="/docs/rules">All rules</a></p>
+  <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>
 </article>
 
 </main>

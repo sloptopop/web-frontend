@@ -3,13 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>tls.weak-protocol · Rule reference · sloptopop</title>
-<meta name="description" content="sloptopop checks the code in your GitHub repositories for what AI-written code gets wrong: our advanced deterministic analyzers in one report, read-only, on our servers.">
+
+
+
+
+<title>An outdated form of secure connection is allowed · What we detect · sloptopop</title>
+<meta name="description" content="An outdated form of secure connection is allowed: what goes wrong, why it matters and how to fix it.">
+<link rel="canonical" href="https://sloptopop.dev/docs/rules/tls.weak-protocol">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="sloptopop">
+<meta property="og:title" content="An outdated form of secure connection is allowed · What we detect · sloptopop">
+<meta property="og:description" content="An outdated form of secure connection is allowed: what goes wrong, why it matters and how to fix it.">
+<meta property="og:url" content="https://sloptopop.dev/docs/rules/tls.weak-protocol">
+<meta property="og:image" content="https://sloptopop.dev/assets/logo.svg">
+<meta property="og:image:type" content="image/svg+xml">
+<meta property="og:image:alt" content="sloptopop logo">
+
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=14848008825284401379">
+<link rel="stylesheet" href="/assets/style.css?v=14848008825284401391">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -198,55 +212,27 @@
     <li><a href="/docs/plans-and-billing">Plans and billing</a></li>
     <li><a href="/docs/data-and-security">Data and security</a></li>
     <li><a href="/docs/detections">What we detect</a></li>
-    <li><a href="/docs/rules">Rule reference</a></li>
     <li><a href="/docs/report-format">Report format</a></li>
   </ul>
 </nav>
   <header class="docs-head">
-    <p class="eyebrow">Rule · Security (SAST)</p>
-    <h1 id="docs-title" class="docs-rule-id"><code>tls.weak-protocol</code></h1>
-    <p>A deprecated protocol version is enabled: SSL 2 or 3, TLS 1.0 or 1.1 selected, allowed as the minimum or listed among the allowed versions.</p>
+    <p class="eyebrow">Security</p>
+    <h1 id="docs-title">An outdated form of secure connection is allowed</h1>
+    <p>The code or a setting allows an old version of the encryption used on the web.</p>
+    <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>tls.weak-protocol</code> in your report file.</span></p>
   </header>
-
-  <section class="docs-section" id="plans" aria-labelledby="plans-title">
-    <h2 id="plans-title">Runs in</h2>
-    <p><span class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span></span> Only Detect runs this rule.</p>
-  </section>
-
-  <section class="docs-section" id="detects" aria-labelledby="detects-title">
-    <h2 id="detects-title">What it detects</h2>
-    <p>Code or a web server configuration enables a deprecated protocol version: SSL 2, SSL 3, TLS 1.0 or TLS 1.1 is selected, allowed as the minimum version, or listed among the allowed versions. Recognised: Python <code>ssl.PROTOCOL_TLSv1</code> and <code>minimum_version</code>, Go <code>MinVersion</code> and <code>MaxVersion</code>, Java <code>SSLContext.getInstance</code> and <code>setEnabledProtocols</code>, Spring <code>server.ssl.enabled-protocols</code>, OkHttp <code>tlsVersions</code>, Node.js <code>secureProtocol</code> and <code>minVersion</code>, .NET <code>SslProtocols</code> and <code>SecurityProtocolType</code> (not when masked out with <code>~</code>), PHP cURL and stream constants, OpenSSL version-specific methods and <code>set_min_proto_version</code>, Rust <code>min_protocol_version</code>, Ruby <code>ssl_version</code> and <code>min_version</code>, nginx <code>ssl_protocols</code>, Apache <code>SSLProtocol</code> and HAProxy <code>ssl-min-ver</code> (not in a web page, which only shows them). A comparison or a version-name table is not a selection, nor is a constant named in quotes (PHP <code>define(&#39;CURL_SSLVERSION_TLSv1_0&#39;, 4)</code>). Lines longer than 500 characters, comment lines, tests, fixtures, vendored files and documentation are skipped.</p>
-  </section>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>These versions have known attacks (POODLE, BEAST, weak hashes in the handshake) and are deprecated by RFC 8996; a client or server that still accepts them can be downgraded.</p>
+    <p>Someone on the network could use its known weak spots to read or change data.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
-    <p>Require TLS 1.2 or newer: set the minimum version to TLS 1.2 (TLS 1.3 where every peer supports it) and remove SSL 2/3, TLS 1.0 and TLS 1.1 from the allowed versions.</p>
+    <p>Allow only TLS 1.2 or newer.</p>
   </section>
 
-  <section class="docs-section" id="example" aria-labelledby="example-title">
-    <h2 id="example-title">A real example</h2>
-    <p>Examples come only from public repositories that are not archived.</p>
-    <p>No published run shows this rule's code yet. The real finding below says where one was found.</p>
-  </section>
-    <section class="docs-section" id="report" aria-labelledby="report-title">
-    <h2 id="report-title">In a Report</h2>
-    <p>A real finding as <a href="/docs/report-format">Report v2</a> records it, from <a href="https://github.com/edmozley/freeitsm/blob/8cdac637cb3f/includes/mailbox_imap.php#L519" rel="noopener noreferrer">edmozley/freeitsm @ 8cdac63</a>:</p>
-    <pre class="code docs-json" tabindex="0" aria-label="The finding as Report v2 JSON"><code>{
-  &#34;line&#34;: 519,
-  &#34;message&#34;: &#34;A deprecated SSL/TLS version (SSL 2/3, TLS 1.0 or 1.1) is enabled&#34;,
-  &#34;path&#34;: &#34;includes/mailbox_imap.php&#34;,
-  &#34;remediation&#34;: &#34;Require TLS 1.2 or newer: set the minimum version to TLS 1.2 (TLS 1.3 where every peer supports it) and remove SSL 2/3, TLS 1.0 and TLS 1.1 from the allowed versions.&#34;,
-  &#34;rule&#34;: &#34;tls.weak-protocol&#34;,
-  &#34;severity&#34;: &#34;error&#34;
-}</code></pre>
-  </section>
-
-  <p><a href="/docs/rules">All rules</a></p>
+  <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>
 </article>
 
 </main>
