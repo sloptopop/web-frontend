@@ -1,16 +1,19 @@
 // sloptopop.dev: sends the register-interest forms.
 // Proprietary, all rights reserved.
 //
-// POST /api/interest (control plane API v0) takes JSON {email, plan} with
-// the header X-Requested-With: sloptopop and answers 202. A plain form post
-// can do neither, so the forms' buttons start disabled and this script
-// enables them, checks the input, and sends it. No cookies (credentials
-// omit), no third parties, no inline code; replies are set as text only.
+// POST /api/interest (control plane API v0) takes JSON {email, plan,
+// interests, standards} with the header X-Requested-With: sloptopop and
+// answers 202. The last two are Enterprise's questions; standards count only
+// while Compliance is ticked. A plain form post can do neither, so the forms'
+// buttons start disabled and this script enables them, checks the input, and
+// sends it. No cookies (credentials omit), no third parties, no inline code;
+// replies are set as text only.
 "use strict";
 
 (() => {
   const PLANS = ["transform", "enterprise"];
   const MAX_EMAIL = 254;
+  const MAX_STANDARDS = 20;
   // One "@", something before it, a dot in the domain, no spaces: the
   // control plane checks the address properly; this catches typing slips.
   const EMAIL = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
@@ -28,7 +31,7 @@
       return ["Thank you! We will let you know when it opens.", "sent"];
     }
     if (status === 429) {
-      return ["Too many requests from your network. Please try again in a few minutes.", "error"];
+      return ["Too many requests from your network. Please try again later.", "error"];
     }
     if (status === 400 || status === 422) {
       return ["That address was not accepted. Please check it and try again.", "error"];
@@ -52,6 +55,13 @@
       }
       return;
     }
+    const data = new FormData(form);
+    const interests = data.getAll("interests");
+    const standards = interests.includes("compliance") ? data.getAll("standards") : [];
+    if (standards.length > MAX_STANDARDS) {
+      say(form, "Please pick at most " + MAX_STANDARDS + " standards.", "error");
+      return;
+    }
     const button = form.querySelector("button[type=submit]");
     if (button) {
       button.disabled = true;
@@ -66,7 +76,7 @@
         redirect: "error",
         referrerPolicy: "no-referrer",
         headers: { "Content-Type": "application/json", "X-Requested-With": "sloptopop" },
-        body: JSON.stringify({ email, plan }),
+        body: JSON.stringify({ email, plan, interests, standards }),
       });
       const [text, kind] = answer(response.status);
       say(form, text, kind);
