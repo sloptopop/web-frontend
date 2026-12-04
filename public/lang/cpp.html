@@ -224,30 +224,48 @@
       <div class="explorer">
         <input class="explorer__radio visually-hidden" type="radio" name="demo" id="demo-1" checked>
         <input class="explorer__radio visually-hidden" type="radio" name="demo" id="demo-2">
-        <input class="explorer__radio visually-hidden" type="radio" name="demo" id="demo-3">
         <ul class="explorer__files" aria-label="Problems, the worst first">
           <li><label class="explorer__file" for="demo-1"><span class="explorer__dir">Godot</span><span class="explorer__name">A lost connection can freeze a game&#39;s loading screen</span></label></li>
           <li><label class="explorer__file" for="demo-2"><span class="explorer__dir">OpenRCT2</span><span class="explorer__name">One typo can wipe your game server&#39;s player list</span></label></li>
-          <li><label class="explorer__file" for="demo-3"><span class="explorer__dir">Sigil</span><span class="explorer__name">Changes to your book can vanish when you save</span></label></li>
         </ul>
         <div class="explorer__panels">
           <div class="explorer__panel story" id="panel-1">
         <h3 class="story__title">A lost connection can freeze a game&#39;s loading screen</h3>
         <p class="story__what"><em>Godot is a free tool for making games, including games you play in the browser.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>platform/web/js/engine/preloader.js</code> downloads the game files with <code>fetch</code> and no timeout or stall check. In <code>getTrackedResponse</code>, a read that fails midway rejects <code>onloadprogress</code>, but only <code>.then(close)</code> is attached, so the stream is never closed or errored and the download never finishes; the four retries in <code>loadPromise</code> only start on an error, so they never run.</p>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You share your new game and a friend opens it on the train. The signal drops, the loading bar stops at 60 percent and stays there without an error, and your friend closes the page.</p>
-            <p class="story__file"><a href="https://github.com/godotengine/godot/blob/52535d7ab25322f0c8e19d59c4f39913ea9f297c/platform/web/js/engine/preloader.js#L35" rel="noopener noreferrer">preloader.js, line 35</a></p>
-            <pre class="turn__code"><code><mark>return fetch(file).then(function (response) {</mark>
-</code></pre>
-            <p class="story__file"><a href="https://github.com/godotengine/godot/blob/52535d7ab25322f0c8e19d59c4f39913ea9f297c/platform/web/js/engine/preloader.js#L22" rel="noopener noreferrer">preloader.js, line 22</a></p>
-            <pre class="turn__code"><code>onloadprogress(reader, controller).then(function () {
-	controller.close();
-});
-</code></pre>
-          </section>
+        <p class="story__experience"><strong>What sloptopop found:</strong> A browser game made with Godot first downloads its files, with no limit on how long that may take. If the connection stops halfway, the game can keep waiting and show no error.</p>
+        <p class="story__example"><strong>For example:</strong> You share your new game and a friend opens it on the train. The signal drops, the loading bar stops at 60 percent and stays there, and your friend closes the page.</p>
+        <p class="story__fix"><strong>The fix:</strong> Give up on a download that has stopped, try again, and tell the player if it still fails.</p>
+        <details class="story__code">
+          <summary>Show the real code</summary>
+          <p class="story__file"><a href="https://github.com/godotengine/godot/blob/52535d7ab25322f0c8e19d59c4f39913ea9f297c/platform/web/js/engine/preloader.js#L35" rel="noopener noreferrer">preloader.js, line 35</a></p>
+          <pre class="code" tabindex="0" aria-label="preloader.js, line 35"><code><span class="ln ln--finding" data-n="35"><span class="ln__code"><mark class="finding">		return fetch(file).then(function (response) {</mark></span></span>
+<span class="ln ln--finding" data-n="36"><span class="ln__code"><mark class="finding">			if (!response.ok) {</mark></span></span>
+<span class="ln ln--finding" data-n="37"><span class="ln__code"><mark class="finding">				return Promise.reject(new Error(`Failed loading file &#39;${file}&#39;`));</mark></span></span>
+<span class="ln ln--finding" data-n="38"><span class="ln__code"><mark class="finding">			}</mark></span></span></code></pre>
+        </details>
+        <p class="story__source">godotengine/godot at commit 52535d7 · MIT licence</p>          </div>
+          <div class="explorer__panel story" id="panel-2">
+        <h3 class="story__title">One typo can wipe your game server&#39;s player list</h3>
+        <p class="story__what"><em>OpenRCT2 is a free remake of RollerCoaster Tycoon 2 that friends can play together online.</em></p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> Your game server keeps a list of players and what each one may do. If the list cannot be read at the start, the game begins with an empty one and saves it over yours.</p>
+        <p class="story__example"><strong>For example:</strong> You run a park for 40 friends and edit the list by hand to make Anna a moderator. You forget one comma and start the server. The list now holds only you, and every role you gave out is gone.</p>
+        <p class="story__fix"><strong>The fix:</strong> When the list cannot be read, keep the old file, tell the person, and save nothing over it.</p>
+        <details class="story__code">
+          <summary>Show the real code</summary>
+          <p class="story__file"><a href="https://github.com/OpenRCT2/OpenRCT2/blob/28f1585c394b9efa943adca32cd6c483e9aee0d3/src/openrct2/network/NetworkUser.cpp#L110" rel="noopener noreferrer">NetworkUser.cpp, line 110</a></p>
+          <pre class="code" tabindex="0" aria-label="NetworkUser.cpp, line 110"><code><span class="ln ln--finding" data-n="110"><span class="ln__code"><mark class="finding">        catch (const std::exception&#38;)</mark></span></span>
+<span class="ln ln--finding" data-n="111"><span class="ln__code"><mark class="finding">        {</mark></span></span>
+<span class="ln ln--finding" data-n="112"><span class="ln__code"><mark class="finding">        }</mark></span></span></code></pre>
+          <p class="story__file"><a href="https://github.com/OpenRCT2/OpenRCT2/blob/28f1585c394b9efa943adca32cd6c483e9aee0d3/src/openrct2/network/NetworkBase.cpp#L402" rel="noopener noreferrer">NetworkBase.cpp, line 402</a></p>
+          <pre class="code" tabindex="0" aria-label="NetworkBase.cpp, line 402"><code><span class="ln ln--finding" data-n="402"><span class="ln__code"><mark class="finding">            _userManager.save();</mark></span></span></code></pre>
+        </details>
+        <p class="story__source">OpenRCT2/OpenRCT2 at commit 28f1585 · GPL-3.0 licence</p>          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="home-report__more"><a href="/results">See every project we scanned</a></p>
+</section>
 
 <section class="home-section home-how" id="how" aria-labelledby="how-title">
   <div class="section-head">
