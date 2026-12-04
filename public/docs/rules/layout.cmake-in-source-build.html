@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,45 @@
   <header class="docs-head">
     <p class="eyebrow">App structure</p>
     <h1 id="docs-title">Build files are mixed in with your source code</h1>
-    <p>CMake, a build tool, has put its generated files next to your own.</p>
+    <p>CMake was run inside the source tree, so its generated cache, makefiles and folders sit next to the project&#39;s own files.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>layout.cmake-in-source-build</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>They could be saved by accident and break the build on another computer.</p>
+    <p>They can be saved by accident and break the build on another computer, so a teammate or a server cannot build until someone cleans up.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Delete the generated files and build into a separate &#34;build&#34; folder.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`CMakeCache.txt` was generated in the source folder and committed, and it holds absolute paths from one machine. Nina shares her drawing game with a friend. Her cache comes with it, and the build can fail on his computer.</p>
+        <p class="story__file">CMakeCache.txt</p>
+        <pre class="turn__code"><code><mark>CMAKE_BUILD_TYPE:STRING=Debug</mark>
+<mark>CMAKE_HOME_DIRECTORY:INTERNAL=/home/nina/drawing-game</mark>
+</code></pre>
+        <p class="story__file">.gitignore</p>
+        <pre class="turn__code"><code>*.log
+.DS_Store
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The cache is deleted and `build/` is ignored, so builds go to their own folder. Her friend builds the game on his computer.</p>
+        <p class="story__file">CMakeCache.txt</p>
+        <pre class="turn__code"><code></code></pre>
+        <p class="story__file">.gitignore</p>
+        <pre class="turn__code"><code>*.log
+.DS_Store
+<mark>build/</mark>
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

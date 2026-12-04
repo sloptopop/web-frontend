@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,53 @@
   <header class="docs-head">
     <p class="eyebrow">Crashes and errors</p>
     <h1 id="docs-title">The app hides an error</h1>
-    <p>When this step fails, the code carries on as if nothing went wrong.</p>
+    <p>The error branch is empty or only logs, so the function returns normally after a failure and callers get no exception or error value.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--free">Free</span> <span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>agent.as03.swallowed-error</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>People are not told that it failed, or they wait for an answer that never comes.</p>
+    <p>A customer is told nothing when this step fails, so an order or a message can silently go missing, and you learn about it from complaints.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Tell the person that it failed, and write the error to your app&#39;s log.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">The `catch` only writes the error to the console, so when sending fails, the user gets no message and the function ends as if it worked. A parent reports a sick child in the school app while the connection is down. The message is lost and the app does not say so.</p>
+        <p class="story__file">sick-note.js</p>
+        <pre class="turn__code"><code>document.getElementById(&#34;sick&#34;).addEventListener(&#34;click&#34;, sendNote);
+
+async function sendNote() {
+  try {
+    await axios.post(&#34;/sick&#34;, { child: &#34;Ada&#34; });
+  } catch (error) {
+    console.error(error);
+  }
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The app now tells the user when sending fails. The parent sees that the message was not sent and calls the school instead.</p>
+        <p class="story__file">sick-note.js</p>
+        <pre class="turn__code"><code>document.getElementById(&#34;sick&#34;).addEventListener(&#34;click&#34;, sendNote);
+
+async function sendNote() {
+  try {
+    await axios.post(&#34;/sick&#34;, { child: &#34;Ada&#34; });
+  } catch (error) {
+    console.error(error);
+<mark>    alert(&#34;Your message was not sent. Please call the school.&#34;);</mark>
+  }
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

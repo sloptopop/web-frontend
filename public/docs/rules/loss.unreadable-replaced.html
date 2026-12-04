@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,55 @@
   <header class="docs-head">
     <p class="eyebrow">Lost or wrong data</p>
     <h1 id="docs-title">One failed read can erase everything saved</h1>
-    <p>When the file cannot be read, the code starts empty and then saves that over the file.</p>
+    <p>When reading the saved file fails, the code falls back to an empty value and later writes it back, overwriting the file&#39;s real contents.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>loss.unreadable-replaced</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>People lose everything the file held.</p>
+    <p>One failed read saves an empty file over the old one, so people lose everything it held, such as all their notes or settings, at once.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Start empty only when there is no file. Otherwise stop, or keep the old file under another name.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`load_notes` returns an empty list on any exception, so a file that fails to read once is treated as empty and the next save overwrites it. A beekeeper has three years of notes in her app. One failed read, and her next note can replace all the old ones.</p>
+        <p class="story__file">notes.py</p>
+        <pre class="turn__code"><code>def load_notes():
+<mark>    try:</mark>
+<mark>        return json.loads(NOTES.read_text())</mark>
+<mark>    except Exception:</mark>
+        return []
+
+
+def add_note(note):
+    notes = load_notes()
+    notes.append(note)
+    NOTES.write_text(json.dumps(notes))
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">An empty list is now returned only when the file does not exist; a read error stops the app. The old notes stay.</p>
+        <p class="story__file">notes.py</p>
+        <pre class="turn__code"><code>def load_notes():
+<mark>    if not NOTES.exists():</mark>
+        return []
+<mark>    return json.loads(NOTES.read_text())</mark>
+
+
+def add_note(note):
+    notes = load_notes()
+    notes.append(note)
+    NOTES.write_text(json.dumps(notes))
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

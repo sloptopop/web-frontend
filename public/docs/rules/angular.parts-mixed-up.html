@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,50 @@
   <header class="docs-head">
     <p class="eyebrow">Crashes and errors</p>
     <h1 id="docs-title">A function gets its parts in the wrong order</h1>
-    <p>The list of parts and the function name them in a different order.</p>
+    <p>The dependency names listed for injection are in a different order from the function&#39;s parameters, so each parameter gets the wrong service.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>angular.parts-mixed-up</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>The function works with the wrong parts and fails when it runs.</p>
+    <p>The function gets the wrong parts, so the page fails each time it runs, and users see a broken screen until someone traces the order.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Write both in the same order.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`$inject` lists `$scope` then `$http`, but `Menu` takes `$http` then `$scope`, so each parameter gets the other service and `$http.get` fails. A guest opens the menu of your restaurant. The page stays empty.</p>
+        <p class="story__file">menu.js</p>
+        <pre class="turn__code"><code>angular.module(&#34;restaurant&#34;).controller(&#34;Menu&#34;, Menu);
+
+Menu.$inject = [&#34;$scope&#34;, &#34;$http&#34;];
+<mark>function Menu($http, $scope) {</mark>
+  $http.get(&#34;/dishes&#34;).then((answer) =&#62; {
+    $scope.dishes = answer.data;
+  });
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The parameters are now in the same order as `$inject`. The guest opens the menu again and all dishes are there.</p>
+        <p class="story__file">menu.js</p>
+        <pre class="turn__code"><code>angular.module(&#34;restaurant&#34;).controller(&#34;Menu&#34;, Menu);
+
+Menu.$inject = [&#34;$scope&#34;, &#34;$http&#34;];
+<mark>function Menu($scope, $http) {</mark>
+  $http.get(&#34;/dishes&#34;).then((answer) =&#62; {
+    $scope.dishes = answer.data;
+  });
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

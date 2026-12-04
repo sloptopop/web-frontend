@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,54 @@
   <header class="docs-head">
     <p class="eyebrow">App structure</p>
     <h1 id="docs-title">The same before-and-after code is repeated</h1>
-    <p>Several functions in this file start and end with the same lines.</p>
+    <p>Several functions in this file begin and end with the same setup and teardown lines around their own logic.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>design.duplicated-wrapper</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>A change to those lines has to be made in every copy and is easy to miss. Nothing breaks today.</p>
+    <p>A change to those lines must be made in every copy, and a missed one keeps the old behaviour, such as a missing log line. Nothing breaks today.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Put the shared lines in one function that wraps the others.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`savePhoto`, `sharePhoto` and `deletePhoto` each repeat the same lock, show-waiting, hide-waiting and unlock lines around one API call. You make the waiting sign of your photo album nicer but miss one of the three copies. Deleting a photo still shows the old sign.</p>
+        <p class="story__file">album.ts</p>
+        <pre class="turn__code"><code>import { api, page } from &#34;./page&#34;;
+
+<mark>export async function savePhoto(id: string) {</mark>
+<mark>  page.lock(); page.showWaiting(); await api.save(id); page.hideWaiting(); page.unlock();</mark>
+}
+<mark>export async function sharePhoto(id: string) {</mark>
+<mark>  page.lock(); page.showWaiting(); await api.share(id); page.hideWaiting(); page.unlock();</mark>
+}
+<mark>export async function deletePhoto(id: string) {</mark>
+<mark>  page.lock(); page.showWaiting(); await api.delete(id); page.hideWaiting(); page.unlock();</mark>
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The lines now live once in `whileWaiting`. You change the sign once, and saving, sharing and deleting all show the new one.</p>
+        <p class="story__file">album.ts</p>
+        <pre class="turn__code"><code>import { api, page } from &#34;./page&#34;;
+
+<mark>async function whileWaiting(work: () =&#62; Promise&#60;void&#62;) {</mark>
+<mark>  page.lock(); page.showWaiting(); await work(); page.hideWaiting(); page.unlock();</mark>
+}
+
+<mark>export const savePhoto = (id: string) =&#62; whileWaiting(() =&#62; api.save(id));</mark>
+<mark>export const sharePhoto = (id: string) =&#62; whileWaiting(() =&#62; api.share(id));</mark>
+<mark>export const deletePhoto = (id: string) =&#62; whileWaiting(() =&#62; api.delete(id));</mark>
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

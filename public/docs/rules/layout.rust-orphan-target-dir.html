@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,46 @@
   <header class="docs-head">
     <p class="eyebrow">App structure</p>
     <h1 id="docs-title">A Rust folder that is never built</h1>
-    <p>Cargo, Rust&#39;s build tool, does not know about the code in this folder.</p>
+    <p>A Rust source folder is not declared as a workspace member or target in `Cargo.toml`, so Cargo never builds it.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>layout.rust-orphan-target-dir</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>Its code and tests never run.</p>
+    <p>Its code and tests never run, so a fix or a test you put there protects nothing while it looks like part of the project.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Add a &#34;main.rs&#34; to it, list it in &#34;Cargo.toml&#34;, or delete it.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">A binary in a folder under `src/bin/` must be named `main.rs`; `src/bin/backup/copy.rs` is not, so Cargo builds no program from it. A campsite has a small program that copies its guest list. When a copy is needed, there is nothing to run.</p>
+        <p class="story__file">src/bin/backup/copy.rs</p>
+        <pre class="turn__code"><code><mark>fn main() -&#62; std::io::Result&#60;()&#62; {</mark>
+<mark>    std::fs::copy(&#34;guests.db&#34;, &#34;backup/guests.db&#34;)?;</mark>
+<mark>    Ok(())</mark>
+<mark>}</mark>
+</code></pre>
+        <p class="story__file">src/bin/backup/main.rs</p>
+        <pre class="turn__code"><code></code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The file is renamed `main.rs`, so Cargo builds the `backup` program. It can copy the guest list.</p>
+        <p class="story__file">src/bin/backup/copy.rs</p>
+        <pre class="turn__code"><code></code></pre>
+        <p class="story__file">src/bin/backup/main.rs</p>
+        <pre class="turn__code"><code><mark>fn main() -&#62; std::io::Result&#60;()&#62; {</mark>
+<mark>    std::fs::copy(&#34;guests.db&#34;, &#34;backup/guests.db&#34;)?;</mark>
+<mark>    Ok(())</mark>
+<mark>}</mark>
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

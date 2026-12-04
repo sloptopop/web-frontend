@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,42 @@
   <header class="docs-head">
     <p class="eyebrow">Tidiness</p>
     <h1 id="docs-title">A default value that is shared between calls</h1>
-    <p>In Python, a list or dictionary used as a default value is created once and then shared by every call.</p>
+    <p>A Python function uses a list or dict as a default argument; it is created once, so changes made in one call carry into the next.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--free">Free</span> <span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>agent.as10.mutable-default</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>Data from one call could show up in another. It is harmless if nothing ever changes the value.</p>
+    <p>Data from one call can leak into the next, so one customer&#39;s items can show up in another&#39;s basket. It is harmless if the value never changes.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Use None as the default, and create the list or dictionary inside the function.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">The default `cart=[]` is created once, so every call without a cart appends to the same list. Anna puts a lamp in her cart. Ben then opens the shop and can find the lamp in his cart too.</p>
+        <p class="story__file">cart.py</p>
+        <pre class="turn__code"><code><mark>def add_to_cart(item, cart=[]):</mark>
+    cart.append(item)
+    return cart
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">Each call now gets its own new list. Anna puts a lamp in her cart, and Ben starts with an empty one.</p>
+        <p class="story__file">cart.py</p>
+        <pre class="turn__code"><code><mark>def add_to_cart(item, cart=None):</mark>
+<mark>    if cart is None:</mark>
+<mark>        cart = []</mark>
+    cart.append(item)
+    return cart
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

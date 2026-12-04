@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,46 @@
   <header class="docs-head">
     <p class="eyebrow">Security</p>
     <h1 id="docs-title">A window of your desktop app has no protection</h1>
-    <p>The window is opened with a safety setting of the browser part switched off.</p>
+    <p>The `BrowserWindow` is created with a security option such as `contextIsolation` or `sandbox` turned off, or `nodeIntegration` turned on.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>electron.protection-off</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>A script in the window can read other sites&#39; data or reach the person&#39;s computer.</p>
+    <p>A script in that window can read other sites&#39; data or reach the person&#39;s files and programs, so one bad page can do real harm on their computer.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Leave the safety settings on and allow single sites only where you need to.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`webSecurity: false` turns off the same-origin policy in this `BrowserWindow`, so a script from one site can read responses from other sites. Someone opens a web page inside your notes app. A script on that page can read what the person has open on other sites.</p>
+        <p class="story__file">main.js</p>
+        <pre class="turn__code"><code>const { app, BrowserWindow } = require(&#34;electron&#34;);
+
+app.whenReady().then(() =&#62; {
+<mark>  const win = new BrowserWindow({ webPreferences: { webSecurity: false } });</mark>
+  win.loadURL(&#34;https://notes.example&#34;);
+});
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The window now keeps the default security settings. The same page opens, and its script cannot read other sites.</p>
+        <p class="story__file">main.js</p>
+        <pre class="turn__code"><code>const { app, BrowserWindow } = require(&#34;electron&#34;);
+
+app.whenReady().then(() =&#62; {
+<mark>  const win = new BrowserWindow({ width: 1000, height: 700 });</mark>
+  win.loadURL(&#34;https://notes.example&#34;);
+});
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

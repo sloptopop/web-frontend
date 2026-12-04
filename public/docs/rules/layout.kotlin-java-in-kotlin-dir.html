@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,48 @@
   <header class="docs-head">
     <p class="eyebrow">App structure</p>
     <h1 id="docs-title">A Java file in the Kotlin folder is never built</h1>
-    <p>The build tool does not look for Java files in the Kotlin folder.</p>
+    <p>A `.java` file is in `src/main/kotlin`, which the build does not scan for Java sources, so it is never compiled.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>layout.kotlin-java-in-kotlin-dir</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>Its code is not part of your app.</p>
+    <p>Its code is not part of your app, so a fix or a feature written there never reaches users while everyone thinks it is live.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Move the file to the &#34;java&#34; folder beside it.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`Reminder.java` is in `src/main/kotlin`, where the build does not look for Java files, so the class is never compiled. A dentist&#39;s app gets a file that writes appointment reminders. The reminders are not part of the app.</p>
+        <p class="story__file">src/main/kotlin/Reminder.java</p>
+        <pre class="turn__code"><code><mark>public class Reminder {</mark>
+<mark>    public static String text(String name, String time) {</mark>
+<mark>        return &#34;Hi &#34; + name + &#34;, see you at &#34; + time;</mark>
+<mark>    }</mark>
+<mark>}</mark>
+</code></pre>
+        <p class="story__file">src/main/java/Reminder.java</p>
+        <pre class="turn__code"><code></code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The file moved to `src/main/java`. The app can write reminders.</p>
+        <p class="story__file">src/main/kotlin/Reminder.java</p>
+        <pre class="turn__code"><code></code></pre>
+        <p class="story__file">src/main/java/Reminder.java</p>
+        <pre class="turn__code"><code><mark>public class Reminder {</mark>
+<mark>    public static String text(String name, String time) {</mark>
+<mark>        return &#34;Hi &#34; + name + &#34;, see you at &#34; + time;</mark>
+<mark>    }</mark>
+<mark>}</mark>
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

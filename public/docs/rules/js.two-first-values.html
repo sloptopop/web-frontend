@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,42 @@
   <header class="docs-head">
     <p class="eyebrow">Crashes and errors</p>
     <h1 id="docs-title">One name gets two values at once</h1>
-    <p>The same declaration sets the name twice, so the first value is lost.</p>
+    <p>The same declaration lists one variable name twice with different values, so the first value is overwritten.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>js.two-first-values</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>The code can go on with the wrong value.</p>
+    <p>The code goes on with the wrong value, such as the wrong price or user, and the mistake shows up later, far from this line.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Keep the value you mean. The other one is often meant for another name.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`var price = item.fullPrice, price = item.salePrice` declares `price` twice, so the full price is overwritten and `price - item.salePrice` is always 0. A shop gives 20 off a 100 euro jacket. The customer reads &#34;You save 0&#34;.</p>
+        <p class="story__file">discount.js</p>
+        <pre class="turn__code"><code>function savings(item) {
+<mark>  var price = item.fullPrice, price = item.salePrice;</mark>
+<mark>  return &#34;You save &#34; + (price - item.salePrice);</mark>
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The sale price now has its own name, `salePrice`. The customer reads &#34;You save 20&#34;.</p>
+        <p class="story__file">discount.js</p>
+        <pre class="turn__code"><code>function savings(item) {
+<mark>  var price = item.fullPrice, salePrice = item.salePrice;</mark>
+<mark>  return &#34;You save &#34; + (price - salePrice);</mark>
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

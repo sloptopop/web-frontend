@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,49 @@
   <header class="docs-head">
     <p class="eyebrow">Tests and releases</p>
     <h1 id="docs-title">No checks run automatically when the code changes</h1>
-    <p>Many projects run tests on every change, which is called CI. No such setup was found here.</p>
+    <p>The repository has no CI configuration, so no build, test or check runs automatically on a push or pull request.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--free">Free</span> <span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>ci.missing</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>A broken change could become part of the project without anyone noticing.</p>
+    <p>A broken change can go live without anyone noticing, and customers find the bug first. Each unchecked change makes the next one riskier.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Add a step that runs your tests on every change, for example a GitHub Actions workflow (a file GitHub runs for you).</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">The workflow deploys to production without running `npm test` first. An AI tool breaks the order button and the change goes online. You can hear about it first from an annoyed customer.</p>
+        <p class="story__file">.github/workflows/online.yml</p>
+        <pre class="turn__code"><code>on: push
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: npx netlify deploy --prod
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The tests now run before the deploy step. The broken button is found and the shop stays as it was.</p>
+        <p class="story__file">.github/workflows/online.yml</p>
+        <pre class="turn__code"><code>on: push
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+<mark>      - run: npm test</mark>
+      - run: npx netlify deploy --prod
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

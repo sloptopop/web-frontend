@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,54 @@
   <header class="docs-head">
     <p class="eyebrow">Security</p>
     <h1 id="docs-title">Text is decoded twice</h1>
-    <p>The framework has already decoded this text, and the code decodes it once more.</p>
+    <p>The framework has already URL- or HTML-decoded this value, and the code decodes it again, so encoded input such as `%253C` slips past earlier checks.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>sec.decoding-order</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>Somebody can hide bad text from your check, such as a path out of the folder.</p>
+    <p>Somebody can hide bad text from your check, such as a path out of the folder, and then read files your app should never show.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Use the text as the framework gives it to you.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`req.query.message` is already URL-decoded by the time `noLinks` checks it, and the handler decodes it again, so a double-encoded link passes the check and is saved decoded. Your wedding guest book refuses messages with links. Someone can still post one that your guests see.</p>
+        <p class="story__file">guestbook.ts</p>
+        <pre class="turn__code"><code>function noLinks(req: Request, res: Response, next: NextFunction) {
+  if (String(req.query.message).includes(&#34;http&#34;)) return res.sendStatus(400);
+  next();
+}
+
+app.post(&#34;/guestbook&#34;, noLinks, async (req, res) =&#62; {
+<mark>  const message = decodeURIComponent(String(req.query.message));</mark>
+  await guestbook.add(message);
+  res.sendStatus(201);
+});
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The second `decodeURIComponent` is gone, so what is saved is what was checked. The same trick leaves only encoded text, with nothing to click.</p>
+        <p class="story__file">guestbook.ts</p>
+        <pre class="turn__code"><code>function noLinks(req: Request, res: Response, next: NextFunction) {
+  if (String(req.query.message).includes(&#34;http&#34;)) return res.sendStatus(400);
+  next();
+}
+
+app.post(&#34;/guestbook&#34;, noLinks, async (req, res) =&#62; {
+<mark>  const message = String(req.query.message);</mark>
+  await guestbook.add(message);
+  res.sendStatus(201);
+});
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

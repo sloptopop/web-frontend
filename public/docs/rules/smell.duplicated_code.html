@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,73 @@
   <header class="docs-head">
     <p class="eyebrow">App structure</p>
     <h1 id="docs-title">The same code is copied in several places</h1>
-    <p>The same steps are written out in two or more places.</p>
+    <p>The same block of statements is repeated in two or more places, so a fix applied to one copy is missing from the others.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>smell.duplicated_code</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>A correction in one copy does not reach the others.</p>
+    <p>A fix in one copy does not reach the others, so the same bug can come back from another place, and the copies drift apart with each change.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Put the shared lines in one function and use it in each place.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`paymentTotal` repeats every line of `basketTotal`, so a change to one copy does not reach the other. You change the delivery price in your shop, but only in one of the two copies. Customers can see one price in the basket and pay another.</p>
+        <p class="story__file">basket.ts</p>
+        <pre class="turn__code"><code><mark>export function basketTotal(items: Item[], country: string) {</mark>
+  let total = 0;
+  for (const item of items) {
+    total += item.price * item.count;
+    if (item.gift) total += 3;
+  }
+  if (total &#60; 50) total += country === &#34;CZ&#34; ? 4 : 9;
+  if (items.length &#62; 10) total -= total * 0.05;
+  return Math.round(total * 100) / 100;
+}
+</code></pre>
+        <p class="story__file">payment.ts</p>
+        <pre class="turn__code"><code><mark>export function paymentTotal(items: Item[], country: string) {</mark>
+<mark>  let total = 0;</mark>
+<mark>  for (const item of items) {</mark>
+<mark>    total += item.price * item.count;</mark>
+<mark>    if (item.gift) total += 3;</mark>
+<mark>  }</mark>
+<mark>  if (total &#60; 50) total += country === &#34;CZ&#34; ? 4 : 9;</mark>
+<mark>  if (items.length &#62; 10) total -= total * 0.05;</mark>
+<mark>  return Math.round(total * 100) / 100;</mark>
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">Both pages now call one `orderTotal`. You change the price once, and both pages agree.</p>
+        <p class="story__file">basket.ts</p>
+        <pre class="turn__code"><code><mark>export function orderTotal(items: Item[], country: string) {</mark>
+  let total = 0;
+  for (const item of items) {
+    total += item.price * item.count;
+    if (item.gift) total += 3;
+  }
+  if (total &#60; 50) total += country === &#34;CZ&#34; ? 4 : 9;
+  if (items.length &#62; 10) total -= total * 0.05;
+  return Math.round(total * 100) / 100;
+}
+</code></pre>
+        <p class="story__file">payment.ts</p>
+        <pre class="turn__code"><code><mark>import { orderTotal } from &#34;./basket&#34;;</mark>
+<mark></mark>
+<mark>export function pay(items: Item[], country: string) {</mark>
+<mark>  return charge(orderTotal(items, country));</mark>
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

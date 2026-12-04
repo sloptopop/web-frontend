@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,48 @@
   <header class="docs-head">
     <p class="eyebrow">App structure</p>
     <h1 id="docs-title">A Go folder name has capital letters</h1>
-    <p>Go treats capital and small letters as different, but some computers do not.</p>
+    <p>A Go package folder name has capital letters, so imports break on case-insensitive file systems and against Go naming rules.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>layout.go-package-dir-case</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>The code could fail to build on another computer.</p>
+    <p>The code can fail to build on another computer, such as a server or a teammate&#39;s laptop, although it works on yours.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Rename the folder in small letters and update the imports (the lines that use it).</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">The package folder is `Tickets` while imports use `tickets`; that works on a case-insensitive disk but not on a case-sensitive one. Ben&#39;s ferry ticket app builds on his laptop. On the Linux server the package is not found, and the new version cannot go live.</p>
+        <p class="story__file">Tickets/tickets.go</p>
+        <pre class="turn__code"><code><mark>package tickets</mark>
+<mark></mark>
+<mark>func Price(people int) int {</mark>
+<mark>	return people * 12</mark>
+<mark>}</mark>
+</code></pre>
+        <p class="story__file">tickets/tickets.go</p>
+        <pre class="turn__code"><code></code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The folder is renamed to `tickets`. The new version builds and goes live.</p>
+        <p class="story__file">Tickets/tickets.go</p>
+        <pre class="turn__code"><code></code></pre>
+        <p class="story__file">tickets/tickets.go</p>
+        <pre class="turn__code"><code><mark>package tickets</mark>
+<mark></mark>
+<mark>func Price(people int) int {</mark>
+<mark>	return people * 12</mark>
+<mark>}</mark>
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

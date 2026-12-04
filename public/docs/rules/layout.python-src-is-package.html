@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,42 @@
   <header class="docs-head">
     <p class="eyebrow">App structure</p>
     <h1 id="docs-title">The &#34;src&#34; folder is set up as a package by mistake</h1>
-    <p>A file named &#34;__init__.py&#34; makes &#34;src&#34; itself part of every import (the lines that load code).</p>
+    <p>The `src` folder has an `__init__.py`, so `src` becomes part of every import path, such as `src.app` instead of `app`.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>layout.python-src-is-package</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>The code could work in this folder and fail once installed.</p>
+    <p>The code can work in this folder and fail once installed, so the problem shows up only on the server or for the people you ship to.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Delete &#34;src/__init__.py&#34; and put your package in its own folder inside &#34;src&#34;.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`src/__init__.py` makes `src` itself the package, so imports only work as `src...` from the project root and break once the app is installed. A vet&#39;s app works on Kim&#39;s laptop. Installed at the practice, it cannot find its own code and does not start.</p>
+        <p class="story__file">src/__init__.py</p>
+        <pre class="turn__code"><code><mark>def next_visit(pet):</mark>
+<mark>    return pet[&#34;last_visit&#34;] + pet[&#34;weeks&#34;] * 7</mark>
+</code></pre>
+        <p class="story__file">src/vet/__init__.py</p>
+        <pre class="turn__code"><code></code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The code moved to `src/vet/`, a package of its own. The app starts at the practice too.</p>
+        <p class="story__file">src/__init__.py</p>
+        <pre class="turn__code"><code></code></pre>
+        <p class="story__file">src/vet/__init__.py</p>
+        <pre class="turn__code"><code><mark>def next_visit(pet):</mark>
+<mark>    return pet[&#34;last_visit&#34;] + pet[&#34;weeks&#34;] * 7</mark>
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

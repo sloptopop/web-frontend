@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,44 @@
   <header class="docs-head">
     <p class="eyebrow">Security</p>
     <h1 id="docs-title">The app does not check who it is talking to</h1>
-    <p>For a secure connection, an app checks the other side&#39;s certificate (its proof of identity). Here that is off.</p>
+    <p>The HTTPS client is configured not to verify the server&#39;s certificate, such as `verify=False`, so any server can impersonate the real one.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--free">Free</span> <span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>tls.verification-disabled</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>Someone on the network could pretend to be the other side, and read or change the data.</p>
+    <p>Someone on the network can pretend to be the other side and read or change the data, such as passwords or payments, without anyone noticing.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Switch the check back on. If it fails, fix the certificate or trust that one certificate.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`verify=False` turns off certificate checking, so the request goes to any server that answers for `pay.example`. Your shop sends card payments from a café. Someone on the same WiFi can pose as the payment company and read every card number.</p>
+        <p class="story__file">pay.py</p>
+        <pre class="turn__code"><code>import requests
+
+
+def pay(card):
+<mark>    return requests.post(&#34;https://pay.example/charge&#34;, json=card, timeout=10, verify=False)</mark>
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The `verify=False` is gone, so the certificate is checked. The fake server is refused, and nothing is sent to it.</p>
+        <p class="story__file">pay.py</p>
+        <pre class="turn__code"><code>import requests
+
+
+def pay(card):
+<mark>    return requests.post(&#34;https://pay.example/charge&#34;, json=card, timeout=10)</mark>
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

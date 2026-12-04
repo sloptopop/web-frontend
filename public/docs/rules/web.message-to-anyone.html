@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,42 @@
   <header class="docs-head">
     <p class="eyebrow">Security</p>
     <h1 id="docs-title">A secret is sent without checking which site gets it</h1>
-    <p>The page sends a message with a secret to another window and does not say which site may read it.</p>
+    <p>The page calls `postMessage` with a secret and the target origin `*`, so any site loaded in that window can read it.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>web.message-to-anyone</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>The other window can show a site that is not yours, and it gets the secret.</p>
+    <p>The other window can show a site that is not yours, and it gets the secret, which it can then use to act as your visitor.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Name the site that may read the message instead of a star.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`postMessage` sends the sign-in token with target origin `*`, so whatever page opened this window receives it. A customer signs in to your shop in a small extra window. If a bad page opened that window, it gets her token and can order in her name.</p>
+        <p class="story__file">signed-in.ts</p>
+        <pre class="turn__code"><code>export function finishSignIn(token: string) {
+<mark>  window.opener.postMessage({ type: &#34;signed-in&#34;, token }, &#34;*&#34;);</mark>
+  window.close();
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The target origin is now `https://shop.example`. The browser delivers the token only to your own shop.</p>
+        <p class="story__file">signed-in.ts</p>
+        <pre class="turn__code"><code>export function finishSignIn(token: string) {
+<mark>  window.opener.postMessage({ type: &#34;signed-in&#34;, token }, &#34;https://shop.example&#34;);</mark>
+  window.close();
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

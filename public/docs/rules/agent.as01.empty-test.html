@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,44 @@
   <header class="docs-head">
     <p class="eyebrow">Tests and releases</p>
     <h1 id="docs-title">This test does not check anything</h1>
-    <p>A test is code that checks your app still works. This one runs but never compares the result with what it should be.</p>
+    <p>The test function calls the code but never asserts on the result, so it passes whatever the code returns or does.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--free">Free</span> <span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>agent.as01.empty-test</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>It passes even when the code is broken, so you can ship a bug while every test shows green.</p>
+    <p>The test stays green while the code is broken, so a wrong price or a lost order can reach customers, and later changes can break things unnoticed.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Make the test check the real result, such as the value returned. If it is not ready, mark it as &#34;to do&#34; so it does not count as passing.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`test_discount` computes `total(...) == 45` but never asserts it, so the result is thrown away and the test passes whatever `total` returns. You change your shop and the discount stops working. The test stays green, so customers can pay the full price.</p>
+        <p class="story__file">tests/test_cart.py</p>
+        <pre class="turn__code"><code>from cart import total
+
+
+def test_discount():
+<mark>    total([20, 30], discount=10) == 45</mark>
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">With `assert`, the test fails as soon as the discount is wrong. You make the same mistake again and the test turns red before any customer sees it.</p>
+        <p class="story__file">tests/test_cart.py</p>
+        <pre class="turn__code"><code>from cart import total
+
+
+def test_discount():
+<mark>    assert total([20, 30], discount=10) == 45</mark>
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

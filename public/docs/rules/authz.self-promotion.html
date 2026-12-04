@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,48 @@
   <header class="docs-head">
     <p class="eyebrow">Security</p>
     <h1 id="docs-title">People can make themselves administrators</h1>
-    <p>The app saves the role that a request asks for, without checking who asks.</p>
+    <p>The handler saves the role field from the request body without checking the caller&#39;s own role, so any user can set themselves to admin.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>authz.self-promotion</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>Anybody who signs up or edits their profile can take over the app.</p>
+    <p>Anybody who signs up or edits their profile can make themselves an administrator and then read, change or delete everyone&#39;s data.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Take the role out of the data you accept. Let only an administrator change it.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`User.create({ ...req.body })` saves every field the client sends, including `role`. Someone signs up for your club app and adds role admin to the request. They can then run the whole app.</p>
+        <p class="story__file">routes/register.js</p>
+        <pre class="turn__code"><code>const User = require(&#34;../models/user&#34;);
+
+router.post(&#34;/register&#34;, async (req, res) =&#62; {
+  const password = await bcrypt.hash(req.body.password, 12);
+<mark>  await User.create({ ...req.body, password });</mark>
+  res.send(&#34;Welcome to the club&#34;);
+});
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">Only `email` and `password` are saved now. They try again and get a normal account like everyone else.</p>
+        <p class="story__file">routes/register.js</p>
+        <pre class="turn__code"><code>const User = require(&#34;../models/user&#34;);
+
+router.post(&#34;/register&#34;, async (req, res) =&#62; {
+  const password = await bcrypt.hash(req.body.password, 12);
+<mark>  await User.create({ email: req.body.email, password });</mark>
+  res.send(&#34;Welcome to the club&#34;);
+});
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

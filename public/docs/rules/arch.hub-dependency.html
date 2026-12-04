@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,58 @@
   <header class="docs-head">
     <p class="eyebrow">App structure</p>
     <h1 id="docs-title">One part that everything depends on</h1>
-    <p>Many parts of the project use this one, and it uses many others itself.</p>
+    <p>This module has both many incoming and many outgoing dependencies, so a change in it or in its dependencies spreads widely.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>arch.hub-dependency</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>A change in one place could spread through it to many others.</p>
+    <p>A change here spreads to many parts at once, so one small fix can break pages far away, and every change needs more testing.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Split it into smaller parts, or let other code use only the small piece it needs.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`account.ts` both serves many pages and imports mail, payments and photos, so a change in any of them reaches every page that imports `account`. You change how the app says goodbye by email. Sign-in, profiles and the photo page can break with it.</p>
+        <p class="story__file">src/account/account.ts</p>
+        <pre class="turn__code"><code><mark>import { sendMail } from &#34;../mail/mail&#34;;</mark>
+<mark>import { refund } from &#34;../payments/payments&#34;;</mark>
+<mark>import { deletePhotos } from &#34;../photos/photos&#34;;</mark>
+
+export const fullName = (first: string, last: string) =&#62; first + &#34; &#34; + last;
+
+<mark>export async function closeAccount(id: string) {</mark>
+<mark>  await deletePhotos(id);</mark>
+<mark>  await refund(id);</mark>
+<mark>  await sendMail(id, &#34;Goodbye&#34;);</mark>
+<mark>}</mark>
+</code></pre>
+        <p class="story__file">src/goodbye/page.ts</p>
+        <pre class="turn__code"><code><mark>import { closeAccount } from &#34;../account/account&#34;;</mark>
+
+export const onGoodbye = (id: string) =&#62; closeAccount(id);
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">Closing an account now has its own file. You change the goodbye email and the other pages are not affected.</p>
+        <p class="story__file">src/account/account.ts</p>
+        <pre class="turn__code"><code>export const fullName = (first: string, last: string) =&#62; first + &#34; &#34; + last;
+
+<mark>export const initials = (first: string, last: string) =&#62; first[0] + last[0];</mark>
+</code></pre>
+        <p class="story__file">src/goodbye/page.ts</p>
+        <pre class="turn__code"><code><mark>import { closeAccount } from &#34;./close&#34;;</mark>
+
+export const onGoodbye = (id: string) =&#62; closeAccount(id);
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

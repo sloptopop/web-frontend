@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,51 @@
   <header class="docs-head">
     <p class="eyebrow">App structure</p>
     <h1 id="docs-title">An object needs many values in a fixed order</h1>
-    <p>Creating this object means passing a long row of values, and only their order says which is which.</p>
+    <p>The constructor takes a long list of positional parameters, so callers must pass values in the exact order, and two swapped values still compile.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>design.long-constructor</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>Two values could be swapped by mistake without any error.</p>
+    <p>Two values can be swapped without any error, such as price and tax, and the wrong numbers then end up on invoices.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Name each value where the object is created, or group the values that belong together.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`Ticket` takes four positional strings, and `ticket_for` passes `last_name` and `first_name` in the wrong order, which still runs without error. A parent signs up a child for a school trip. The names are swapped, and the ticket is wrong.</p>
+        <p class="story__file">trip.py</p>
+        <pre class="turn__code"><code>class Ticket:
+<mark>    def __init__(self, first_name: str, last_name: str, school: str, bus: str):</mark>
+        self.holder = f&#34;{first_name} {last_name}&#34;
+        self.place = f&#34;{school}, bus {bus}&#34;
+
+
+def ticket_for(child):
+<mark>    return Ticket(child.last_name, child.first_name, child.school, child.bus)</mark>
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The constructor now takes keyword-only arguments, so each value is named at the call. The parent signs up again, and the ticket is right.</p>
+        <p class="story__file">trip.py</p>
+        <pre class="turn__code"><code>class Ticket:
+<mark>    def __init__(self, *, first_name: str, last_name: str, school: str, bus: str):</mark>
+        self.holder = f&#34;{first_name} {last_name}&#34;
+        self.place = f&#34;{school}, bus {bus}&#34;
+
+
+def ticket_for(child):
+<mark>    return Ticket(first_name=child.first_name, last_name=child.last_name,</mark>
+<mark>                  school=child.school, bus=child.bus)</mark>
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

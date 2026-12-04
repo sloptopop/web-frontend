@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,58 @@
   <header class="docs-head">
     <p class="eyebrow">Crashes and errors</p>
     <h1 id="docs-title">The page does not show a change</h1>
-    <p>The code changes the component&#39;s data without telling React.</p>
+    <p>The code mutates the component&#39;s state object or array in place instead of calling the setter, so React does not re-render.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>react.state-changed-directly</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>The page can show old data, and the change can be undone by the next one.</p>
+    <p>The page can show old data, such as an outdated basket total, and the next change can undo this one, so users act on wrong numbers.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Change it with setState.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`this.state.cakes += 1` changes state in place without `setState`, so React does not re-render and the screen shows the old count. A customer taps plus for a second cake, and the page still says 1. She taps again and can end up with three cakes.</p>
+        <p class="story__file">CakeCounter.tsx</p>
+        <pre class="turn__code"><code>import React from &#34;react&#34;;
+
+export class CakeCounter extends React.Component {
+  state = { cakes: 1 };
+  add = () =&#62; {
+<mark>    this.state.cakes += 1;</mark>
+  };
+
+  render() {
+    return &#60;button onClick={this.add}&#62;{this.state.cakes} +&#60;/button&#62;;
+  }
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The handler now calls `setState`. She taps once, sees 2, and orders the two cakes she wants.</p>
+        <p class="story__file">CakeCounter.tsx</p>
+        <pre class="turn__code"><code>import React from &#34;react&#34;;
+
+export class CakeCounter extends React.Component {
+  state = { cakes: 1 };
+  add = () =&#62; {
+<mark>    this.setState({ cakes: this.state.cakes + 1 });</mark>
+  };
+
+  render() {
+    return &#60;button onClick={this.add}&#62;{this.state.cakes} +&#60;/button&#62;;
+  }
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

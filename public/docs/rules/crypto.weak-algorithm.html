@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,47 @@
   <header class="docs-head">
     <p class="eyebrow">Security</p>
     <h1 id="docs-title">Data is protected with an outdated method</h1>
-    <p>The code scrambles or signs data with a method or key size that is known to be too weak.</p>
+    <p>Data is hashed, encrypted or signed with an algorithm or key size known to be breakable, such as MD5, SHA-1, DES or a short RSA key.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>crypto.weak-algorithm</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>Someone who gets the data could read it or forge it. It matters less if the result protects nothing secret.</p>
+    <p>Someone who gets the data can read or forge it, such as a stored password or a signed invoice. It matters less if nothing secret is protected.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Switch to a current method, such as AES-GCM for encrypting or Argon2 for passwords, and plan how to convert old data.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`lock_note` encrypts with DES in ECB mode, a cipher whose 56-bit key can be broken and whose mode leaks repeated blocks. Your therapy app scrambles the notes it keeps. Someone who copies them can break the encryption and read the notes.</p>
+        <p class="story__file">notes.py</p>
+        <pre class="turn__code"><code><mark>from Cryptodome.Cipher import DES</mark>
+<mark>from Cryptodome.Util.Padding import pad</mark>
+
+
+def lock_note(note, key):
+<mark>    return DES.new(key, DES.MODE_ECB).encrypt(pad(note.encode(), 8))</mark>
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The notes are now encrypted with AES-GCM. Someone copies them again and gets only scrambled text.</p>
+        <p class="story__file">notes.py</p>
+        <pre class="turn__code"><code><mark>from Cryptodome.Cipher import AES</mark>
+
+
+def lock_note(note, key):
+<mark>    box = AES.new(key, AES.MODE_GCM)</mark>
+<mark>    hidden, tag = box.encrypt_and_digest(note.encode())</mark>
+<mark>    return box.nonce + tag + hidden</mark>
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,58 @@
   <header class="docs-head">
     <p class="eyebrow">App structure</p>
     <h1 id="docs-title">The same &#34;create it if missing&#34; check is copied</h1>
-    <p>Several methods check whether a value exists yet and create it if not.</p>
+    <p>Several methods repeat the same &#34;if the field is not set, create it&#34; check before using the same field.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>design.repeated-lazy-guard</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>If the way it is created changes, one copy could be missed.</p>
+    <p>If the way it is created changes, one copy can be missed and keep the old way, so the same feature behaves differently depending on the path.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Put the check in one method and call that.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`add`, `find` and a third method each repeat `if self.store is None: self.store = open_storage(&#34;photos&#34;)`. You move your photo album to a new storage, but one of the three copies still opens the old one. New photos can be saved where nobody looks for them.</p>
+        <p class="story__file">album.py</p>
+        <pre class="turn__code"><code>from storage import open_storage
+class Album:
+    store = None
+<mark>    def add(self, photo):</mark>
+<mark>        if self.store is None: self.store = open_storage(&#34;photos&#34;)</mark>
+<mark>        return self.store.add(photo)</mark>
+<mark>    def find(self, name):</mark>
+<mark>        if self.store is None: self.store = open_storage(&#34;photos&#34;)</mark>
+<mark>        return self.store.find(name)</mark>
+<mark>    def delete(self, name):</mark>
+<mark>        if self.store is None: self.store = open_storage(&#34;photos&#34;)</mark>
+<mark>        return self.store.delete(name)</mark>
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The storage is now opened in one place. You move the album, and every photo is where people look for it.</p>
+        <p class="story__file">album.py</p>
+        <pre class="turn__code"><code>from storage import open_storage
+<mark></mark>
+<mark></mark>
+class Album:
+    store = None
+<mark>    def photos(self):</mark>
+<mark>        if self.store is None:</mark>
+<mark>            self.store = open_storage(&#34;photos&#34;)</mark>
+<mark>        return self.store</mark>
+<mark>    def add(self, photo): return self.photos().add(photo)</mark>
+<mark>    def find(self, name): return self.photos().find(name)</mark>
+<mark>    def delete(self, name): return self.photos().delete(name)</mark>
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

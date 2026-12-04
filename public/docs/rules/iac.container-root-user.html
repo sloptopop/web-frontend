@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,45 @@
   <header class="docs-head">
     <p class="eyebrow">Security</p>
     <h1 id="docs-title">A container runs with full rights</h1>
-    <p>A container is a packaged, running copy of your app. This one runs as &#34;root&#34;, the user who may do anything.</p>
+    <p>The Dockerfile sets no non-root `USER`, so the app in the container runs as root and a flaw in it gets full rights inside the container.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>iac.container-root-user</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>If someone broke into the app, they could do more damage inside the container.</p>
+    <p>If someone breaks into the app, they get full rights inside the container and can do much more damage, such as reading every secret in it.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Add a normal user in the Dockerfile and switch to it with a USER line.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">The Dockerfile sets no `USER`, so `node server.js` runs as root inside the container. Someone finds a hole in your recipe app and gets in. They get root in the container, so they can change its files and stay.</p>
+        <p class="story__file">Dockerfile</p>
+        <pre class="turn__code"><code>FROM node:22.21.1-slim
+WORKDIR /app
+COPY . .
+RUN npm ci --omit=dev
+CMD [&#34;node&#34;, &#34;server.js&#34;]
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">`USER node` now runs the app as an unprivileged user. Someone gets in again and cannot change the app&#39;s files.</p>
+        <p class="story__file">Dockerfile</p>
+        <pre class="turn__code"><code>FROM node:22.21.1-slim
+WORKDIR /app
+COPY . .
+RUN npm ci --omit=dev
+<mark>USER node</mark>
+CMD [&#34;node&#34;, &#34;server.js&#34;]
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

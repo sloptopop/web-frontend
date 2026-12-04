@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,54 @@
   <header class="docs-head">
     <p class="eyebrow">Security</p>
     <h1 id="docs-title">An automation uses code that its owner can swap</h1>
-    <p>Your GitHub automation uses someone else&#39;s action through a name that can later point to other code.</p>
+    <p>A GitHub Actions workflow uses a third-party action by tag or branch instead of a full commit SHA, so the code behind the tag can be swapped.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>iac.action-unpinned</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>If that account were hijacked, the new code could run in your project and read its secrets.</p>
+    <p>If that account is taken over, its new code runs in your project and can read your secrets, such as the keys to your live servers.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Replace the name with the full commit ID (a fixed fingerprint) and note the version next to it.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">The workflow uses `example/put-online@v2`, a tag the action&#39;s owner can move to different code at any time. Your shop is published by a helper written by a stranger. If someone takes over the stranger&#39;s account and changes the helper, it can read your secrets.</p>
+        <p class="story__file">.github/workflows/publish.yml</p>
+        <pre class="turn__code"><code>name: Publish the shop
+on: workflow_dispatch
+permissions: {}
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+<mark>      - uses: example/put-online@v2</mark>
+        with:
+          password: ${{ secrets.SHOP_PASSWORD }}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The action is now pinned to a full commit SHA. The helper changes again, and your workflow keeps the exact code you chose.</p>
+        <p class="story__file">.github/workflows/publish.yml</p>
+        <pre class="turn__code"><code>name: Publish the shop
+on: workflow_dispatch
+permissions: {}
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+<mark>      - uses: example/put-online@8f4b7f84864484a7bf31766abe9204da3cbe65b3 # v2.1.0</mark>
+        with:
+          password: ${{ secrets.SHOP_PASSWORD }}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

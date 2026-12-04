@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,42 @@
   <header class="docs-head">
     <p class="eyebrow">Tests and releases</p>
     <h1 id="docs-title">Nothing records the exact package versions you use</h1>
-    <p>A lockfile lists the exact version of every package (other people&#39;s code) in your project.</p>
+    <p>The project has a package manifest but no lockfile, so each install resolves dependency versions again and can get different ones.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--free">Free</span> <span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>lockfile.missing</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>Each install could get different versions, so things may break at random or include a harmful release.</p>
+    <p>Each install can get different versions, so the app breaks at random on a new server, or pulls in a harmful release that reads your data.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Let your package manager create the lockfile (for example &#34;npm install&#34;) and save it with your code.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">The project has no `package-lock.json`, so every install resolves `dayjs` again and can pick a newer version within the range. A yoga studio&#39;s booking page works today. Next week the same install can bring a different version, and the calendar can stop working although nobody changed anything.</p>
+        <p class="story__file">package-lock.json</p>
+        <pre class="turn__code"><code></code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The lockfile now records `dayjs` 1.11.13. Next week&#39;s install brings the same calendar that works today.</p>
+        <p class="story__file">package-lock.json</p>
+        <pre class="turn__code"><code><mark>{</mark>
+<mark>  &#34;name&#34;: &#34;yoga-booking&#34;,</mark>
+<mark>  &#34;lockfileVersion&#34;: 3,</mark>
+<mark>  &#34;packages&#34;: {</mark>
+<mark>    &#34;&#34;: { &#34;name&#34;: &#34;yoga-booking&#34;, &#34;dependencies&#34;: { &#34;dayjs&#34;: &#34;^1.11.13&#34; } },</mark>
+<mark>    &#34;node_modules/dayjs&#34;: { &#34;version&#34;: &#34;1.11.13&#34; }</mark>
+<mark>  }</mark>
+<mark>}</mark>
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

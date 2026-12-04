@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 <script src="/assets/interest.js?v=9164705467150451619" integrity="sha384-5W9Hw1WN9/Yh8tN4mBvxWeRjbONROupP21ZLAjipUvQv5aeRfgKDO400/EEvbB/y" defer></script>
 </head>
 <body>
@@ -223,30 +223,36 @@
       <p class="demo__summary"><strong>Problems you only see when you understand the whole app.</strong> sloptopop looks at how the files work together, not at one line at a time.</p>
       <div class="explorer">
         <input class="explorer__radio visually-hidden" type="radio" name="demo" id="demo-1" checked>
+        <input class="explorer__radio visually-hidden" type="radio" name="demo" id="demo-2">
+        <input class="explorer__radio visually-hidden" type="radio" name="demo" id="demo-3">
+        <input class="explorer__radio visually-hidden" type="radio" name="demo" id="demo-4">
+        <input class="explorer__radio visually-hidden" type="radio" name="demo" id="demo-5">
         <ul class="explorer__files" aria-label="Problems, the worst first">
-          <li><label class="explorer__file" for="demo-1"><span class="explorer__dir">CodexBar</span><span class="explorer__name">Your AI spending can look lower than it is</span></label></li>
+          <li><label class="explorer__file" for="demo-1"><span class="explorer__dir">Mastodon for iPhone</span><span class="explorer__name">The notification filter you set may never be saved</span></label></li>
+          <li><label class="explorer__file" for="demo-2"><span class="explorer__dir">Damus</span><span class="explorer__name">Signed out, but your notifications keep coming</span></label></li>
+          <li><label class="explorer__file" for="demo-3"><span class="explorer__dir">CodexBar</span><span class="explorer__name">Your AI spending can look lower than it is</span></label></li>
+          <li><label class="explorer__file" for="demo-4"><span class="explorer__dir">Cork</span><span class="explorer__name">Setting up your new Mac can get stuck</span></label></li>
+          <li><label class="explorer__file" for="demo-5"><span class="explorer__dir">Code App</span><span class="explorer__name">Pressing Save can do nothing at all</span></label></li>
         </ul>
         <div class="explorer__panels">
           <div class="explorer__panel story" id="panel-1">
-        <h3 class="story__title">Your AI spending can look lower than it is</h3>
-        <p class="story__what"><em>CodexBar shows in your Mac&#39;s menu bar how much of your AI plans you have used.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> CodexBar adds up what you used on Poe, an app with many chatbots, from several pages. If a page fails to load, it shows the total so far as if it were complete.</p>
-        <p class="story__example"><strong>For example:</strong> You check what your chatbots cost in the last 30 days and see 12 dollars. The older half of the list never loaded, and the real figure is twice as high.</p>
-        <p class="story__fix"><strong>The fix:</strong> Mark the total as incomplete when a page is missing, and load it again.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/steipete/CodexBar/blob/a26ca57b518667a659d69524c473af2735069612/Sources/CodexBarCore/Resources/Plugins/poe.js#L104" rel="noopener noreferrer">poe.js, line 104</a></p>
-          <pre class="code" tabindex="0" aria-label="poe.js, line 104"><code><span class="ln ln--finding" data-n="104"><span class="ln__code"><mark class="finding">        if (lastDate &#38;&#38; lastDate.getTime() &#60; cutoff) break;</mark></span></span>
-<span class="ln ln--finding" data-n="105"><span class="ln__code"><mark class="finding">      }</mark></span></span>
-<span class="ln ln--finding" data-n="106"><span class="ln__code"><mark class="finding">    } catch {}</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">steipete/CodexBar at commit a26ca57 · MIT licence</p>          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <p class="home-report__more"><a href="/results">See every project we scanned</a></p>
-</section>
+        <h3 class="story__title">The notification filter you set may never be saved</h3>
+        <p class="story__what"><em>Mastodon is a social network without ads, and this is its official iPhone app.</em></p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>NotificationPolicyView</code> saves the notification filter only when the page closes, in an <code>onDisappear</code> <code>Task</code> that calls <code>try await viewModel.saveChanges()</code> with no <code>catch</code>. When the <code>updateNotificationPolicy</code> request fails, the thrown error is silently dropped with the task. The page is already gone, and because its view model is created anew on each opening, the unsaved choice is lost.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">Someone bothers you with private messages, so on the train you set messages from strangers to be ignored and close the page. The connection drops at that moment and the save fails without a word. Their messages keep showing up in your notifications, and you think the filter is on.</p>
+            <p class="story__file"><a href="https://github.com/mastodon/mastodon-ios/blob/02f1b4eb307e83f65b626fdb8d73acb5e61f5a1c/Mastodon/Scene/Notification/Notification%20Filtering/NotificationPolicyView.swift#L53" rel="noopener noreferrer">NotificationPolicyView.swift, line 53</a></p>
+            <pre class="turn__code"><code>@State var menuAnchor: CGPoint?
+</code></pre>
+            <p class="story__file"><a href="https://github.com/mastodon/mastodon-ios/blob/02f1b4eb307e83f65b626fdb8d73acb5e61f5a1c/Mastodon/Scene/Notification/Notification%20Filtering/NotificationPolicyView.swift#L87" rel="noopener noreferrer">NotificationPolicyView.swift, line 87</a></p>
+            <pre class="turn__code"><code>Task {
+<mark>    let updatedPolicy = try await viewModel.saveChanges()</mark>
+<mark>    viewModel.didDismissView?(updatedPolicy)</mark>
+}
+</code></pre>
+          </section>
 
 <section class="home-section home-how" id="how" aria-labelledby="how-title">
   <div class="section-head">

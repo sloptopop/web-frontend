@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,52 @@
   <header class="docs-head">
     <p class="eyebrow">App structure</p>
     <h1 id="docs-title">Something that should not be shared is shared</h1>
-    <p>The code keeps one copy of an object for the whole app, but its maker&#39;s documentation says not to share it.</p>
+    <p>The code keeps one app-wide instance of an object whose documentation says it is not thread-safe or must not be shared.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>design.unsafe-shared-instance</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>When several users are active at once, their data could get mixed up or errors could appear.</p>
+    <p>When several users are active at once, their data can get mixed up, so one customer can see another&#39;s details, or errors appear under load.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Create a separate one for each use.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">One module-level SQLAlchemy `Session` is shared by every call to `save_order`, and a session must not be shared between concurrent requests. Two people order in your shop at the same moment. One order can fail or be mixed with the other.</p>
+        <p class="story__file">orders.py</p>
+        <pre class="turn__code"><code>from sqlalchemy.orm import Session
+
+from shop_db import engine
+
+<mark>session = Session(engine)</mark>
+
+
+def save_order(order):
+<mark>    session.add(order)</mark>
+<mark>    session.commit()</mark>
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">Each call now opens its own session. Two people order at once, and both orders are saved as they should be.</p>
+        <p class="story__file">orders.py</p>
+        <pre class="turn__code"><code>from shop_db import engine
+from sqlalchemy.orm import Session
+
+
+def save_order(order):
+<mark>    with Session(engine) as session:</mark>
+<mark>        session.add(order)</mark>
+<mark>        session.commit()</mark>
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

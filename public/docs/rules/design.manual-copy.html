@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,54 @@
   <header class="docs-head">
     <p class="eyebrow">App structure</p>
     <h1 id="docs-title">An object is copied field by field by hand</h1>
-    <p>Several places copy every field of an object one at a time.</p>
+    <p>Several places copy an object by assigning each field one by one, so a field added later is silently left out of every copy.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>design.manual-copy</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>When a field is added, one of those places could be forgotten and lose data.</p>
+    <p>When a field is added, one of these places can be forgotten, so that data, such as a delivery note, is lost on every copy.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Use your language&#39;s built-in way to copy, or write one copy function.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`move` and `rename` rebuild `WeddingGuest` field by field, so any field added later, such as allergies, is dropped in the copy. You add allergies to your wedding app. A guest changes tables, and their allergies are gone.</p>
+        <p class="story__file">Sources/Seating.swift</p>
+        <pre class="turn__code"><code>func move(_ guest: WeddingGuest, to table: Int) -&#62; WeddingGuest {
+<mark>    return WeddingGuest(name: guest.name, meal: guest.meal, phone: guest.phone,</mark>
+<mark>                        city: guest.city, table: table)</mark>
+}
+
+func rename(_ guest: WeddingGuest, to name: String) -&#62; WeddingGuest {
+<mark>    return WeddingGuest(name: name, meal: guest.meal, phone: guest.phone,</mark>
+<mark>                        city: guest.city, table: guest.table)</mark>
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The functions now copy the whole struct and change one field. A guest changes tables, and the allergies come along.</p>
+        <p class="story__file">Sources/Seating.swift</p>
+        <pre class="turn__code"><code>func move(_ guest: WeddingGuest, to table: Int) -&#62; WeddingGuest {
+<mark>    var moved = guest</mark>
+<mark>    moved.table = table</mark>
+<mark>    return moved</mark>
+}
+
+func rename(_ guest: WeddingGuest, to name: String) -&#62; WeddingGuest {
+<mark>    var renamed = guest</mark>
+<mark>    renamed.name = name</mark>
+<mark>    return renamed</mark>
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

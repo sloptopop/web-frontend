@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,47 @@
   <header class="docs-head">
     <p class="eyebrow">App structure</p>
     <h1 id="docs-title">A powerful key could reach your visitors&#39; browsers</h1>
-    <p>A key that gives wide access to your data is in a place that code for the web browser can include.</p>
+    <p>A service or admin key with wide data access sits in a file or variable that the browser bundle can include.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--free">Free</span> <span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>arch.privileged-key-client-side</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>Anyone who visits your site could find the key and could then read or change your data.</p>
+    <p>Any visitor can find the key in their browser and read, change or delete your data, such as every customer&#39;s details and orders.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Use the key only in server code, and remove any public prefix from its name. Then create a new key and switch off the old one.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">The service-role key is read from a `NEXT_PUBLIC_` variable, which the build copies into the browser bundle. A visitor of your school site looks at the code their browser loaded and finds the key. With it they can read and change the data of every pupil.</p>
+        <p class="story__file">lib/database.js</p>
+        <pre class="turn__code"><code>import { createClient } from &#34;@supabase/supabase-js&#34;;
+
+export const database = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL,
+<mark>  process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY,</mark>
+);
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The key now uses a server-only variable and the file is marked server-only. The visitor looks again and the key is not in the browser.</p>
+        <p class="story__file">lib/database.js</p>
+        <pre class="turn__code"><code><mark>import &#34;server-only&#34;;</mark>
+import { createClient } from &#34;@supabase/supabase-js&#34;;
+
+export const database = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL,
+<mark>  process.env.SUPABASE_SERVICE_ROLE_KEY,</mark>
+);
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

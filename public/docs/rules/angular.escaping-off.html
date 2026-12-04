@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,44 @@
   <header class="docs-head">
     <p class="eyebrow">Security</p>
     <h1 id="docs-title">Protection against bad scripts is off for the whole page</h1>
-    <p>One line switches off the protection that keeps scripts out of shown text.</p>
+    <p>The code turns off Angular&#39;s strict contextual escaping for the whole app, so bound values are inserted as HTML without sanitising.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>angular.escaping-off</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>Text saved by one visitor can run as a script for all others.</p>
+    <p>Text one visitor saves, such as a comment, can run as a script for every other visitor and steal their sign-in or change what they see.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Remove the line and allow only single values you know are safe.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`$sceProvider.enabled(false)` turns off strict contextual escaping for the whole app, so bound HTML is inserted without sanitising. Someone hides a small script in a comment on your recipe site. It can run for everyone who opens the recipe and act in their name.</p>
+        <p class="story__file">app.js</p>
+        <pre class="turn__code"><code><mark>const app = angular.module(&#34;recipes&#34;, []);</mark>
+
+app.config([&#34;$sceProvider&#34;, ($sceProvider) =&#62; {
+<mark>  $sceProvider.enabled(false);</mark>
+}]);
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">Escaping is on again and `ngSanitize` cleans bound HTML. The same comment is posted, and the site shows it without running the script.</p>
+        <p class="story__file">app.js</p>
+        <pre class="turn__code"><code><mark>const app = angular.module(&#34;recipes&#34;, [&#34;ngSanitize&#34;]);</mark>
+
+app.config([&#34;$sceProvider&#34;, ($sceProvider) =&#62; {
+<mark>  $sceProvider.enabled(true);</mark>
+}]);
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

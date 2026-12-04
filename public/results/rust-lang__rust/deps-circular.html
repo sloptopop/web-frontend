@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust: Files depend on each other in a circle · sloptopop</title>
+<meta name="description" content="Where the scan noticed this in Rust, with every place linked to its line.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffd400">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
+</head>
+<body>
+<div class="scroll-progress" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/">
+    <img class="brand__logo" src="/assets/logo.svg" alt="" width="40" height="40">
+    <span class="brand__name">sloptopop</span>
+  </a>
+  <nav class="site-nav" aria-label="Main">
+    <ul class="site-nav__links">
+      <li><a href="/#how">How it works</a></li>
+      <li><a href="/pricing">Pricing</a></li>
+      <li class="site-nav__menu"><details class="standards-menu">
+  <summary>Compliance</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance">All frameworks: overview</a></p>
+    <ul class="standards-menu__groups">
+      <li class="standards-menu__group">
+        <p class="standards-menu__region">International</p>
+        <ul>
+          <li><a href="/compliance/intl-owasp-asvs">ASVS</a></li>
+          <li><a href="/compliance/intl-mitre-attack">ATT&#38;CK</a></li>
+          <li><a href="/compliance/intl-cis-controls">CIS Controls</a></li>
+          <li><a href="/compliance/intl-csa-ccm">CSA CCM</a></li>
+          <li><a href="/compliance/intl-cwe">CWE</a></li>
+          <li><a href="/compliance/intl-etsi-en-303-645">EN 303 645</a></li>
+          <li><a href="/compliance/intl-owasp-top10">OWASP Top 10</a></li>
+          <li><a href="/compliance/intl-owasp-samm">SAMM</a></li>
+          <li><a href="/compliance/intl-scf">SCF</a></li>
+        </ul>
+      </li>
+      <li class="standards-menu__group">
+        <p class="standards-menu__region">European Union</p>
+        <ul>
+          <li><a href="/compliance/eu-ai-act">AI Act</a></li>
+          <li><a href="/compliance/eu-nl-bio2">BIO2</a></li>
+          <li><a href="/compliance/eu-de-bsig">BSIG 2025</a></li>
+          <li><a href="/compliance/eu-de-bsi-c5">C5</a></li>
+          <li><a href="/compliance/eu-nl-cbw">Cbw</a></li>
+          <li><a href="/compliance/eu-cra">CRA</a></li>
+          <li><a href="/compliance/eu-cybersecurity-act">CSA</a></li>
+          <li><a href="/compliance/eu-data-act">Data Act</a></li>
+          <li><a href="/compliance/eu-dora">DORA</a></li>
+          <li><a href="/compliance/eu-dora-rts-2024-1774">DORA RTS 2024/1774</a></li>
+          <li><a href="/compliance/eu-eaa">EAA</a></li>
+          <li><a href="/compliance/eu-eba-gl-2019-04">EBA/GL/2019/04</a></li>
+          <li><a href="/compliance/eu-ehds">EHDS</a></li>
+          <li><a href="/compliance/eu-eidas">eIDAS 2</a></li>
+          <li><a href="/compliance/eu-es-ens">ENS</a></li>
+          <li><a href="/compliance/eu-eprivacy">ePrivacy</a></li>
+          <li><a href="/compliance/eu-eucs">EUCS</a></li>
+          <li><a href="/compliance/eu-gdpr">GDPR</a></li>
+          <li><a href="/compliance/eu-it-nis">IT NIS</a></li>
+          <li><a href="/compliance/eu-ivdr">IVDR</a></li>
+          <li><a href="/compliance/eu-mdr">MDR</a></li>
+          <li><a href="/compliance/eu-mica">MiCA</a></li>
+          <li><a href="/compliance/eu-nis2">NIS2</a></li>
+          <li><a href="/compliance/eu-nis2-ir-2024-2690">NIS2 IR 2024/2690</a></li>
+          <li><a href="/compliance/eu-psd2">PSD2</a></li>
+          <li><a href="/compliance/eu-psd2-rts-sca">PSD2 RTS SCA</a></li>
+          <li><a href="/compliance/eu-red-da-2022-30">RED DA 2022/30</a></li>
+          <li><a href="/compliance/eu-fr-secnumcloud">SecNumCloud</a></li>
+          <li><a href="/compliance/eu-de-bsi-tr-02102">TR-02102</a></li>
+          <li><a href="/compliance/eu-cz-264-2025">ZKB 264/2025</a></li>
+        </ul>
+      </li>
+      <li class="standards-menu__group">
+        <p class="standards-menu__region">United States</p>
+        <ul>
+          <li><a href="/compliance/us-ma-201-cmr-17">201 CMR 17</a></li>
+          <li><a href="/compliance/us-ny-23-nycrr-500">23 NYCRR 500</a></li>
+          <li><a href="/compliance/us-disa-asd-stig">ASD STIG</a></li>
+          <li><a href="/compliance/us-ca-ccpa">CCPA/CPRA</a></li>
+          <li><a href="/compliance/us-cjis">CJIS</a></li>
+          <li><a href="/compliance/us-cmmc">CMMC</a></li>
+          <li><a href="/compliance/us-coppa">COPPA Rule</a></li>
+          <li><a href="/compliance/us-co-cpa">CPA</a></li>
+          <li><a href="/compliance/us-nist-csf">CSF 2.0</a></li>
+          <li><a href="/compliance/us-ct-ctdpa">CTDPA</a></li>
+          <li><a href="/compliance/us-dfars-252-204-7012">DFARS 7012</a></li>
+          <li><a href="/compliance/us-de-dpdpa">DPDPA</a></li>
+          <li><a href="/compliance/us-eo-14028">EO 14028</a></li>
+          <li><a href="/compliance/us-fda-524b">FDA 524B</a></li>
+          <li><a href="/compliance/us-fedramp">FedRAMP</a></li>
+          <li><a href="/compliance/us-ferpa">FERPA</a></li>
+          <li><a href="/compliance/us-fips-140-3">FIPS 140-3</a></li>
+          <li><a href="/compliance/us-fisma">FISMA</a></li>
+          <li><a href="/compliance/us-glba-safeguards">GLBA Safeguards</a></li>
+          <li><a href="/compliance/us-govramp">GovRAMP</a></li>
+          <li><a href="/compliance/us-ftc-hbnr">HBNR</a></li>
+          <li><a href="/compliance/us-hipaa-security">HIPAA Security</a></li>
+          <li><a href="/compliance/us-ia-icdpa">ICDPA</a></li>
+          <li><a href="/compliance/us-in-icdpa">ICDPA (IN)</a></li>
+          <li><a href="/compliance/us-irs-pub-1075">IRS Pub 1075</a></li>
+          <li><a href="/compliance/us-omb-m-22-18">M-22-18</a></li>
+          <li><a href="/compliance/us-mt-mcdpa">MCDPA</a></li>
+          <li><a href="/compliance/us-mn-mcdpa">MCDPA (MN)</a></li>
+          <li><a href="/compliance/us-wa-mhmda">MHMDA</a></li>
+          <li><a href="/compliance/us-md-modpa">MODPA</a></li>
+          <li><a href="/compliance/us-naic-668">NAIC 668</a></li>
+          <li><a href="/compliance/us-nerc-cip">NERC CIP</a></li>
+          <li><a href="/compliance/us-ny-shield">NY SHIELD</a></li>
+          <li><a href="/compliance/us-sec-reg-s-p">Reg S-P</a></li>
+          <li><a href="/compliance/us-sec-reg-sci">Reg SCI</a></li>
+          <li><a href="/compliance/us-section-508">Section 508</a></li>
+          <li><a href="/compliance/us-nist-800-171">SP 800-171r3</a></li>
+          <li><a href="/compliance/us-nist-800-172">SP 800-172</a></li>
+          <li><a href="/compliance/us-nist-800-218a">SP 800-218A</a></li>
+          <li><a href="/compliance/us-nist-800-52">SP 800-52r2</a></li>
+          <li><a href="/compliance/us-nist-800-53">SP 800-53r5</a></li>
+          <li><a href="/compliance/us-nist-800-63b">SP 800-63B-4</a></li>
+          <li><a href="/compliance/us-nist-ssdf">SSDF</a></li>
+          <li><a href="/compliance/us-tx-tdpsa">TDPSA</a></li>
+          <li><a href="/compliance/us-tx-521">Tex. BCC 521</a></li>
+          <li><a href="/compliance/us-tx-ramp">TX-RAMP</a></li>
+        </ul>
+      </li>
+      <li class="standards-menu__group">
+        <p class="standards-menu__region">Canada</p>
+        <ul>
+          <li><a href="/compliance/ca-ab-hia">AB HIA</a></li>
+          <li><a href="/compliance/ca-ab-pipa">AB PIPA</a></li>
+          <li><a href="/compliance/ca-bc-pipa">BC PIPA</a></li>
+          <li><a href="/compliance/ca-cccs-baseline">CCCS Baseline</a></li>
+          <li><a href="/compliance/ca-ccspa">CCSPA</a></li>
+          <li><a href="/compliance/ca-cpcsc">CPCSC</a></li>
+          <li><a href="/compliance/ca-itsg-33">ITSG-33</a></li>
+          <li><a href="/compliance/ca-itsp-10-171">ITSP.10.171</a></li>
+          <li><a href="/compliance/ca-itsp-40-062">ITSP.40.062</a></li>
+          <li><a href="/compliance/ca-itsp-40-111">ITSP.40.111</a></li>
+          <li><a href="/compliance/ca-osfi-b13">OSFI B-13</a></li>
+          <li><a href="/compliance/ca-on-phipa">PHIPA</a></li>
+          <li><a href="/compliance/ca-pipeda">PIPEDA</a></li>
+          <li><a href="/compliance/ca-privacy-act">Privacy Act (CA)</a></li>
+          <li><a href="/compliance/ca-qc-law-25">Quebec Law 25</a></li>
+          <li><a href="/compliance/ca-tbs-dsm">TBS DSM</a></li>
+        </ul>
+      </li>
+      <li class="standards-menu__group">
+        <p class="standards-menu__region">Australia</p>
+        <ul>
+          <li><a href="/compliance/au-asd-essentials">ASD Essentials</a></li>
+          <li><a href="/compliance/au-cdr-rules">CDR Rules</a></li>
+          <li><a href="/compliance/au-apra-cpg-234">CPG 234</a></li>
+          <li><a href="/compliance/au-apra-cps-234">CPS 234</a></li>
+          <li><a href="/compliance/au-essential-eight">Essential Eight</a></li>
+          <li><a href="/compliance/au-irap">IRAP</a></li>
+          <li><a href="/compliance/au-ism">ISM</a></li>
+          <li><a href="/compliance/au-my-health-records">My Health Records</a></li>
+          <li><a href="/compliance/au-nsw-cyber-policy">NSW CSP</a></li>
+          <li><a href="/compliance/au-privacy-app">Privacy Act / APP 11</a></li>
+          <li><a href="/compliance/au-pspf">PSPF</a></li>
+          <li><a href="/compliance/au-smart-device-rules">Smart Device Rules</a></li>
+          <li><a href="/compliance/au-soci-rmp">SOCI RMP Rules</a></li>
+          <li><a href="/compliance/au-vic-vpdss">VPDSS</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</details></li>
+      <li><a href="/results">Results</a></li>
+      <li><a href="/security">Security</a></li>
+      <li><a href="/docs">Docs</a></li>
+    </ul>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="results" aria-labelledby="kind-title">
+  <div class="section-head">
+    <p class="eyebrow"><a href="/results/rust-lang__rust">Rust</a></p>
+    <h1 id="kind-title">Files depend on each other in a circle</h1>
+    <p>174 places in Rust. Fix soon: Could cause wrong results or stop the app in some cases.</p>
+  </div>
+  <p class="fineprint">123k stars · Shell · <a href="https://github.com/rust-lang/rust" rel="noopener noreferrer">rust-lang/rust</a> · scanned at commit <a href="https://github.com/rust-lang/rust/tree/a8e6cff860164451493592a5cd65861d84a47218" rel="noopener noreferrer">a8e6cff</a> on 3 December 2026</p>
+  <div class="projects">
+    <div class="story">
+      <p><strong>Why it matters:</strong> Each change is harder, and in some languages a value can be missing when the app starts, so it fails right at the start. Often it works for now.</p>
+      <p><strong>What to do:</strong> Move the part that both need into a new file, and let both use that file.</p>
+      <ul class="story__file">
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_abi/src/layout.rs#L7">compiler/rustc_abi/src/layout.rs:7</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_ast/src/ast.rs#L40">compiler/rustc_ast/src/ast.rs:40</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_ast_lowering/src/delegation/generics.rs#L14">compiler/rustc_ast_lowering/src/delegation/generics.rs:14</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_attr_ir/src/attr.rs#L12">compiler/rustc_attr_ir/src/attr.rs:12</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_attr_parsing/src/attributes/allow_unstable.rs#L7">compiler/rustc_attr_parsing/src/attributes/allow_unstable.rs:7</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_borrowck/src/borrow_set.rs#L19">compiler/rustc_borrowck/src/borrow_set.rs:19</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_builtin_macros/src/alloc_error_handler.rs#L7">compiler/rustc_builtin_macros/src/alloc_error_handler.rs:7</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_codegen_cranelift/src/abi/comments.rs#L8">compiler/rustc_codegen_cranelift/src/abi/comments.rs:8</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_codegen_gcc/build_system/src/build.rs#L7">compiler/rustc_codegen_gcc/build_system/src/build.rs:7</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_codegen_gcc/src/abi.rs#L17">compiler/rustc_codegen_gcc/src/abi.rs:17</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_codegen_llvm/src/abi.rs#L24">compiler/rustc_codegen_llvm/src/abi.rs:24</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_codegen_ssa/src/assert_module_sources.rs#L39">compiler/rustc_codegen_ssa/src/assert_module_sources.rs:39</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_codegen_ssa/src/back/archive.rs#L25">compiler/rustc_codegen_ssa/src/back/archive.rs:25</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_codegen_ssa/src/debuginfo/mod.rs#L25">compiler/rustc_codegen_ssa/src/debuginfo/mod.rs:25</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_const_eval/src/check_consts/check.rs#L914">compiler/rustc_const_eval/src/check_consts/check.rs:914</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_const_eval/src/check_consts/mod.rs#L15">compiler/rustc_const_eval/src/check_consts/mod.rs:15</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_const_eval/src/const_eval/dummy_machine.rs#L11">compiler/rustc_const_eval/src/const_eval/dummy_machine.rs:11</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_data_structures/src/fingerprint.rs#L6">compiler/rustc_data_structures/src/fingerprint.rs:6</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_data_structures/src/marker.rs#L66">compiler/rustc_data_structures/src/marker.rs:66</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_error_messages/src/diagnostic_impls.rs#L10">compiler/rustc_error_messages/src/diagnostic_impls.rs:10</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_errors/src/decorate_diag.rs#L10">compiler/rustc_errors/src/decorate_diag.rs:10</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_errors/src/markdown/mod.rs#L18">compiler/rustc_errors/src/markdown/mod.rs:18</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_expand/src/base.rs#L31">compiler/rustc_expand/src/base.rs:31</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_hir/src/arena.rs#L8">compiler/rustc_hir/src/arena.rs:8</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_hir_analysis/src/autoderef.rs#L11">compiler/rustc_hir_analysis/src/autoderef.rs:11</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_hir_analysis/src/coherence/builtin.rs#L277">compiler/rustc_hir_analysis/src/coherence/builtin.rs:277</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_hir_typeck/src/callee.rs#L28">compiler/rustc_hir_typeck/src/callee.rs:28</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_index/src/lib.rs#L19">compiler/rustc_index/src/lib.rs:19</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_infer/src/infer/at.rs#L33">compiler/rustc_infer/src/infer/at.rs:33</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_infer/src/infer/canonical/instantiate.rs#L16">compiler/rustc_infer/src/infer/canonical/instantiate.rs:16</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_interface/src/interface.rs#L26">compiler/rustc_interface/src/interface.rs:26</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_lint/src/async_closures.rs#L6">compiler/rustc_lint/src/async_closures.rs:6</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_macros/src/diagnostics/message.rs#L11">compiler/rustc_macros/src/diagnostics/message.rs:11</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_macros/src/lib.rs#L40">compiler/rustc_macros/src/lib.rs:40</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_metadata/src/creader.rs#L41">compiler/rustc_metadata/src/creader.rs:41</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_middle/src/arena.rs#L7">compiler/rustc_middle/src/arena.rs:7</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_mir_build/src/builder/coverageinfo.rs#L14">compiler/rustc_mir_build/src/builder/coverageinfo.rs:14</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_mir_build/src/thir/cx/mod.rs#L126">compiler/rustc_mir_build/src/thir/cx/mod.rs:126</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_mir_dataflow/src/framework/cursor.rs#L10">compiler/rustc_mir_dataflow/src/framework/cursor.rs:10</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_mir_dataflow/src/move_paths/builder.rs#L10">compiler/rustc_mir_dataflow/src/move_paths/builder.rs:10</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_mir_transform/src/abort_unwinding_calls.rs#L8">compiler/rustc_mir_transform/src/abort_unwinding_calls.rs:8</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_monomorphize/src/collector.rs#L1201">compiler/rustc_monomorphize/src/collector.rs:1201</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_next_trait_solver/src/canonical/mod.rs#L28">compiler/rustc_next_trait_solver/src/canonical/mod.rs:28</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_parse/src/lexer/diagnostics.rs#L7">compiler/rustc_parse/src/lexer/diagnostics.rs:7</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_passes/src/canonical_symbols.rs#L8">compiler/rustc_passes/src/canonical_symbols.rs:8</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_pattern_analysis/src/constructor.rs#L189">compiler/rustc_pattern_analysis/src/constructor.rs:189</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_pattern_analysis/src/diagnostics.rs#L5">compiler/rustc_pattern_analysis/src/diagnostics.rs:5</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_public/src/abi.rs#L7">compiler/rustc_public/src/abi.rs:7</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_public_bridge/src/bridge.rs#L9">compiler/rustc_public_bridge/src/bridge.rs:9</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_query_impl/src/dep_kind_vtables.rs#L6">compiler/rustc_query_impl/src/dep_kind_vtables.rs:6</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_resolve/src/def_collector.rs#L17">compiler/rustc_resolve/src/def_collector.rs:17</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_sanitizers/src/cfi/typeid/itanium_cxx_abi/encode.rs#L25">compiler/rustc_sanitizers/src/cfi/typeid/itanium_cxx_abi/encode.rs:25</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_serialize/src/leb128.rs#L4">compiler/rustc_serialize/src/leb128.rs:4</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_session/src/config.rs#L14">compiler/rustc_session/src/config.rs:14</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_span/src/caching_source_map_view.rs#L4">compiler/rustc_span/src/caching_source_map_view.rs:4</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_target/src/asm/aarch64.rs#L7">compiler/rustc_target/src/asm/aarch64.rs:7</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_target/src/callconv/aarch64.rs#L5">compiler/rustc_target/src/callconv/aarch64.rs:5</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_thread_pool/src/broadcast/mod.rs#L6">compiler/rustc_thread_pool/src/broadcast/mod.rs:6</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_trait_selection/src/diagnostics.rs#L17">compiler/rustc_trait_selection/src/diagnostics.rs:17</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_trait_selection/src/traits/query/type_op/custom.rs#L15">compiler/rustc_trait_selection/src/traits/query/type_op/custom.rs:15</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_transmute/src/layout/dfa.rs#L5">compiler/rustc_transmute/src/layout/dfa.rs:5</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_type_ir/src/binder.rs#L15">compiler/rustc_type_ir/src/binder.rs:15</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_type_ir/src/data_structures/delayed_map.rs#L3">compiler/rustc_type_ir/src/data_structures/delayed_map.rs:3</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/compiler/rustc_type_ir/src/search_graph/global_cache.rs#L3">compiler/rustc_type_ir/src/search_graph/global_cache.rs:3</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/alloc/src/borrow.rs#L15">library/alloc/src/borrow.rs:15</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/alloc/src/collections/btree/map.rs#L27">library/alloc/src/collections/btree/map.rs:27</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/alloc/src/collections/btree/set.rs#L19">library/alloc/src/collections/btree/set.rs:19</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/alloc/src/io/buf_read.rs#L3">library/alloc/src/io/buf_read.rs:3</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/compiler-builtins/compiler-builtins/src/int/specialized_div_rem/delegate.rs#L198">library/compiler-builtins/compiler-builtins/src/int/specialized_div_rem/delegate.rs:198</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/compiler-builtins/crates/libm-macros/src/enums.rs#L8">library/compiler-builtins/crates/libm-macros/src/enums.rs:8</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/compiler-builtins/libm-test/src/f8_impl.rs#L6">library/compiler-builtins/libm-test/src/f8_impl.rs:6</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/compiler-builtins/libm/src/lib.rs#L38">library/compiler-builtins/libm/src/lib.rs:38</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/compiler-builtins/libm/src/math/arch/x86/detect.rs#L13">library/compiler-builtins/libm/src/math/arch/x86/detect.rs:13</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/core/src/alloc/global.rs#L1">library/core/src/alloc/global.rs:1</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/core/src/io/cursor.rs#L2">library/core/src/io/cursor.rs:2</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/core/src/io/error.rs#L30">library/core/src/io/error.rs:30</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/core/src/slice/sort/stable/drift.rs#L8">library/core/src/slice/sort/stable/drift.rs:8</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/hashbrown/src/control/bitmask.rs#L1">library/hashbrown/src/control/bitmask.rs:1</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/hashbrown/src/map.rs#L14">library/hashbrown/src/map.rs:14</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/portable-simd/crates/core_simd/src/simd/cmp.rs#L6">library/portable-simd/crates/core_simd/src/simd/cmp.rs:6</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/proc_macro/src/bridge/client.rs#L8">library/proc_macro/src/bridge/client.rs:8</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/std/src/alloc.rs#L76">library/std/src/alloc.rs:76</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/std/src/lib.rs#L466">library/std/src/lib.rs:466</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/std/src/os/fd/owned.rs#L9">library/std/src/os/fd/owned.rs:9</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/std/src/os/unix/net/ancillary.rs#L3">library/std/src/os/unix/net/ancillary.rs:3</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/std/src/os/windows/net/listener.rs#L5">library/std/src/os/windows/net/listener.rs:5</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/std/src/sync/mpmc/array.rs#L11">library/std/src/sync/mpmc/array.rs:11</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/std/src/sys/pal/unix/sync/condvar.rs#L1">library/std/src/sys/pal/unix/sync/condvar.rs:1</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/std/src/sys/pal/unix/weak/mod.rs#L52">library/std/src/sys/pal/unix/weak/mod.rs:52</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/std/src/sys/platform_version/darwin/core_foundation.rs#L3">library/std/src/sys/platform_version/darwin/core_foundation.rs:3</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/std_detect/src/detect/cache.rs#L110">library/std_detect/src/detect/cache.rs:110</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/std_detect/src/detect/os/linux/aarch64.rs#L3">library/std_detect/src/detect/os/linux/aarch64.rs:3</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/stdarch/crates/core_arch/src/arm_shared/barrier/common.rs#L11">library/stdarch/crates/core_arch/src/arm_shared/barrier/common.rs:11</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/stdarch/crates/core_arch/src/loongarch64/lasx/generated.rs#L9">library/stdarch/crates/core_arch/src/loongarch64/lasx/generated.rs:9</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/stdarch/crates/intrinsic-test/src/arm/json_parser.rs#L2">library/stdarch/crates/intrinsic-test/src/arm/json_parser.rs:2</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/stdarch/crates/intrinsic-test/src/common/argument.rs#L3">library/stdarch/crates/intrinsic-test/src/common/argument.rs:3</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/stdarch/crates/intrinsic-test/src/loongarch/mod.rs#L12">library/stdarch/crates/intrinsic-test/src/loongarch/mod.rs:12</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/stdarch/crates/intrinsic-test/src/x86/intrinsic.rs#L2">library/stdarch/crates/intrinsic-test/src/x86/intrinsic.rs:2</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/stdarch/crates/stdarch-gen-arm/src/assert_instr.rs#L7">library/stdarch/crates/stdarch-gen-arm/src/assert_instr.rs:7</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/library/stdarch/crates/stdarch-test/src/disassembly.rs#L3">library/stdarch/crates/stdarch-test/src/disassembly.rs:3</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/bootstrap/src/core/build_steps/check.rs#L7">src/bootstrap/src/core/build_steps/check.rs:7</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/build-manifest/src/checksum.rs#L12">src/tools/build-manifest/src/checksum.rs:12</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_config/src/conf.rs#L1">src/tools/clippy/clippy_config/src/conf.rs:1</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_dev/src/diag.rs#L1">src/tools/clippy/clippy_dev/src/diag.rs:1</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_lints/src/attrs/allow_attributes.rs#L1">src/tools/clippy/clippy_lints/src/attrs/allow_attributes.rs:1</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_lints/src/cargo/common_metadata.rs#L6">src/tools/clippy/clippy_lints/src/cargo/common_metadata.rs:6</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_lints/src/casts/as_pointer_underscore.rs#L11">src/tools/clippy/clippy_lints/src/casts/as_pointer_underscore.rs:11</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_lints/src/cloned_ref_to_slice_refs.rs#L19">src/tools/clippy/clippy_lints/src/cloned_ref_to_slice_refs.rs:19</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_lints/src/derive/derive_ord_xor_partial_ord.rs#L8">src/tools/clippy/clippy_lints/src/derive/derive_ord_xor_partial_ord.rs:8</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_lints/src/doc/broken_link.rs#L7">src/tools/clippy/clippy_lints/src/doc/broken_link.rs:7</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_lints/src/floating_point_arithmetic/custom_abs.rs#L12">src/tools/clippy/clippy_lints/src/floating_point_arithmetic/custom_abs.rs:12</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_lints/src/functions/duplicate_underscore_argument.rs#L8">src/tools/clippy/clippy_lints/src/functions/duplicate_underscore_argument.rs:8</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_lints/src/ifs/branches_sharing_code.rs#L21">src/tools/clippy/clippy_lints/src/ifs/branches_sharing_code.rs:21</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_lints/src/literals/decimal_literal_representation.rs#L1">src/tools/clippy/clippy_lints/src/literals/decimal_literal_representation.rs:1</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_lints/src/loops/char_indices_as_byte_indices.rs#L14">src/tools/clippy/clippy_lints/src/loops/char_indices_as_byte_indices.rs:14</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_lints/src/manual_let_else.rs#L1">src/tools/clippy/clippy_lints/src/manual_let_else.rs:1</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_lints/src/misc_early/builtin_type_shadow.rs#L6">src/tools/clippy/clippy_lints/src/misc_early/builtin_type_shadow.rs:6</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_lints/src/operators/absurd_extreme_comparisons.rs#L12">src/tools/clippy/clippy_lints/src/operators/absurd_extreme_comparisons.rs:12</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_lints/src/ptr/cmp_null.rs#L1">src/tools/clippy/clippy_lints/src/ptr/cmp_null.rs:1</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_lints/src/returns/let_and_return.rs#L15">src/tools/clippy/clippy_lints/src/returns/let_and_return.rs:15</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_lints/src/transmute/crosspointer_transmute.rs#L1">src/tools/clippy/clippy_lints/src/transmute/crosspointer_transmute.rs:1</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_lints/src/types/borrowed_box.rs#L10">src/tools/clippy/clippy_lints/src/types/borrowed_box.rs:10</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_lints/src/unit_types/let_unit_value.rs#L17">src/tools/clippy/clippy_lints/src/unit_types/let_unit_value.rs:17</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_lints/src/write/empty_string.rs#L9">src/tools/clippy/clippy_lints/src/write/empty_string.rs:9</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/clippy_utils/src/ast_utils/mod.rs#L7">src/tools/clippy/clippy_utils/src/ast_utils/mod.rs:7</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/clippy/lintcheck/src/driver.rs#L1">src/tools/clippy/lintcheck/src/driver.rs:1</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/compiletest/src/common.rs#L14">src/tools/compiletest/src/common.rs:14</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/jsondocck/src/error.rs#L1">src/tools/jsondocck/src/error.rs:1</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/jsondoclint/src/main.rs#L61">src/tools/jsondoclint/src/main.rs:61</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/llvm-bitcode-linker/src/lib.rs#L5">src/tools/llvm-bitcode-linker/src/lib.rs:5</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/miri/src/alloc/alloc_bytes.rs#L11">src/tools/miri/src/alloc/alloc_bytes.rs:11</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/opt-dist/src/exec.rs#L10">src/tools/opt-dist/src/exec.rs:10</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/run-make-support/src/artifact_names.rs#L4">src/tools/run-make-support/src/artifact_names.rs:4</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/base-db/src/change.rs#L11">src/tools/rust-analyzer/crates/base-db/src/change.rs:11</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/hir-def/src/attrs.rs#L40">src/tools/rust-analyzer/crates/hir-def/src/attrs.rs:40</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/hir-def/src/item_tree/attrs.rs#L26">src/tools/rust-analyzer/crates/hir-def/src/item_tree/attrs.rs:26</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/hir-expand/src/attrs.rs#L31">src/tools/rust-analyzer/crates/hir-expand/src/attrs.rs:31</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/hir-ty/src/autoderef.rs#L14">src/tools/rust-analyzer/crates/hir-ty/src/autoderef.rs:14</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/hir/src/attrs.rs#L27">src/tools/rust-analyzer/crates/hir/src/attrs.rs:27</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/hir/src/term_search.rs#L294">src/tools/rust-analyzer/crates/hir/src/term_search.rs:294</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/ide-completion/src/completions.rs#L734">src/tools/rust-analyzer/crates/ide-completion/src/completions.rs:734</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/ide-completion/src/completions/postfix.rs#L26">src/tools/rust-analyzer/crates/ide-completion/src/completions/postfix.rs:26</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/ide-completion/src/item.rs#L18">src/tools/rust-analyzer/crates/ide-completion/src/item.rs:18</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/ide-db/src/assists.rs#L12">src/tools/rust-analyzer/crates/ide-db/src/assists.rs:12</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/ide-db/src/imports/import_assets.rs#L20">src/tools/rust-analyzer/crates/ide-db/src/imports/import_assets.rs:20</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/ide/src/inlay_hints.rs#L216">src/tools/rust-analyzer/crates/ide/src/inlay_hints.rs:216</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/intern/src/gc.rs#L15">src/tools/rust-analyzer/crates/intern/src/gc.rs:15</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/mbe/src/expander.rs#L25">src/tools/rust-analyzer/crates/mbe/src/expander.rs:25</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/parser/src/grammar.rs#L58">src/tools/rust-analyzer/crates/parser/src/grammar.rs:58</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/proc-macro-api/src/bidirectional_protocol.rs#L8">src/tools/rust-analyzer/crates/proc-macro-api/src/bidirectional_protocol.rs:8</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/proc-macro-srv/src/dylib.rs#L13">src/tools/rust-analyzer/crates/proc-macro-srv/src/dylib.rs:13</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/profile/src/lib.rs#L10">src/tools/rust-analyzer/crates/profile/src/lib.rs:10</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/project-model/src/cargo_config_file.rs#L11">src/tools/rust-analyzer/crates/project-model/src/cargo_config_file.rs:11</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/rust-analyzer/src/config.rs#L39">src/tools/rust-analyzer/crates/rust-analyzer/src/config.rs:39</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/span/src/hygiene.rs#L36">src/tools/rust-analyzer/crates/span/src/hygiene.rs:36</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/stdx/src/thread.rs#L23">src/tools/rust-analyzer/crates/stdx/src/thread.rs:23</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/syntax/src/algo.rs#L5">src/tools/rust-analyzer/crates/syntax/src/algo.rs:5</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/syntax/src/parsing.rs#L10">src/tools/rust-analyzer/crates/syntax/src/parsing.rs:10</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/tt/src/buffer.rs#L4">src/tools/rust-analyzer/crates/tt/src/buffer.rs:4</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/crates/vfs/src/anchored_path.rs#L27">src/tools/rust-analyzer/crates/vfs/src/anchored_path.rs:27</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/editors/code/src/debug.ts#L8">src/tools/rust-analyzer/editors/code/src/debug.ts:8</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/lib/la-arena/src/lib.rs#L15">src/tools/rust-analyzer/lib/la-arena/src/lib.rs:15</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/lib/lsp-server/src/error.rs#L3">src/tools/rust-analyzer/lib/lsp-server/src/error.rs:3</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/lib/text-size/src/lib.rs#L29">src/tools/rust-analyzer/lib/text-size/src/lib.rs:29</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/lib/ungrammar/src/error.rs#L4">src/tools/rust-analyzer/lib/ungrammar/src/error.rs:4</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/lib/ungrammar/src/lib.rs#L50">src/tools/rust-analyzer/lib/ungrammar/src/lib.rs:50</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/xtask/src/codegen.rs#L25">src/tools/rust-analyzer/xtask/src/codegen.rs:25</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-analyzer/xtask/src/flags.rs#L5">src/tools/rust-analyzer/xtask/src/flags.rs:5</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rust-installer/src/combiner.rs#L7">src/tools/rust-installer/src/combiner.rs:7</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rustfmt/config_proc_macro/src/config_type.rs#L3">src/tools/rustfmt/config_proc_macro/src/config_type.rs:3</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rustfmt/src/attr.rs#L8">src/tools/rustfmt/src/attr.rs:8</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/rustfmt/src/config/config_type.rs#L3">src/tools/rustfmt/src/config/config_type.rs:3</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/test-float-parse/src/lib.rs#L22">src/tools/test-float-parse/src/lib.rs:22</a></li>
+<li><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/tools/unicode-table-generator/src/case_mapping.rs#L49">src/tools/unicode-table-generator/src/case_mapping.rs:49</a></li>
+      </ul>
+      <p><a href="/results/rust-lang__rust#deps-circular">Back to everything the scan noticed in Rust</a></p>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="site-footer__cols">
+    <div class="site-footer__about">
+      <p class="site-footer__brand"><strong>sloptopop</strong></p>
+      <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+    </div>
+    <nav class="site-footer__nav" aria-label="Product">
+      <h2 class="site-footer__heading">Product</h2>
+      <ul>
+        <li><a href="/#how">How it works</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/security">Security</a></li>
+        <li><a href="/security/disclosure">Vulnerability disclosure</a></li>
+        <li><a href="/docs">Docs</a></li>
+        <li><a href="/results">Results</a></li>
+        <li><a href="/transforms">Transforms</a></li>
+        <li><a href="/transformations">Transformations, A to Z</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Compliance">
+      <h2 class="site-footer__heading">Compliance</h2>
+      <ul>
+        <li><a href="/compliance">Every framework, point by point</a></li>
+        <li><a href="/coverage">What each check evidences</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Legal">
+      <h2 class="site-footer__heading">Legal</h2>
+      <ul>
+        <li><a href="/terms">Terms of Service</a></li>
+        <li><a href="/privacy">Privacy Policy</a></li>
+        <li><a href="/dpa">Data Processing Addendum</a></li>
+        <li><a href="/subprocessors">Sub-processors</a></li>
+        <li><a href="/refunds">Refunds and cancellation</a></li>
+        <li><a href="/imprint">Company information</a></li>
+        <li><a href="/accessibility">Accessibility</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="site-footer__small">This site sets no cookies and runs no analytics or third-party scripts. Its only script is a small one of its own, which sends the register-interest form. sloptopop is a service of Kotto LLC.</p>
+</footer>
+</body>
+</html>

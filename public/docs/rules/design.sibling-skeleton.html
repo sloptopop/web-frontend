@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,60 @@
   <header class="docs-head">
     <p class="eyebrow">App structure</p>
     <h1 id="docs-title">Several classes repeat the same list of steps</h1>
-    <p>Three or more related classes each write out the same steps in the same order.</p>
+    <p>Three or more related classes each implement the same sequence of steps in the same order with only small differences.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>design.sibling-skeleton</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>A new step has to be added in every class and is easy to miss. Nothing breaks today.</p>
+    <p>A new step must be added in every class and is easy to miss, so one kind skips it, such as a check before saving. Nothing breaks today.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Write the list of steps once in the class they share, and let each class fill in its own steps.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`Diploma`, `Report` and `BusPass` each write out the same `make` steps, so a step added to some of the classes is missing from the others. Your school app should sign every paper it prints. The new step is added to reports and diplomas, and bus passes can come out unsigned.</p>
+        <p class="story__file">diploma.py</p>
+        <pre class="turn__code"><code>from paper import SchoolPaper
+
+
+class Diploma(SchoolPaper):
+<mark>    def make(self):</mark>
+<mark>        self.load_names()</mark>
+<mark>        self.add_logo()</mark>
+<mark>        self.print_page()</mark>
+</code></pre>
+        <p class="story__file">paper.py</p>
+        <pre class="turn__code"><code>class SchoolPaper:
+    title = &#34;Paper&#34;
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">`make` is now written once in the base class `SchoolPaper`. You add a step there, and every paper is signed.</p>
+        <p class="story__file">diploma.py</p>
+        <pre class="turn__code"><code>from paper import SchoolPaper
+
+
+class Diploma(SchoolPaper):
+<mark>    title = &#34;Diploma&#34;</mark>
+</code></pre>
+        <p class="story__file">paper.py</p>
+        <pre class="turn__code"><code>class SchoolPaper:
+    title = &#34;Paper&#34;
+<mark></mark>
+<mark>    def make(self):</mark>
+<mark>        self.load_names()</mark>
+<mark>        self.add_logo()</mark>
+<mark>        self.print_page()</mark>
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

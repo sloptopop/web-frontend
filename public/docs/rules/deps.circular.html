@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,51 @@
   <header class="docs-head">
     <p class="eyebrow">App structure</p>
     <h1 id="docs-title">Files depend on each other in a circle</h1>
-    <p>File A needs file B, and B, directly or through others, needs A again.</p>
+    <p>File A imports file B, and B, directly or through other files, imports A, so they load in an order-dependent way and cannot be split.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>deps.circular</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>The code is harder to change, and in some languages a value could be missing when the app starts. Often it works for now.</p>
+    <p>Each change is harder, and in some languages a value can be missing when the app starts, so it fails right at the start. Often it works for now.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Move the part that both need into a new file, and let both use that file.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`plans.ts` imports from `members.ts`, which imports `plans.ts`, so whichever loads first sees the other&#39;s values as `undefined`. Your gym app works. Then you add a new page, the files load in another order, and members can see an empty screen.</p>
+        <p class="story__file">plans.ts</p>
+        <pre class="turn__code"><code><mark>import { STUDENT_DISCOUNT } from &#34;./members&#34;;</mark>
+
+export const PLANS = { basic: 20, student: 20 - STUDENT_DISCOUNT };
+</code></pre>
+        <p class="story__file">members.ts</p>
+        <pre class="turn__code"><code>import { PLANS } from &#34;./plans&#34;;
+
+<mark>export const STUDENT_DISCOUNT = 5;</mark>
+export const monthlyFee = (student: boolean) =&#62; (student ? PLANS.student : PLANS.basic);
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The discount moved to its own `discounts.ts`, so the cycle is gone. You add the page again and it opens.</p>
+        <p class="story__file">plans.ts</p>
+        <pre class="turn__code"><code><mark>import { STUDENT_DISCOUNT } from &#34;./discounts&#34;;</mark>
+
+export const PLANS = { basic: 20, student: 20 - STUDENT_DISCOUNT };
+</code></pre>
+        <p class="story__file">members.ts</p>
+        <pre class="turn__code"><code>import { PLANS } from &#34;./plans&#34;;
+
+export const monthlyFee = (student: boolean) =&#62; (student ? PLANS.student : PLANS.basic);
+</code></pre>
+      </section>
+    </div>
   </section>
   <section class="docs-section" id="example" aria-labelledby="example-title">
     <h2 id="example-title">A real example</h2>

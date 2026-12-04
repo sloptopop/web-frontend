@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,52 @@
   <header class="docs-head">
     <p class="eyebrow">App structure</p>
     <h1 id="docs-title">A Swift file that is never built</h1>
-    <p>The Swift build tool only looks in the folders of its targets (the parts it builds), and this file is outside them.</p>
+    <p>A Swift file sits outside every target folder in `Package.swift`, so the Swift build never compiles it.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>layout.swift-sources-outside-targets</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>Its code is not part of your app.</p>
+    <p>Its code is not part of your app, so a fix or a feature written there never reaches users while it looks finished.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Move it into &#34;Sources&#34; under the right part, or delete it.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`LaneCounter.swift` sits in `Helpers/`, outside every target folder in `Package.swift`, so the Swift build never compiles it. A swimming app gets a file that counts lanes. The counter is not part of the app.</p>
+        <p class="story__file">Helpers/LaneCounter.swift</p>
+        <pre class="turn__code"><code><mark>struct LaneCounter {</mark>
+<mark>    var lanes = 0</mark>
+<mark></mark>
+<mark>    mutating func add() {</mark>
+<mark>        lanes += 1</mark>
+<mark>    }</mark>
+<mark>}</mark>
+</code></pre>
+        <p class="story__file">Sources/Swim/LaneCounter.swift</p>
+        <pre class="turn__code"><code></code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The file moved to `Sources/Swim/`. The app can count lanes.</p>
+        <p class="story__file">Helpers/LaneCounter.swift</p>
+        <pre class="turn__code"><code></code></pre>
+        <p class="story__file">Sources/Swim/LaneCounter.swift</p>
+        <pre class="turn__code"><code><mark>struct LaneCounter {</mark>
+<mark>    var lanes = 0</mark>
+<mark></mark>
+<mark>    mutating func add() {</mark>
+<mark>        lanes += 1</mark>
+<mark>    }</mark>
+<mark>}</mark>
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

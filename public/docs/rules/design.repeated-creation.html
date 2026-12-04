@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,53 @@
   <header class="docs-head">
     <p class="eyebrow">App structure</p>
     <h1 id="docs-title">The same &#34;which one to create&#34; choice is copied</h1>
-    <p>Several places use the same condition to decide which kind of object to make.</p>
+    <p>Several places repeat the same condition to decide which class to instantiate, so adding a new kind means editing each of them.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>design.repeated-creation</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>A new kind has to be added in every place, and one could be missed.</p>
+    <p>A new kind must be added in every place, and a missed one creates the wrong thing, such as the wrong kind of invoice for some customers.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Put the choice in one function and call it.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`price` and `arrival` each repeat `fast ? new Courier(...) : new Letter(...)`, so a new delivery type must be added in both places. Your shop starts to deliver by bike, but only one of the two places learns about it. A customer picks the bike and can be told the wrong day.</p>
+        <p class="story__file">delivery.ts</p>
+        <pre class="turn__code"><code>import { Courier, Letter, type Parcel } from &#34;./couriers&#34;;
+
+<mark>export function price(fast: boolean, parcel: Parcel) {</mark>
+<mark>  const way = fast ? new Courier(parcel) : new Letter(parcel);</mark>
+<mark>  return way.price();</mark>
+}
+
+<mark>export function arrival(fast: boolean, parcel: Parcel) {</mark>
+<mark>  const way = fast ? new Courier(parcel) : new Letter(parcel);</mark>
+<mark>  return way.day();</mark>
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The choice now lives once in `wayFor`. You add the bike there, and the customer is told the right day.</p>
+        <p class="story__file">delivery.ts</p>
+        <pre class="turn__code"><code>import { Courier, Letter, type Parcel } from &#34;./couriers&#34;;
+
+<mark>function wayFor(fast: boolean, parcel: Parcel) {</mark>
+<mark>  return fast ? new Courier(parcel) : new Letter(parcel);</mark>
+}
+
+<mark>export const price = (fast: boolean, parcel: Parcel) =&#62; wayFor(fast, parcel).price();</mark>
+<mark>export const arrival = (fast: boolean, parcel: Parcel) =&#62; wayFor(fast, parcel).day();</mark>
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,62 @@
   <header class="docs-head">
     <p class="eyebrow">App structure</p>
     <h1 id="docs-title">The same data description is written in several files</h1>
-    <p>The same TypeScript type (a description of what a piece of data looks like) is repeated.</p>
+    <p>The same TypeScript type or interface is defined in several files, so a change to one copy leaves the others out of date.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>design.duplicated-types</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>One copy could be changed and the others forgotten.</p>
+    <p>One copy gets a new field and the others do not, so data such as a customer&#39;s phone number can be lost between parts of the app.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Keep it in one file and import it everywhere else.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`DinnerGuest` is declared separately in `kitchen.ts` and `welcome.ts`, so a field added to one copy is missing from the other. You add allergies to the guest list of your restaurant app. The kitchen page keeps its old copy and does not show them.</p>
+        <p class="story__file">kitchen.ts</p>
+        <pre class="turn__code"><code><mark>interface DinnerGuest {</mark>
+<mark>  name: string;</mark>
+<mark>  table: number;</mark>
+<mark>  meal: string;</mark>
+<mark>}</mark>
+
+export const order = (guest: DinnerGuest) =&#62; `${guest.meal} for table ${guest.table}`;
+</code></pre>
+        <p class="story__file">welcome.ts</p>
+        <pre class="turn__code"><code><mark>interface DinnerGuest {</mark>
+  name: string;
+  table: number;
+  meal: string;
+}
+
+export const greet = (guest: DinnerGuest) =&#62; `Hello ${guest.name}, table ${guest.table}`;
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">`kitchen.ts` now imports the one exported type. You add allergies, and the kitchen sees them too.</p>
+        <p class="story__file">kitchen.ts</p>
+        <pre class="turn__code"><code><mark>import type { DinnerGuest } from &#34;./welcome&#34;;</mark>
+
+export const order = (guest: DinnerGuest) =&#62; `${guest.meal} for table ${guest.table}`;
+</code></pre>
+        <p class="story__file">welcome.ts</p>
+        <pre class="turn__code"><code><mark>export interface DinnerGuest {</mark>
+  name: string;
+  table: number;
+  meal: string;
+}
+
+export const greet = (guest: DinnerGuest) =&#62; `Hello ${guest.name}, table ${guest.table}`;
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

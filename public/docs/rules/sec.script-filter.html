@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,42 @@
   <header class="docs-head">
     <p class="eyebrow">Security</p>
     <h1 id="docs-title">Your filter for scripts lets some scripts through</h1>
-    <p>A search pattern is used to take scripts out of HTML, and browsers accept more spellings than it knows.</p>
+    <p>A regular expression is used to strip `&#60;script&#62;` tags from HTML, and browsers accept variants it does not match, so script still gets through.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>sec.script-filter</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>A visitor can save a script that runs for everybody else.</p>
+    <p>A visitor can save a script that runs for everybody else, for example to steal their sign-in, while the filter makes it look safe.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Clean the HTML with a maintained package made for it.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">The regex removes only well-formed `&#60;script&#62;` tags, so variants such as `&#60;img onerror=...&#62;` or split tags pass through. Someone writes a review of your bakery with a hidden script. It can run for everyone who reads the reviews and act in their name.</p>
+        <p class="story__file">review.ts</p>
+        <pre class="turn__code"><code>export function cleanReview(html: string) {
+<mark>  return html.replace(/&#60;script.*?&#62;.*?&#60;\/script&#62;/gi, &#34;&#34;);</mark>
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">`cleanReview` now uses an HTML sanitiser instead of a regex. Visitors see only the words, and nothing runs.</p>
+        <p class="story__file">review.ts</p>
+        <pre class="turn__code"><code><mark>import DOMPurify from &#34;isomorphic-dompurify&#34;;</mark>
+<mark></mark>
+export function cleanReview(html: string) {
+<mark>  return DOMPurify.sanitize(html);</mark>
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

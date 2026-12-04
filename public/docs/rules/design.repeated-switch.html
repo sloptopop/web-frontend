@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,57 @@
   <header class="docs-head">
     <p class="eyebrow">App structure</p>
     <h1 id="docs-title">The same list of cases is repeated in several places</h1>
-    <p>Several places choose what to do from the same set of options.</p>
+    <p>The same switch or if-chain over the same set of cases appears in several places, so a new case must be added to each one.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>design.repeated-switch</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>When an option is added, one place could be forgotten and do the wrong thing.</p>
+    <p>When an option is added, a forgotten place does the wrong thing, such as charging a new plan the old price, until someone notices.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Keep the options and what each one does in one place.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`price` and `days` each `match` on the same plan names, so a new plan must be added to every `match`. Your gym starts to sell a family plan. The price is added and the days are forgotten, so the family can be turned away at the door.</p>
+        <p class="story__file">plans.py</p>
+        <pre class="turn__code"><code>def price(plan):
+<mark>    match plan:</mark>
+<mark>        case &#34;day&#34;: return 5</mark>
+<mark>        case &#34;month&#34;: return 40</mark>
+<mark>        case &#34;year&#34;: return 400</mark>
+
+
+def days(plan):
+<mark>    match plan:</mark>
+<mark>        case &#34;day&#34;: return 1</mark>
+<mark>        case &#34;month&#34;: return 30</mark>
+<mark>        case &#34;year&#34;: return 365</mark>
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">Price and days now sit together in one `PLANS` table. You add the family plan in one place, and the family gets in.</p>
+        <p class="story__file">plans.py</p>
+        <pre class="turn__code"><code><mark>PLANS = {</mark>
+<mark>    &#34;day&#34;: {&#34;price&#34;: 5, &#34;days&#34;: 1},</mark>
+<mark>    &#34;month&#34;: {&#34;price&#34;: 40, &#34;days&#34;: 30},</mark>
+<mark>    &#34;year&#34;: {&#34;price&#34;: 400, &#34;days&#34;: 365},</mark>
+<mark>}</mark>
+
+def price(plan):
+<mark>    return PLANS[plan][&#34;price&#34;]</mark>
+
+def days(plan):
+<mark>    return PLANS[plan][&#34;days&#34;]</mark>
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

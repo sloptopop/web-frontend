@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,44 @@
   <header class="docs-head">
     <p class="eyebrow">App structure</p>
     <h1 id="docs-title">Code uses a package your project does not list</h1>
-    <p>A file imports other people&#39;s code (a package), but no package.json above it lists that package.</p>
+    <p>A file imports a third-party package that no `package.json` above it declares, so a clean install does not provide it.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>deps.package-not-in-manifest</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>The app may not start on another computer. If nobody owns the name yet, a stranger could publish harmful code under it.</p>
+    <p>The app can fail to start on a new server. If nobody owns the name yet, a stranger can publish harmful code under it that then runs in your app.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>If you need the package, check that it is the right one and add it to package.json. If not, remove the import.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`tickets.ts` imports `nanoid`, but no `package.json` lists it, so a clean install on another machine does not provide it. Your ticket shop works on your computer. On the new server the shop can fail to start, and nobody can buy a ticket.</p>
+        <p class="story__file">tickets.ts</p>
+        <pre class="turn__code"><code><mark>import { nanoid } from &#34;nanoid&#34;;</mark>
+
+export function newTicket(guest: string) {
+<mark>  return { number: nanoid(), guest };</mark>
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The code now uses `randomUUID` from Node&#39;s built-in `crypto`. The shop starts on the new server and people buy tickets.</p>
+        <p class="story__file">tickets.ts</p>
+        <pre class="turn__code"><code><mark>import { randomUUID } from &#34;node:crypto&#34;;</mark>
+
+export function newTicket(guest: string) {
+<mark>  return { number: randomUUID(), guest };</mark>
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

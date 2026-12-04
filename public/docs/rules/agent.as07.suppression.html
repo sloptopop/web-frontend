@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,46 @@
   <header class="docs-head">
     <p class="eyebrow">Tidiness</p>
     <h1 id="docs-title">A warning is silenced without saying why</h1>
-    <p>A comment tells a checker to ignore a line, without naming the warning or giving a reason.</p>
+    <p>A comment disables a checker warning on this line without naming the warning or giving a reason.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--free">Free</span> <span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>agent.as07.suppression</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>It also hides any new problem on that line, and later nobody knows why it is there.</p>
+    <p>It also hides every new problem on that line, so a real bug can slip in later, and nobody knows whether the silencing is still needed.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Fix the problem that is being hidden. If you must hide it, name the one warning and write the reason.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`// @ts-ignore` hides the compiler&#39;s warning that `guest.phone` can be undefined, so `.trim()` throws a `TypeError` for guests without a phone. A guest booked without a phone number. Their booking page can fail to open.</p>
+        <p class="story__file">guest.ts</p>
+        <pre class="turn__code"><code>type Guest = { name: string; phone?: string };
+
+export function contact(guest: Guest) {
+<mark>  // @ts-ignore</mark>
+  return guest.name + &#34;, &#34; + guest.phone.trim();
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The code now handles a missing phone number instead of hiding the warning. That guest sees their booking like everyone else.</p>
+        <p class="story__file">guest.ts</p>
+        <pre class="turn__code"><code>type Guest = { name: string; phone?: string };
+
+export function contact(guest: Guest) {
+<mark>  if (!guest.phone) return guest.name;</mark>
+  return guest.name + &#34;, &#34; + guest.phone.trim();
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,40 @@
   <header class="docs-head">
     <p class="eyebrow">App structure</p>
     <h1 id="docs-title">Code depends on a part it should not depend on</h1>
-    <p>The project is built in layers, like floors in a building, and this code reaches in the wrong direction.</p>
+    <p>This module imports from a layer that the project&#39;s layering puts above it, such as data code importing from the request layer.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>arch.layer-violation</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>Parts that should change separately become tied together, so a change in one could break the other.</p>
+    <p>Parts that should change separately are tied together, so a change to how data is saved can break a screen, and each fix costs more.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Move the code to the layer where it belongs, or let the outer layer pass in what is needed.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">The web page imports `allDishes` from the `db` layer directly and skips the service that filters out sold-out dishes. The kitchen marks the soup as sold out. Guests can still order it.</p>
+        <p class="story__file">src/web/menu/page.ts</p>
+        <pre class="turn__code"><code><mark>import { allDishes } from &#34;../../db/dishes&#34;;</mark>
+
+<mark>export const menu = () =&#62; allDishes().map((dish) =&#62; dish.name).join(&#34;, &#34;);</mark>
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The page now calls `freshDishes` from the services layer like every other page. Guests see only dishes they can get.</p>
+        <p class="story__file">src/web/menu/page.ts</p>
+        <pre class="turn__code"><code><mark>import { freshDishes } from &#34;../../services/dishes&#34;;</mark>
+
+<mark>export const menu = () =&#62; freshDishes().map((dish) =&#62; dish.name).join(&#34;, &#34;);</mark>
+</code></pre>
+      </section>
+    </div>
   </section>
   <section class="docs-section" id="example" aria-labelledby="example-title">
     <h2 id="example-title">A real example</h2>

@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,56 @@
   <header class="docs-head">
     <p class="eyebrow">Crashes and errors</p>
     <h1 id="docs-title">A part of the page stops when it is used</h1>
-    <p>The function is written in a way that cannot reach its own component.</p>
+    <p>A Vue option such as a method or computed property is written as an arrow function, so `this` is not the component and its data is undefined.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>vue.arrow-loses-component</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>It fails each time it runs, so a button or a field does nothing.</p>
+    <p>It fails each time it runs, so a button or a field does nothing for every user, and they cannot finish what they came to do.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Write it as a method, without the arrow.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">The method `add` is an arrow function, so `this` is not the component and `this.cakes += 1` does not update it. A visitor presses &#34;Add to basket&#34; on your shop page. Nothing happens, and she can leave.</p>
+        <p class="story__file">AddToBasket.vue</p>
+        <pre class="turn__code"><code>&#60;script&#62;
+export default {
+  data: () =&#62; ({ cakes: 0 }),
+  methods: {
+<mark>    add: () =&#62; {</mark>
+      this.cakes += 1;
+    },
+  },
+};
+&#60;/script&#62;
+&#60;template&#62;&#60;button @click=&#34;add&#34;&#62;Add to basket ({{ cakes }})&#60;/button&#62;&#60;/template&#62;
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">`add` is now a normal method, so `this` is the component. She presses the button, and the cake is in her basket.</p>
+        <p class="story__file">AddToBasket.vue</p>
+        <pre class="turn__code"><code>&#60;script&#62;
+export default {
+  data: () =&#62; ({ cakes: 0 }),
+  methods: {
+<mark>    add() {</mark>
+      this.cakes += 1;
+    },
+  },
+};
+&#60;/script&#62;
+&#60;template&#62;&#60;button @click=&#34;add&#34;&#62;Add to basket ({{ cakes }})&#60;/button&#62;&#60;/template&#62;
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

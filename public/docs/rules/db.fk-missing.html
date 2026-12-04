@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,54 @@
   <header class="docs-head">
     <p class="eyebrow">Lost or wrong data</p>
     <h1 id="docs-title">A link between two tables is not enforced</h1>
-    <p>A column points to another table, but the database does not check that the target exists.</p>
+    <p>A column holds the id of a row in another table, but no foreign key constraint makes the database check that the row exists.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>db.fk-missing</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>Rows could point to things that are gone, which may cause errors or odd results.</p>
+    <p>Rows can point to things that are gone, such as an order for a deleted customer, which then breaks invoices and reports in confusing ways.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Add a foreign key (a rule that keeps the link valid). Clean up broken links first.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`music_teacher_id` has no `REFERENCES` constraint, so a teacher row can be deleted while lessons still point to it. A music school removes a teacher who has left. His lessons stay in the plan, and pupils can wait for a teacher who is not coming.</p>
+        <p class="story__file">schema.sql</p>
+        <pre class="turn__code"><code>CREATE TABLE music_teachers (
+  id serial PRIMARY KEY,
+  full_name text NOT NULL
+);
+
+CREATE TABLE music_lessons (
+  id serial PRIMARY KEY,
+<mark>  music_teacher_id integer NOT NULL,</mark>
+  starts_at timestamptz NOT NULL
+);
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The column now references `music_teachers`. The school tries to remove him and the database refuses until his lessons have a new teacher.</p>
+        <p class="story__file">schema.sql</p>
+        <pre class="turn__code"><code>CREATE TABLE music_teachers (
+  id serial PRIMARY KEY,
+  full_name text NOT NULL
+);
+
+CREATE TABLE music_lessons (
+  id serial PRIMARY KEY,
+<mark>  music_teacher_id integer NOT NULL REFERENCES music_teachers (id),</mark>
+  starts_at timestamptz NOT NULL
+);
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

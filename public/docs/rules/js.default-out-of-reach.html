@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,43 @@
   <header class="docs-head">
     <p class="eyebrow">Crashes and errors</p>
     <h1 id="docs-title">A default value makes the function fail</h1>
-    <p>The default uses a name that only exists inside the function.</p>
+    <p>A default parameter value refers to a name declared only inside the function body, so the call throws a `ReferenceError` when the default is used.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>js.default-out-of-reach</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>Calling the function without this value stops it with an error.</p>
+    <p>Calling the function without this value stops it with an error, so the button or page that relies on it fails for every user.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Declare the name before the function, or choose the default inside it.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">The default `seats = usualSeats` refers to a `const` declared inside the function body, which is not in scope for parameters, so calling without `seats` throws a `ReferenceError`. A guest books a table without saying for how many people. The booking fails with an error.</p>
+        <p class="story__file">table.js</p>
+        <pre class="turn__code"><code>export function bookTable(day, seats = usualSeats) {
+<mark>  const usualSeats = 2;</mark>
+  return { day, seats, large: seats &#62; usualSeats };
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">`usualSeats` is now declared outside the function. The guest books the same way, and two seats are reserved.</p>
+        <p class="story__file">table.js</p>
+        <pre class="turn__code"><code><mark>const usualSeats = 2;</mark>
+<mark></mark>
+export function bookTable(day, seats = usualSeats) {
+  return { day, seats, large: seats &#62; usualSeats };
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

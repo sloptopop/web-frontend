@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,48 @@
   <header class="docs-head">
     <p class="eyebrow">Security</p>
     <h1 id="docs-title">An outdated form of secure connection is allowed</h1>
-    <p>The code or a setting allows an old version of the encryption used on the web.</p>
+    <p>The code or config allows an old protocol version such as SSLv3, TLS 1.0 or TLS 1.1, which have known weaknesses.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>tls.weak-protocol</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>Someone on the network could use its known weak spots to read or change data.</p>
+    <p>Someone on the network can use its known weak spots to read or change data on the way, such as passwords or personal details.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Allow only TLS 1.2 or newer.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`minimum_version = TLSv1` lets clients connect with TLS 1.0, which has known weaknesses. A guest pays for her room on station WiFi. Someone on the same network can try to read what she sends.</p>
+        <p class="story__file">server.py</p>
+        <pre class="turn__code"><code>import ssl
+
+
+def secure_connection():
+    context = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+<mark>    context.minimum_version = ssl.TLSVersion.TLSv1</mark>
+    return context
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The minimum is now TLS 1.2. What she sends stays between her and you.</p>
+        <p class="story__file">server.py</p>
+        <pre class="turn__code"><code>import ssl
+
+
+def secure_connection():
+    context = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+<mark>    context.minimum_version = ssl.TLSVersion.TLSv1_2</mark>
+    return context
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

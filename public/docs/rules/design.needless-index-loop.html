@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,44 @@
   <header class="docs-head">
     <p class="eyebrow">App structure</p>
     <h1 id="docs-title">A loop counts positions it does not need</h1>
-    <p>The loop counts 0, 1, 2 and so on, and uses the number only to pick the next item of one list.</p>
+    <p>The loop counts an index from 0 and uses it only to read the next element of one list, instead of iterating over the list directly.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>design.needless-index-loop</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>Nothing breaks. The counting is extra code to read, and a place where a small mistake can slip in.</p>
+    <p>Nothing breaks, but it is extra code to read on every change, and a place where a small slip can skip the last item or read past it.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Loop over the items themselves and remove the counter.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">The loop counts `i` from 0 and uses it only to read `photos[i]`, so a later change to the bounds can skip the first or last item. Your photo album shows every picture. A small slip in the counting can hide grandma&#39;s photo.</p>
+        <p class="story__file">album.ts</p>
+        <pre class="turn__code"><code>export function showAlbum(photos: Photo[]) {
+<mark>  for (let i = 0; i &#60; photos.length; i++) {</mark>
+<mark>    showPhoto(photos[i]);</mark>
+  }
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The loop now goes over `photos` directly with `for...of`. There is no index left to get wrong, and every photo shows.</p>
+        <p class="story__file">album.ts</p>
+        <pre class="turn__code"><code>export function showAlbum(photos: Photo[]) {
+<mark>  for (const photo of photos) {</mark>
+<mark>    showPhoto(photo);</mark>
+  }
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

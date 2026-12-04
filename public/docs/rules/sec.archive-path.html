@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffd400">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=71d53ceed4f6">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -209,18 +209,57 @@
   <header class="docs-head">
     <p class="eyebrow">Security</p>
     <h1 id="docs-title">A file from an archive can replace your app&#39;s files</h1>
-    <p>The code writes each file of an archive where the archive says.</p>
+    <p>The code extracts each archive entry to the path stored in the archive without checking for `../` or absolute paths, so it can write outside the target folder.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>sec.archive-path</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>A prepared archive can overwrite your program or its settings.</p>
+    <p>A prepared archive can overwrite your program or its settings, so whoever made it can change how your app works or run their own code.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Work out the full path first and write only when it is inside the target folder.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3><p class="turn__said">`path.join(folder, entry.path)` uses the path stored in the ZIP, so an entry named `../server.js` is written outside `photos`. People send holiday photos to your album as one ZIP. A crafted ZIP can overwrite your app&#39;s files.</p>
+        <p class="story__file">unpack.js</p>
+        <pre class="turn__code"><code>import fs from &#34;node:fs&#34;;
+import path from &#34;node:path&#34;;
+import unzipper from &#34;unzipper&#34;;
+
+const folder = path.resolve(&#34;photos&#34;);
+
+export function unpack(zip) {
+  zip.pipe(unzipper.Parse()).on(&#34;entry&#34;, (entry) =&#62; {
+<mark>    entry.pipe(fs.createWriteStream(path.join(folder, entry.path)));</mark>
+  });
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">Each target path is now resolved and must stay inside `photos`; other entries are drained. The same ZIP only saves photos.</p>
+        <p class="story__file">unpack.js</p>
+        <pre class="turn__code"><code>import fs from &#34;node:fs&#34;;
+import path from &#34;node:path&#34;;
+import unzipper from &#34;unzipper&#34;;
+
+const folder = path.resolve(&#34;photos&#34;);
+export function unpack(zip) {
+  zip.pipe(unzipper.Parse()).on(&#34;entry&#34;, (entry) =&#62; {
+<mark>    const target = path.resolve(folder, entry.path);</mark>
+<mark>    if (target.startsWith(folder + path.sep)) entry.pipe(fs.createWriteStream(target));</mark>
+<mark>    else entry.autodrain();</mark>
+  });
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

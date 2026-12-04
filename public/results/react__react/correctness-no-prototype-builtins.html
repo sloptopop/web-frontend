@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React: A property check can crash on some data · sloptopop</title>
+<meta name="description" content="Where the scan noticed this in React, with every place linked to its line.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffd400">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=921aa9ad6d8b">
+</head>
+<body>
+<div class="scroll-progress" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/">
+    <img class="brand__logo" src="/assets/logo.svg" alt="" width="40" height="40">
+    <span class="brand__name">sloptopop</span>
+  </a>
+  <nav class="site-nav" aria-label="Main">
+    <ul class="site-nav__links">
+      <li><a href="/#how">How it works</a></li>
+      <li><a href="/pricing">Pricing</a></li>
+      <li class="site-nav__menu"><details class="standards-menu">
+  <summary>Compliance</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance">All frameworks: overview</a></p>
+    <ul class="standards-menu__groups">
+      <li class="standards-menu__group">
+        <p class="standards-menu__region">International</p>
+        <ul>
+          <li><a href="/compliance/intl-owasp-asvs">ASVS</a></li>
+          <li><a href="/compliance/intl-mitre-attack">ATT&#38;CK</a></li>
+          <li><a href="/compliance/intl-cis-controls">CIS Controls</a></li>
+          <li><a href="/compliance/intl-csa-ccm">CSA CCM</a></li>
+          <li><a href="/compliance/intl-cwe">CWE</a></li>
+          <li><a href="/compliance/intl-etsi-en-303-645">EN 303 645</a></li>
+          <li><a href="/compliance/intl-owasp-top10">OWASP Top 10</a></li>
+          <li><a href="/compliance/intl-owasp-samm">SAMM</a></li>
+          <li><a href="/compliance/intl-scf">SCF</a></li>
+        </ul>
+      </li>
+      <li class="standards-menu__group">
+        <p class="standards-menu__region">European Union</p>
+        <ul>
+          <li><a href="/compliance/eu-ai-act">AI Act</a></li>
+          <li><a href="/compliance/eu-nl-bio2">BIO2</a></li>
+          <li><a href="/compliance/eu-de-bsig">BSIG 2025</a></li>
+          <li><a href="/compliance/eu-de-bsi-c5">C5</a></li>
+          <li><a href="/compliance/eu-nl-cbw">Cbw</a></li>
+          <li><a href="/compliance/eu-cra">CRA</a></li>
+          <li><a href="/compliance/eu-cybersecurity-act">CSA</a></li>
+          <li><a href="/compliance/eu-data-act">Data Act</a></li>
+          <li><a href="/compliance/eu-dora">DORA</a></li>
+          <li><a href="/compliance/eu-dora-rts-2024-1774">DORA RTS 2024/1774</a></li>
+          <li><a href="/compliance/eu-eaa">EAA</a></li>
+          <li><a href="/compliance/eu-eba-gl-2019-04">EBA/GL/2019/04</a></li>
+          <li><a href="/compliance/eu-ehds">EHDS</a></li>
+          <li><a href="/compliance/eu-eidas">eIDAS 2</a></li>
+          <li><a href="/compliance/eu-es-ens">ENS</a></li>
+          <li><a href="/compliance/eu-eprivacy">ePrivacy</a></li>
+          <li><a href="/compliance/eu-eucs">EUCS</a></li>
+          <li><a href="/compliance/eu-gdpr">GDPR</a></li>
+          <li><a href="/compliance/eu-it-nis">IT NIS</a></li>
+          <li><a href="/compliance/eu-ivdr">IVDR</a></li>
+          <li><a href="/compliance/eu-mdr">MDR</a></li>
+          <li><a href="/compliance/eu-mica">MiCA</a></li>
+          <li><a href="/compliance/eu-nis2">NIS2</a></li>
+          <li><a href="/compliance/eu-nis2-ir-2024-2690">NIS2 IR 2024/2690</a></li>
+          <li><a href="/compliance/eu-psd2">PSD2</a></li>
+          <li><a href="/compliance/eu-psd2-rts-sca">PSD2 RTS SCA</a></li>
+          <li><a href="/compliance/eu-red-da-2022-30">RED DA 2022/30</a></li>
+          <li><a href="/compliance/eu-fr-secnumcloud">SecNumCloud</a></li>
+          <li><a href="/compliance/eu-de-bsi-tr-02102">TR-02102</a></li>
+          <li><a href="/compliance/eu-cz-264-2025">ZKB 264/2025</a></li>
+        </ul>
+      </li>
+      <li class="standards-menu__group">
+        <p class="standards-menu__region">United States</p>
+        <ul>
+          <li><a href="/compliance/us-ma-201-cmr-17">201 CMR 17</a></li>
+          <li><a href="/compliance/us-ny-23-nycrr-500">23 NYCRR 500</a></li>
+          <li><a href="/compliance/us-disa-asd-stig">ASD STIG</a></li>
+          <li><a href="/compliance/us-ca-ccpa">CCPA/CPRA</a></li>
+          <li><a href="/compliance/us-cjis">CJIS</a></li>
+          <li><a href="/compliance/us-cmmc">CMMC</a></li>
+          <li><a href="/compliance/us-coppa">COPPA Rule</a></li>
+          <li><a href="/compliance/us-co-cpa">CPA</a></li>
+          <li><a href="/compliance/us-nist-csf">CSF 2.0</a></li>
+          <li><a href="/compliance/us-ct-ctdpa">CTDPA</a></li>
+          <li><a href="/compliance/us-dfars-252-204-7012">DFARS 7012</a></li>
+          <li><a href="/compliance/us-de-dpdpa">DPDPA</a></li>
+          <li><a href="/compliance/us-eo-14028">EO 14028</a></li>
+          <li><a href="/compliance/us-fda-524b">FDA 524B</a></li>
+          <li><a href="/compliance/us-fedramp">FedRAMP</a></li>
+          <li><a href="/compliance/us-ferpa">FERPA</a></li>
+          <li><a href="/compliance/us-fips-140-3">FIPS 140-3</a></li>
+          <li><a href="/compliance/us-fisma">FISMA</a></li>
+          <li><a href="/compliance/us-glba-safeguards">GLBA Safeguards</a></li>
+          <li><a href="/compliance/us-govramp">GovRAMP</a></li>
+          <li><a href="/compliance/us-ftc-hbnr">HBNR</a></li>
+          <li><a href="/compliance/us-hipaa-security">HIPAA Security</a></li>
+          <li><a href="/compliance/us-ia-icdpa">ICDPA</a></li>
+          <li><a href="/compliance/us-in-icdpa">ICDPA (IN)</a></li>
+          <li><a href="/compliance/us-irs-pub-1075">IRS Pub 1075</a></li>
+          <li><a href="/compliance/us-omb-m-22-18">M-22-18</a></li>
+          <li><a href="/compliance/us-mt-mcdpa">MCDPA</a></li>
+          <li><a href="/compliance/us-mn-mcdpa">MCDPA (MN)</a></li>
+          <li><a href="/compliance/us-wa-mhmda">MHMDA</a></li>
+          <li><a href="/compliance/us-md-modpa">MODPA</a></li>
+          <li><a href="/compliance/us-naic-668">NAIC 668</a></li>
+          <li><a href="/compliance/us-nerc-cip">NERC CIP</a></li>
+          <li><a href="/compliance/us-ny-shield">NY SHIELD</a></li>
+          <li><a href="/compliance/us-sec-reg-s-p">Reg S-P</a></li>
+          <li><a href="/compliance/us-sec-reg-sci">Reg SCI</a></li>
+          <li><a href="/compliance/us-section-508">Section 508</a></li>
+          <li><a href="/compliance/us-nist-800-171">SP 800-171r3</a></li>
+          <li><a href="/compliance/us-nist-800-172">SP 800-172</a></li>
+          <li><a href="/compliance/us-nist-800-218a">SP 800-218A</a></li>
+          <li><a href="/compliance/us-nist-800-52">SP 800-52r2</a></li>
+          <li><a href="/compliance/us-nist-800-53">SP 800-53r5</a></li>
+          <li><a href="/compliance/us-nist-800-63b">SP 800-63B-4</a></li>
+          <li><a href="/compliance/us-nist-ssdf">SSDF</a></li>
+          <li><a href="/compliance/us-tx-tdpsa">TDPSA</a></li>
+          <li><a href="/compliance/us-tx-521">Tex. BCC 521</a></li>
+          <li><a href="/compliance/us-tx-ramp">TX-RAMP</a></li>
+        </ul>
+      </li>
+      <li class="standards-menu__group">
+        <p class="standards-menu__region">Canada</p>
+        <ul>
+          <li><a href="/compliance/ca-ab-hia">AB HIA</a></li>
+          <li><a href="/compliance/ca-ab-pipa">AB PIPA</a></li>
+          <li><a href="/compliance/ca-bc-pipa">BC PIPA</a></li>
+          <li><a href="/compliance/ca-cccs-baseline">CCCS Baseline</a></li>
+          <li><a href="/compliance/ca-ccspa">CCSPA</a></li>
+          <li><a href="/compliance/ca-cpcsc">CPCSC</a></li>
+          <li><a href="/compliance/ca-itsg-33">ITSG-33</a></li>
+          <li><a href="/compliance/ca-itsp-10-171">ITSP.10.171</a></li>
+          <li><a href="/compliance/ca-itsp-40-062">ITSP.40.062</a></li>
+          <li><a href="/compliance/ca-itsp-40-111">ITSP.40.111</a></li>
+          <li><a href="/compliance/ca-osfi-b13">OSFI B-13</a></li>
+          <li><a href="/compliance/ca-on-phipa">PHIPA</a></li>
+          <li><a href="/compliance/ca-pipeda">PIPEDA</a></li>
+          <li><a href="/compliance/ca-privacy-act">Privacy Act (CA)</a></li>
+          <li><a href="/compliance/ca-qc-law-25">Quebec Law 25</a></li>
+          <li><a href="/compliance/ca-tbs-dsm">TBS DSM</a></li>
+        </ul>
+      </li>
+      <li class="standards-menu__group">
+        <p class="standards-menu__region">Australia</p>
+        <ul>
+          <li><a href="/compliance/au-asd-essentials">ASD Essentials</a></li>
+          <li><a href="/compliance/au-cdr-rules">CDR Rules</a></li>
+          <li><a href="/compliance/au-apra-cpg-234">CPG 234</a></li>
+          <li><a href="/compliance/au-apra-cps-234">CPS 234</a></li>
+          <li><a href="/compliance/au-essential-eight">Essential Eight</a></li>
+          <li><a href="/compliance/au-irap">IRAP</a></li>
+          <li><a href="/compliance/au-ism">ISM</a></li>
+          <li><a href="/compliance/au-my-health-records">My Health Records</a></li>
+          <li><a href="/compliance/au-nsw-cyber-policy">NSW CSP</a></li>
+          <li><a href="/compliance/au-privacy-app">Privacy Act / APP 11</a></li>
+          <li><a href="/compliance/au-pspf">PSPF</a></li>
+          <li><a href="/compliance/au-smart-device-rules">Smart Device Rules</a></li>
+          <li><a href="/compliance/au-soci-rmp">SOCI RMP Rules</a></li>
+          <li><a href="/compliance/au-vic-vpdss">VPDSS</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</details></li>
+      <li><a href="/results">Results</a></li>
+      <li><a href="/security">Security</a></li>
+      <li><a href="/docs">Docs</a></li>
+    </ul>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="results" aria-labelledby="kind-title">
+  <div class="section-head">
+    <p class="eyebrow"><a href="/results/react__react">React</a></p>
+    <h1 id="kind-title">A property check can crash on some data</h1>
+    <p>261 places in React. Before it grows: Left alone, every later change gets slower, riskier and more costly.</p>
+  </div>
+  <p class="fineprint">253k stars · TypeScript · <a href="https://github.com/react/react" rel="noopener noreferrer">react/react</a> · scanned at commit <a href="https://github.com/react/react/tree/6a4aab55647bed92567edd127b0deb5ff72b1e20" rel="noopener noreferrer">6a4aab5</a> on 3 December 2026</p>
+  <div class="projects">
+    <div class="story">
+      <p><strong>Why it matters:</strong> The app could give a wrong result or an error.</p>
+      <p><strong>What to do:</strong> Open each place and check that the line does what you want.</p>
+      <ul class="story__file">
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/compiler/packages/babel-plugin-react-compiler-rust/src/prefilter.ts#L127">compiler/packages/babel-plugin-react-compiler-rust/src/prefilter.ts:127</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/compiler/packages/babel-plugin-react-compiler-rust/src/prefilter.ts#L128">compiler/packages/babel-plugin-react-compiler-rust/src/prefilter.ts:128</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/compiler/packages/babel-plugin-react-compiler/scripts/babel-plugin-annotate-react-code.ts#L94">compiler/packages/babel-plugin-react-compiler/scripts/babel-plugin-annotate-react-code.ts:94</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/compiler/packages/babel-plugin-react-compiler/src/Utils/ComponentDeclaration.ts#L17">compiler/packages/babel-plugin-react-compiler/src/Utils/ComponentDeclaration.ts:17</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/compiler/packages/babel-plugin-react-compiler/src/Utils/HookDeclaration.ts#L17">compiler/packages/babel-plugin-react-compiler/src/Utils/HookDeclaration.ts:17</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/compiler/packages/babel-plugin-react-compiler/src/Utils/utils.ts#L185">compiler/packages/babel-plugin-react-compiler/src/Utils/utils.ts:185</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/compiler/packages/babel-plugin-react-compiler/src/__tests__/CodegenReactiveFunction-test.ts#L161">compiler/packages/babel-plugin-react-compiler/src/__tests__/CodegenReactiveFunction-test.ts:161</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/compiler/packages/babel-plugin-react-compiler/src/__tests__/CodegenReactiveFunction-test.ts#L164">compiler/packages/babel-plugin-react-compiler/src/__tests__/CodegenReactiveFunction-test.ts:164</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/compiler/packages/babel-plugin-react-compiler/src/__tests__/fixtures/compiler/method-call-scope-merge-mutable-range-sync.js#L22">compiler/packages/babel-plugin-react-compiler/src/__tests__/fixtures/compiler/method-call-scope-merge-mutable-range-sync.js:22</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/compiler/packages/make-read-only-util/src/makeReadOnly.ts#L131">compiler/packages/make-read-only-util/src/makeReadOnly.ts:131</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/compiler/packages/make-read-only-util/src/makeReadOnly.ts#L132">compiler/packages/make-read-only-util/src/makeReadOnly.ts:132</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/fixtures/dom/src/components/fixtures/error-handling/index.js#L389">fixtures/dom/src/components/fixtures/error-handling/index.js:389</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/fixtures/flight/scripts/build.js#L149">fixtures/flight/scripts/build.js:149</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-art/src/__tests__/ReactART-test.js#L48">packages/react-art/src/__tests__/ReactART-test.js:48</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-client/src/__tests__/ReactFlight-test.js#L2122">packages/react-client/src/__tests__/ReactFlight-test.js:2122</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-client/src/__tests__/ReactFlight-test.js#L3729">packages/react-client/src/__tests__/ReactFlight-test.js:3729</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-client/src/__tests__/ReactFlight-test.js#L3731">packages/react-client/src/__tests__/ReactFlight-test.js:3731</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-core/src/backend.js#L254">packages/react-devtools-core/src/backend.js:254</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-core/src/backend.js#L266">packages/react-devtools-core/src/backend.js:266</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-extensions/src/contentScripts/installHook.js#L41">packages/react-devtools-extensions/src/contentScripts/installHook.js:41</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/backend/fiber/renderer.js#L1742">packages/react-devtools-shared/src/backend/fiber/renderer.js:1742</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/backend/fiber/renderer.js#L1747">packages/react-devtools-shared/src/backend/fiber/renderer.js:1747</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/backend/fiber/renderer.js#L4832">packages/react-devtools-shared/src/backend/fiber/renderer.js:4832</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/backend/fiber/renderer.js#L6240">packages/react-devtools-shared/src/backend/fiber/renderer.js:6240</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/backend/fiber/shared/DevToolsFiberInspection.js#L33">packages/react-devtools-shared/src/backend/fiber/shared/DevToolsFiberInspection.js:33</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/devtools/views/Components/InspectedElementHooksTree.js#L182">packages/react-devtools-shared/src/devtools/views/Components/InspectedElementHooksTree.js:182</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hook.js#L70">packages/react-devtools-shared/src/hook.js:70</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/SourceMapMetadataConsumer.js#L157">packages/react-devtools-shared/src/hooks/SourceMapMetadataConsumer.js:157</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/SourceMapMetadataConsumer.js#L163">packages/react-devtools-shared/src/hooks/SourceMapMetadataConsumer.js:163</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/ComponentUsingHooksIndirectly.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/ComponentUsingHooksIndirectly.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/ComponentWithCustomHook.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/ComponentWithCustomHook.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/ContainingStringSourceMappingURL.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/ContainingStringSourceMappingURL.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/Example.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/Example.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/ToDoList.js#L15">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/ToDoList.js:15</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/ComponentUsingHooksIndirectly.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/ComponentUsingHooksIndirectly.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/ComponentWithCustomHook.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/ComponentWithCustomHook.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/ContainingStringSourceMappingURL.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/ContainingStringSourceMappingURL.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/Example.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/Example.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/ToDoList.js#L15">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/ToDoList.js:15</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/index-map/ComponentUsingHooksIndirectly.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/index-map/ComponentUsingHooksIndirectly.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/index-map/ComponentWithCustomHook.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/index-map/ComponentWithCustomHook.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/index-map/ContainingStringSourceMappingURL.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/index-map/ContainingStringSourceMappingURL.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/index-map/Example.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/index-map/Example.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/index-map/ToDoList.js#L15">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/index-map/ToDoList.js:15</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/index-map/index.js#L88">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/index-map/index.js:88</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/index.js#L88">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/fb-sources-extended/index.js:88</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/index-map/ComponentUsingHooksIndirectly.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/index-map/ComponentUsingHooksIndirectly.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/index-map/ComponentWithCustomHook.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/index-map/ComponentWithCustomHook.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/index-map/ContainingStringSourceMappingURL.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/index-map/ContainingStringSourceMappingURL.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/index-map/Example.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/index-map/Example.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/index-map/ToDoList.js#L15">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/index-map/ToDoList.js:15</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/index-map/index.js#L88">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/index-map/index.js:88</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/index.js#L88">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/index.js:88</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/ComponentUsingHooksIndirectly.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/ComponentUsingHooksIndirectly.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/ComponentWithCustomHook.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/ComponentWithCustomHook.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/ContainingStringSourceMappingURL.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/ContainingStringSourceMappingURL.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/Example.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/Example.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/ToDoList.js#L15">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/ToDoList.js:15</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/index-map/ComponentUsingHooksIndirectly.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/index-map/ComponentUsingHooksIndirectly.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/index-map/ComponentWithCustomHook.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/index-map/ComponentWithCustomHook.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/index-map/ContainingStringSourceMappingURL.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/index-map/ContainingStringSourceMappingURL.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/index-map/Example.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/index-map/Example.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/index-map/ToDoList.js#L15">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/index-map/ToDoList.js:15</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/index-map/index.js#L88">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/index-map/index.js:88</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/index.js#L88">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/external/react-sources-extended/index.js:88</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/ComponentUsingHooksIndirectly.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/ComponentUsingHooksIndirectly.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/ComponentWithCustomHook.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/ComponentWithCustomHook.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/ContainingStringSourceMappingURL.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/ContainingStringSourceMappingURL.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/Example.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/Example.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/ToDoList.js#L15">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/ToDoList.js:15</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/ComponentUsingHooksIndirectly.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/ComponentUsingHooksIndirectly.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/ComponentWithCustomHook.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/ComponentWithCustomHook.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/ContainingStringSourceMappingURL.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/ContainingStringSourceMappingURL.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/Example.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/Example.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/ToDoList.js#L15">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/ToDoList.js:15</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/index-map/ComponentUsingHooksIndirectly.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/index-map/ComponentUsingHooksIndirectly.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/index-map/ComponentWithCustomHook.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/index-map/ComponentWithCustomHook.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/index-map/ContainingStringSourceMappingURL.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/index-map/ContainingStringSourceMappingURL.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/index-map/Example.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/index-map/Example.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/index-map/ToDoList.js#L15">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/index-map/ToDoList.js:15</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/index-map/index.js#L88">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/index-map/index.js:88</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/index.js#L88">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/fb-sources-extended/index.js:88</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/index-map/ComponentUsingHooksIndirectly.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/index-map/ComponentUsingHooksIndirectly.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/index-map/ComponentWithCustomHook.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/index-map/ComponentWithCustomHook.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/index-map/ContainingStringSourceMappingURL.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/index-map/ContainingStringSourceMappingURL.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/index-map/Example.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/index-map/Example.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/index-map/ToDoList.js#L15">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/index-map/ToDoList.js:15</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/index-map/index.js#L88">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/index-map/index.js:88</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/index.js#L88">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/index.js:88</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/ComponentUsingHooksIndirectly.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/ComponentUsingHooksIndirectly.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/ComponentWithCustomHook.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/ComponentWithCustomHook.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/ContainingStringSourceMappingURL.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/ContainingStringSourceMappingURL.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/Example.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/Example.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/ToDoList.js#L15">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/ToDoList.js:15</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/index-map/ComponentUsingHooksIndirectly.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/index-map/ComponentUsingHooksIndirectly.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/index-map/ComponentWithCustomHook.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/index-map/ComponentWithCustomHook.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/index-map/ContainingStringSourceMappingURL.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/index-map/ContainingStringSourceMappingURL.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/index-map/Example.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/index-map/Example.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/index-map/ToDoList.js#L15">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/index-map/ToDoList.js:15</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/index-map/index.js#L88">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/index-map/index.js:88</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/index.js#L88">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/inline/react-sources-extended/index.js:88</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/no-columns/ComponentUsingHooksIndirectly.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/no-columns/ComponentUsingHooksIndirectly.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/no-columns/ComponentWithCustomHook.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/no-columns/ComponentWithCustomHook.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/no-columns/ContainingStringSourceMappingURL.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/no-columns/ContainingStringSourceMappingURL.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/no-columns/Example.js#L14">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/no-columns/Example.js:14</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/no-columns/ToDoList.js#L15">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/no-columns/ToDoList.js:15</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/no-columns/index.js#L88">packages/react-devtools-shared/src/hooks/__tests__/__source__/__compiled__/no-columns/index.js:88</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hydration.js#L698">packages/react-devtools-shared/src/hydration.js:698</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-devtools-shared/src/hydration.js#L733">packages/react-devtools-shared/src/hydration.js:733</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/CSSPropertyOperations.js#L31">packages/react-dom-bindings/src/client/CSSPropertyOperations.js:31</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/CSSPropertyOperations.js#L136">packages/react-dom-bindings/src/client/CSSPropertyOperations.js:136</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/CSSPropertyOperations.js#L137">packages/react-dom-bindings/src/client/CSSPropertyOperations.js:137</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/CSSPropertyOperations.js#L153">packages/react-dom-bindings/src/client/CSSPropertyOperations.js:153</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/CSSPropertyOperations.js#L160">packages/react-dom-bindings/src/client/CSSPropertyOperations.js:160</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/CSSPropertyOperations.js#L215">packages/react-dom-bindings/src/client/CSSPropertyOperations.js:215</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/CSSPropertyOperations.js#L225">packages/react-dom-bindings/src/client/CSSPropertyOperations.js:225</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L968">packages/react-dom-bindings/src/client/ReactDOMComponent.js:968</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1079">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1079</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1129">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1129</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1180">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1180</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1253">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1253</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1297">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1297</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1342">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1342</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1422">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1422</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1449">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1449</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1471">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1471</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1496">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1496</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1534">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1534</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1549">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1549</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1559">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1559</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1692">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1692</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1705">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1705</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1716">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1716</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1768">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1768</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1770">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1770</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1792">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1792</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1845">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1845</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1847">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1847</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1865">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1865</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1908">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1908</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1910">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1910</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1919">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1919</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1949">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1949</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1951">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1951</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1967">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1967</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1989">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1989</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L1991">packages/react-dom-bindings/src/client/ReactDOMComponent.js:1991</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L2000">packages/react-dom-bindings/src/client/ReactDOMComponent.js:2000</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L2012">packages/react-dom-bindings/src/client/ReactDOMComponent.js:2012</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L2477">packages/react-dom-bindings/src/client/ReactDOMComponent.js:2477</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L2484">packages/react-dom-bindings/src/client/ReactDOMComponent.js:2484</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L2610">packages/react-dom-bindings/src/client/ReactDOMComponent.js:2610</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMComponent.js#L2617">packages/react-dom-bindings/src/client/ReactDOMComponent.js:2617</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMSelect.js#L79">packages/react-dom-bindings/src/client/ReactDOMSelect.js:79</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactDOMSelect.js#L184">packages/react-dom-bindings/src/client/ReactDOMSelect.js:184</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js#L1432">packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:1432</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js#L1571">packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:1571</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js#L1573">packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:1573</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js#L1586">packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:1586</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js#L1588">packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:1588</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js#L1611">packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:1611</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js#L1616">packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:1616</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/client/inputValueTracking.js#L69">packages/react-dom-bindings/src/client/inputValueTracking.js:69</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/events/SyntheticEvent.js#L61">packages/react-dom-bindings/src/events/SyntheticEvent.js:61</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/events/getVendorPrefixedEventName.js#L90">packages/react-dom-bindings/src/events/getVendorPrefixedEventName.js:90</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L3005">packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:3005</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L3206">packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:3206</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L3454">packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:3454</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L3883">packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:3883</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L6302">packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:6302</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L6361">packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:6361</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L6424">packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:6424</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L6493">packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:6493</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L6514">packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:6514</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L6535">packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:6535</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L6539">packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:6539</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L6627">packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:6627</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L6643">packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:6643</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L6647">packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:6647</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L6698">packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:6698</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L6781">packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:6781</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L6843">packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:6843</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L6902">packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:6902</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L6903">packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:6903</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L6935">packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:6935</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/shared/ReactDOMInvalidARIAHook.js#L24">packages/react-dom-bindings/src/shared/ReactDOMInvalidARIAHook.js:24</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/shared/ReactDOMInvalidARIAHook.js#L52">packages/react-dom-bindings/src/shared/ReactDOMInvalidARIAHook.js:52</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/shared/ReactDOMUnknownPropertyHook.js#L56">packages/react-dom-bindings/src/shared/ReactDOMUnknownPropertyHook.js:56</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/shared/ReactDOMUnknownPropertyHook.js#L59">packages/react-dom-bindings/src/shared/ReactDOMUnknownPropertyHook.js:59</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/shared/ReactDOMUnknownPropertyHook.js#L145">packages/react-dom-bindings/src/shared/ReactDOMUnknownPropertyHook.js:145</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/shared/warnValidStyle.js#L29">packages/react-dom-bindings/src/shared/warnValidStyle.js:29</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/shared/warnValidStyle.js#L47">packages/react-dom-bindings/src/shared/warnValidStyle.js:47</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom-bindings/src/shared/warnValidStyle.js#L62">packages/react-dom-bindings/src/shared/warnValidStyle.js:62</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom/src/__tests__/ReactDOMFizzForm-test.js#L737">packages/react-dom/src/__tests__/ReactDOMFizzForm-test.js:737</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom/src/__tests__/ReactDOMFizzServer-test.js#L622">packages/react-dom/src/__tests__/ReactDOMFizzServer-test.js:622</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom/src/__tests__/ReactDOMFizzServer-test.js#L676">packages/react-dom/src/__tests__/ReactDOMFizzServer-test.js:676</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom/src/__tests__/ReactDOMFizzServerBrowser-test.js#L421">packages/react-dom/src/__tests__/ReactDOMFizzServerBrowser-test.js:421</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom/src/__tests__/ReactDOMFizzStaticBrowser-test.js#L2318">packages/react-dom/src/__tests__/ReactDOMFizzStaticBrowser-test.js:2318</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom/src/__tests__/ReactDOMFizzStaticBrowser-test.js#L2428">packages/react-dom/src/__tests__/ReactDOMFizzStaticBrowser-test.js:2428</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom/src/__tests__/ReactDOMFizzStaticBrowser-test.js#L2513">packages/react-dom/src/__tests__/ReactDOMFizzStaticBrowser-test.js:2513</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom/src/__tests__/ReactDOMFizzStaticBrowser-test.js#L2698">packages/react-dom/src/__tests__/ReactDOMFizzStaticBrowser-test.js:2698</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom/src/__tests__/ReactMultiChildReconcile-test.js#L19">packages/react-dom/src/__tests__/ReactMultiChildReconcile-test.js:19</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom/src/__tests__/ReactMultiChildReconcile-test.js#L157">packages/react-dom/src/__tests__/ReactMultiChildReconcile-test.js:157</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom/src/__tests__/ReactMultiChildReconcile-test.js#L167">packages/react-dom/src/__tests__/ReactMultiChildReconcile-test.js:167</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom/src/__tests__/ReactMultiChildReconcile-test.js#L189">packages/react-dom/src/__tests__/ReactMultiChildReconcile-test.js:189</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom/src/__tests__/ReactMultiChildReconcile-test.js#L216">packages/react-dom/src/__tests__/ReactMultiChildReconcile-test.js:216</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom/src/__tests__/ReactServerRendering-test.js#L803">packages/react-dom/src/__tests__/ReactServerRendering-test.js:803</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom/src/__tests__/ReactServerRendering-test.js#L805">packages/react-dom/src/__tests__/ReactServerRendering-test.js:805</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom/src/__tests__/ReactServerRendering-test.js#L807">packages/react-dom/src/__tests__/ReactServerRendering-test.js:807</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-dom/src/shared/ReactDOMFloat.js#L35">packages/react-dom/src/shared/ReactDOMFloat.js:35</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-native-renderer/src/ReactFiberConfigFabric.js#L194">packages/react-native-renderer/src/ReactFiberConfigFabric.js:194</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-reconciler/src/ReactFiberCommitEffects.js#L808">packages/react-reconciler/src/ReactFiberCommitEffects.js:808</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-reconciler/src/ReactFiberHooks.js#L2824">packages/react-reconciler/src/ReactFiberHooks.js:2824</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-reconciler/src/ReactFiberHydrationDiffs.js#L209">packages/react-reconciler/src/ReactFiberHydrationDiffs.js:209</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-reconciler/src/ReactFiberHydrationDiffs.js#L271">packages/react-reconciler/src/ReactFiberHydrationDiffs.js:271</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-reconciler/src/ReactFiberHydrationDiffs.js#L306">packages/react-reconciler/src/ReactFiberHydrationDiffs.js:306</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-reconciler/src/ReactFiberHydrationDiffs.js#L349">packages/react-reconciler/src/ReactFiberHydrationDiffs.js:349</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-reconciler/src/ReactFiberHydrationDiffs.js#L356">packages/react-reconciler/src/ReactFiberHydrationDiffs.js:356</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-reconciler/src/ReactFiberHydrationDiffs.js#L366">packages/react-reconciler/src/ReactFiberHydrationDiffs.js:366</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-reconciler/src/ReactFiberHydrationDiffs.js#L389">packages/react-reconciler/src/ReactFiberHydrationDiffs.js:389</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-reconciler/src/ReactFiberHydrationDiffs.js#L399">packages/react-reconciler/src/ReactFiberHydrationDiffs.js:399</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-turbopack/src/__tests__/ReactFlightTurbopackDOMTee-test.js#L594">packages/react-server-dom-turbopack/src/__tests__/ReactFlightTurbopackDOMTee-test.js:594</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-turbopack/src/__tests__/ReactFlightTurbopackDOMTee-test.js#L2174">packages/react-server-dom-turbopack/src/__tests__/ReactFlightTurbopackDOMTee-test.js:2174</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-turbopack/src/__tests__/ReactFlightTurbopackDOMTee-test.js#L2221">packages/react-server-dom-turbopack/src/__tests__/ReactFlightTurbopackDOMTee-test.js:2221</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-turbopack/src/__tests__/ReactFlightTurbopackDOMTee-test.js#L2392">packages/react-server-dom-turbopack/src/__tests__/ReactFlightTurbopackDOMTee-test.js:2392</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-turbopack/src/__tests__/ReactFlightTurbopackLedgersReplay-test.js#L457">packages/react-server-dom-turbopack/src/__tests__/ReactFlightTurbopackLedgersReplay-test.js:457</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMEdge-test.js#L3226">packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMEdge-test.js:3226</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMEdge-test.js#L3256">packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMEdge-test.js:3256</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMEdge-test.js#L3363">packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMEdge-test.js:3363</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMEdge-test.js#L3502">packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMEdge-test.js:3502</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js#L178">packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js:178</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js#L217">packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js:217</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js#L258">packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js:258</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js#L305">packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js:305</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js#L343">packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js:343</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js#L390">packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js:390</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js#L444">packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js:444</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js#L539">packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js:539</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js#L663">packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js:663</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js#L757">packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js:757</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js#L913">packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js:913</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js#L972">packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js:972</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js#L1040">packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js:1040</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js#L1131">packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js:1131</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMNode-test.js#L2746">packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMNode-test.js:2746</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMNode-test.js#L2905">packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMNode-test.js:2905</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMNode-test.js#L3051">packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMNode-test.js:3051</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMNode-test.js#L3158">packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMNode-test.js:3158</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-test-renderer/src/__tests__/ReactTestRenderer-test.internal.js#L165">packages/react-test-renderer/src/__tests__/ReactTestRenderer-test.internal.js:165</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-test-renderer/src/__tests__/ReactTestRendererTraversal-test.js#L78">packages/react-test-renderer/src/__tests__/ReactTestRendererTraversal-test.js:78</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-test-renderer/src/__tests__/ReactTestRendererTraversal-test.js#L94">packages/react-test-renderer/src/__tests__/ReactTestRendererTraversal-test.js:94</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-test-renderer/src/__tests__/ReactTestRendererTraversal-test.js#L95">packages/react-test-renderer/src/__tests__/ReactTestRendererTraversal-test.js:95</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-test-renderer/src/__tests__/ReactTestRendererTraversal-test.js#L96">packages/react-test-renderer/src/__tests__/ReactTestRendererTraversal-test.js:96</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-test-renderer/src/__tests__/ReactTestRendererTraversal-test.js#L97">packages/react-test-renderer/src/__tests__/ReactTestRendererTraversal-test.js:97</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-test-renderer/src/__tests__/ReactTestRendererTraversal-test.js#L98">packages/react-test-renderer/src/__tests__/ReactTestRendererTraversal-test.js:98</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-test-renderer/src/__tests__/ReactTestRendererTraversal-test.js#L99">packages/react-test-renderer/src/__tests__/ReactTestRendererTraversal-test.js:99</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-test-renderer/src/__tests__/ReactTestRendererTraversal-test.js#L100">packages/react-test-renderer/src/__tests__/ReactTestRendererTraversal-test.js:100</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react-test-renderer/src/__tests__/ReactTestRendererTraversal-test.js#L101">packages/react-test-renderer/src/__tests__/ReactTestRendererTraversal-test.js:101</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/react/src/ReactBaseClasses.js#L120">packages/react/src/ReactBaseClasses.js:120</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/scripts/devtools/prepare-release.js#L255">scripts/devtools/prepare-release.js:255</a></li>
+<li><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/scripts/jest/devtools/setupEnv.js#L7">scripts/jest/devtools/setupEnv.js:7</a></li>
+      </ul>
+      <p><a href="/results/react__react#correctness-no-prototype-builtins">Back to everything the scan noticed in React</a></p>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="site-footer__cols">
+    <div class="site-footer__about">
+      <p class="site-footer__brand"><strong>sloptopop</strong></p>
+      <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+    </div>
+    <nav class="site-footer__nav" aria-label="Product">
+      <h2 class="site-footer__heading">Product</h2>
+      <ul>
+        <li><a href="/#how">How it works</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/security">Security</a></li>
+        <li><a href="/security/disclosure">Vulnerability disclosure</a></li>
+        <li><a href="/docs">Docs</a></li>
+        <li><a href="/results">Results</a></li>
+        <li><a href="/transforms">Transforms</a></li>
+        <li><a href="/transformations">Transformations, A to Z</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Compliance">
+      <h2 class="site-footer__heading">Compliance</h2>
+      <ul>
+        <li><a href="/compliance">Every framework, point by point</a></li>
+        <li><a href="/coverage">What each check evidences</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Legal">
+      <h2 class="site-footer__heading">Legal</h2>
+      <ul>
+        <li><a href="/terms">Terms of Service</a></li>
+        <li><a href="/privacy">Privacy Policy</a></li>
+        <li><a href="/dpa">Data Processing Addendum</a></li>
+        <li><a href="/subprocessors">Sub-processors</a></li>
+        <li><a href="/refunds">Refunds and cancellation</a></li>
+        <li><a href="/imprint">Company information</a></li>
+        <li><a href="/accessibility">Accessibility</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="site-footer__small">This site sets no cookies and runs no analytics or third-party scripts. Its only script is a small one of its own, which sends the register-interest form. sloptopop is a service of Kotto LLC.</p>
+</footer>
+</body>
+</html>
