@@ -222,6 +222,56 @@
     <h2 id="fix-title">How to fix it</h2>
     <p>Use a dedicated <code>web</code> service account.</p>
   </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">vm.tf</p>
+        <pre class="turn__code"><code>resource &#34;google_compute_instance&#34; &#34;web&#34; {
+  name         = &#34;web&#34;
+  machine_type = &#34;e2-small&#34;
+  zone         = &#34;europe-west1-b&#34;
+  boot_disk {
+    initialize_params {
+      image = &#34;debian-cloud/debian-12&#34;
+    }
+  }
+  network_interface {
+    subnetwork = google_compute_subnetwork.main.id
+  }
+  service_account {
+<mark>    email  = &#34;123456789012-compute@developer.gserviceaccount.com&#34;</mark>
+    scopes = [&#34;cloud-platform&#34;]
+  }
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The VM&#39;s account has only the rights the web server needs.</p>
+        <p class="story__file">vm.tf</p>
+        <pre class="turn__code"><code>resource &#34;google_compute_instance&#34; &#34;web&#34; {
+  name         = &#34;web&#34;
+  machine_type = &#34;e2-small&#34;
+  zone         = &#34;europe-west1-b&#34;
+  boot_disk {
+    initialize_params {
+      image = &#34;debian-cloud/debian-12&#34;
+    }
+  }
+  network_interface {
+    subnetwork = google_compute_subnetwork.main.id
+  }
+  service_account {
+<mark>    email  = google_service_account.web.email</mark>
+    scopes = [&#34;cloud-platform&#34;]
+  }
+}
+</code></pre>
+      </section>
+    </div>
+  </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>
 </article>

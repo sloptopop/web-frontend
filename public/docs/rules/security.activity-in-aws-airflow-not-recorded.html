@@ -209,7 +209,7 @@
   <header class="docs-head">
     <p class="eyebrow">Security</p>
     <h1 id="docs-title">Activity in AWS Airflow is not recorded</h1>
-    <p>The <code>aws_mwaa_environment</code> has no <code>logging_configuration</code>, so scheduler and worker logs are not sent to CloudWatch. DAG failures and task output are not kept.</p>
+    <p>The <code>aws_mwaa_environment</code> has no <code>logging_configuration</code>, so scheduler, worker and web server logs are not sent to CloudWatch. DAG failures, task output and UI actions are not kept.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>security.activity-in-aws-airflow-not-recorded</code> in your report file.</span></p>
   </header>
 
@@ -220,7 +220,49 @@
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
-    <p>Add a <code>logging_configuration</code> that enables scheduler and worker logs at <code>INFO</code> level.</p>
+    <p>Add a <code>logging_configuration</code> that enables scheduler, worker and web server logs at <code>INFO</code> level.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">main.tf</p>
+        <pre class="turn__code"><code>resource &#34;aws_mwaa_environment&#34; &#34;etl&#34; {
+  name               = &#34;etl&#34;
+  execution_role_arn = aws_iam_role.mwaa.arn
+  source_bucket_arn  = aws_s3_bucket.dags.arn
+  dag_s3_path        = &#34;dags/&#34;
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">Scheduler and worker logs are kept, so the failing task and its error can be found.</p>
+        <p class="story__file">main.tf</p>
+        <pre class="turn__code"><code>resource &#34;aws_mwaa_environment&#34; &#34;etl&#34; {
+  name               = &#34;etl&#34;
+  execution_role_arn = aws_iam_role.mwaa.arn
+  source_bucket_arn  = aws_s3_bucket.dags.arn
+  dag_s3_path        = &#34;dags/&#34;
+<mark>  logging_configuration {</mark>
+<mark>    scheduler_logs {</mark>
+<mark>      enabled   = true</mark>
+<mark>      log_level = &#34;INFO&#34;</mark>
+<mark>    }</mark>
+<mark>    worker_logs {</mark>
+<mark>      enabled   = true</mark>
+<mark>      log_level = &#34;INFO&#34;</mark>
+<mark>    }</mark>
+<mark>    webserver_logs {</mark>
+<mark>      enabled   = true</mark>
+<mark>      log_level = &#34;INFO&#34;</mark>
+<mark>    }</mark>
+<mark>  }</mark>
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

@@ -220,7 +220,47 @@
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
-    <p>Add a user-assigned identity and an <code>encryption</code> block with <code>azurerm_key_vault_key.batch</code>.</p>
+    <p>Run the account in user-subscription mode with a <code>key_vault_reference</code>, a user-assigned identity and an <code>encryption</code> block with <code>azurerm_key_vault_key.batch</code>.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">main.tf</p>
+        <pre class="turn__code"><code>resource &#34;azurerm_batch_account&#34; &#34;render&#34; {
+  name                          = &#34;render&#34;
+  resource_group_name           = &#34;studio&#34;
+  location                      = &#34;westeurope&#34;
+  public_network_access_enabled = false
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">Batch data is encrypted with the studio&#39;s key.</p>
+        <p class="story__file">main.tf</p>
+        <pre class="turn__code"><code>resource &#34;azurerm_batch_account&#34; &#34;render&#34; {
+  name                          = &#34;render&#34;
+  resource_group_name           = &#34;studio&#34;
+  location                      = &#34;westeurope&#34;
+  public_network_access_enabled = false
+<mark>  pool_allocation_mode          = &#34;UserSubscription&#34;</mark>
+<mark>  key_vault_reference {</mark>
+<mark>    id  = azurerm_key_vault.batch.id</mark>
+<mark>    url = azurerm_key_vault.batch.vault_uri</mark>
+<mark>  }</mark>
+<mark>  identity {</mark>
+<mark>    type         = &#34;UserAssigned&#34;</mark>
+<mark>    identity_ids = [azurerm_user_assigned_identity.batch.id]</mark>
+<mark>  }</mark>
+<mark>  encryption {</mark>
+<mark>    key_vault_key_id = azurerm_key_vault_key.batch.id</mark>
+<mark>  }</mark>
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

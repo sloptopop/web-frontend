@@ -209,7 +209,7 @@
   <header class="docs-head">
     <p class="eyebrow">Security</p>
     <h1 id="docs-title">Kubernetes control talks to its servers without safe encryption</h1>
-    <p><code>--kubelet-https=false</code> makes the API server talk to kubelets over plain HTTP, and it presents no client certificate. Commands and logs travel unencrypted and unauthenticated.</p>
+    <p><code>--kubelet-https=false</code> makes the API server talk to kubelets over plain HTTP, presenting no client certificate and checking none from the kubelet. Commands and logs travel unencrypted and unauthenticated.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>security.kubernetes-control-talks-its-servers-without-safe-en</code> in your report file.</span></p>
   </header>
 
@@ -220,7 +220,49 @@
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
-    <p>Use HTTPS with the <code>apiserver-kubelet-client</code> certificate and key.</p>
+    <p>Use HTTPS with the <code>apiserver-kubelet-client</code> certificate and key, and verify kubelets against the cluster CA with <code>--kubelet-certificate-authority</code>.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">kube-apiserver.yaml</p>
+        <pre class="turn__code"><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: kube-apiserver
+  namespace: kube-system
+spec:
+  containers:
+    - name: kube-apiserver
+      image: registry.k8s.io/kube-apiserver:v1.31.2
+      command:
+        - kube-apiserver
+<mark>        - --kubelet-https=false</mark>
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">API-to-kubelet traffic is encrypted and authenticated.</p>
+        <p class="story__file">kube-apiserver.yaml</p>
+        <pre class="turn__code"><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: kube-apiserver
+  namespace: kube-system
+spec:
+  containers:
+    - name: kube-apiserver
+      image: registry.k8s.io/kube-apiserver:v1.31.2
+      command:
+        - kube-apiserver
+<mark>        - --kubelet-client-certificate=/etc/kubernetes/pki/apiserver-kubelet-client.crt</mark>
+<mark>        - --kubelet-client-key=/etc/kubernetes/pki/apiserver-kubelet-client.key</mark>
+<mark>        - --kubelet-certificate-authority=/etc/kubernetes/pki/ca.crt</mark>
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

@@ -220,7 +220,40 @@
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
-    <p>Allow only TCP 443.</p>
+    <p>Allow only TCP 443, and only from the VPC range where the load balancer runs.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">sg.tf</p>
+        <pre class="turn__code"><code>resource &#34;tencentcloud_security_group_rule_set&#34; &#34;web&#34; {
+  security_group_id = tencentcloud_security_group.web.id
+  ingress {
+    action     = &#34;ACCEPT&#34;
+<mark>    cidr_block = &#34;0.0.0.0/0&#34;</mark>
+<mark>    protocol   = &#34;ALL&#34;</mark>
+  }
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">Only HTTPS from inside the VPC reaches the servers.</p>
+        <p class="story__file">sg.tf</p>
+        <pre class="turn__code"><code>resource &#34;tencentcloud_security_group_rule_set&#34; &#34;web&#34; {
+  security_group_id = tencentcloud_security_group.web.id
+  ingress {
+    action     = &#34;ACCEPT&#34;
+<mark>    cidr_block = &#34;10.0.0.0/16&#34;</mark>
+<mark>    protocol   = &#34;TCP&#34;</mark>
+<mark>    port       = &#34;443&#34;</mark>
+  }
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

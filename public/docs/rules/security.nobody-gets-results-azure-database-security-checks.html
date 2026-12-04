@@ -222,6 +222,76 @@
     <h2 id="fix-title">How to fix it</h2>
     <p>Set <code>email_subscription_admins = true</code> and list a security mailbox in <code>emails</code>.</p>
   </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">sql_scan.tf</p>
+        <pre class="turn__code"><code>resource &#34;azurerm_mssql_server&#34; &#34;app&#34; {
+  name                = &#34;charity-sql&#34;
+  resource_group_name = azurerm_resource_group.app.name
+  location            = azurerm_resource_group.app.location
+  version             = &#34;12.0&#34;
+  minimum_tls_version = &#34;1.2&#34;
+  azuread_administrator {
+    login_username              = &#34;sql-admins&#34;
+    object_id                   = var.sql_admins_group_id
+    azuread_authentication_only = true
+  }
+}
+
+resource &#34;azurerm_mssql_server_security_alert_policy&#34; &#34;app&#34; {
+  resource_group_name = azurerm_resource_group.app.name
+  server_name         = azurerm_mssql_server.app.name
+  state               = &#34;Enabled&#34;
+}
+
+resource &#34;azurerm_mssql_server_vulnerability_assessment&#34; &#34;app&#34; {
+  server_security_alert_policy_id = azurerm_mssql_server_security_alert_policy.app.id
+  storage_container_path          = &#34;${azurerm_storage_account.audit.primary_blob_endpoint}scans/&#34;
+  recurring_scans {
+<mark>    enabled = true</mark>
+  }
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The scan report lands in the security inbox and with admins after every run.</p>
+        <p class="story__file">sql_scan.tf</p>
+        <pre class="turn__code"><code>resource &#34;azurerm_mssql_server&#34; &#34;app&#34; {
+  name                = &#34;charity-sql&#34;
+  resource_group_name = azurerm_resource_group.app.name
+  location            = azurerm_resource_group.app.location
+  version             = &#34;12.0&#34;
+  minimum_tls_version = &#34;1.2&#34;
+  azuread_administrator {
+    login_username              = &#34;sql-admins&#34;
+    object_id                   = var.sql_admins_group_id
+    azuread_authentication_only = true
+  }
+}
+
+resource &#34;azurerm_mssql_server_security_alert_policy&#34; &#34;app&#34; {
+  resource_group_name = azurerm_resource_group.app.name
+  server_name         = azurerm_mssql_server.app.name
+  state               = &#34;Enabled&#34;
+}
+
+resource &#34;azurerm_mssql_server_vulnerability_assessment&#34; &#34;app&#34; {
+  server_security_alert_policy_id = azurerm_mssql_server_security_alert_policy.app.id
+  storage_container_path          = &#34;${azurerm_storage_account.audit.primary_blob_endpoint}scans/&#34;
+  recurring_scans {
+<mark>    enabled                   = true</mark>
+<mark>    email_subscription_admins = true</mark>
+<mark>    emails                    = [&#34;security@charity.example&#34;]</mark>
+  }
+}
+</code></pre>
+      </section>
+    </div>
+  </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>
 </article>

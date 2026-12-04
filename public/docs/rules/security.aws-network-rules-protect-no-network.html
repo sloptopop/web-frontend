@@ -220,7 +220,51 @@
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
-    <p>Attach the ACL to the database subnets with <code>subnet_ids = aws_subnet.db[*].id</code>.</p>
+    <p>Attach the ACL to the database subnet with <code>subnet_ids = [aws_subnet.db.id]</code>.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">main.tf</p>
+        <pre class="turn__code"><code>resource &#34;aws_network_acl&#34; &#34;db&#34; {
+<mark>  vpc_id = aws_vpc.main.id</mark>
+  ingress {
+    protocol   = &#34;tcp&#34;
+    rule_no    = 100
+    action     = &#34;allow&#34;
+    cidr_block = &#34;10.0.0.0/16&#34;
+    from_port  = 5432
+    to_port    = 5432
+  }
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The rules apply to the database subnets and filter their traffic as intended.</p>
+        <p class="story__file">main.tf</p>
+        <pre class="turn__code"><code><mark>resource &#34;aws_subnet&#34; &#34;db&#34; {</mark>
+<mark>  vpc_id     = aws_vpc.main.id</mark>
+<mark>  cidr_block = &#34;10.0.20.0/24&#34;</mark>
+}
+<mark></mark>
+resource &#34;aws_network_acl&#34; &#34;db&#34; {
+<mark>  vpc_id     = aws_vpc.main.id</mark>
+<mark>  subnet_ids = [aws_subnet.db.id]</mark>
+  ingress {
+    protocol   = &#34;tcp&#34;
+    rule_no    = 100
+    action     = &#34;allow&#34;
+    cidr_block = &#34;10.0.0.0/16&#34;
+    from_port  = 5432
+    to_port    = 5432
+  }
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

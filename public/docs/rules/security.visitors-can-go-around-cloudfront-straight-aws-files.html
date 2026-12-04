@@ -222,6 +222,52 @@
     <h2 id="fix-title">How to fix it</h2>
     <p>Add <code>origin_access_control_id</code> pointing at an origin access control for the bucket.</p>
   </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">cloudfront.tf</p>
+        <pre class="turn__code"><code>resource &#34;aws_s3_bucket&#34; &#34;videos&#34; {
+  bucket = &#34;shop-videos&#34;
+}
+
+resource &#34;aws_cloudfront_distribution&#34; &#34;videos&#34; {
+  enabled = true
+  origin {
+<mark>    domain_name = aws_s3_bucket.videos.bucket_regional_domain_name</mark>
+<mark>    origin_id   = &#34;videos&#34;</mark>
+  }
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The bucket only serves CloudFront, so the direct link stops working.</p>
+        <p class="story__file">cloudfront.tf</p>
+        <pre class="turn__code"><code>resource &#34;aws_s3_bucket&#34; &#34;videos&#34; {
+  bucket = &#34;shop-videos&#34;
+}
+
+<mark>resource &#34;aws_cloudfront_origin_access_control&#34; &#34;videos&#34; {</mark>
+<mark>  name                              = &#34;videos&#34;</mark>
+<mark>  origin_access_control_origin_type = &#34;s3&#34;</mark>
+<mark>  signing_behavior                  = &#34;always&#34;</mark>
+<mark>  signing_protocol                  = &#34;sigv4&#34;</mark>
+}
+
+resource &#34;aws_cloudfront_distribution&#34; &#34;videos&#34; {
+  enabled = true
+  origin {
+<mark>    domain_name              = aws_s3_bucket.videos.bucket_regional_domain_name</mark>
+<mark>    origin_id                = &#34;videos&#34;</mark>
+<mark>    origin_access_control_id = aws_cloudfront_origin_access_control.videos.id</mark>
+  }
+}
+</code></pre>
+      </section>
+    </div>
+  </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>
 </article>

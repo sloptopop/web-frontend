@@ -222,6 +222,45 @@
     <h2 id="fix-title">How to fix it</h2>
     <p>Return early for <code>players &#60;= 0</code> and allocate with <code>calloc</code>, checking for <code>NULL</code>.</p>
   </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">scores_vla.c</p>
+        <pre class="turn__code"><code>#include &#60;stdio.h&#62;
+
+void print_scores(int players) {
+<mark>    int n;</mark>
+<mark>    if (players &#62; 0)</mark>
+<mark>        n = players;</mark>
+<mark>    int scores[n];</mark>
+<mark>    for (int i = 0; i &#60; n; i++)</mark>
+<mark>        scores[i] = 0;</mark>
+    printf(&#34;%d\n&#34;, scores[0]);
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">A round with no players returns at once, and other rounds get a correctly sized array.</p>
+        <p class="story__file">scores_vla.c</p>
+        <pre class="turn__code"><code>#include &#60;stdio.h&#62;
+<mark>#include &#60;stdlib.h&#62;</mark>
+
+void print_scores(int players) {
+<mark>    if (players &#60;= 0)</mark>
+<mark>        return;</mark>
+<mark>    int *scores = calloc((size_t)players, sizeof *scores);</mark>
+<mark>    if (scores == NULL)</mark>
+<mark>        return;</mark>
+    printf(&#34;%d\n&#34;, scores[0]);
+<mark>    free(scores);</mark>
+}
+</code></pre>
+      </section>
+    </div>
+  </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>
 </article>

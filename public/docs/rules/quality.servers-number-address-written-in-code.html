@@ -222,6 +222,35 @@
     <h2 id="fix-title">How to fix it</h2>
     <p>Reads the host from the <code>DB_HOST</code> environment variable, with a named fallback.</p>
   </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">Database.cs</p>
+        <pre class="turn__code"><code>using System.Net.Sockets;
+
+public static class Database
+{
+<mark>    public static TcpClient Connect() =&#62; new TcpClient(&#34;10.20.30.40&#34;, 5432);</mark>
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The new address is set in the environment, and the site reconnects without a code change.</p>
+        <p class="story__file">Database.cs</p>
+        <pre class="turn__code"><code><mark>using System;</mark>
+using System.Net.Sockets;
+
+public static class Database
+{
+<mark>    public static TcpClient Connect() =&#62; new TcpClient(Environment.GetEnvironmentVariable(&#34;DB_HOST&#34;) ?? &#34;db.internal.example&#34;, 5432);</mark>
+}
+</code></pre>
+      </section>
+    </div>
+  </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>
 </article>

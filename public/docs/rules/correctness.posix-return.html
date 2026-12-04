@@ -222,6 +222,36 @@
     <h2 id="fix-title">How to fix it</h2>
     <p>Compare the result with <code>!= 0</code>.</p>
   </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">hint.c</p>
+        <pre class="turn__code"><code>#include &#60;fcntl.h&#62;
+
+int hint_sequential(int fd) {
+<mark>    if (posix_fadvise(fd, 0, 0, POSIX_FADV_SEQUENTIAL) &#60; 0)</mark>
+        return -1;
+    return 0;
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The failure is detected and reported, so the cause can be found.</p>
+        <p class="story__file">hint.c</p>
+        <pre class="turn__code"><code>#include &#60;fcntl.h&#62;
+
+int hint_sequential(int fd) {
+<mark>    if (posix_fadvise(fd, 0, 0, POSIX_FADV_SEQUENTIAL) != 0)</mark>
+        return -1;
+    return 0;
+}
+</code></pre>
+      </section>
+    </div>
+  </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>
 </article>

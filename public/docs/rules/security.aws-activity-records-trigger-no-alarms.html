@@ -220,7 +220,38 @@
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
-    <p>Send the trail to a CloudWatch log group through <code>cloud_watch_logs_group_arn</code> and <code>cloud_watch_logs_role_arn</code>.</p>
+    <p>Create a CloudWatch log group and send the trail to it through <code>cloud_watch_logs_group_arn</code> and <code>cloud_watch_logs_role_arn</code>.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">main.tf</p>
+        <pre class="turn__code"><code>resource &#34;aws_cloudtrail&#34; &#34;main&#34; {
+<mark>  name           = &#34;main&#34;</mark>
+<mark>  s3_bucket_name = aws_s3_bucket.trail.id</mark>
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The event reaches CloudWatch as it happens, so an alarm can wake the on-call person within minutes.</p>
+        <p class="story__file">main.tf</p>
+        <pre class="turn__code"><code><mark>resource &#34;aws_cloudwatch_log_group&#34; &#34;trail&#34; {</mark>
+<mark>  name              = &#34;cloudtrail/main&#34;</mark>
+<mark>  retention_in_days = 365</mark>
+}
+<mark></mark>
+resource &#34;aws_cloudtrail&#34; &#34;main&#34; {
+<mark>  name                       = &#34;main&#34;</mark>
+<mark>  s3_bucket_name             = aws_s3_bucket.trail.id</mark>
+<mark>  cloud_watch_logs_group_arn = &#34;${aws_cloudwatch_log_group.trail.arn}:*&#34;</mark>
+<mark>  cloud_watch_logs_role_arn  = aws_iam_role.trail_to_logs.arn</mark>
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

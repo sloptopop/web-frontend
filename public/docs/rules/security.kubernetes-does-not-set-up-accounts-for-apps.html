@@ -220,7 +220,50 @@
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
-    <p>Remove that flag and enable <code>NodeRestriction</code> instead.</p>
+    <p>Remove that flag and list <code>ServiceAccount</code> with <code>NodeRestriction</code> in <code>--enable-admission-plugins</code>.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">kube-apiserver.yaml</p>
+        <pre class="turn__code"><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: kube-apiserver
+  namespace: kube-system
+spec:
+  containers:
+    - name: kube-apiserver
+      image: registry.k8s.io/kube-apiserver:v1.31.2
+      command:
+        - kube-apiserver
+<mark>        - --enable-admission-plugins=NodeRestriction</mark>
+<mark>        - --disable-admission-plugins=ServiceAccount</mark>
+
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">Each pod gets its service account as normal.</p>
+        <p class="story__file">kube-apiserver.yaml</p>
+        <pre class="turn__code"><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: kube-apiserver
+  namespace: kube-system
+spec:
+  containers:
+    - name: kube-apiserver
+      image: registry.k8s.io/kube-apiserver:v1.31.2
+      command:
+        - kube-apiserver
+<mark>        - --enable-admission-plugins=NodeRestriction,ServiceAccount</mark>
+
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

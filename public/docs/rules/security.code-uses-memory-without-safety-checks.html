@@ -222,6 +222,39 @@
     <h2 id="fix-title">How to fix it</h2>
     <p>Uses safe code: <code>data.Sum(b =&#62; (int)b)</code>.</p>
   </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">Checksum.cs</p>
+        <pre class="turn__code"><code>namespace Shop.Integrity;
+public static class Checksum
+{
+<mark>    public static unsafe int Sum(byte[] data)</mark>
+<mark>    {</mark>
+<mark>        int total = 0;</mark>
+<mark>        fixed (byte* p = data) for (int i = 0; i &#60; data.Length; i++) total += p[i];</mark>
+<mark>        return total;</mark>
+<mark>    }</mark>
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">Every access is bounds-checked, and a mistake throws instead of reading other memory.</p>
+        <p class="story__file">Checksum.cs</p>
+        <pre class="turn__code"><code><mark>using System.Linq;</mark>
+namespace Shop.Integrity;
+<mark></mark>
+public static class Checksum
+{
+<mark>    public static int Sum(byte[] data) =&#62; data.Sum(b =&#62; (int)b);</mark>
+}
+</code></pre>
+      </section>
+    </div>
+  </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>
 </article>

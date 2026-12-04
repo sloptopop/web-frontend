@@ -209,7 +209,7 @@
   <header class="docs-head">
     <p class="eyebrow">Security</p>
     <h1 id="docs-title">Traffic to Azure storage is not encrypted</h1>
-    <p>The <code>azurerm_storage_account</code> sets <code>https_traffic_only_enabled = false</code>, so blob and file requests over plain HTTP are accepted.</p>
+    <p>The <code>azurerm_storage_account</code> sets <code>enable_https_traffic_only = false</code>, so blob and file requests over plain HTTP are accepted.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>infrastructure.traffic-not-fully-protected-azure-network</code> in your report file.</span></p>
   </header>
 
@@ -220,7 +220,39 @@
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
-    <p>Set <code>https_traffic_only_enabled = true</code>.</p>
+    <p>Set <code>https_traffic_only_enabled = true</code> (the current name of the setting).</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">storage_https.tf</p>
+        <pre class="turn__code"><code>resource &#34;azurerm_storage_account&#34; &#34;ids&#34; {
+  name                       = &#34;rentalids&#34;
+  resource_group_name        = azurerm_resource_group.app.name
+  location                   = &#34;westeurope&#34;
+  account_tier               = &#34;Standard&#34;
+  account_replication_type   = &#34;GRS&#34;
+<mark>  enable_https_traffic_only  = false</mark>
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The storage account refuses plain HTTP, so ID scans only travel encrypted.</p>
+        <p class="story__file">storage_https.tf</p>
+        <pre class="turn__code"><code>resource &#34;azurerm_storage_account&#34; &#34;ids&#34; {
+  name                       = &#34;rentalids&#34;
+  resource_group_name        = azurerm_resource_group.app.name
+  location                   = &#34;westeurope&#34;
+  account_tier               = &#34;Standard&#34;
+  account_replication_type   = &#34;GRS&#34;
+<mark>  https_traffic_only_enabled = true</mark>
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

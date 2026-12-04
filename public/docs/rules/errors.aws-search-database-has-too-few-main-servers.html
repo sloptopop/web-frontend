@@ -220,7 +220,49 @@
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
-    <p>Set <code>dedicated_master_count = 3</code>.</p>
+    <p>Set <code>dedicated_master_count = 3</code> and spread the domain over three availability zones.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">main.tf</p>
+        <pre class="turn__code"><code>resource &#34;aws_opensearch_domain&#34; &#34;jobs&#34; {
+  domain_name    = &#34;jobs&#34;
+  engine_version = &#34;OpenSearch_2.17&#34;
+  cluster_config {
+    instance_type            = &#34;r6g.large.search&#34;
+    instance_count           = 3
+    dedicated_master_enabled = true
+    dedicated_master_type    = &#34;m6g.large.search&#34;
+<mark>    dedicated_master_count   = 2</mark>
+  }
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">With three masters, the other two still form a majority, and the cluster keeps working.</p>
+        <p class="story__file">main.tf</p>
+        <pre class="turn__code"><code>resource &#34;aws_opensearch_domain&#34; &#34;jobs&#34; {
+  domain_name    = &#34;jobs&#34;
+  engine_version = &#34;OpenSearch_2.17&#34;
+  cluster_config {
+    instance_type            = &#34;r6g.large.search&#34;
+    instance_count           = 3
+    dedicated_master_enabled = true
+    dedicated_master_type    = &#34;m6g.large.search&#34;
+<mark>    dedicated_master_count   = 3</mark>
+<mark>    zone_awareness_enabled   = true</mark>
+<mark>    zone_awareness_config {</mark>
+<mark>      availability_zone_count = 3</mark>
+<mark>    }</mark>
+  }
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

@@ -222,6 +222,48 @@
     <h2 id="fix-title">How to fix it</h2>
     <p>Read into a local buffer first, then take the lock only to copy the data into <code>last</code>.</p>
   </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">refresh.c</p>
+        <pre class="turn__code"><code>#include &#60;pthread.h&#62;
+#include &#60;unistd.h&#62;
+
+static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+static char last[256];
+
+void refresh(int fd) {
+    pthread_mutex_lock(&#38;lock);
+<mark>    read(fd, last, sizeof last);</mark>
+    pthread_mutex_unlock(&#38;lock);
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The slow read happens outside the lock, so the other screens keep responding.</p>
+        <p class="story__file">refresh.c</p>
+        <pre class="turn__code"><code>#include &#60;pthread.h&#62;
+<mark>#include &#60;string.h&#62;</mark>
+#include &#60;unistd.h&#62;
+
+static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+static char last[256];
+
+void refresh(int fd) {
+<mark>    char buf[256];</mark>
+<mark>    ssize_t n = read(fd, buf, sizeof buf);</mark>
+    pthread_mutex_lock(&#38;lock);
+<mark>    if (n &#62; 0)</mark>
+<mark>        memcpy(last, buf, (size_t)n);</mark>
+    pthread_mutex_unlock(&#38;lock);
+}
+</code></pre>
+      </section>
+    </div>
+  </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>
 </article>

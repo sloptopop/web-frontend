@@ -209,7 +209,7 @@
   <header class="docs-head">
     <p class="eyebrow">Security</p>
     <h1 id="docs-title">Traffic to a Google database is not encrypted</h1>
-    <p>The <code>google_sql_database_instance</code> has no <code>ip_configuration</code> with an <code>ssl_mode</code>, so it accepts unencrypted client connections.</p>
+    <p>The <code>google_sql_database_instance</code> has no <code>ip_configuration</code> with an <code>ssl_mode</code>, so it accepts unencrypted connections from any client.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>infrastructure.traffic-not-fully-protected-google-cloud-sql</code> in your report file.</span></p>
   </header>
 
@@ -220,7 +220,42 @@
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
-    <p>Add <code>ip_configuration { ssl_mode = &#34;ENCRYPTED_ONLY&#34; }</code>.</p>
+    <p>Add <code>ip_configuration { ssl_mode = &#34;TRUSTED_CLIENT_CERTIFICATE_REQUIRED&#34; }</code>.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">cloudsql.tf</p>
+        <pre class="turn__code"><code>resource &#34;google_sql_database_instance&#34; &#34;shop&#34; {
+  name             = &#34;shop&#34;
+  database_version = &#34;POSTGRES_16&#34;
+  region           = &#34;europe-west1&#34;
+  settings {
+    tier = &#34;db-f1-micro&#34;
+  }
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The database refuses unencrypted connections.</p>
+        <p class="story__file">cloudsql.tf</p>
+        <pre class="turn__code"><code>resource &#34;google_sql_database_instance&#34; &#34;shop&#34; {
+  name             = &#34;shop&#34;
+  database_version = &#34;POSTGRES_16&#34;
+  region           = &#34;europe-west1&#34;
+  settings {
+    tier = &#34;db-f1-micro&#34;
+<mark>    ip_configuration {</mark>
+<mark>      ssl_mode = &#34;TRUSTED_CLIENT_CERTIFICATE_REQUIRED&#34;</mark>
+<mark>    }</mark>
+  }
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

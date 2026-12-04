@@ -222,6 +222,39 @@
     <h2 id="fix-title">How to fix it</h2>
     <p>Use a private constructor and a <code>static async load()</code> that fetches first.</p>
   </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">inventory.ts</p>
+        <pre class="turn__code"><code>export class Inventory {
+<mark>  items: string[] = [];</mark>
+
+<mark>  constructor() {</mark>
+<mark>    fetch(&#39;/items&#39;).then(async (res) =&#62; {</mark>
+<mark>      this.items = await res.json();</mark>
+<mark>    });</mark>
+  }
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The page gets the inventory only after the items have loaded.</p>
+        <p class="story__file">inventory.ts</p>
+        <pre class="turn__code"><code>export class Inventory {
+<mark>  private constructor(readonly items: string[]) {}</mark>
+
+<mark>  static async load(): Promise&#60;Inventory&#62; {</mark>
+<mark>    const res = await fetch(&#39;/items&#39;);</mark>
+<mark>    return new Inventory(await res.json());</mark>
+  }
+}
+</code></pre>
+      </section>
+    </div>
+  </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>
 </article>

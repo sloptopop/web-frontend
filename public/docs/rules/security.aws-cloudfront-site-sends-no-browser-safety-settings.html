@@ -220,7 +220,62 @@
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
-    <p>Attach a <code>response_headers_policy_id</code> that adds the security headers.</p>
+    <p>Create an <code>aws_cloudfront_response_headers_policy</code> with the security headers and attach it with <code>response_headers_policy_id</code>.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">main.tf</p>
+        <pre class="turn__code"><code>resource &#34;aws_cloudfront_distribution&#34; &#34;petshop&#34; {
+  enabled = true
+  default_cache_behavior {
+<mark>    target_origin_id       = &#34;site&#34;</mark>
+<mark>    viewer_protocol_policy = &#34;redirect-to-https&#34;</mark>
+<mark>    allowed_methods        = [&#34;GET&#34;, &#34;HEAD&#34;]</mark>
+<mark>    cached_methods         = [&#34;GET&#34;, &#34;HEAD&#34;]</mark>
+<mark>    cache_policy_id        = aws_cloudfront_cache_policy.site.id</mark>
+  }
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">Browsers receive the security headers and refuse to show the page inside a frame.</p>
+        <p class="story__file">main.tf</p>
+        <pre class="turn__code"><code><mark>resource &#34;aws_cloudfront_response_headers_policy&#34; &#34;security&#34; {</mark>
+<mark>  name = &#34;petshop-security&#34;</mark>
+<mark>  security_headers_config {</mark>
+<mark>    strict_transport_security {</mark>
+<mark>      access_control_max_age_sec = 31536000</mark>
+<mark>      include_subdomains         = true</mark>
+<mark>      override                   = true</mark>
+<mark>    }</mark>
+<mark>    content_type_options {</mark>
+<mark>      override = true</mark>
+<mark>    }</mark>
+<mark>    frame_options {</mark>
+<mark>      frame_option = &#34;DENY&#34;</mark>
+<mark>      override     = true</mark>
+<mark>    }</mark>
+  }
+}
+<mark></mark>
+resource &#34;aws_cloudfront_distribution&#34; &#34;petshop&#34; {
+  enabled = true
+  default_cache_behavior {
+<mark>    target_origin_id           = &#34;site&#34;</mark>
+<mark>    viewer_protocol_policy     = &#34;redirect-to-https&#34;</mark>
+<mark>    allowed_methods            = [&#34;GET&#34;, &#34;HEAD&#34;]</mark>
+<mark>    cached_methods             = [&#34;GET&#34;, &#34;HEAD&#34;]</mark>
+<mark>    cache_policy_id            = aws_cloudfront_cache_policy.site.id</mark>
+<mark>    response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id</mark>
+  }
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

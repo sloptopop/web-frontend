@@ -209,7 +209,7 @@
   <header class="docs-head">
     <p class="eyebrow">Security</p>
     <h1 id="docs-title">Anyone online can reach Azure search</h1>
-    <p>The <code>azurerm_search_service</code> does not set <code>public_network_access_enabled = false</code>, so its endpoint is reachable from the internet.</p>
+    <p>The search service sets <code>allowed_ips = [&#34;0.0.0.0/0&#34;]</code>, so its endpoint accepts requests from any address on the internet.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>security.anyone-online-can-reach-azure-search</code> in your report file.</span></p>
   </header>
 
@@ -220,7 +220,37 @@
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
-    <p>Set <code>public_network_access_enabled = false</code>.</p>
+    <p>Remove the open <code>allowed_ips</code> entry and set <code>public_network_access_enabled = false</code>.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">main.tf</p>
+        <pre class="turn__code"><code>resource &#34;azurerm_search_service&#34; &#34;cases&#34; {
+<mark>  name                = &#34;lawfirm-cases&#34;</mark>
+<mark>  resource_group_name = azurerm_resource_group.app.name</mark>
+<mark>  location            = azurerm_resource_group.app.location</mark>
+<mark>  sku                 = &#34;standard&#34;</mark>
+<mark>  allowed_ips         = [&#34;0.0.0.0/0&#34;]</mark>
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The search service only accepts private network traffic.</p>
+        <p class="story__file">main.tf</p>
+        <pre class="turn__code"><code>resource &#34;azurerm_search_service&#34; &#34;cases&#34; {
+<mark>  name                          = &#34;lawfirm-cases&#34;</mark>
+<mark>  resource_group_name           = azurerm_resource_group.app.name</mark>
+<mark>  location                      = azurerm_resource_group.app.location</mark>
+<mark>  sku                           = &#34;standard&#34;</mark>
+<mark>  public_network_access_enabled = false</mark>
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

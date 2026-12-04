@@ -209,18 +209,57 @@
   <header class="docs-head">
     <p class="eyebrow">Security</p>
     <h1 id="docs-title">A Tencent Kubernetes cluster has a public internet address</h1>
-    <p>The TKE cluster has <code>cluster_internet = true</code>, so the API server gets a public endpoint.</p>
+    <p><code>public_ip_assigned = true</code> in <code>worker_config</code> gives every worker node of the TKE cluster a public internet address, so node ports and the kubelet can be reached from the internet.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>security.tencent-kubernetes-cluster-has-public-internet-addre</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>The cluster API answers on the internet. A leaked kubeconfig works from anywhere in the world.</p>
+    <p>A scanner finds a NodePort on a node&#39;s public address and reaches an internal admin service.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
-    <p>Disable the public endpoint and use an intranet endpoint in the nodes subnet.</p>
+    <p>Set <code>public_ip_assigned = false</code> and let the nodes reach the internet through a NAT gateway.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">tke.tf</p>
+        <pre class="turn__code"><code>resource &#34;tencentcloud_kubernetes_cluster&#34; &#34;main&#34; {
+  cluster_name = &#34;main&#34;
+  vpc_id       = tencentcloud_vpc.main.id
+  cluster_cidr = &#34;172.16.0.0/16&#34;
+  worker_config {
+    instance_type     = &#34;SA5.MEDIUM4&#34;
+    availability_zone = &#34;ap-guangzhou-3&#34;
+    subnet_id         = tencentcloud_subnet.nodes.id
+<mark>    public_ip_assigned         = true</mark>
+<mark>    internet_max_bandwidth_out = 100</mark>
+  }
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The nodes are reachable only from inside the VPC.</p>
+        <p class="story__file">tke.tf</p>
+        <pre class="turn__code"><code>resource &#34;tencentcloud_kubernetes_cluster&#34; &#34;main&#34; {
+  cluster_name = &#34;main&#34;
+  vpc_id       = tencentcloud_vpc.main.id
+  cluster_cidr = &#34;172.16.0.0/16&#34;
+  worker_config {
+    instance_type     = &#34;SA5.MEDIUM4&#34;
+    availability_zone = &#34;ap-guangzhou-3&#34;
+    subnet_id         = tencentcloud_subnet.nodes.id
+<mark>    public_ip_assigned = false</mark>
+  }
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

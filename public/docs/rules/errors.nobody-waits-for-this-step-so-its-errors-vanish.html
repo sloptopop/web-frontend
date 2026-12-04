@@ -222,6 +222,38 @@
     <h2 id="fix-title">How to fix it</h2>
     <p><code>await saveOrder(id)</code>.</p>
   </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">checkout.ts</p>
+        <pre class="turn__code"><code>async function saveOrder(id: string): Promise&#60;void&#62; {
+  await fetch(`/orders/${id}`, { method: &#39;POST&#39; });
+}
+
+export async function checkout(id: string) {
+<mark>  saveOrder(id);</mark>
+  return &#39;Order placed&#39;;
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">Checkout only reports success after the order is saved, and failures reach the caller.</p>
+        <p class="story__file">checkout.ts</p>
+        <pre class="turn__code"><code>async function saveOrder(id: string): Promise&#60;void&#62; {
+  await fetch(`/orders/${id}`, { method: &#39;POST&#39; });
+}
+
+export async function checkout(id: string) {
+<mark>  await saveOrder(id);</mark>
+  return &#39;Order placed&#39;;
+}
+</code></pre>
+      </section>
+    </div>
+  </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>
 </article>

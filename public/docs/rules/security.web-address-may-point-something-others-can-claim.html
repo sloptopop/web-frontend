@@ -220,7 +220,41 @@
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
-    <p>Point the record at <code>aws_eip.app.public_ip</code>, so it follows the address you actually hold.</p>
+    <p>Allocate an <code>aws_eip</code> and point the record at <code>aws_eip.app.public_ip</code>, so it follows the address you actually hold.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">route53.tf</p>
+        <pre class="turn__code"><code>resource &#34;aws_route53_record&#34; &#34;app&#34; {
+  zone_id = aws_route53_zone.shop.zone_id
+  name    = &#34;app.shop.example&#34;
+  type    = &#34;A&#34;
+  ttl     = 300
+<mark>  records = [&#34;203.0.113.10&#34;]</mark>
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The record always points at the shop&#39;s own reserved address, so the name cannot be served by someone else.</p>
+        <p class="story__file">route53.tf</p>
+        <pre class="turn__code"><code><mark>resource &#34;aws_eip&#34; &#34;app&#34; {</mark>
+<mark>  domain = &#34;vpc&#34;</mark>
+}
+<mark></mark>
+resource &#34;aws_route53_record&#34; &#34;app&#34; {
+  zone_id = aws_route53_zone.shop.zone_id
+  name    = &#34;app.shop.example&#34;
+  type    = &#34;A&#34;
+  ttl     = 300
+<mark>  records = [aws_eip.app.public_ip]</mark>
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

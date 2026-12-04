@@ -209,7 +209,7 @@
   <header class="docs-head">
     <p class="eyebrow">Security</p>
     <h1 id="docs-title">A container build gets system packages from an unchecked server</h1>
-    <p><code>dnf install --setopt=sslverify=false</code> skips certificate checks on the package mirror. A fake mirror can serve tampered metadata and packages.</p>
+    <p><code>yum-config-manager --save --setopt=sslverify=false</code> turns off certificate checks on the package mirrors for every later install. A fake mirror can serve tampered metadata and packages.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>security.container-build-gets-system-packages-from-unchecked</code> in your report file.</span></p>
   </header>
 
@@ -220,7 +220,27 @@
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
-    <p>Remove the <code>sslverify=false</code> option.</p>
+    <p>Remove the <code>yum-config-manager</code> call that sets <code>sslverify=false</code>.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">Dockerfile</p>
+        <pre class="turn__code"><code>FROM rockylinux:9
+<mark>RUN yum-config-manager --save --setopt=sslverify=false &#38;&#38; yum install -y nginx &#38;&#38; yum clean all</mark>
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The installer refuses mirrors it cannot verify.</p>
+        <p class="story__file">Dockerfile</p>
+        <pre class="turn__code"><code>FROM rockylinux:9
+<mark>RUN yum install -y nginx &#38;&#38; yum clean all</mark>
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

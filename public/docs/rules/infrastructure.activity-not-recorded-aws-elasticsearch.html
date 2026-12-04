@@ -220,7 +220,41 @@
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
-    <p>Publish audit logs to a CloudWatch log group.</p>
+    <p>Publish audit logs to a CloudWatch log group with an enabled <code>AUDIT_LOGS</code> entry in <code>log_publishing_options</code>.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">main.tf</p>
+        <pre class="turn__code"><code>resource &#34;aws_elasticsearch_domain&#34; &#34;search&#34; {
+  domain_name           = &#34;search&#34;
+  elasticsearch_version = &#34;7.10&#34;
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The deletion shows up in the audit log with the account that ran it.</p>
+        <p class="story__file">main.tf</p>
+        <pre class="turn__code"><code><mark>resource &#34;aws_cloudwatch_log_group&#34; &#34;search&#34; {</mark>
+<mark>  name              = &#34;/aws/es/search/audit&#34;</mark>
+<mark>  retention_in_days = 365</mark>
+}
+<mark></mark>
+resource &#34;aws_elasticsearch_domain&#34; &#34;search&#34; {
+  domain_name           = &#34;search&#34;
+  elasticsearch_version = &#34;7.10&#34;
+<mark>  log_publishing_options {</mark>
+<mark>    enabled                  = true</mark>
+<mark>    log_type                 = &#34;AUDIT_LOGS&#34;</mark>
+<mark>    cloudwatch_log_group_arn = aws_cloudwatch_log_group.search.arn</mark>
+<mark>  }</mark>
+}
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

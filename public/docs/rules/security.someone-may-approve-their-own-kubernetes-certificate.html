@@ -209,7 +209,7 @@
   <header class="docs-head">
     <p class="eyebrow">Security</p>
     <h1 id="docs-title">Someone may approve their own Kubernetes certificates</h1>
-    <p>The role can create certificate signing requests and update <code>certificatesigningrequests/approval</code>. The holder can request and approve a client certificate for any identity.</p>
+    <p>The role can create certificate signing requests, update <code>certificatesigningrequests/approval</code> and <code>approve</code> for any signer. The holder can request and approve a client certificate for any identity.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>security.someone-may-approve-their-own-kubernetes-certificate</code> in your report file.</span></p>
   </header>
 
@@ -220,7 +220,42 @@
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
-    <p>Allow only <code>get</code> and <code>list</code> on <code>certificatesigningrequests</code>.</p>
+    <p>Allow only <code>get</code> and <code>list</code> on <code>certificatesigningrequests</code>, and drop the approval and signer rules.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">role.yaml</p>
+        <pre class="turn__code"><code>apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: builder
+rules:
+  - apiGroups: [&#34;certificates.k8s.io&#34;]
+<mark>    resources: [&#34;certificatesigningrequests&#34;, &#34;certificatesigningrequests/approval&#34;]</mark>
+<mark>    verbs: [&#34;create&#34;, &#34;get&#34;, &#34;update&#34;]</mark>
+  - apiGroups: [&#34;certificates.k8s.io&#34;]
+<mark>    resources: [&#34;signers&#34;]</mark>
+<mark>    verbs: [&#34;approve&#34;]</mark>
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The role can only view certificate requests.</p>
+        <p class="story__file">role.yaml</p>
+        <pre class="turn__code"><code>apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: builder
+rules:
+  - apiGroups: [&#34;certificates.k8s.io&#34;]
+<mark>    resources: [&#34;certificatesigningrequests&#34;]</mark>
+<mark>    verbs: [&#34;get&#34;, &#34;list&#34;]</mark>
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

@@ -222,6 +222,38 @@
     <h2 id="fix-title">How to fix it</h2>
     <p>Make <code>canOpen</code> async and <code>await isAdmin(id)</code>.</p>
   </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">admin.ts</p>
+        <pre class="turn__code"><code>declare function isAdmin(id: string): Promise&#60;boolean&#62;;
+
+<mark>export function canOpen(id: string): boolean {</mark>
+<mark>  if (isAdmin(id)) {</mark>
+    return true;
+  }
+  return false;
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The check waits for the real answer, so non-admins are refused.</p>
+        <p class="story__file">admin.ts</p>
+        <pre class="turn__code"><code>declare function isAdmin(id: string): Promise&#60;boolean&#62;;
+
+<mark>export async function canOpen(id: string): Promise&#60;boolean&#62; {</mark>
+<mark>  if (await isAdmin(id)) {</mark>
+    return true;
+  }
+  return false;
+}
+</code></pre>
+      </section>
+    </div>
+  </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>
 </article>

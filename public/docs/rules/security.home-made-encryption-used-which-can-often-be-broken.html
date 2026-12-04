@@ -222,6 +222,37 @@
     <h2 id="fix-title">How to fix it</h2>
     <p>Replaces it with <code>SHA256.HashData(data)</code>.</p>
   </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">QuickHash.cs</p>
+        <pre class="turn__code"><code>using System.Security.Cryptography;
+
+<mark>public class QuickHash : HashAlgorithm</mark>
+{
+<mark>    private byte sum;</mark>
+<mark>    public override void Initialize() =&#62; sum = 0;</mark>
+<mark>    protected override void HashCore(byte[] array, int start, int size) { for (int i = start; i &#60; start + size; i++) sum ^= array[i]; }</mark>
+<mark>    protected override byte[] HashFinal() =&#62; new[] { sum };</mark>
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">Updates are checked with SHA-256, and a tampered file fails the check.</p>
+        <p class="story__file">QuickHash.cs</p>
+        <pre class="turn__code"><code>using System.Security.Cryptography;
+
+<mark>public static class Fingerprint</mark>
+{
+<mark>    public static byte[] Of(byte[] data) =&#62; SHA256.HashData(data);</mark>
+}
+</code></pre>
+      </section>
+    </div>
+  </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>
 </article>

@@ -220,7 +220,53 @@
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
-    <p>Keep logs for 30 days and 10 files.</p>
+    <p>Keep logs for 30 days and 10 files of 100 MB each.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">kube-apiserver.yaml</p>
+        <pre class="turn__code"><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: kube-apiserver
+  namespace: kube-system
+spec:
+  containers:
+    - name: kube-apiserver
+      image: registry.k8s.io/kube-apiserver:v1.31.2
+      command:
+        - kube-apiserver
+        - --audit-log-path=/var/log/kubernetes/audit.log
+<mark>        - --audit-log-maxage=1</mark>
+<mark>        - --audit-log-maxbackup=1</mark>
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">A month of audit logs is available.</p>
+        <p class="story__file">kube-apiserver.yaml</p>
+        <pre class="turn__code"><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: kube-apiserver
+  namespace: kube-system
+spec:
+  containers:
+    - name: kube-apiserver
+      image: registry.k8s.io/kube-apiserver:v1.31.2
+      command:
+        - kube-apiserver
+        - --audit-log-path=/var/log/kubernetes/audit.log
+<mark>        - --audit-log-maxage=30</mark>
+<mark>        - --audit-log-maxbackup=10</mark>
+<mark>        - --audit-log-maxsize=100</mark>
+<mark></mark>
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

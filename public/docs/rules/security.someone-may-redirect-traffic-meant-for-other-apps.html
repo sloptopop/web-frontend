@@ -209,7 +209,7 @@
   <header class="docs-head">
     <p class="eyebrow">Security</p>
     <h1 id="docs-title">Someone may redirect traffic meant for other apps</h1>
-    <p>The role can <code>patch</code> and <code>update</code> <code>services/status</code>, which includes the load balancer ingress addresses. The holder can point other apps&#39; traffic to an address they control.</p>
+    <p>The role, bound to the <code>status-page</code> service account, can <code>patch</code> and <code>update</code> <code>services/status</code>, which includes the load balancer ingress addresses. The holder can point other apps&#39; traffic to an address they control.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>security.someone-may-redirect-traffic-meant-for-other-apps</code> in your report file.</span></p>
   </header>
 
@@ -221,6 +221,68 @@
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
     <h2 id="fix-title">How to fix it</h2>
     <p>Allow only <code>get</code> and <code>list</code> on <code>services</code>.</p>
+  </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">role.yaml</p>
+        <pre class="turn__code"><code>apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: status-page
+rules:
+  - apiGroups: [&#34;&#34;]
+<mark>    resources: [&#34;services&#34;, &#34;services/status&#34;]</mark>
+<mark>    verbs: [&#34;get&#34;, &#34;patch&#34;, &#34;update&#34;]</mark>
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: status-page
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: status-page
+subjects:
+  - kind: ServiceAccount
+    name: status-page
+    namespace: monitoring
+
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">The role can only view services.</p>
+        <p class="story__file">role.yaml</p>
+        <pre class="turn__code"><code>apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: status-page
+rules:
+  - apiGroups: [&#34;&#34;]
+<mark>    resources: [&#34;services&#34;]</mark>
+<mark>    verbs: [&#34;get&#34;, &#34;list&#34;]</mark>
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: status-page
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: status-page
+subjects:
+  - kind: ServiceAccount
+    name: status-page
+    namespace: monitoring
+
+</code></pre>
+      </section>
+    </div>
   </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>

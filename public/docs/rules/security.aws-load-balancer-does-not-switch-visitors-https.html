@@ -222,6 +222,56 @@
     <h2 id="fix-title">How to fix it</h2>
     <p>Change the default action to a 301 <code>redirect</code> to HTTPS on port 443.</p>
   </section>
+  <section class="docs-section" id="before-after" aria-labelledby="before-after-title">
+    <h2 id="before-after-title">Example</h2>
+    <div class="turns">
+      <section class="turn turn--before">
+        <h3 class="turn__name">Before</h3>
+        <p class="story__file">main.tf</p>
+        <pre class="turn__code"><code>resource &#34;aws_lb&#34; &#34;web&#34; {
+  name               = &#34;web&#34;
+  load_balancer_type = &#34;application&#34;
+  subnets            = [aws_subnet.public_a.id, aws_subnet.public_b.id]
+}
+
+resource &#34;aws_lb_listener&#34; &#34;http&#34; {
+  load_balancer_arn = aws_lb.web.arn
+  port              = 80
+  protocol          = &#34;HTTP&#34;
+  default_action {
+<mark>    type             = &#34;forward&#34;</mark>
+<mark>    target_group_arn = aws_lb_target_group.web.arn</mark>
+  }
+}
+</code></pre>
+      </section>
+      <section class="turn turn--after">
+        <h3 class="turn__name">After</h3>
+        <p class="turn__said">Every HTTP visit is sent to HTTPS first, so sign-ins are always encrypted.</p>
+        <p class="story__file">main.tf</p>
+        <pre class="turn__code"><code>resource &#34;aws_lb&#34; &#34;web&#34; {
+  name               = &#34;web&#34;
+  load_balancer_type = &#34;application&#34;
+  subnets            = [aws_subnet.public_a.id, aws_subnet.public_b.id]
+}
+
+resource &#34;aws_lb_listener&#34; &#34;http&#34; {
+  load_balancer_arn = aws_lb.web.arn
+  port              = 80
+  protocol          = &#34;HTTP&#34;
+  default_action {
+<mark>    type = &#34;redirect&#34;</mark>
+<mark>    redirect {</mark>
+<mark>      port        = &#34;443&#34;</mark>
+<mark>      protocol    = &#34;HTTPS&#34;</mark>
+<mark>      status_code = &#34;HTTP_301&#34;</mark>
+<mark>    }</mark>
+  }
+}
+</code></pre>
+      </section>
+    </div>
+  </section>
 
   <p class="docs-page__cta"><a href="/docs/detections">Everything we detect</a></p>
 </article>
