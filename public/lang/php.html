@@ -238,81 +238,154 @@
           <div class="explorer__panel story" id="panel-1">
         <h3 class="story__title">The app says &#34;Email sent&#34; when it was not</h3>
         <p class="story__what"><em>Krayin is an app where sales teams keep their customers, deals and emails.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When you write to a customer and the sending fails, the app ignores the failure. It still shows &#34;Email sent successfully&#34; and never tries again.</p>
-        <p class="story__example"><strong>For example:</strong> You send a client the final price on Friday, and the mail service is down for a minute. You see the green message and wait for an answer. The client never got your offer and buys from someone else.</p>
-        <p class="story__fix"><strong>The fix:</strong> Say clearly that the email did not go out, and offer a button to send it again.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/krayin/laravel-crm/blob/d8f56150214ac5f89f3f6f5fc10e9254e84ec567/packages/Webkul/Admin/src/Http/Controllers/Mail/EmailController.php#L181" rel="noopener noreferrer">EmailController.php, line 181</a></p>
-          <pre class="code" tabindex="0" aria-label="EmailController.php, line 181"><code><span class="ln ln--finding" data-n="181"><span class="ln__code"><mark class="finding">                Mail::send(new Email($email));</mark></span></span>
-<span class="ln ln--finding" data-n="186"><span class="ln__code"><mark class="finding">            } catch (Exception $e) {</mark></span></span>
-<span class="ln ln--finding" data-n="187"><span class="ln__code"><mark class="finding">            }</mark></span></span>
-<span class="ln ln--finding" data-n="247"><span class="ln__code"><mark class="finding">            } catch (Exception $e) {</mark></span></span>
-<span class="ln ln--finding" data-n="248"><span class="ln__code"><mark class="finding">            }</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">krayin/laravel-crm at commit d8f5615 · MIT licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> In <code>EmailController::store()</code>, <code>Mail::send()</code> runs inside a <code>try</code> whose <code>catch (Exception $e)</code> is empty, and <code>update()</code> does the same. The mail is sent right there, not queued, so a mail server error is swallowed and nothing is logged. The controller then always answers with &#34;Email sent successfully&#34;, and the unsent email stays in the outbox, which nothing retries.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">You send a client the final price on Friday, and the mail service is down for a minute. You see the green &#34;Email sent successfully&#34; message and wait for an answer. The client never got your offer and buys from someone else.</p>
+            <p class="story__file"><a href="https://github.com/krayin/laravel-crm/blob/d8f56150214ac5f89f3f6f5fc10e9254e84ec567/packages/Webkul/Admin/src/Http/Controllers/Mail/EmailController.php#L186" rel="noopener noreferrer">EmailController.php, line 186</a></p>
+            <pre class="turn__code"><code>} catch (Exception $e) {
+}
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The mail service is down for the same minute, and you see a red message that the email was not sent. You send the final price again, and the client gets your offer.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Report the exception and answer with a &#34;sending failed&#34; message (status 500 for AJAX requests) instead of the success message.</p>
+            <pre class="turn__code"><code>} catch (Exception $e) {
+<mark>    report($e);</mark>
+<mark></mark>
+<mark>    Event::dispatch(&#39;email.create.after&#39;, $email);</mark>
+<mark></mark>
+<mark>    $message = trans(&#39;admin::app.mail.create-failed&#39;);</mark>
+<mark></mark>
+<mark>    return request()-&#62;ajax()</mark>
+<mark>        ? response()-&#62;json([&#39;message&#39; =&#62; $message], 500)</mark>
+<mark>        : redirect()-&#62;back()-&#62;with(&#39;error&#39;, $message);</mark>
+}
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/krayin/laravel-crm" rel="noopener noreferrer">krayin/laravel-crm</a> at commit d8f5615 · MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-2">
         <h3 class="story__title">All your websites can go offline without a warning</h3>
         <p class="story__what"><em>Coolify is an app people use to put their own websites and apps online.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> One program on your server sends visitors to the right website. If it stops and Coolify cannot start it again, Coolify hides that error and sends you no message.</p>
-        <p class="story__example"><strong>For example:</strong> Your shop, your blog and your booking page stop opening on Saturday morning. Coolify only sends a message after a restart that worked, so you hear about it from an angry customer.</p>
-        <p class="story__fix"><strong>The fix:</strong> Send the owner a message as soon as the restart fails, with the reason.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/coollabsio/coolify/blob/c0e7dd7cf6a0a78709f1a32b82c0f3909a28a59b/app/Jobs/ServerCheckJob.php#L101" rel="noopener noreferrer">ServerCheckJob.php, line 101</a></p>
-          <pre class="code" tabindex="0" aria-label="ServerCheckJob.php, line 101"><code><span class="ln ln--finding" data-n="101"><span class="ln__code"><mark class="finding">                        } catch (\Throwable $e) {</mark></span></span>
-<span class="ln ln--finding" data-n="102"><span class="ln__code"><mark class="finding">                        }</mark></span></span>
-<span class="ln ln--finding" data-n="98"><span class="ln__code"><mark class="finding">                                StartProxy::run($this-&#62;server, async: false);</mark></span></span>
-<span class="ln ln--finding" data-n="99"><span class="ln__code"><mark class="finding">                                $this-&#62;server-&#62;team?-&#62;notify(new ContainerRestarted(&#39;coolify-proxy&#39;, $this-&#62;server, restartedResource: $this-&#62;server));</mark></span></span></code></pre>
-          <p class="story__file"><a href="https://github.com/coollabsio/coolify/blob/c0e7dd7cf6a0a78709f1a32b82c0f3909a28a59b/app/Jobs/PushServerUpdateJob.php#L843" rel="noopener noreferrer">PushServerUpdateJob.php, line 843</a></p>
-          <pre class="code" tabindex="0" aria-label="PushServerUpdateJob.php, line 843"><code><span class="ln ln--finding" data-n="843"><span class="ln__code"><mark class="finding">                } catch (\Throwable $e) {</mark></span></span>
-<span class="ln ln--finding" data-n="844"><span class="ln__code"><mark class="finding">                }</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">coollabsio/coolify at commit c0e7dd7 · Apache-2.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> When the <code>coolify-proxy</code> container is missing, <code>PushServerUpdateJob::updateProxyStatus</code> (<code>app/Jobs/PushServerUpdateJob.php</code>) and <code>ServerCheckJob</code> run <code>StartProxy</code>, which throws when <code>docker compose pull</code> or <code>up</code> fails. The <code>catch (\Throwable $e)</code> is empty, and the only notification, <code>ContainerRestarted</code>, is sent after a successful start, so a failed restart is reported to nobody.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">The proxy on your server stops on Saturday morning and its image cannot be downloaded, so Coolify cannot start it again. Your shop, your blog and your booking page stop opening, and you hear about it from an angry customer.</p>
+            <p class="story__file"><a href="https://github.com/coollabsio/coolify/blob/c0e7dd7cf6a0a78709f1a32b82c0f3909a28a59b/app/Jobs/PushServerUpdateJob.php#L843" rel="noopener noreferrer">PushServerUpdateJob.php, line 843</a></p>
+            <pre class="turn__code"><code>} catch (\Throwable $e) {
+}
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The same program stops on Saturday morning and cannot be started again. Coolify sends the reason to your team chat right away, so you hear it before your customers do.</p>
+            <p class="turn__fix"><strong>The fix:</strong> In that <code>catch</code>, notify the server&#39;s team with the reason, at most once a day per server.</p>
+            <pre class="turn__code"><code>} catch (\Throwable $e) {
+<mark>    if (NotificationThrottle::claim($this-&#62;server, &#39;proxy-start-failed&#39;, now()-&#62;subDay())) {</mark>
+<mark>        $this-&#62;server-&#62;team?-&#62;notify(new GeneralNotification(&#34;The proxy on {$this-&#62;server-&#62;name} could not be started: {$e-&#62;getMessage()}&#34;, success: false));</mark>
+<mark>    }</mark>
+}
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/coollabsio/coolify" rel="noopener noreferrer">coollabsio/coolify</a> at commit c0e7dd7 · Apache-2.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-3">
         <h3 class="story__title">A repeated order can leave out products</h3>
         <p class="story__what"><em>Bagisto is software for running an online shop.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> Shop staff can repeat a customer&#39;s old order with one click. If there is not enough of a product left, it is left out completely and without a message.</p>
-        <p class="story__example"><strong>For example:</strong> A café phones and asks for the same 20 products as last month. Only 4 of the 10 bags of coffee are left, so coffee is missing from the new order. You don&#39;t notice, and the café finds out on Monday.</p>
-        <p class="story__fix"><strong>The fix:</strong> List the products that could not be added before the order is placed.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/bagisto/bagisto/blob/1152764c3e48007c884aa33720e93c041dd4083c/packages/Webkul/Admin/src/Http/Controllers/Sales/OrderController.php#L163" rel="noopener noreferrer">OrderController.php, line 163</a></p>
-          <pre class="code" tabindex="0" aria-label="OrderController.php, line 163"><code><span class="ln ln--finding" data-n="163"><span class="ln__code"><mark class="finding">            try {</mark></span></span>
-<span class="ln ln--finding" data-n="164"><span class="ln__code"><mark class="finding">                Cart::addProduct($item-&#62;product, $item-&#62;additional);</mark></span></span>
-<span class="ln ln--finding" data-n="165"><span class="ln__code"><mark class="finding">            } catch (\Exception $e) {</mark></span></span>
-<span class="ln ln--finding" data-n="166"><span class="ln__code"><mark class="finding">            }</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">bagisto/bagisto at commit 1152764 · MIT licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>OrderController::reorder</code> (<code>packages/Webkul/Admin/src/Http/Controllers/Sales/OrderController.php</code>) adds each item of the old order with <code>Cart::addProduct</code>, which throws when a product is inactive, not in the channel, or not in stock in the ordered quantity. An empty <code>catch (\Exception $e)</code> drops that error, so the item is silently left out of the new cart; only skipped bookings get a message.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">A café phones and asks for the same 20 products as last month. Only 4 of the 10 bags of coffee are left, so the coffee is missing from the new order. You don&#39;t notice, and the café finds out on Monday.</p>
+            <p class="story__file"><a href="https://github.com/bagisto/bagisto/blob/1152764c3e48007c884aa33720e93c041dd4083c/packages/Webkul/Admin/src/Http/Controllers/Sales/OrderController.php#L163" rel="noopener noreferrer">OrderController.php, line 163</a></p>
+            <pre class="turn__code"><code>    try {
+        Cart::addProduct($item-&#62;product, $item-&#62;additional);
+    } catch (\Exception $e) {
+    }
+}
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">Only 4 of the 10 bags of coffee are left. The new order opens with a message that coffee could not be added, and you tell the café right away.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Collect the name and error of every item that could not be added and flash them as a warning before the order is placed.</p>
+            <pre class="turn__code"><code>    try {
+        Cart::addProduct($item-&#62;product, $item-&#62;additional);
+    } catch (\Exception $e) {
+<mark>        $notAdded[] = $item-&#62;name.&#39;: &#39;.$e-&#62;getMessage();</mark>
+    }
+}
+<mark></mark>
+<mark>if ($notAdded) {</mark>
+<mark>    session()-&#62;flash(&#39;warning&#39;, implode(&#39; &#39;, $notAdded));</mark>
+}
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/bagisto/bagisto" rel="noopener noreferrer">bagisto/bagisto</a> at commit 1152764 · MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-4">
         <h3 class="story__title">Visitor data can stay after you remove an add-on</h3>
         <p class="story__what"><em>Matomo is an app that shows website owners who visits their site and what visitors do there.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When you remove an add-on, Matomo also tries to delete the visitor details it collected. If that fails, Matomo ignores the error and removes the add-on as if all went well.</p>
-        <p class="story__example"><strong>For example:</strong> You try an add-on that stores the member number of each visitor, decide that this is too private and remove it. If the clean-up breaks off, the numbers are still there and you think they are gone.</p>
-        <p class="story__fix"><strong>The fix:</strong> Keep the add-on and show an error until its data is really deleted.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/matomo-org/matomo/blob/83a1536e3d73227fe9647987615c76ca1ad142b3/core/Plugin/Manager.php#L1666" rel="noopener noreferrer">Manager.php, line 1666</a></p>
-          <pre class="code" tabindex="0" aria-label="Manager.php, line 1666"><code><span class="ln ln--finding" data-n="1666"><span class="ln__code"><mark class="finding">                $this-&#62;uninstallDimension(VisitDimension::INSTALLER_PREFIX, $dimension, $visitDimensions);</mark></span></span>
-<span class="ln ln--finding" data-n="1667"><span class="ln__code"><mark class="finding">            }</mark></span></span>
-<span class="ln ln--finding" data-n="1668"><span class="ln__code"><mark class="finding">        } catch (\Exception $e) {</mark></span></span>
-<span class="ln ln--finding" data-n="1669"><span class="ln__code"><mark class="finding">        }</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">matomo-org/matomo at commit 83a1536 · GPL-3.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>Manager::executePluginUninstall()</code> runs the add-on&#39;s own <code>uninstall()</code> and the removal of its visit, action and conversion columns, each inside a <code>try</code> with an empty <code>catch</code>. When one of these deletes fails, the error is dropped, the add-on&#39;s settings and files are then removed, and the admin screen reports success. Nothing tries the delete again, so the collected visitor data can stay in the database.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">You try an add-on that stores the member number of each visit, decide that this is too private and remove it. The delete of that data breaks off, but Matomo says the add-on was removed. The member numbers are still in your database while you believe they are gone.</p>
+            <p class="story__file"><a href="https://github.com/matomo-org/matomo/blob/83a1536e3d73227fe9647987615c76ca1ad142b3/core/Plugin/Manager.php#L1662" rel="noopener noreferrer">Manager.php, line 1662</a></p>
+            <pre class="turn__code"><code><mark>try {</mark>
+<mark>    $visitDimensions = VisitDimension::getAllDimensions();</mark>
+
+<mark>    foreach (VisitDimension::getDimensions($plugin) as $dimension) {</mark>
+<mark>        $this-&#62;uninstallDimension(VisitDimension::INSTALLER_PREFIX, $dimension, $visitDimensions);</mark>
+<mark>    }</mark>
+<mark>} catch (\Exception $e) {</mark>
+}
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The clean-up breaks off in the same way, but now you see an error and the add-on stays in your list. You remove it again, and the member numbers are really gone.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Remove the empty <code>try</code>/<code>catch</code> around the visit column clean-up, so a failed delete stops the uninstall with an error instead of being ignored.</p>
+            <pre class="turn__code"><code><mark>$visitDimensions = VisitDimension::getAllDimensions();</mark>
+
+<mark>foreach (VisitDimension::getDimensions($plugin) as $dimension) {</mark>
+<mark>    $this-&#62;uninstallDimension(VisitDimension::INSTALLER_PREFIX, $dimension, $visitDimensions);</mark>
+}
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/matomo-org/matomo" rel="noopener noreferrer">matomo-org/matomo</a> at commit 83a1536 · GPL-3.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-5">
         <h3 class="story__title">Staff can suddenly lose their company sign-in</h3>
         <p class="story__what"><em>Companies use Snipe-IT to keep track of who has which laptop, phone or key.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> After any settings change, Snipe-IT downloads the company&#39;s sign-in details again. If that fails, it hides the reason and turns company sign-in off until the download works.</p>
-        <p class="story__example"><strong>For example:</strong> The web address of those details changed months ago, and nobody noticed. Today an admin changes the text at the bottom of the page, and staff can&#39;t use their company sign-in any more.</p>
-        <p class="story__fix"><strong>The fix:</strong> Keep using the last working sign-in details and tell the admin that the download failed.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/grokability/snipe-it/blob/d02c3256dc5464f9d6028b148658d67dcdf9f091/app/Services/Saml.php#L213" rel="noopener noreferrer">Saml.php, line 213</a></p>
-          <pre class="code" tabindex="0" aria-label="Saml.php, line 213"><code><span class="ln ln--finding" data-n="213"><span class="ln__code"><mark class="finding">                    $settings = OneLogin_Saml2_IdPMetadataParser::injectIntoSettings($settings, $metadataInfo);</mark></span></span>
-<span class="ln ln--finding" data-n="214"><span class="ln__code"><mark class="finding">                } catch (Exception $e) {</mark></span></span>
-<span class="ln ln--finding" data-n="215"><span class="ln__code"><mark class="finding">                }</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">grokability/snipe-it at commit d02c325 · AGPL-3.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>Saml::loadSettings()</code> keeps the company&#39;s sign-in (SAML) details in a cache and fetches them again with <code>parseRemoteXML()</code> whenever the settings&#39; <code>updated_at</code> changes. If that fetch throws, the empty <code>catch</code> at line 214 drops the error and ignores the copy still in the cache. The SAML settings are left incomplete, so company sign-in is switched off until a fetch works again.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">The web address of the company&#39;s sign-in details changed months ago, and nobody noticed because Snipe-IT kept using its saved copy. Today an admin changes the text at the bottom of the page, Snipe-IT fetches the details again and the fetch fails. Staff can no longer sign in with their company account.</p>
+            <p class="story__file"><a href="https://github.com/grokability/snipe-it/blob/d02c3256dc5464f9d6028b148658d67dcdf9f091/app/Services/Saml.php#L214" rel="noopener noreferrer">Saml.php, line 214</a></p>
+            <pre class="turn__code"><code>} catch (Exception $e) {
+}
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The old web address still does not work when the admin changes the text. Snipe-IT keeps using the last sign-in details that worked, so staff can still sign in.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Log the failed fetch and, if the address has not changed, fall back to the cached sign-in details instead of leaving SAML unconfigured.</p>
+            <pre class="turn__code"><code>} catch (Exception $e) {
+<mark>    Log::warning(&#39;The company sign-in details could not be loaded: &#39;.$e-&#62;getMessage());</mark>
+<mark>    if (($metadataCache[&#39;url&#39;] ?? null) === $idpMetadata) {</mark>
+<mark>        $settings = OneLogin_Saml2_IdPMetadataParser::injectIntoSettings($settings, $metadataCache[&#39;metadata_info&#39;]);</mark>
+<mark>    }</mark>
+}
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/grokability/snipe-it" rel="noopener noreferrer">grokability/snipe-it</a> at commit d02c325 · AGPL-3.0 licence</p>          </div>
         </div>
       </div>
     </div>

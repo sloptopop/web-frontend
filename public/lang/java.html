@@ -238,76 +238,156 @@
           <div class="explorer__panel story" id="panel-1">
         <h3 class="story__title">The AI can keep quoting a file you deleted</h3>
         <p class="story__what"><em>JeecgBoot is a toolkit companies use to build their own office systems, with a built-in AI chat that answers from company files.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When you delete a file, its text must also be removed from what the AI can search. If that second step fails, nobody is told and the AI can keep using the old text.</p>
-        <p class="story__example"><strong>For example:</strong> You delete last year&#39;s price list from the company files. On Monday a salesperson asks the AI for a price, gets the old one and sends the customer an offer that is too low.</p>
-        <p class="story__fix"><strong>The fix:</strong> Remove the text from the AI&#39;s search first, and only say &#34;deleted&#34; when that has worked.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/jeecgboot/JeecgBoot/blob/909c80430912d03b9ebd090b64919a3e187cf183/jeecg-boot/jeecg-boot-module/jeecg-boot-module-airag/src/main/java/org/jeecg/modules/airag/llm/service/impl/AiragKnowledgeDocServiceImpl.java#L261" rel="noopener noreferrer">AiragKnowledgeDocServiceImpl.java, line 261</a></p>
-          <pre class="code" tabindex="0" aria-label="AiragKnowledgeDocServiceImpl.java, line 261"><code><span class="ln ln--finding" data-n="261"><span class="ln__code"><mark class="finding">            CompletableFuture.runAsync(() -&#62; {</mark></span></span>
-<span class="ln ln--finding" data-n="262"><span class="ln__code"><mark class="finding">                try {</mark></span></span>
-<span class="ln ln--finding" data-n="263"><span class="ln__code"><mark class="finding">                    embeddingHandler.deleteEmbedDocsByDocIds(docIdsToDelete, embedId);</mark></span></span>
-<span class="ln ln--finding" data-n="264"><span class="ln__code"><mark class="finding">                } catch (Throwable ignore) {</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">jeecgboot/JeecgBoot at commit 909c804 · Apache-2.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>removeDocByIds()</code> in <code>AiragKnowledgeDocServiceImpl</code> deletes the document rows and returns &#34;success&#34; at once, while the document&#39;s search vectors are deleted in a background <code>CompletableFuture</code> whose <code>catch (Throwable ignore)</code> is empty. If that vector delete fails, nothing is logged or retried. Because <code>searchEmbedding</code> filters only by knowledge base, the deleted document&#39;s text is still found and given to the AI.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">You delete last year&#39;s price list from the company files and are told it was deleted. The removal of its text fails in the background without a trace. On Monday a salesperson asks the AI for a price, gets the old one and sends the customer an offer that is too low.</p>
+            <p class="story__file"><a href="https://github.com/jeecgboot/JeecgBoot/blob/909c80430912d03b9ebd090b64919a3e187cf183/jeecg-boot/jeecg-boot-module/jeecg-boot-module-airag/src/main/java/org/jeecg/modules/airag/llm/service/impl/AiragKnowledgeDocServiceImpl.java#L258" rel="noopener noreferrer">AiragKnowledgeDocServiceImpl.java, line 258</a></p>
+            <pre class="turn__code"><code><mark>// 异步删除向量数据</mark>
+<mark>final String embedId = airagKnowledge.getEmbedId();</mark>
+<mark>final List&#60;String&#62; docIdsToDelete = new ArrayList&#60;&#62;(groupedDocIds);</mark>
+<mark>CompletableFuture.runAsync(() -&#62; {</mark>
+<mark>    try {</mark>
+<mark>        embeddingHandler.deleteEmbedDocsByDocIds(docIdsToDelete, embedId);</mark>
+<mark>    } catch (Throwable ignore) {</mark>
+<mark>    }</mark>
+<mark>});</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">You delete last year&#39;s price list, and it is only gone once the AI can no longer find its text. If that fails, you see an error and can try again before the salesperson asks.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Delete the vectors with a direct <code>deleteEmbedDocsByDocIds()</code> call before the document rows are deleted, so a failure stops the delete and is reported instead of being swallowed.</p>
+            <pre class="turn__code"><code><mark>embeddingHandler.deleteEmbedDocsByDocIds(groupedDocIds, airagKnowledge.getEmbedId());</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/jeecgboot/JeecgBoot" rel="noopener noreferrer">jeecgboot/JeecgBoot</a> at commit 909c804 · Apache-2.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-2">
         <h3 class="story__title">A clean-up job can empty the wrong shop</h3>
         <p class="story__what"><em>XXL-JOB runs jobs on a schedule for companies, such as nightly reports and clean-ups.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> A job can ask for one specific connection by name, such as the practice shop. If that one is missing, the app hides the problem and can give the job another connection instead.</p>
-        <p class="story__example"><strong>For example:</strong> A nightly job empties the practice shop. Someone removes the old practice connection but forgets the job. That night the job can empty the real shop.</p>
-        <p class="story__fix"><strong>The fix:</strong> Stop the job with a clear message when the connection it asked for is not there.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/xuxueli/xxl-job/blob/693d27640be76d02ed7214ede57ce75f7f9ebb71/xxl-job-core/src/main/java/com/xxl/job/core/glue/impl/SpringGlueFactory.java#L55" rel="noopener noreferrer">SpringGlueFactory.java, line 55</a></p>
-          <pre class="code" tabindex="0" aria-label="SpringGlueFactory.java, line 55"><code><span class="ln ln--finding" data-n="55"><span class="ln__code"><mark class="finding">                } catch (Exception e) {}</mark></span></span>
-<span class="ln ln--finding" data-n="56"><span class="ln__code"><mark class="finding">                if (fieldBean==null ) {</mark></span></span>
-<span class="ln ln--finding" data-n="57"><span class="ln__code"><mark class="finding">                    fieldBean = XxlJobSpringExecutor.getApplicationContext().getBean(field.getType());</mark></span></span>
-<span class="ln ln--finding" data-n="58"><span class="ln__code"><mark class="finding">                }</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">xuxueli/xxl-job at commit 693d276 · GPL-3.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>SpringGlueFactory.injectService()</code>, which fills the fields of every job written in the web console, looks up a field marked <code>@Resource(name=...)</code> with <code>getBean(resource.name())</code> inside a <code>try</code> with an empty <code>catch</code>. If no bean has that name, the error is dropped and <code>getBean(field.getType())</code> hands over whatever bean has the field&#39;s type, when there is exactly one or one is marked primary. Spring itself never falls back to the type when a name is given.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">A nightly job empties the practice shop&#39;s database, which it asks for by name. Someone removes the practice database connection but forgets the job. That night the job gets the only remaining connection, the real shop, and empties it.</p>
+            <p class="story__file"><a href="https://github.com/xuxueli/xxl-job/blob/693d27640be76d02ed7214ede57ce75f7f9ebb71/xxl-job-core/src/main/java/com/xxl/job/core/glue/impl/SpringGlueFactory.java#L48" rel="noopener noreferrer">SpringGlueFactory.java, line 48</a></p>
+            <pre class="turn__code"><code><mark>try {</mark>
+<mark>    Resource resource = AnnotationUtils.getAnnotation(field, Resource.class);</mark>
+<mark>    if (resource!=null &#38;&#38; StringTool.isNotBlank(resource.name())){</mark>
+<mark>        fieldBean = XxlJobSpringExecutor.getApplicationContext().getBean(resource.name());</mark>
+<mark>    } else {</mark>
+<mark>        fieldBean = XxlJobSpringExecutor.getApplicationContext().getBean(field.getName());</mark>
+<mark>    }</mark>
+<mark>} catch (Exception e) {}</mark>
+<mark>if (fieldBean==null ) {</mark>
+    fieldBean = XxlJobSpringExecutor.getApplicationContext().getBean(field.getType());
+}
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">Someone removes the old practice connection but forgets the job. That night the job stops with a message, and the real shop is not touched.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Remove the empty <code>catch</code>, so a missing named bean stops the job with an error, and fall back to the field&#39;s type only when no name is given and no bean matches the field name.</p>
+            <pre class="turn__code"><code><mark>Resource resource = AnnotationUtils.getAnnotation(field, Resource.class);</mark>
+<mark>if (resource!=null &#38;&#38; StringTool.isNotBlank(resource.name())){</mark>
+<mark>    fieldBean = XxlJobSpringExecutor.getApplicationContext().getBean(resource.name());</mark>
+<mark>} else if (XxlJobSpringExecutor.getApplicationContext().containsBean(field.getName())) {</mark>
+<mark>    fieldBean = XxlJobSpringExecutor.getApplicationContext().getBean(field.getName());</mark>
+<mark>} else {</mark>
+    fieldBean = XxlJobSpringExecutor.getApplicationContext().getBean(field.getType());
+}
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/xuxueli/xxl-job" rel="noopener noreferrer">xuxueli/xxl-job</a> at commit 693d276 · GPL-3.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-3">
         <h3 class="story__title">A job you stop right away can keep running</h3>
         <p class="story__what"><em>Kestra runs a company&#39;s automatic jobs, such as reports, data imports and mailings.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> If you press stop at the moment a job is starting, Kestra can miss it. The clean-up afterwards fails too, but the app hides that and shows the job as stopped.</p>
-        <p class="story__example"><strong>For example:</strong> You start a mailing to 5,000 customers, notice a wrong price and press stop at once. Kestra shows the job as stopped, but the emails keep going out.</p>
-        <p class="story__fix"><strong>The fix:</strong> Check that the job has really ended, and keep trying or warn the person until it has.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/kestra-io/kestra/blob/a08126a4e07164c08bab0812497ac3a56651c3f8/script/src/main/java/io/kestra/plugin/scripts/runner/docker/Docker.java#L786" rel="noopener noreferrer">Docker.java, line 786</a></p>
-          <pre class="code" tabindex="0" aria-label="Docker.java, line 786"><code><span class="ln ln--finding" data-n="786"><span class="ln__code"><mark class="finding">        } catch (Exception ignored) {</mark></span></span>
-<span class="ln ln--finding" data-n="787"><span class="ln__code"><mark class="finding"></mark></span></span>
-<span class="ln ln--finding" data-n="788"><span class="ln__code"><mark class="finding">        } finally {</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">kestra-io/kestra at commit a08126a · Apache-2.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> When a job is stopped just as its Docker container is starting, the stop request can fail, and that is only written to the job&#39;s log. The <code>kill()</code> call in <code>cleanupContainer()</code> then does nothing because the job is already marked as killed, <code>removeContainerCmd(containerId).exec()</code> fails on the still-running container, and the empty <code>catch</code> at line 786 hides it. The job is reported as KILLED while its container keeps running.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">You start a mailing to 5,000 customers, notice a wrong price and press stop at once. Kestra shows the job as stopped, but the container behind it is still running and the emails keep going out.</p>
+            <p class="story__file"><a href="https://github.com/kestra-io/kestra/blob/a08126a4e07164c08bab0812497ac3a56651c3f8/script/src/main/java/io/kestra/plugin/scripts/runner/docker/Docker.java#L773" rel="noopener noreferrer">Docker.java, line 773</a></p>
+            <pre class="turn__code"><code><mark>dockerClient.removeContainerCmd(containerId).exec();</mark>
+</code></pre>
+            <p class="story__file"><a href="https://github.com/kestra-io/kestra/blob/a08126a4e07164c08bab0812497ac3a56651c3f8/script/src/main/java/io/kestra/plugin/scripts/runner/docker/Docker.java#L786" rel="noopener noreferrer">Docker.java, line 786</a></p>
+            <pre class="turn__code"><code><mark>} catch (Exception ignored) {</mark>
+<mark></mark>
+} finally {
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">You press stop at the same moment. Kestra now also ends a job that is still running when it cleans up, and no more emails go out.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Remove the container with <code>withForce(true)</code>, which also stops it if it is still running, and log an error when the clean-up still fails.</p>
+            <pre class="turn__code"><code><mark>dockerClient.removeContainerCmd(containerId).withForce(true).exec();</mark>
+</code></pre>
+            <pre class="turn__code"><code><mark>} catch (Exception e) {</mark>
+<mark>    logger.error(&#34;Unable to clean up container &#39;{}&#39;, it may still be running.&#34;, containerId, e);</mark>
+} finally {
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/kestra-io/kestra" rel="noopener noreferrer">kestra-io/kestra</a> at commit a08126a · Apache-2.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-4">
         <h3 class="story__title">Refunds can run through steps you did not choose</h3>
         <p class="story__what"><em>Conductor is a tool companies use to run long jobs step by step, such as handling an order.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> You can tell Conductor which version of your steps to use for a batch of jobs. If it cannot read the version, for example &#34;v1&#34; instead of &#34;1&#34;, it says nothing and uses the newest one.</p>
-        <p class="story__example"><strong>For example:</strong> A shop writes &#34;v1&#34; for its refund steps, and all goes well while there is only one version. Then a colleague saves a half-finished version 2. The next 500 refunds run through the unfinished steps.</p>
-        <p class="story__fix"><strong>The fix:</strong> Stop and say that the version is not valid, so nothing runs with the wrong steps.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/conductor-oss/conductor/blob/fc69f0a5f17d9615e2754907ec054a405e503334/core/src/main/java/com/netflix/conductor/core/execution/mapper/ForkJoinDynamicTaskMapper.java#L428" rel="noopener noreferrer">ForkJoinDynamicTaskMapper.java, line 428</a></p>
-          <pre class="code" tabindex="0" aria-label="ForkJoinDynamicTaskMapper.java, line 428"><code><span class="ln ln--finding" data-n="428"><span class="ln__code"><mark class="finding">        } catch (NumberFormatException nfe) {</mark></span></span>
-<span class="ln ln--finding" data-n="429"><span class="ln__code"><mark class="finding">        }</mark></span></span>
-<span class="ln ln--finding" data-n="427"><span class="ln__code"><mark class="finding">            forkSubWorkflowVersion = Integer.parseInt(forkSubWorkflowVersionStr);</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">conductor-oss/conductor at commit fc69f0a · Apache-2.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>ForkJoinDynamicTaskMapper.getDynamicTasksSimple</code> parses <code>forkTaskWorkflowVersion</code> with <code>Integer.parseInt</code> and swallows the <code>NumberFormatException</code>, so a value like &#34;v1&#34; or &#34;1.0&#34; leaves the version <code>null</code>. <code>SubWorkflowTaskMapper</code> treats a missing version as &#34;use the latest definition&#34;, so every forked sub-workflow runs the newest version, without a log line.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">A shop writes &#34;v1&#34; for its refund steps, and all goes well while there is only one version. Then a colleague saves a half-finished version 2. The next 500 refunds run through the unfinished steps.</p>
+            <p class="story__file"><a href="https://github.com/conductor-oss/conductor/blob/fc69f0a5f17d9615e2754907ec054a405e503334/core/src/main/java/com/netflix/conductor/core/execution/mapper/ForkJoinDynamicTaskMapper.java#L426" rel="noopener noreferrer">ForkJoinDynamicTaskMapper.java, line 426</a></p>
+            <pre class="turn__code"><code><mark>try {</mark>
+<mark>    forkSubWorkflowVersion = Integer.parseInt(forkSubWorkflowVersionStr);</mark>
+<mark>} catch (NumberFormatException nfe) {</mark>
+}
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The shop writes &#34;v1&#34; again. Conductor stops and says that this is not a valid version, so no refund runs through the unfinished steps.</p>
+            <p class="turn__fix"><strong>The fix:</strong> When a version is given but is not a whole number, throw a <code>TerminateWorkflowException</code> that names it; an empty version still means the latest.</p>
+            <pre class="turn__code"><code><mark>if (StringUtils.isNotBlank(forkSubWorkflowVersionStr)) {</mark>
+<mark>    try {</mark>
+<mark>        forkSubWorkflowVersion = Integer.parseInt(forkSubWorkflowVersionStr);</mark>
+<mark>    } catch (NumberFormatException nfe) {</mark>
+<mark>        throw new TerminateWorkflowException(</mark>
+<mark>                &#34;forkTaskWorkflowVersion is not a number: &#34; + forkSubWorkflowVersionStr);</mark>
+<mark>    }</mark>
+}
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/conductor-oss/conductor" rel="noopener noreferrer">conductor-oss/conductor</a> at commit fc69f0a · Apache-2.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-5">
         <h3 class="story__title">Combining two people&#39;s work can lose a part</h3>
         <p class="story__what"><em>Ghidra helps security teams understand what an unknown program does.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When two people&#39;s changes are combined, Ghidra puts the marks they made back one by one. If a mark no longer fits, it is left out and nobody is told.</p>
-        <p class="story__example"><strong>For example:</strong> Two analysts study the same virus. Ben makes a shared template longer, while Ana uses it and marks a web address as text right behind it. After combining their work, Ana&#39;s mark can be missing.</p>
-        <p class="story__fix"><strong>The fix:</strong> List every mark that could not be put back, so people can fix it before saving.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Base/src/main/java/ghidra/app/merge/listing/CodeUnitMerger.java#L808" rel="noopener noreferrer">CodeUnitMerger.java, line 808</a></p>
-          <pre class="code" tabindex="0" aria-label="CodeUnitMerger.java, line 808"><code><span class="ln ln--finding" data-n="808"><span class="ln__code"><mark class="finding">					performMergeData((Data) cu, copyBytes);</mark></span></span>
-<span class="ln ln--finding" data-n="809"><span class="ln__code"><mark class="finding">				}</mark></span></span>
-<span class="ln ln--finding" data-n="810"><span class="ln__code"><mark class="finding">			}</mark></span></span>
-<span class="ln ln--finding" data-n="811"><span class="ln__code"><mark class="finding">			catch (CodeUnitInsertionException exc) {</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">NationalSecurityAgency/ghidra at commit 30daeb9 · Apache-2.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> When two people&#39;s changes to a shared program are merged, <code>CodeUnitMerger.mergeCodeUnits</code> clears the address range and then recreates each instruction and data item one by one. If recreating one throws a <code>CodeUnitInsertionException</code>, for example because a data type that grew in the other version now overlaps the next item, the empty <code>catch</code> drops that item without a message or a conflict entry.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">Two analysts study the same virus. Ben makes a shared data type longer, while Ana marks a web address as text right behind a place that uses it. After their work is merged, Ana&#39;s mark can be missing, and nothing says so.</p>
+            <p class="story__file"><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Base/src/main/java/ghidra/app/merge/listing/CodeUnitMerger.java#L811" rel="noopener noreferrer">CodeUnitMerger.java, line 811</a></p>
+            <pre class="turn__code"><code>catch (CodeUnitInsertionException exc) {
+}
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">Ana&#39;s mark still does not fit behind Ben&#39;s longer template. Ghidra now leaves an error bookmark at that spot, so she finds it and can mark the web address again.</p>
+            <p class="turn__fix"><strong>The fix:</strong> In that <code>catch</code>, set an error bookmark &#34;Could not put back&#34; at the item&#39;s address, so every dropped item can be found.</p>
+            <pre class="turn__code"><code>catch (CodeUnitInsertionException exc) {
+<mark>	resultPgm.getBookmarkManager().setBookmark(cu.getMinAddress(), BookmarkType.ERROR,</mark>
+<mark>		&#34;Merge&#34;, &#34;Could not put back: &#34; + cu);</mark>
+}
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/NationalSecurityAgency/ghidra" rel="noopener noreferrer">NationalSecurityAgency/ghidra</a> at commit 30daeb9 · Apache-2.0 licence</p>          </div>
         </div>
       </div>
     </div>

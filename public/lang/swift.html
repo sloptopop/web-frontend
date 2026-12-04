@@ -223,24 +223,157 @@
       <p class="demo__summary"><strong>Problems you only see when you understand the whole app.</strong> sloptopop looks at how the files work together, not at one line at a time.</p>
       <div class="explorer">
         <input class="explorer__radio visually-hidden" type="radio" name="demo" id="demo-1" checked>
+        <input class="explorer__radio visually-hidden" type="radio" name="demo" id="demo-2">
+        <input class="explorer__radio visually-hidden" type="radio" name="demo" id="demo-3">
+        <input class="explorer__radio visually-hidden" type="radio" name="demo" id="demo-4">
+        <input class="explorer__radio visually-hidden" type="radio" name="demo" id="demo-5">
         <ul class="explorer__files" aria-label="Problems, the worst first">
-          <li><label class="explorer__file" for="demo-1"><span class="explorer__dir">CodexBar</span><span class="explorer__name">Your AI spending can look lower than it is</span></label></li>
+          <li><label class="explorer__file" for="demo-1"><span class="explorer__dir">Mastodon for iPhone</span><span class="explorer__name">The notification filter you set may never be saved</span></label></li>
+          <li><label class="explorer__file" for="demo-2"><span class="explorer__dir">Damus</span><span class="explorer__name">Signed out, but your notifications keep coming</span></label></li>
+          <li><label class="explorer__file" for="demo-3"><span class="explorer__dir">CodexBar</span><span class="explorer__name">Your AI spending can look lower than it is</span></label></li>
+          <li><label class="explorer__file" for="demo-4"><span class="explorer__dir">Cork</span><span class="explorer__name">Setting up your new Mac can get stuck</span></label></li>
+          <li><label class="explorer__file" for="demo-5"><span class="explorer__dir">Code App</span><span class="explorer__name">Pressing Save can do nothing at all</span></label></li>
         </ul>
         <div class="explorer__panels">
           <div class="explorer__panel story" id="panel-1">
+        <h3 class="story__title">The notification filter you set may never be saved</h3>
+        <p class="story__what"><em>Mastodon is a social network without ads, and this is its official iPhone app.</em></p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>NotificationPolicyView</code> saves the notification filter only when the page closes, in an <code>onDisappear</code> <code>Task</code> that calls <code>try await viewModel.saveChanges()</code> with no <code>catch</code>. When the <code>updateNotificationPolicy</code> request fails, the thrown error is silently dropped with the task. The page is already gone, and because its view model is created anew on each opening, the unsaved choice is lost.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">Someone bothers you with private messages, so on the train you set messages from strangers to be ignored and close the page. The connection drops at that moment and the save fails without a word. Their messages keep showing up in your notifications, and you think the filter is on.</p>
+            <p class="story__file"><a href="https://github.com/mastodon/mastodon-ios/blob/02f1b4eb307e83f65b626fdb8d73acb5e61f5a1c/Mastodon/Scene/Notification/Notification%20Filtering/NotificationPolicyView.swift#L53" rel="noopener noreferrer">NotificationPolicyView.swift, line 53</a></p>
+            <pre class="turn__code"><code>@State var menuAnchor: CGPoint?
+</code></pre>
+            <p class="story__file"><a href="https://github.com/mastodon/mastodon-ios/blob/02f1b4eb307e83f65b626fdb8d73acb5e61f5a1c/Mastodon/Scene/Notification/Notification%20Filtering/NotificationPolicyView.swift#L87" rel="noopener noreferrer">NotificationPolicyView.swift, line 87</a></p>
+            <pre class="turn__code"><code>Task {
+<mark>    let updatedPolicy = try await viewModel.saveChanges()</mark>
+<mark>    viewModel.didDismissView?(updatedPolicy)</mark>
+}
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">You close the page and the connection drops. The app tells you the choice was not saved, so you set it again.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Catch the error from <code>saveChanges()</code> and show it to the person in an alert.</p>
+            <pre class="turn__code"><code><mark>@Environment(\.sceneCoordinator) private var sceneCoordinator</mark>
+@State var menuAnchor: CGPoint?
+</code></pre>
+            <pre class="turn__code"><code>Task {
+<mark>    do {</mark>
+<mark>        let updatedPolicy = try await viewModel.saveChanges()</mark>
+<mark>        viewModel.didDismissView?(updatedPolicy)</mark>
+<mark>    } catch {</mark>
+<mark>        let alertController = UIAlertController(title: nil, message: error.localizedDescription, preferredStyle: .alert)</mark>
+<mark>        alertController.addAction(UIAlertAction(title: L10n.Common.Controls.Actions.ok, style: .default))</mark>
+<mark>        _ = sceneCoordinator?.present(scene: .alertController(alertController: alertController), from: nil, transition: .alertController(animated: true, completion: nil))</mark>
+<mark>    }</mark>
+}
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/mastodon/mastodon-ios" rel="noopener noreferrer">mastodon/mastodon-ios</a> at commit 02f1b4e · GPL-3.0 licence</p>          </div>
+          <div class="explorer__panel story" id="panel-2">
+        <h3 class="story__title">Signed out, but your notifications keep coming</h3>
+        <p class="story__what"><em>Damus is a social network app for iPhone that no single company controls.</em></p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> On sign out, <code>DamusState.close</code> (<code>damus/Core/Storage/DamusState.swift</code>) calls <code>revoke_token()</code> in a <code>Task</code> without a <code>catch</code>, so a failed request to the push server is dropped. <code>logout</code> then removes the saved key, so the app never asks again, and the push server keeps sending notifications for that account to this phone.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">You sign out on an old iPhone without internet and give it to your brother. Once it is online, replies to your posts still pop up on his screen.</p>
+            <p class="story__file"><a href="https://github.com/damus-io/damus/blob/4a94f666d7e159e380e10b4dbbb2967d1688709e/damus/Core/Storage/DamusState.swift#L198" rel="noopener noreferrer">DamusState.swift, line 198</a></p>
+            <pre class="turn__code"><code>Task {
+<mark>    try await self.push_notification_client.revoke_token()</mark>
+}
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">You sign out on the old iPhone without internet. The phone stops taking notifications for Damus, and your brother sees nothing.</p>
+            <p class="turn__fix"><strong>The fix:</strong> When <code>revoke_token()</code> throws, call <code>unregisterForRemoteNotifications()</code>, so the phone itself stops taking notifications.</p>
+            <pre class="turn__code"><code>Task {
+<mark>    do {</mark>
+<mark>        try await self.push_notification_client.revoke_token()</mark>
+<mark>    } catch {</mark>
+<mark>        await this_app.unregisterForRemoteNotifications()</mark>
+<mark>    }</mark>
+}
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/damus-io/damus" rel="noopener noreferrer">damus-io/damus</a> at commit 4a94f66 · GPL-3.0 licence</p>          </div>
+          <div class="explorer__panel story" id="panel-3">
         <h3 class="story__title">Your AI spending can look lower than it is</h3>
         <p class="story__what"><em>CodexBar shows in your Mac&#39;s menu bar how much of your AI plans you have used.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> CodexBar adds up what you used on Poe, an app with many chatbots, from several pages. If a page fails to load, it shows the total so far as if it were complete.</p>
-        <p class="story__example"><strong>For example:</strong> You check what your chatbots cost in the last 30 days and see 12 dollars. The older half of the list never loaded, and the real figure is twice as high.</p>
-        <p class="story__fix"><strong>The fix:</strong> Mark the total as incomplete when a page is missing, and load it again.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/steipete/CodexBar/blob/a26ca57b518667a659d69524c473af2735069612/Sources/CodexBarCore/Resources/Plugins/poe.js#L104" rel="noopener noreferrer">poe.js, line 104</a></p>
-          <pre class="code" tabindex="0" aria-label="poe.js, line 104"><code><span class="ln ln--finding" data-n="104"><span class="ln__code"><mark class="finding">        if (lastDate &#38;&#38; lastDate.getTime() &#60; cutoff) break;</mark></span></span>
-<span class="ln ln--finding" data-n="105"><span class="ln__code"><mark class="finding">      }</mark></span></span>
-<span class="ln ln--finding" data-n="106"><span class="ln__code"><mark class="finding">    } catch {}</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">steipete/CodexBar at commit a26ca57 · MIT licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> CodexBar&#39;s <code>poe.js</code> plugin collects Poe usage rows page by page, 100 at a time. Any error while loading a page is swallowed by the empty <code>catch {}</code> at line 106, and the &#34;Last 7 days&#34; and &#34;Last 30 days&#34; totals are then built from the rows collected so far, with no hint that pages are missing.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">You check what your Poe chatbots cost in the last 30 days and see 12 dollars. The second page of your usage failed to load, so the older half of the list was never counted. The real figure is twice as high.</p>
+            <p class="story__file"><a href="https://github.com/steipete/CodexBar/blob/a26ca57b518667a659d69524c473af2735069612/Sources/CodexBarCore/Resources/Plugins/poe.js#L106" rel="noopener noreferrer">poe.js, line 106</a></p>
+            <pre class="turn__code"><code><mark>} catch {}</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The older half of the list does not load again. CodexBar shows no total this time instead of one that is too low, and tries again at the next update.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Clear the collected rows in the <code>catch</code> (<code>entries.length = 0</code>), so no total is shown from an incomplete list.</p>
+            <pre class="turn__code"><code><mark>} catch {</mark>
+<mark>  entries.length = 0;</mark>
+<mark>}</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/steipete/CodexBar" rel="noopener noreferrer">steipete/CodexBar</a> at commit a26ca57 · MIT licence</p>          </div>
+          <div class="explorer__panel story" id="panel-4">
+        <h3 class="story__title">Setting up your new Mac can get stuck</h3>
+        <p class="story__what"><em>Cork is a Mac app that installs and updates your other apps through Homebrew.</em></p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> When a Brewfile is dropped on the start page (<code>Cork/Views/Start Page/Start Page.swift</code>, line 224), <code>importBrewfile</code> runs in a <code>Task</code> without a <code>catch</code>. <code>importBrewfile</code> opens the progress sheet, sets the stage to importing and throws when the install output has errors, before the stage becomes finished, so the error is lost and the sheet, which has no button while importing, stays open.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">You set up a new Mac and drop your list of 60 apps on Cork. One of them no longer exists. The window says it is importing all evening, and nobody tells you that it stopped long ago.</p>
+            <p class="story__file"><a href="https://github.com/buresdv/Cork/blob/441c8b2866969cf44d63d03e4e2b42c1f7e81e01/Cork/Views/Start%20Page/Start%20Page.swift#L224" rel="noopener noreferrer">Start Page.swift, line 224</a></p>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">One of the 60 apps no longer exists. Cork closes the progress window and tells you that the import did not work.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Wrap the call in <code>do</code>/<code>catch</code>, dismiss the sheet and show the <code>.malformedBrewfile</code> alert, as the import from the menu already does.</p>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/buresdv/Cork" rel="noopener noreferrer">buresdv/Cork</a> at commit 441c8b2</p>          </div>
+          <div class="explorer__panel story" id="panel-5">
+        <h3 class="story__title">Pressing Save can do nothing at all</h3>
+        <p class="story__what"><em>Code App is a code editor for iPad and iPhone.</em></p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> When you close a file with unsaved changes, <code>closeEditor()</code> in <code>MainApp.swift</code> asks whether to save, and its Save button runs <code>Task { try await self.saveTextEditor(...) }</code> with no <code>catch</code>. <code>saveTextEditor()</code> throws when writing fails or the file was changed by another program, and shows nothing itself. The error is silently dropped and the file just stays open, while the normal save command does show the error.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">You edit a web page that lives on your server and press Save while closing it. The connection to the server is gone, so the save fails and nothing happens. You think the button is stuck, close the file without saving, and an hour of work is lost.</p>
+            <p class="story__file"><a href="https://github.com/thebaselab/codeapp/blob/ef33ee579ec6e5046c2c4929970d7a9df572c0d6/CodeApp/Managers/MainApp.swift#L1171" rel="noopener noreferrer">MainApp.swift, line 1171</a></p>
+            <pre class="turn__code"><code>Task {
+<mark>    try await self.saveTextEditor(editor: textEditor)</mark>
+<mark>    self.closeEditor(editor: textEditor)</mark>
+}
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">You press Save and the connection is gone. The app tells you that saving failed, so you keep the file open until the server is back.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Catch the error from <code>saveTextEditor()</code> and show it with <code>notificationManager.showErrorMessage()</code>.</p>
+            <pre class="turn__code"><code>Task {
+<mark>    do {</mark>
+<mark>        try await self.saveTextEditor(editor: textEditor)</mark>
+<mark>        self.closeEditor(editor: textEditor)</mark>
+<mark>    } catch {</mark>
+<mark>        self.notificationManager.showErrorMessage(error.localizedDescription)</mark>
+<mark>    }</mark>
+}
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/thebaselab/codeapp" rel="noopener noreferrer">thebaselab/codeapp</a> at commit ef33ee5 · MIT licence</p>          </div>
         </div>
       </div>
     </div>

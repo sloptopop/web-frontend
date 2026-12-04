@@ -238,71 +238,136 @@
           <div class="explorer__panel story" id="panel-1">
         <h3 class="story__title">A project&#39;s backup copy can stop updating</h3>
         <p class="story__what"><em>Gitea is a place where teams keep their code and project files on their own server.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> Gitea can keep an automatic copy of a project from another site, large files included. If that site stops answering during a large file, Gitea can wait without limit and skip all later updates of that copy.</p>
-        <p class="story__example"><strong>For example:</strong> A design team uses the copy as its backup. On Monday the other site freezes for a moment in the middle of a large file. On Friday the team needs the backup, and four days of work are missing.</p>
-        <p class="story__fix"><strong>The fix:</strong> Stop waiting after a while, report the problem and try again at the next update.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/go-gitea/gitea/blob/47805c415130cf6e2310ea88d9ea30eff6e097a5/modules/lfs/http_client.go#L46" rel="noopener noreferrer">http_client.go, line 46</a></p>
-          <pre class="code" tabindex="0" aria-label="http_client.go, line 46"><code><span class="ln ln--finding" data-n="46"><span class="ln__code"><mark class="finding">	hc := &#38;http.Client{</mark></span></span>
-<span class="ln ln--finding" data-n="47"><span class="ln__code"><mark class="finding">		Transport: httpTransport,</mark></span></span>
-<span class="ln ln--finding" data-n="48"><span class="ln__code"><mark class="finding">	}</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">go-gitea/gitea at commit 47805c4 · MIT licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>BasicTransferAdapter.Download</code> in <code>modules/lfs/transferadapter.go</code> returns the body of an LFS file download, and neither the HTTP client nor the context of a pull-mirror sync limits how long reading it may take. <code>SyncPullMirror</code> holds a per-repository <code>TryLock</code> while syncing and skips every later sync as &#34;already syncing&#34;, so a server that stays connected but stops sending in the middle of a large file blocks all updates of that mirror until Gitea restarts.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">A design team uses the mirror as its backup. On Monday the other site freezes in the middle of a large file, and the mirror stops updating. On Friday the team needs the backup, and four days of work are missing.</p>
+            <p class="story__file"><a href="https://github.com/go-gitea/gitea/blob/47805c415130cf6e2310ea88d9ea30eff6e097a5/modules/lfs/transferadapter.go#L45" rel="noopener noreferrer">transferadapter.go, line 45</a></p>
+            <pre class="turn__code"><code><mark>	return resp.Body, nil</mark>
+}
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The other site freezes in the middle of a large file again. After a minute Gitea gives up on that file, and the next update can bring the team&#39;s backup up to date.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Wrap the body in a <code>stallReader</code> that closes it when a minute passes without a read, so the download fails and the next sync can run.</p>
+            <pre class="turn__code"><code><mark>	return &#38;stallReader{resp.Body, time.AfterFunc(time.Minute, func() { resp.Body.Close() })}, nil</mark>
+}
+<mark></mark>
+<mark>type stallReader struct {</mark>
+<mark>	io.ReadCloser</mark>
+<mark>	timer *time.Timer</mark>
+}
+<mark></mark>
+<mark>func (r *stallReader) Read(p []byte) (int, error) {</mark>
+<mark>	r.timer.Reset(time.Minute)</mark>
+<mark>	return r.ReadCloser.Read(p)</mark>
+}
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/go-gitea/gitea" rel="noopener noreferrer">go-gitea/gitea</a> at commit 47805c4 · MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-2">
         <h3 class="story__title">One typo can make all your apps disappear</h3>
         <p class="story__what"><em>1Panel is a control panel for running websites and apps on your own server.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> 1Panel runs your apps with the help of a settings file. If that file has a typo, the next option you change in 1Panel erases everything else in it, for example the line that says where your apps are stored.</p>
-        <p class="story__example"><strong>For example:</strong> Your apps live on a second disk. You edit the file by hand and forget a comma. Later you switch on another option in 1Panel, everything restarts, and your shop and your blog are offline until you put the lost line back.</p>
-        <p class="story__fix"><strong>The fix:</strong> Never save over a settings file that cannot be read; show where the typo is instead.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/1Panel-dev/1Panel/blob/8b6c65fd54c7a7af766288bc243c9dae39a363fc/agent/app/service/docker.go#L294" rel="noopener noreferrer">docker.go, line 294</a></p>
-          <pre class="code" tabindex="0" aria-label="docker.go, line 294"><code><span class="ln ln--finding" data-n="294"><span class="ln__code"><mark class="finding">	_ = json.Unmarshal(file, &#38;daemonMap)</mark></span></span>
-<span class="ln ln--finding" data-n="417"><span class="ln__code"><mark class="finding">	_ = json.Unmarshal(file, &#38;daemonMap)</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">1Panel-dev/1Panel at commit 8b6c65f · GPL-3.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>UpdateConf</code> in <code>agent/app/service/docker.go</code> reads Docker&#39;s <code>daemon.json</code> and throws away the error when the file cannot be parsed, so it carries on with an empty map. It then sets the one option you changed, writes that map back over the file and restarts Docker, so every other line of the file, such as <code>data-root</code> (where the apps are stored), is gone.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">Your apps live on a second disk, which is set in that file. You edit the file by hand and forget a comma. Later you switch on another option in 1Panel, Docker restarts without the line that points to the second disk, and your shop and your blog are offline until you put the lost line back.</p>
+            <p class="story__file"><a href="https://github.com/1Panel-dev/1Panel/blob/8b6c65fd54c7a7af766288bc243c9dae39a363fc/agent/app/service/docker.go#L294" rel="noopener noreferrer">docker.go, line 294</a></p>
+            <pre class="turn__code"><code><mark>_ = json.Unmarshal(file, &#38;daemonMap)</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">Later you switch on another option in 1Panel. It tells you that the file has a mistake and changes nothing, so your shop and your blog stay online.</p>
+            <p class="turn__fix"><strong>The fix:</strong> When <code>json.Unmarshal</code> fails on a non-empty <code>daemon.json</code>, return an error that names the file instead of writing over it.</p>
+            <pre class="turn__code"><code><mark>if err := json.Unmarshal(file, &#38;daemonMap); err != nil &#38;&#38; len(bytes.TrimSpace(file)) &#62; 0 {</mark>
+<mark>	return fmt.Errorf(&#34;%s has a mistake: %w&#34;, constant.DaemonJsonPath, err)</mark>
+<mark>}</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/1Panel-dev/1Panel" rel="noopener noreferrer">1Panel-dev/1Panel</a> at commit 8b6c65f · GPL-3.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-3">
         <h3 class="story__title">Your website can start scaring visitors away</h3>
         <p class="story__what"><em>Certimate renews the security certificates of websites, so that browsers keep showing them as safe.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> Certimate hands each new certificate to the service that runs your website. If the cloud service Qiniu stops answering at that moment, Certimate can wait without end, and every later renewal of that website waits behind it.</p>
-        <p class="story__example"><strong>For example:</strong> You run a web shop on Qiniu and let Certimate do the renewals. One renewal gets stuck on a Tuesday. Weeks later the old certificate runs out, and every customer sees a warning that your shop is not safe.</p>
-        <p class="story__fix"><strong>The fix:</strong> Give up after a minute, tell the owner, and let the next renewal try again.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/certimate-go/certimate/blob/4b98139b9c29955ad86c9f0675591361a7ab8b22/pkg/sdk3rd/qiniu/sslcert.go#L21" rel="noopener noreferrer">sslcert.go, line 21</a></p>
-          <pre class="code" tabindex="0" aria-label="sslcert.go, line 21"><code><span class="ln ln--finding" data-n="21"><span class="ln__code"><mark class="finding">	client := &#38;client.Client{Client: &#38;http.Client{Transport: newTransport(mac, nil)}}</mark></span></span></code></pre>
-          <p class="story__file"><a href="https://github.com/certimate-go/certimate/blob/4b98139b9c29955ad86c9f0675591361a7ab8b22/pkg/sdk3rd/qiniu/cdn.go#L22" rel="noopener noreferrer">cdn.go, line 22</a></p>
-          <pre class="code" tabindex="0" aria-label="cdn.go, line 22"><code><span class="ln ln--finding" data-n="22"><span class="ln__code"><mark class="finding">	client := &#38;client.Client{Client: &#38;http.Client{Transport: newTransport(mac, nil)}}</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">certimate-go/certimate at commit 4b98139 · MIT licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> The Qiniu clients in <code>pkg/sdk3rd/qiniu</code> (<code>sslcert.go</code>, <code>cdn.go</code>, <code>kodo.go</code>) use an <code>http.Client</code> without <code>Timeout</code>, and the Qiniu SDK&#39;s transport limits only connecting and the TLS handshake, not the wait for the answer. The deploy step gets a context without a deadline, and the dispatcher runs one run per workflow at a time, so a Qiniu server that stays connected but never answers blocks that run and every later renewal of the workflow.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">You run a web shop on Qiniu and let Certimate do the renewals. One renewal gets stuck on a Tuesday, and the later ones wait behind it. Weeks later the old certificate runs out, and every customer sees a warning that your shop is not safe.</p>
+            <p class="story__file"><a href="https://github.com/certimate-go/certimate/blob/4b98139b9c29955ad86c9f0675591361a7ab8b22/pkg/sdk3rd/qiniu/sslcert.go#L21" rel="noopener noreferrer">sslcert.go, line 21</a></p>
+            <pre class="turn__code"><code><mark>client := &#38;client.Client{Client: &#38;http.Client{Transport: newTransport(mac, nil)}}</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">Qiniu stops answering on the same Tuesday while it gets the new certificate. Certimate gives up after a minute, so the next renewal can run and your customers see no warning.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Set <code>Timeout: time.Minute</code> on the HTTP client in <code>sslcert.go</code>, which uploads the certificate, so a stuck request fails and the next run can try again.</p>
+            <pre class="turn__code"><code><mark>client := &#38;client.Client{Client: &#38;http.Client{</mark>
+<mark>	Transport: newTransport(mac, nil),</mark>
+<mark>	Timeout:   time.Minute,</mark>
+<mark>}}</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/certimate-go/certimate" rel="noopener noreferrer">certimate-go/certimate</a> at commit 4b98139 · MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-4">
         <h3 class="story__title">One stuck cloud drive can lock you out</h3>
         <p class="story__what"><em>AList puts all your cloud drives, such as OneDrive or Google Drive, together on one website.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> After a restart, AList connects to your drives one by one and shows no files until the last one is done. One kind of OneDrive link has no time limit, so it can hold up everything.</p>
-        <p class="story__example"><strong>For example:</strong> You share the family photos through AList. After a restart, one OneDrive link with a password gets no answer. Everyone only sees &#34;Loading storage, please wait&#34;, even for the other drives.</p>
-        <p class="story__fix"><strong>The fix:</strong> Give up on a drive after a short time, and open the others right away.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/AlistGo/alist/blob/92e745360766cce32564f94a468cb576f577d27e/drivers/onedrive_sharelink/util.go#L38" rel="noopener noreferrer">util.go, line 38</a></p>
-          <pre class="code" tabindex="0" aria-label="util.go, line 38"><code><span class="ln ln--finding" data-n="38"><span class="ln__code"><mark class="finding">	resp, err := http.Get(link)</mark></span></span>
-<span class="ln ln--finding" data-n="97"><span class="ln__code"><mark class="finding">	client := &#38;http.Client{</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">AlistGo/alist at commit 92e7453 · AGPL-3.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>LoadStorages</code> in <code>internal/bootstrap/storage.go</code> starts the drives one after another and sets <code>StoragesLoaded</code> only after the last one; until then <code>server/middlewares/check.go</code> answers every page with &#34;Loading storage, please wait&#34;. The OneDrive share-link driver (<code>drivers/onedrive_sharelink/util.go</code>) fetches the share page and the password cookies with <code>http.Get</code> and an <code>http.Client</code> that have no timeout, so a server that accepts the connection and then never answers holds up the whole start.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">You share the family photos through AList, and one of the drives is a OneDrive link with a password. After a restart that OneDrive server accepts the connection but never answers. Everyone only sees &#34;Loading storage, please wait&#34;, even for the other drives.</p>
+            <p class="story__file"><a href="https://github.com/AlistGo/alist/blob/92e745360766cce32564f94a468cb576f577d27e/drivers/onedrive_sharelink/util.go#L38" rel="noopener noreferrer">util.go, line 38</a></p>
+            <pre class="turn__code"><code><mark>resp, err := http.Get(link)</mark>
+</code></pre>
+            <p class="story__file"><a href="https://github.com/AlistGo/alist/blob/92e745360766cce32564f94a468cb576f577d27e/drivers/onedrive_sharelink/util.go#L97" rel="noopener noreferrer">util.go, line 97</a></p>
+            <pre class="turn__code"><code>client := &#38;http.Client{
+	CheckRedirect: func(req *http.Request, via []*http.Request) error {
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The same OneDrive link gets no answer after a restart. AList gives up on it after 30 seconds, and everyone can open the photos on your other drives.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Give both requests of the OneDrive share-link driver a client with <code>base.DefaultTimeout</code>, so a server that does not answer makes that one drive fail instead of blocking the others.</p>
+            <pre class="turn__code"><code><mark>pageClient := &#38;http.Client{Timeout: base.DefaultTimeout}</mark>
+<mark>resp, err := pageClient.Get(link)</mark>
+</code></pre>
+            <pre class="turn__code"><code>client := &#38;http.Client{
+<mark>	Timeout: base.DefaultTimeout,</mark>
+	CheckRedirect: func(req *http.Request, via []*http.Request) error {
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/AlistGo/alist" rel="noopener noreferrer">AlistGo/alist</a> at commit 92e7453 · AGPL-3.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-5">
         <h3 class="story__title">Downloading an AI model can get stuck</h3>
         <p class="story__what"><em>Ollama runs AI models on your own computer.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> Before a download starts, Ollama asks the model library what to fetch. If the library accepts the call but never answers, Ollama waits with no limit.</p>
-        <p class="story__example"><strong>For example:</strong> You want to try a new model before a meeting. The screen says &#34;pulling manifest&#34; and stays there. Nothing tells you to stop and try again.</p>
-        <p class="story__fix"><strong>The fix:</strong> Stop waiting after a short time, then try again or show a clear message.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/ollama/ollama/blob/83931ae4ee5d076569667582edf7fc2d53491623/server/images.go#L1824" rel="noopener noreferrer">images.go, line 1824</a></p>
-          <pre class="code" tabindex="0" aria-label="images.go, line 1824"><code><span class="ln ln--finding" data-n="1824"><span class="ln__code"><mark class="finding">	c := &#38;http.Client{</mark></span></span>
-<span class="ln ln--finding" data-n="1825"><span class="ln__code"><mark class="finding">		CheckRedirect: checkRedirect,</mark></span></span>
-<span class="ln ln--finding" data-n="1826"><span class="ln__code"><mark class="finding">	}</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">ollama/ollama at commit 83931ae · MIT licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> When you pull a model, <code>pullModelManifest()</code> in <code>server/images.go</code> first fetches the model&#39;s manifest from the registry with <code>makeRequestWithRetry()</code>. The HTTP client has no <code>Timeout</code>, the default transport limits only connecting, and the request&#39;s context ends only when the user cancels. A registry that accepts the connection but never answers leaves the pull waiting forever.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">You want to try a new model before a meeting. The screen says &#34;pulling manifest&#34; and stays there. Nothing tells you that it is stuck or that you should try again.</p>
+            <p class="story__file"><a href="https://github.com/ollama/ollama/blob/83931ae4ee5d076569667582edf7fc2d53491623/server/images.go#L1660" rel="noopener noreferrer">images.go, line 1660</a></p>
+            <pre class="turn__code"><code>resp, err := makeRequestWithRetry(ctx, http.MethodGet, requestURL, headers, nil, regOpts)
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The model library does not answer, so Ollama stops waiting after 30 seconds and shows an error. You can try again before the meeting.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Wrap the manifest request in a <code>context.WithTimeout()</code> of 30 seconds, so a silent registry ends in an error.</p>
+            <pre class="turn__code"><code><mark>ctx, cancel := context.WithTimeout(ctx, 30*time.Second)</mark>
+<mark>defer cancel()</mark>
+resp, err := makeRequestWithRetry(ctx, http.MethodGet, requestURL, headers, nil, regOpts)
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/ollama/ollama" rel="noopener noreferrer">ollama/ollama</a> at commit 83931ae · MIT licence</p>          </div>
         </div>
       </div>
     </div>

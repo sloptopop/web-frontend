@@ -238,77 +238,139 @@
           <div class="explorer__panel story" id="panel-1">
         <h3 class="story__title">Deleted documents can stay in the AI&#39;s memory</h3>
         <p class="story__what"><em>Open WebUI is a private ChatGPT-style app that companies run themselves.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When you sync a folder, files you deleted are also removed from the AI&#39;s search. If that step fails, the app hides the error and says everything went fine.</p>
-        <p class="story__example"><strong>For example:</strong> You put a salary list in the folder by mistake, delete it and sync again. A week later a colleague asks the AI about pay, and it answers from that list.</p>
-        <p class="story__fix"><strong>The fix:</strong> Tell the person when removing a file fails, and try again until it is really gone.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/open-webui/open-webui/blob/926f826eaef6179c092a936eede6c7363e425975/backend/open_webui/routers/knowledge.py#L2116" rel="noopener noreferrer">knowledge.py, line 2116</a></p>
-          <p class="story__file"><a href="https://github.com/open-webui/open-webui/blob/926f826eaef6179c092a936eede6c7363e425975/backend/open_webui/retrieval/vector/dbs/weaviate.py#L333" rel="noopener noreferrer">weaviate.py, line 333</a></p>
-        </details>
-        <p class="story__source">open-webui/open-webui at commit 926f826</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>sync_knowledge_cleanup()</code> in <code>routers/knowledge.py</code> first unlinks a deleted file from the knowledge base and then deletes its search entries from the vector database inside <code>except Exception: pass</code>, and returns success either way. The Chroma client&#39;s <code>delete()</code> also swallows every error. Because the next sync only looks at files that are still linked, a failed delete is never retried, and search keeps returning the deleted file&#39;s text.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">You put a salary list in the synced folder by mistake, delete it and sync again. The app says the sync worked, but the list&#39;s text was never removed from the AI&#39;s search. A week later a colleague asks the AI about pay, and it answers from that list.</p>
+            <p class="story__file"><a href="https://github.com/open-webui/open-webui/blob/926f826eaef6179c092a936eede6c7363e425975/backend/open_webui/routers/knowledge.py#L2113" rel="noopener noreferrer">knowledge.py, line 2113</a></p>
+            <p class="story__file"><a href="https://github.com/open-webui/open-webui/blob/926f826eaef6179c092a936eede6c7363e425975/backend/open_webui/retrieval/vector/dbs/chroma.py#L202" rel="noopener noreferrer">chroma.py, line 202</a></p>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">You delete the salary list and sync again. If the AI can still find it, the app tells you, and you sync once more until it is gone.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Delete the search entries first, return an error if that fails, and unlink the file only afterwards; the Chroma <code>delete()</code> now ignores only a missing collection (<code>NotFoundError</code>).</p>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/open-webui/open-webui" rel="noopener noreferrer">open-webui/open-webui</a> at commit 926f826</p>          </div>
           <div class="explorer__panel story" id="panel-2">
         <h3 class="story__title">One busy minute can hold up everyone&#39;s alerts</h3>
         <p class="story__what"><em>Cal.com is a booking app: people pick a free time, and the meeting lands in your calendar.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When a meeting starts, Cal.com can alert your other tools, like your customer list. Once a minute it takes the waiting alerts of all customers and sends them all at once, with no limit.</p>
-        <p class="story__example"><strong>For example:</strong> It&#39;s Monday, 9:00, and thousands of meetings start. Sending every alert in one go overloads the app. Your tools hear about the meeting late, or never.</p>
-        <p class="story__fix"><strong>The fix:</strong> Send the alerts in small groups, and cross one off only after it has arrived.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e694e2d2c44569f398d6cbcee0389b1/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L17" rel="noopener noreferrer">handleWebhookScheduledTriggers.ts, line 17</a></p>
-          <pre class="code" tabindex="0" aria-label="handleWebhookScheduledTriggers.ts, line 17"><code><span class="ln ln--finding" data-n="17"><span class="ln__code"><mark class="finding">  const jobsToRun = await prisma.webhookScheduledTriggers.findMany({</mark></span></span>
-<span class="ln ln--finding" data-n="40"><span class="ln__code"><mark class="finding">  for (const job of jobsToRun) {</mark></span></span>
-<span class="ln ln--finding" data-n="66"><span class="ln__code"><mark class="finding">    fetchPromises.push(</mark></span></span>
-<span class="ln ln--finding" data-n="67"><span class="ln__code"><mark class="finding">      fetch(job.subscriberUrl, {</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">calcom/cal.diy at commit ae027bb · MIT licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>handleWebhookScheduledTriggers</code> in <code>packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts</code> loads every due webhook trigger of all users with one <code>findMany</code> and starts a <code>fetch</code> for each at once, with no limit and no timeout. It deletes each job right after starting its request and ends with a <code>Promise.allSettled</code> that is not awaited, so the handler can return before the requests finish, and a request that never completes is not retried.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">It&#39;s Monday, 9:00, and thousands of meetings start at once. Cal.com fires every alert in the same moment and does not wait for them. Your customer list hears about some meetings late, and about others never.</p>
+            <p class="story__file"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e694e2d2c44569f398d6cbcee0389b1/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L78" rel="noopener noreferrer">handleWebhookScheduledTriggers.ts, line 78</a></p>
+            <pre class="turn__code"><code><mark>// clean finished job</mark>
+<mark>await prisma.webhookScheduledTriggers.delete({</mark>
+<mark>  where: {</mark>
+<mark>    id: job.id,</mark>
+<mark>  },</mark>
+<mark>});</mark>
+</code></pre>
+            <p class="story__file"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e694e2d2c44569f398d6cbcee0389b1/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L40" rel="noopener noreferrer">handleWebhookScheduledTriggers.ts, line 40</a></p>
+            <pre class="turn__code"><code>for (const job of jobsToRun) {
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">It&#39;s Monday, 9:00, and thousands of meetings start. The alerts go out 20 at a time, so the app keeps up and your tools hear about the meeting.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Claim each job by deleting it first, send at most 20 requests at a time with a 10-second timeout, and await every batch before the handler returns.</p>
+            <pre class="turn__code"><code><mark>if (fetchPromises.length === 20) {</mark>
+<mark>  await Promise.allSettled(fetchPromises.splice(0));</mark>
+<mark>}</mark>
+</code></pre>
+            <pre class="turn__code"><code>for (const job of jobsToRun) {
+<mark>  const { count } = await prisma.webhookScheduledTriggers.deleteMany({ where: { id: job.id } });</mark>
+<mark>  if (count === 0) continue;</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/calcom/cal.diy" rel="noopener noreferrer">calcom/cal.diy</a> at commit ae027bb · MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-3">
         <h3 class="story__title">The app says &#34;Email sent&#34; when it was not</h3>
         <p class="story__what"><em>Krayin is an app where sales teams keep their customers, deals and emails.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When you write to a customer and the sending fails, the app ignores the failure. It still shows &#34;Email sent successfully&#34; and never tries again.</p>
-        <p class="story__example"><strong>For example:</strong> You send a client the final price on Friday, and the mail service is down for a minute. You see the green message and wait for an answer. The client never got your offer and buys from someone else.</p>
-        <p class="story__fix"><strong>The fix:</strong> Say clearly that the email did not go out, and offer a button to send it again.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/krayin/laravel-crm/blob/d8f56150214ac5f89f3f6f5fc10e9254e84ec567/packages/Webkul/Admin/src/Http/Controllers/Mail/EmailController.php#L181" rel="noopener noreferrer">EmailController.php, line 181</a></p>
-          <pre class="code" tabindex="0" aria-label="EmailController.php, line 181"><code><span class="ln ln--finding" data-n="181"><span class="ln__code"><mark class="finding">                Mail::send(new Email($email));</mark></span></span>
-<span class="ln ln--finding" data-n="186"><span class="ln__code"><mark class="finding">            } catch (Exception $e) {</mark></span></span>
-<span class="ln ln--finding" data-n="187"><span class="ln__code"><mark class="finding">            }</mark></span></span>
-<span class="ln ln--finding" data-n="247"><span class="ln__code"><mark class="finding">            } catch (Exception $e) {</mark></span></span>
-<span class="ln ln--finding" data-n="248"><span class="ln__code"><mark class="finding">            }</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">krayin/laravel-crm at commit d8f5615 · MIT licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> In <code>EmailController::store()</code>, <code>Mail::send()</code> runs inside a <code>try</code> whose <code>catch (Exception $e)</code> is empty, and <code>update()</code> does the same. The mail is sent right there, not queued, so a mail server error is swallowed and nothing is logged. The controller then always answers with &#34;Email sent successfully&#34;, and the unsent email stays in the outbox, which nothing retries.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">You send a client the final price on Friday, and the mail service is down for a minute. You see the green &#34;Email sent successfully&#34; message and wait for an answer. The client never got your offer and buys from someone else.</p>
+            <p class="story__file"><a href="https://github.com/krayin/laravel-crm/blob/d8f56150214ac5f89f3f6f5fc10e9254e84ec567/packages/Webkul/Admin/src/Http/Controllers/Mail/EmailController.php#L186" rel="noopener noreferrer">EmailController.php, line 186</a></p>
+            <pre class="turn__code"><code>} catch (Exception $e) {
+}
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The mail service is down for the same minute, and you see a red message that the email was not sent. You send the final price again, and the client gets your offer.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Report the exception and answer with a &#34;sending failed&#34; message (status 500 for AJAX requests) instead of the success message.</p>
+            <pre class="turn__code"><code>} catch (Exception $e) {
+<mark>    report($e);</mark>
+<mark></mark>
+<mark>    Event::dispatch(&#39;email.create.after&#39;, $email);</mark>
+<mark></mark>
+<mark>    $message = trans(&#39;admin::app.mail.create-failed&#39;);</mark>
+<mark></mark>
+<mark>    return request()-&#62;ajax()</mark>
+<mark>        ? response()-&#62;json([&#39;message&#39; =&#62; $message], 500)</mark>
+<mark>        : redirect()-&#62;back()-&#62;with(&#39;error&#39;, $message);</mark>
+}
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/krayin/laravel-crm" rel="noopener noreferrer">krayin/laravel-crm</a> at commit d8f5615 · MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-4">
         <h3 class="story__title">One unusual formula can remove all the others</h3>
         <p class="story__what"><em>MarkItDown turns Word, PDF and other files into plain text that an AI can read.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> MarkItDown converts all formulas in a Word file in one go. If it cannot read one of them, it hides the error and all of them go missing from the result.</p>
-        <p class="story__example"><strong>For example:</strong> You give a maths paper from Word to an AI to check. One formula has a curly bracket with a note under it, which the tool cannot read. The AI gets the paper without any formulas.</p>
-        <p class="story__fix"><strong>The fix:</strong> Convert each formula on its own, and mark the ones that could not be read.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/microsoft/markitdown/blob/06dd724d5ea980f03a25de87a02f5d25c68addd3/packages/markitdown/src/markitdown/converter_utils/docx/pre_process.py#L298" rel="noopener noreferrer">pre_process.py, line 298</a></p>
-          <pre class="code" tabindex="0" aria-label="pre_process.py, line 298"><code><span class="ln ln--finding" data-n="298"><span class="ln__code"><mark class="finding">                    except Exception:</mark></span></span>
-<span class="ln ln--finding" data-n="299"><span class="ln__code"><mark class="finding">                        pass</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">microsoft/markitdown at commit 06dd724 · MIT licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> When MarkItDown converts a Word file, <code>_pre_process_math()</code> turns all formulas in <code>word/document.xml</code> into LaTeX in one pass. <code>oMath2Latex()</code> raises <code>NotImplementedError</code> for some formulas, for example a brace with text under it, and nothing in that step catches it. The caller drops the error and keeps the file unconverted, and the Word reader used after it skips formula elements, so every formula is missing from the output.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">You give a maths paper from Word to an AI to check. One formula has a curly bracket with a note under it, which MarkItDown cannot convert. The AI gets the paper without a single formula.</p>
+            <p class="story__file"><a href="https://github.com/microsoft/markitdown/blob/06dd724d5ea980f03a25de87a02f5d25c68addd3/packages/markitdown/src/markitdown/converter_utils/docx/pre_process.py#L53" rel="noopener noreferrer">pre_process.py, line 53</a></p>
+            <pre class="turn__code"><code><mark>latex = oMath2Latex(math_element).latex</mark>
+<mark>return latex</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The formula with the curly bracket is marked as unreadable. The AI gets your paper with all the other formulas in it.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Wrap the <code>oMath2Latex()</code> call in <code>_convert_omath_to_latex()</code> in a <code>try</code>, so a formula that cannot be converted becomes <code>\text{unreadable formula}</code> and all the others are still converted.</p>
+            <pre class="turn__code"><code><mark>try:</mark>
+<mark>    return oMath2Latex(math_element).latex</mark>
+<mark>except Exception:</mark>
+<mark>    return r&#34;\text{unreadable formula}&#34;</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/microsoft/markitdown" rel="noopener noreferrer">microsoft/markitdown</a> at commit 06dd724 · MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-5">
         <h3 class="story__title">All your websites can go offline without a warning</h3>
         <p class="story__what"><em>Coolify is an app people use to put their own websites and apps online.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> One program on your server sends visitors to the right website. If it stops and Coolify cannot start it again, Coolify hides that error and sends you no message.</p>
-        <p class="story__example"><strong>For example:</strong> Your shop, your blog and your booking page stop opening on Saturday morning. Coolify only sends a message after a restart that worked, so you hear about it from an angry customer.</p>
-        <p class="story__fix"><strong>The fix:</strong> Send the owner a message as soon as the restart fails, with the reason.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/coollabsio/coolify/blob/c0e7dd7cf6a0a78709f1a32b82c0f3909a28a59b/app/Jobs/ServerCheckJob.php#L101" rel="noopener noreferrer">ServerCheckJob.php, line 101</a></p>
-          <pre class="code" tabindex="0" aria-label="ServerCheckJob.php, line 101"><code><span class="ln ln--finding" data-n="101"><span class="ln__code"><mark class="finding">                        } catch (\Throwable $e) {</mark></span></span>
-<span class="ln ln--finding" data-n="102"><span class="ln__code"><mark class="finding">                        }</mark></span></span>
-<span class="ln ln--finding" data-n="98"><span class="ln__code"><mark class="finding">                                StartProxy::run($this-&#62;server, async: false);</mark></span></span>
-<span class="ln ln--finding" data-n="99"><span class="ln__code"><mark class="finding">                                $this-&#62;server-&#62;team?-&#62;notify(new ContainerRestarted(&#39;coolify-proxy&#39;, $this-&#62;server, restartedResource: $this-&#62;server));</mark></span></span></code></pre>
-          <p class="story__file"><a href="https://github.com/coollabsio/coolify/blob/c0e7dd7cf6a0a78709f1a32b82c0f3909a28a59b/app/Jobs/PushServerUpdateJob.php#L843" rel="noopener noreferrer">PushServerUpdateJob.php, line 843</a></p>
-          <pre class="code" tabindex="0" aria-label="PushServerUpdateJob.php, line 843"><code><span class="ln ln--finding" data-n="843"><span class="ln__code"><mark class="finding">                } catch (\Throwable $e) {</mark></span></span>
-<span class="ln ln--finding" data-n="844"><span class="ln__code"><mark class="finding">                }</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">coollabsio/coolify at commit c0e7dd7 · Apache-2.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> When the <code>coolify-proxy</code> container is missing, <code>PushServerUpdateJob::updateProxyStatus</code> (<code>app/Jobs/PushServerUpdateJob.php</code>) and <code>ServerCheckJob</code> run <code>StartProxy</code>, which throws when <code>docker compose pull</code> or <code>up</code> fails. The <code>catch (\Throwable $e)</code> is empty, and the only notification, <code>ContainerRestarted</code>, is sent after a successful start, so a failed restart is reported to nobody.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">The proxy on your server stops on Saturday morning and its image cannot be downloaded, so Coolify cannot start it again. Your shop, your blog and your booking page stop opening, and you hear about it from an angry customer.</p>
+            <p class="story__file"><a href="https://github.com/coollabsio/coolify/blob/c0e7dd7cf6a0a78709f1a32b82c0f3909a28a59b/app/Jobs/PushServerUpdateJob.php#L843" rel="noopener noreferrer">PushServerUpdateJob.php, line 843</a></p>
+            <pre class="turn__code"><code>} catch (\Throwable $e) {
+}
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The same program stops on Saturday morning and cannot be started again. Coolify sends the reason to your team chat right away, so you hear it before your customers do.</p>
+            <p class="turn__fix"><strong>The fix:</strong> In that <code>catch</code>, notify the server&#39;s team with the reason, at most once a day per server.</p>
+            <pre class="turn__code"><code>} catch (\Throwable $e) {
+<mark>    if (NotificationThrottle::claim($this-&#62;server, &#39;proxy-start-failed&#39;, now()-&#62;subDay())) {</mark>
+<mark>        $this-&#62;server-&#62;team?-&#62;notify(new GeneralNotification(&#34;The proxy on {$this-&#62;server-&#62;name} could not be started: {$e-&#62;getMessage()}&#34;, success: false));</mark>
+<mark>    }</mark>
+}
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/coollabsio/coolify" rel="noopener noreferrer">coollabsio/coolify</a> at commit c0e7dd7 · Apache-2.0 licence</p>          </div>
         </div>
       </div>
     </div>

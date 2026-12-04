@@ -234,44 +234,97 @@
           <div class="explorer__panel story" id="panel-1">
         <h3 class="story__title">Two programs decide who is signed in</h3>
         <p class="story__what"><em>Vibe Kanban is a task board where AI agents write the code for you.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> Vibe Kanban runs two separate programs. Both change the same list of who is signed in, and each has its own copy of the rules.</p>
-        <p class="story__example"><strong>For example:</strong> You change how signing out works in one program and forget the other. Someone you signed out can still get in.</p>
-        <p class="story__fix"><strong>The fix:</strong> Let one program own the list, and let the other one ask it.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0b32e98ef9b8d987f63decce4be3a/crates/relay-tunnel/src/server_bin/db/auth_sessions.rs#L71" rel="noopener noreferrer">auth_sessions.rs, line 71</a></p>
-          <pre class="code" tabindex="0" aria-label="auth_sessions.rs, line 71"><code><span class="ln ln--finding" data-n="71"><span class="ln__code"><mark class="finding">            UPDATE auth_sessions</mark></span></span></code></pre>
-          <p class="story__file"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0b32e98ef9b8d987f63decce4be3a/crates/remote/src/db/auth.rs#L290" rel="noopener noreferrer">auth.rs, line 290</a></p>
-          <pre class="code" tabindex="0" aria-label="auth.rs, line 290"><code><span class="ln ln--finding" data-n="290"><span class="ln__code"><mark class="finding">            UPDATE auth_sessions</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">BloopAI/vibe-kanban at commit d5cbb53 · Apache-2.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> The relay server (<code>crates/relay-tunnel/src/server_bin/auth.rs</code>) and the remote server (<code>crates/remote/src/auth/middleware.rs</code>) each have their own copy of <code>request_context_from_auth_session_id</code>, and each decides on its own that a session is signed out by checking <code>session.revoked_at.is_some()</code>. The same check is written out again in <code>routes/tokens.rs</code> and <code>auth/handoff.rs</code>, so any change to what counts as signed out has to be made by hand in every copy.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">A developer changes when a session counts as signed out, for example to also end sessions that were idle too long, and updates only the remote server. The relay server keeps accepting those sessions, so someone you signed out can still get in that way.</p>
+            <p class="story__file"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0b32e98ef9b8d987f63decce4be3a/crates/relay-tunnel/src/server_bin/auth.rs#L180" rel="noopener noreferrer">auth.rs, line 180</a></p>
+            <pre class="turn__code"><code><mark>if session.revoked_at.is_some() {</mark>
+</code></pre>
+            <p class="story__file"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0b32e98ef9b8d987f63decce4be3a/crates/remote/src/auth/middleware.rs#L118" rel="noopener noreferrer">middleware.rs, line 118</a></p>
+            <pre class="turn__code"><code><mark>if session.revoked_at.is_some() {</mark>
+</code></pre>
+            <p class="story__file"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0b32e98ef9b8d987f63decce4be3a/crates/api-types/src/auth.rs#L23" rel="noopener noreferrer">auth.rs, line 23</a></p>
+            <pre class="turn__code"><code>pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duration {
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">You change how signing out works in one place, and both programs follow it. Someone you signed out stays out.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Add one <code>is_signed_out()</code> method to the session type in <code>crates/api-types/src/auth.rs</code> and call it in all five places instead of checking <code>revoked_at</code> directly.</p>
+            <pre class="turn__code"><code><mark>if session.is_signed_out() {</mark>
+</code></pre>
+            <pre class="turn__code"><code><mark>if session.is_signed_out() {</mark>
+</code></pre>
+            <pre class="turn__code"><code><mark>pub fn is_signed_out(&#38;self) -&#62; bool {</mark>
+<mark>    self.revoked_at.is_some()</mark>
+<mark>}</mark>
+<mark></mark>
+pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duration {
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/BloopAI/vibe-kanban" rel="noopener noreferrer">BloopAI/vibe-kanban</a> at commit d5cbb53 · Apache-2.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-2">
         <h3 class="story__title">A failed final check can still show green</h3>
         <p class="story__what"><em>Deno runs apps written in JavaScript and TypeScript, and checks them with automatic tests before release.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> Deno can also run tests written for Node.js. If such a test has a last check that runs after it, and that check fails, Deno ignores it and reports the test as passed.</p>
-        <p class="story__example"><strong>For example:</strong> Your AI builds a shop and adds a check after each test that no customer was charged twice. The check finds a double charge, the test still shows green, and the shop goes live.</p>
-        <p class="story__fix"><strong>The fix:</strong> Count the test as failed when the check after it fails.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/denoland/deno/blob/61c773e775612c5418c8f42cf1d6b4e8e05d4bbb/ext/node/polyfills/testing.ts#L1817" rel="noopener noreferrer">testing.ts, line 1817</a></p>
-          <pre class="code" tabindex="0" aria-label="testing.ts, line 1817"><code><span class="ln ln--finding" data-n="1817"><span class="ln__code"><mark class="finding">                  suiteCtx,</mark></span></span>
-<span class="ln ln--finding" data-n="1818"><span class="ln__code"><mark class="finding">                  () =&#62; hook(newNodeTextContext),</mark></span></span>
-<span class="ln ln--finding" data-n="1819"><span class="ln__code"><mark class="finding">                );</mark></span></span>
-<span class="ln ln--finding" data-n="1820"><span class="ln__code"><mark class="finding">              } catch { /* ignore */ }</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">denoland/deno at commit 61c773e · MIT licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> In Deno&#39;s <code>node:test</code> compatibility layer (<code>ext/node/polyfills/testing.ts</code>), <code>afterEach</code> hooks run inside <code>try { ... } catch { /* ignore */ }</code>, so an assertion that throws in a hook is dropped after the test result is already decided. In Node.js a failing <code>afterEach</code> fails the test; under Deno the test is reported as passed. Tests written with <code>Deno.test</code> are not affected.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">Your AI builds a shop with tests written for Node.js and adds a check after each test that no customer was charged twice. The check finds a double charge, the test still shows green in Deno, and the shop goes live.</p>
+            <p class="story__file"><a href="https://github.com/denoland/deno/blob/61c773e775612c5418c8f42cf1d6b4e8e05d4bbb/ext/node/polyfills/testing.ts#L1815" rel="noopener noreferrer">testing.ts, line 1815</a></p>
+            <pre class="turn__code"><code>try {
+  await runInTestContext(
+    suiteCtx,
+    () =&#62; hook(newNodeTextContext),
+  );
+<mark>} catch { /* ignore */ }</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The check after the test finds the same double charge. The test now shows red, so you see it before the shop goes live.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Rethrow the hook&#39;s error as a failing &#34;afterEach&#34; step of the test, in both places where hooks run.</p>
+            <pre class="turn__code"><code>try {
+  await runInTestContext(
+    suiteCtx,
+    () =&#62; hook(newNodeTextContext),
+  );
+<mark>} catch (err) {</mark>
+<mark>  await denoTestContext.step(&#34;afterEach&#34;, () =&#62; {</mark>
+<mark>    throw sanitizeThrowValue(err);</mark>
+<mark>  });</mark>
+<mark>}</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/denoland/deno" rel="noopener noreferrer">denoland/deno</a> at commit 61c773e · MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-3">
         <h3 class="story__title">One stuck task can stop all your backups</h3>
         <p class="story__what"><em>ZeroClaw is a personal AI assistant that answers your messages and does tasks at set times.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> If ZeroClaw uses your ChatGPT account, it has to renew that sign-in now and then. If no answer comes back during a planned task, it can wait without end, and no other planned task starts.</p>
-        <p class="story__example"><strong>For example:</strong> Your assistant writes a report every Monday and makes a backup every night. One Monday the sign-in gets stuck. No backup is made for the rest of the week, until you notice that the report is missing.</p>
-        <p class="story__fix"><strong>The fix:</strong> Give up on the sign-in after a minute, and let one stuck task never hold up the others.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/zeroclaw-labs/zeroclaw/blob/6c14d61ca89cfe1154a7246e1a2ec23c0585041b/crates/zeroclaw-providers/src/auth/mod.rs#L50" rel="noopener noreferrer">mod.rs, line 50</a></p>
-          <pre class="code" tabindex="0" aria-label="mod.rs, line 50"><code><span class="ln ln--finding" data-n="50"><span class="ln__code"><mark class="finding">            client: reqwest::Client::new(),</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">zeroclaw-labs/zeroclaw at commit 6c14d61 · Apache-2.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>AuthService::new()</code> in <code>crates/zeroclaw-providers/src/auth/mod.rs</code> builds its HTTP client with <code>reqwest::Client::new()</code>, which has no timeout, and uses it to refresh a ChatGPT sign-in token while holding the profile&#39;s lock. The cron scheduler&#39;s <code>process_due_jobs()</code> waits for each due job in turn, and agent jobs have no time limit. So one token refresh that never gets an answer blocks every later scheduled job, including the built-in backup, until a restart.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">Your assistant writes a report every Monday and makes a backup every night. One Monday the sign-in renewal gets stuck. No backup is made for the rest of the week, until you notice that the report is missing.</p>
+            <p class="story__file"><a href="https://github.com/zeroclaw-labs/zeroclaw/blob/6c14d61ca89cfe1154a7246e1a2ec23c0585041b/crates/zeroclaw-providers/src/auth/mod.rs#L50" rel="noopener noreferrer">mod.rs, line 50</a></p>
+            <pre class="turn__code"><code><mark>client: reqwest::Client::new(),</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The sign-in gets stuck on the same Monday. ZeroClaw gives up after a few minutes, and the backup is made that night as usual.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Build the sign-in client with <code>.timeout(Duration::from_secs(60))</code>, so a refresh without an answer fails after a minute.</p>
+            <pre class="turn__code"><code><mark>client: reqwest::Client::builder()</mark>
+<mark>    .timeout(Duration::from_secs(60))</mark>
+<mark>    .build()</mark>
+<mark>    .expect(&#34;the HTTP client for sign-ins should build&#34;),</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/zeroclaw-labs/zeroclaw" rel="noopener noreferrer">zeroclaw-labs/zeroclaw</a> at commit 6c14d61 · Apache-2.0 licence</p>          </div>
         </div>
       </div>
     </div>

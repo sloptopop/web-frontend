@@ -236,55 +236,110 @@
           <div class="explorer__panel story" id="panel-1">
         <h3 class="story__title">The recording of a customer call can be lost</h3>
         <p class="story__what"><em>Companies use Chatwoot to answer customers by chat, email and WhatsApp.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When a WhatsApp call ends, the recording is sent from the employee&#39;s browser. If sending fails, Chatwoot hides it and throws the only copy away.</p>
-        <p class="story__example"><strong>For example:</strong> A customer agrees to a 3,000 euro order in a WhatsApp call and later denies it. You look for the recording, but the Wi-Fi dropped at the end of the call and there is none.</p>
-        <p class="story__fix"><strong>The fix:</strong> Keep the recording in the browser and send it again until it has arrived.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/chatwoot/chatwoot/blob/1b66f01667b0bccc30a21297a76e82fef8ed7b75/app/javascript/dashboard/composables/useWhatsappCallSession.js#L249" rel="noopener noreferrer">useWhatsappCallSession.js, line 249</a></p>
-        </details>
-        <p class="story__source">chatwoot/chatwoot at commit 1b66f01</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>stopRecorderAndUpload</code> in <code>app/javascript/dashboard/composables/useWhatsappCallSession.js</code> uploads a WhatsApp call recording from the browser with <code>WhatsappCallsAPI.uploadRecording</code> and swallows any error in an empty <code>catch</code>. Both callers, <code>endActiveCall</code> and <code>handleWhatsappRemoteEnd</code>, then run <code>cleanup</code>, which empties <code>recorderChunks</code>, so the only copy is gone and nothing retries.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">A customer agrees to a 3,000 euro order in a WhatsApp call and later denies it. You look for the recording, but the Wi-Fi dropped as the call ended, the upload failed, and there is none.</p>
+            <p class="story__file"><a href="https://github.com/chatwoot/chatwoot/blob/1b66f01667b0bccc30a21297a76e82fef8ed7b75/app/javascript/dashboard/composables/useWhatsappCallSession.js#L249" rel="noopener noreferrer">useWhatsappCallSession.js, line 249</a></p>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The Wi-Fi drops at the end of the same call. Chatwoot keeps the recording and tries again for ten minutes, so you can play the customer&#39;s order once the Wi-Fi is back.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Retry a failed upload up to 40 times, 15 seconds apart, before giving up with the error.</p>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/chatwoot/chatwoot" rel="noopener noreferrer">chatwoot/chatwoot</a> at commit 1b66f01</p>          </div>
           <div class="explorer__panel story" id="panel-2">
         <h3 class="story__title">The Block button can do nothing when clicked</h3>
         <p class="story__what"><em>Forem is the app behind online communities such as DEV, where people write posts and comments.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When you open someone&#39;s profile, the page first asks the server whether you already blocked them. Until that answer arrives, the Block button looks normal but does not work, and if it never arrives there is no error.</p>
-        <p class="story__example"><strong>For example:</strong> A stranger keeps leaving nasty comments on your posts. You open his profile on a weak connection and click Block, but nothing happens. He can keep commenting until you try again.</p>
-        <p class="story__fix"><strong>The fix:</strong> Make the Block button work right away, and show a message when the connection fails.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/forem/forem/blob/4b7be9bc5c9b3d50da56d25128caf8bbd57314ce/app/javascript/profileDropdown/blockButton.js#L98" rel="noopener noreferrer">blockButton.js, line 98</a></p>
-          <pre class="code" tabindex="0" aria-label="blockButton.js, line 98"><code><span class="ln ln--finding" data-n="98"><span class="ln__code"><mark class="finding">    fetch(`/user_blocks/${profileUserId}`)</mark></span></span>
-<span class="ln ln--finding" data-n="99"><span class="ln__code"><mark class="finding">      .then((response) =&#62; response.json())</mark></span></span>
-<span class="ln ln--finding" data-n="100"><span class="ln__code"><mark class="finding">      .then((response) =&#62; {</mark></span></span>
-<span class="ln ln--finding" data-n="101"><span class="ln__code"><mark class="finding">        if (response.result === &#39;blocking&#39;) {</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">forem/forem at commit 4b7be9b · AGPL-3.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>initBlock</code> in <code>app/javascript/profileDropdown/blockButton.js</code> attaches the click handler to the Block button only inside the <code>.then</code> of the first <code>fetch</code> to <code>/user_blocks/{id}</code>, which has no timeout and no <code>catch</code>. The profile page shows the &#34;Block&#34; link from the start, so until that request answers the button does nothing, and if it never answers there is no error.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">A stranger keeps leaving nasty comments on your posts. You open his profile on a weak connection and click Block, but nothing happens. He can keep commenting until you try again.</p>
+            <p class="story__file"><a href="https://github.com/forem/forem/blob/4b7be9bc5c9b3d50da56d25128caf8bbd57314ce/app/javascript/profileDropdown/blockButton.js#L98" rel="noopener noreferrer">blockButton.js, line 98</a></p>
+            <pre class="turn__code"><code><mark>fetch(`/user_blocks/${profileUserId}`)</mark>
+  .then((response) =&#62; response.json())
+  .then((response) =&#62; {
+    if (response.result === &#39;blocking&#39;) {
+      blockButton.innerText = &#39;Unblock&#39;;
+      blockButton.addEventListener(&#39;click&#39;, unblock, { once: true });
+<mark>    } else {</mark>
+<mark>      blockButton.addEventListener(&#39;click&#39;, block, { once: true });</mark>
+    }
+<mark>  });</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">You open his profile on a weak connection and click Block. The button works right away, and he can no longer comment on your posts.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Attach the <code>block</code> handler at once, swap it for <code>unblock</code> when the answer says you already block the user, abort the request after 10 seconds, and report a failure to Honeybadger.</p>
+            <pre class="turn__code"><code><mark>blockButton.addEventListener(&#39;click&#39;, block, { once: true });</mark>
+<mark>fetch(`/user_blocks/${profileUserId}`, { signal: AbortSignal.timeout(10000) })</mark>
+  .then((response) =&#62; response.json())
+  .then((response) =&#62; {
+    if (response.result === &#39;blocking&#39;) {
+<mark>      blockButton.removeEventListener(&#39;click&#39;, block);</mark>
+      blockButton.innerText = &#39;Unblock&#39;;
+      blockButton.addEventListener(&#39;click&#39;, unblock, { once: true });
+    }
+<mark>  })</mark>
+<mark>  .catch((error) =&#62; Honeybadger.notify(error));</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/forem/forem" rel="noopener noreferrer">forem/forem</a> at commit 4b7be9b · AGPL-3.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-3">
         <h3 class="story__title">Save button can lock while you plan a budget</h3>
         <p class="story__what"><em>OpenProject is where teams plan projects, budgets and working hours.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> Every time you change a budget line, the Save button switches off until the new total arrives. If the total never arrives, the button stays off and no message tells you why.</p>
-        <p class="story__example"><strong>For example:</strong> You enter 30 budget lines on the train and lose the connection in a tunnel. Save stays grey, and nobody tells you that changing a line later would wake it up. You reload the page, and all 30 lines are gone.</p>
-        <p class="story__fix"><strong>The fix:</strong> Switch Save back on when the total cannot be loaded, and say what went wrong.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/opf/openproject/blob/c27b3a51230cd2969e206d8e2f6734f8f62c02cc/frontend/src/stimulus/controllers/dynamic/costs/budget-subform.controller.ts#L99" rel="noopener noreferrer">budget-subform.controller.ts, line 99</a></p>
-          <pre class="code" tabindex="0" aria-label="budget-subform.controller.ts, line 99"><code><span class="ln ln--finding" data-n="99"><span class="ln__code"><mark class="finding">    this.disableForm();</mark></span></span>
-<span class="ln ln--finding" data-n="100"><span class="ln__code"><mark class="finding"></mark></span></span>
-<span class="ln ln--finding" data-n="101"><span class="ln__code"><mark class="finding">    const response = await fetch(this.updateUrlValue, {</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">opf/openproject at commit c27b3a5 · GPL-3.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> In the budget form&#39;s <code>budget-subform.controller.ts</code>, <code>valueChanged()</code> calls <code>void this.refreshRow(id)</code>, and <code>refreshRow()</code> disables the submit buttons with <code>disableForm()</code> before it fetches the new totals. <code>enableForm()</code> is only reached after a successful fetch, with no <code>finally</code> and no timeout. A failed or hanging request leaves Save disabled, and no message says why.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">You enter 30 budget lines on the train and lose the connection in a tunnel. Save stays grey, and nothing tells you that changing a line later would switch it back on. You reload the page, and all 30 lines are gone.</p>
+            <p class="story__file"><a href="https://github.com/opf/openproject/blob/c27b3a51230cd2969e206d8e2f6734f8f62c02cc/frontend/src/stimulus/controllers/dynamic/costs/budget-subform.controller.ts#L72" rel="noopener noreferrer">budget-subform.controller.ts, line 72</a></p>
+            <pre class="turn__code"><code><mark>void this.refreshRow(id);</mark>
+</code></pre>
+            <p class="story__file"><a href="https://github.com/opf/openproject/blob/c27b3a51230cd2969e206d8e2f6734f8f62c02cc/frontend/src/stimulus/controllers/dynamic/costs/budget-subform.controller.ts#L101" rel="noopener noreferrer">budget-subform.controller.ts, line 101</a></p>
+            <pre class="turn__code"><code>const response = await fetch(this.updateUrlValue, {
+  method: &#39;POST&#39;,
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">You lose the connection in the same tunnel, and Save works again after ten seconds at most. Back online, you press it and keep all 30 lines.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Re-enable the form in a <code>.finally()</code> after <code>refreshRow()</code>, and abort the totals request after 10 seconds with <code>AbortSignal.timeout(10000)</code>.</p>
+            <pre class="turn__code"><code><mark>void this.refreshRow(id).finally(() =&#62; this.enableForm());</mark>
+</code></pre>
+            <pre class="turn__code"><code>const response = await fetch(this.updateUrlValue, {
+<mark>  signal: AbortSignal.timeout(10000),</mark>
+  method: &#39;POST&#39;,
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/opf/openproject" rel="noopener noreferrer">opf/openproject</a> at commit c27b3a5 · GPL-3.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-4">
         <h3 class="story__title">A percent sign can keep a contract from opening</h3>
         <p class="story__what"><em>DocuSeal is an app for sending contracts and signing them online.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> Other apps can have a button that opens a document in DocuSeal. If the document has a percent sign in its name, DocuSeal can fail to read the name and refuse the document.</p>
-        <p class="story__example"><strong>For example:</strong> Your office app has a button to get an offer signed, and it works for months. Then you try &#34;Offer 20% off.pdf&#34;, and DocuSeal only says that it cannot upload the file. It works again only after you rename it.</p>
-        <p class="story__fix"><strong>The fix:</strong> Use the name exactly as it arrives, and test with names that contain signs like % and +.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/docusealco/docuseal/blob/50e7ff77b78971eca82ba9a11a44288bfea9e021/app/controllers/templates_uploads_controller.rb#L66" rel="noopener noreferrer">templates_uploads_controller.rb, line 66</a></p>
-          <pre class="code" tabindex="0" aria-label="templates_uploads_controller.rb, line 66"><code><span class="ln ln--finding" data-n="66"><span class="ln__code"><mark class="finding">    filename = URI.decode_www_form_component(params[:filename]).tr(&#39;/&#39;, &#39;-&#39;) if params[:filename].present?</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">docusealco/docuseal at commit 50e7ff7 · AGPL-3.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>create_file_params_from_url</code> in <code>app/controllers/templates_uploads_controller.rb</code> runs <code>URI.decode_www_form_component</code> on <code>params[:filename]</code>, which Rails has already decoded. A name with a <code>%</code> that is not followed by two hex digits, such as &#34;Offer 20% off.pdf&#34;, makes Ruby raise <code>ArgumentError</code> (invalid %-encoding), and the <code>rescue</code> in <code>create</code> redirects with &#34;Unable to upload file&#34;.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">Your office app has a button to get an offer signed, and it works for months. Then you try &#34;Offer 20% off.pdf&#34;, and DocuSeal only says that it cannot upload the file. It works again only after you rename it.</p>
+            <p class="story__file"><a href="https://github.com/docusealco/docuseal/blob/50e7ff77b78971eca82ba9a11a44288bfea9e021/app/controllers/templates_uploads_controller.rb#L66" rel="noopener noreferrer">templates_uploads_controller.rb, line 66</a></p>
+            <pre class="turn__code"><code><mark>filename = URI.decode_www_form_component(params[:filename]).tr(&#39;/&#39;, &#39;-&#39;) if params[:filename].present?</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">You click the button for &#34;Offer 20% off.pdf&#34;. DocuSeal opens it like any other offer, ready to be signed.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Use <code>params[:filename]</code> as Rails delivers it, without decoding it a second time.</p>
+            <pre class="turn__code"><code><mark>filename = params[:filename].tr(&#39;/&#39;, &#39;-&#39;) if params[:filename].present?</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/docusealco/docuseal" rel="noopener noreferrer">docusealco/docuseal</a> at commit 50e7ff7 · AGPL-3.0 licence</p>          </div>
         </div>
       </div>
     </div>

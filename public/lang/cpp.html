@@ -224,42 +224,107 @@
       <div class="explorer">
         <input class="explorer__radio visually-hidden" type="radio" name="demo" id="demo-1" checked>
         <input class="explorer__radio visually-hidden" type="radio" name="demo" id="demo-2">
+        <input class="explorer__radio visually-hidden" type="radio" name="demo" id="demo-3">
         <ul class="explorer__files" aria-label="Problems, the worst first">
           <li><label class="explorer__file" for="demo-1"><span class="explorer__dir">Godot</span><span class="explorer__name">A lost connection can freeze a game&#39;s loading screen</span></label></li>
           <li><label class="explorer__file" for="demo-2"><span class="explorer__dir">OpenRCT2</span><span class="explorer__name">One typo can wipe your game server&#39;s player list</span></label></li>
+          <li><label class="explorer__file" for="demo-3"><span class="explorer__dir">Sigil</span><span class="explorer__name">Changes to your book can vanish when you save</span></label></li>
         </ul>
         <div class="explorer__panels">
           <div class="explorer__panel story" id="panel-1">
         <h3 class="story__title">A lost connection can freeze a game&#39;s loading screen</h3>
         <p class="story__what"><em>Godot is a free tool for making games, including games you play in the browser.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> A browser game made with Godot first downloads its files, with no limit on how long that may take. If the connection stops halfway, the game can keep waiting and show no error.</p>
-        <p class="story__example"><strong>For example:</strong> You share your new game and a friend opens it on the train. The signal drops, the loading bar stops at 60 percent and stays there, and your friend closes the page.</p>
-        <p class="story__fix"><strong>The fix:</strong> Give up on a download that has stopped, try again, and tell the player if it still fails.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/godotengine/godot/blob/52535d7ab25322f0c8e19d59c4f39913ea9f297c/platform/web/js/engine/preloader.js#L35" rel="noopener noreferrer">preloader.js, line 35</a></p>
-          <pre class="code" tabindex="0" aria-label="preloader.js, line 35"><code><span class="ln ln--finding" data-n="35"><span class="ln__code"><mark class="finding">		return fetch(file).then(function (response) {</mark></span></span>
-<span class="ln ln--finding" data-n="36"><span class="ln__code"><mark class="finding">			if (!response.ok) {</mark></span></span>
-<span class="ln ln--finding" data-n="37"><span class="ln__code"><mark class="finding">				return Promise.reject(new Error(`Failed loading file &#39;${file}&#39;`));</mark></span></span>
-<span class="ln ln--finding" data-n="38"><span class="ln__code"><mark class="finding">			}</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">godotengine/godot at commit 52535d7 · MIT licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>platform/web/js/engine/preloader.js</code> downloads the game files with <code>fetch</code> and no timeout or stall check. In <code>getTrackedResponse</code>, a read that fails midway rejects <code>onloadprogress</code>, but only <code>.then(close)</code> is attached, so the stream is never closed or errored and the download never finishes; the four retries in <code>loadPromise</code> only start on an error, so they never run.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">You share your new game and a friend opens it on the train. The signal drops, the loading bar stops at 60 percent and stays there without an error, and your friend closes the page.</p>
+            <p class="story__file"><a href="https://github.com/godotengine/godot/blob/52535d7ab25322f0c8e19d59c4f39913ea9f297c/platform/web/js/engine/preloader.js#L35" rel="noopener noreferrer">preloader.js, line 35</a></p>
+            <pre class="turn__code"><code><mark>return fetch(file).then(function (response) {</mark>
+</code></pre>
+            <p class="story__file"><a href="https://github.com/godotengine/godot/blob/52535d7ab25322f0c8e19d59c4f39913ea9f297c/platform/web/js/engine/preloader.js#L22" rel="noopener noreferrer">preloader.js, line 22</a></p>
+            <pre class="turn__code"><code>onloadprogress(reader, controller).then(function () {
+	controller.close();
+});
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The signal drops and the loading bar stops at 60 percent. Within a minute the game tries again or tells your friend that it could not load.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Abort a download whose progress has not moved for 30 seconds and pass stream errors on with <code>controller.error</code>, so the existing retries start.</p>
+            <pre class="turn__code"><code><mark>const status = tracker[file];</mark>
+<mark>const download = new AbortController();</mark>
+<mark>let loaded = -1;</mark>
+<mark>const watch = setInterval(function () {</mark>
+<mark>	if (status.done || status.loaded === loaded) {</mark>
+<mark>		clearInterval(watch);</mark>
+<mark>		download.abort();</mark>
+<mark>	}</mark>
+<mark>	loaded = status.loaded;</mark>
+<mark>}, 30000);</mark>
+<mark>return fetch(file, { signal: download.signal }).then(function (response) {</mark>
+</code></pre>
+            <pre class="turn__code"><code>onloadprogress(reader, controller).then(function () {
+	controller.close();
+<mark>}).catch(function (err) {</mark>
+<mark>	controller.error(err);</mark>
+});
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/godotengine/godot" rel="noopener noreferrer">godotengine/godot</a> at commit 52535d7 · MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-2">
         <h3 class="story__title">One typo can wipe your game server&#39;s player list</h3>
         <p class="story__what"><em>OpenRCT2 is a free remake of RollerCoaster Tycoon 2 that friends can play together online.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> Your game server keeps a list of players and what each one may do. If the list cannot be read at the start, the game begins with an empty one and saves it over yours.</p>
-        <p class="story__example"><strong>For example:</strong> You run a park for 40 friends and edit the list by hand to make Anna a moderator. You forget one comma and start the server. The list now holds only you, and every role you gave out is gone.</p>
-        <p class="story__fix"><strong>The fix:</strong> When the list cannot be read, keep the old file, tell the person, and save nothing over it.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/OpenRCT2/OpenRCT2/blob/28f1585c394b9efa943adca32cd6c483e9aee0d3/src/openrct2/network/NetworkUser.cpp#L110" rel="noopener noreferrer">NetworkUser.cpp, line 110</a></p>
-          <pre class="code" tabindex="0" aria-label="NetworkUser.cpp, line 110"><code><span class="ln ln--finding" data-n="110"><span class="ln__code"><mark class="finding">        catch (const std::exception&#38;)</mark></span></span>
-<span class="ln ln--finding" data-n="111"><span class="ln__code"><mark class="finding">        {</mark></span></span>
-<span class="ln ln--finding" data-n="112"><span class="ln__code"><mark class="finding">        }</mark></span></span></code></pre>
-          <p class="story__file"><a href="https://github.com/OpenRCT2/OpenRCT2/blob/28f1585c394b9efa943adca32cd6c483e9aee0d3/src/openrct2/network/NetworkBase.cpp#L402" rel="noopener noreferrer">NetworkBase.cpp, line 402</a></p>
-          <pre class="code" tabindex="0" aria-label="NetworkBase.cpp, line 402"><code><span class="ln ln--finding" data-n="402"><span class="ln__code"><mark class="finding">            _userManager.save();</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">OpenRCT2/OpenRCT2 at commit 28f1585 · GPL-3.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> At server start, <code>UserManager::load</code> in <code>src/openrct2/network/NetworkUser.cpp</code> cannot parse a <code>users.json</code> with a typo, prints one console line and leaves the user list empty. The start then always calls <code>UserManager::save</code>, whose own read error is dropped by an empty <code>catch</code>, so it writes a new <code>users.json</code> holding only the server&#39;s own entry over the old file.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">You run a park for 40 friends and edit the player list by hand to make Anna a moderator. You forget one comma and start the server. The list now holds only you, and every role you gave out is gone.</p>
+            <p class="story__file"><a href="https://github.com/OpenRCT2/OpenRCT2/blob/28f1585c394b9efa943adca32cd6c483e9aee0d3/src/openrct2/network/NetworkUser.cpp#L110" rel="noopener noreferrer">NetworkUser.cpp, line 110</a></p>
+            <pre class="turn__code"><code><mark>catch (const std::exception&#38;)</mark>
+{
+}
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">You forget the same comma and start the server. It tells you the list has a mistake and leaves your file as it is.</p>
+            <p class="turn__fix"><strong>The fix:</strong> When <code>save</code> cannot read the existing file, log that the file was not saved because it has a mistake, and return without writing.</p>
+            <pre class="turn__code"><code><mark>catch (const std::exception&#38; ex)</mark>
+{
+<mark>    Console::Error::WriteLine(&#34;%s was not saved, it has a mistake. %s&#34;, path.c_str(), ex.what());</mark>
+<mark>    return;</mark>
+}
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/OpenRCT2/OpenRCT2" rel="noopener noreferrer">OpenRCT2/OpenRCT2</a> at commit 28f1585 · GPL-3.0 licence</p>          </div>
+          <div class="explorer__panel story" id="panel-3">
+        <h3 class="story__title">Changes to your book can vanish when you save</h3>
+        <p class="story__what"><em>Sigil is a free app that writers use to make and edit e-books.</em></p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> When a chapter is changed in another program, <code>HTMLResource::LoadFromDisk</code> in <code>src/ResourceObjects/HTMLResource.cpp</code> reloads it once, 100 ms after the last change, and catches <code>CannotOpenFile</code> in an empty <code>catch</code>. The old text stays in memory, and the next save of the book writes that old text over the newer file without comparing them.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">You correct 40 typos in chapter 3 in your favorite text program and save. At that very moment another program, such as a virus scanner, still holds the file, so Sigil cannot read it. You save the book in Sigil, and all 40 typos are back.</p>
+            <p class="story__file"><a href="https://github.com/Sigil-Ebook/Sigil/blob/3608d366731b42be1915ce68a0b018ab4b53a29d/src/ResourceObjects/HTMLResource.cpp#L73" rel="noopener noreferrer">HTMLResource.cpp, line 73</a></p>
+            <pre class="turn__code"><code>} catch (CannotOpenFile&#38;) {
+<mark>    //</mark>
+}
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">You correct the same 40 typos. Sigil tells you that it could not read chapter 3, so you save it once more in the other program and the book gets your corrections.</p>
+            <p class="turn__fix"><strong>The fix:</strong> In that <code>catch</code>, show a warning that the chapter was changed but could not be read and should be saved again in the other program.</p>
+            <pre class="turn__code"><code>} catch (CannotOpenFile&#38;) {
+<mark>    Utility::DisplayStdWarningDialog(tr(&#34;%1 was changed but could not be read. Save it again in the other program.&#34;).arg(ShortPathName()));</mark>
+}
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/Sigil-Ebook/Sigil" rel="noopener noreferrer">Sigil-Ebook/Sigil</a> at commit 3608d36 · GPL-3.0 licence</p>          </div>
         </div>
       </div>
     </div>

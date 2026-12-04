@@ -238,72 +238,151 @@
           <div class="explorer__panel story" id="panel-1">
         <h3 class="story__title">One busy minute can hold up everyone&#39;s alerts</h3>
         <p class="story__what"><em>Cal.com is a booking app: people pick a free time, and the meeting lands in your calendar.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When a meeting starts, Cal.com can alert your other tools, like your customer list. Once a minute it takes the waiting alerts of all customers and sends them all at once, with no limit.</p>
-        <p class="story__example"><strong>For example:</strong> It&#39;s Monday, 9:00, and thousands of meetings start. Sending every alert in one go overloads the app. Your tools hear about the meeting late, or never.</p>
-        <p class="story__fix"><strong>The fix:</strong> Send the alerts in small groups, and cross one off only after it has arrived.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e694e2d2c44569f398d6cbcee0389b1/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L17" rel="noopener noreferrer">handleWebhookScheduledTriggers.ts, line 17</a></p>
-          <pre class="code" tabindex="0" aria-label="handleWebhookScheduledTriggers.ts, line 17"><code><span class="ln ln--finding" data-n="17"><span class="ln__code"><mark class="finding">  const jobsToRun = await prisma.webhookScheduledTriggers.findMany({</mark></span></span>
-<span class="ln ln--finding" data-n="40"><span class="ln__code"><mark class="finding">  for (const job of jobsToRun) {</mark></span></span>
-<span class="ln ln--finding" data-n="66"><span class="ln__code"><mark class="finding">    fetchPromises.push(</mark></span></span>
-<span class="ln ln--finding" data-n="67"><span class="ln__code"><mark class="finding">      fetch(job.subscriberUrl, {</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">calcom/cal.diy at commit ae027bb · MIT licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>handleWebhookScheduledTriggers</code> in <code>packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts</code> loads every due webhook trigger of all users with one <code>findMany</code> and starts a <code>fetch</code> for each at once, with no limit and no timeout. It deletes each job right after starting its request and ends with a <code>Promise.allSettled</code> that is not awaited, so the handler can return before the requests finish, and a request that never completes is not retried.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">It&#39;s Monday, 9:00, and thousands of meetings start at once. Cal.com fires every alert in the same moment and does not wait for them. Your customer list hears about some meetings late, and about others never.</p>
+            <p class="story__file"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e694e2d2c44569f398d6cbcee0389b1/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L78" rel="noopener noreferrer">handleWebhookScheduledTriggers.ts, line 78</a></p>
+            <pre class="turn__code"><code><mark>// clean finished job</mark>
+<mark>await prisma.webhookScheduledTriggers.delete({</mark>
+<mark>  where: {</mark>
+<mark>    id: job.id,</mark>
+<mark>  },</mark>
+<mark>});</mark>
+</code></pre>
+            <p class="story__file"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e694e2d2c44569f398d6cbcee0389b1/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L40" rel="noopener noreferrer">handleWebhookScheduledTriggers.ts, line 40</a></p>
+            <pre class="turn__code"><code>for (const job of jobsToRun) {
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">It&#39;s Monday, 9:00, and thousands of meetings start. The alerts go out 20 at a time, so the app keeps up and your tools hear about the meeting.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Claim each job by deleting it first, send at most 20 requests at a time with a 10-second timeout, and await every batch before the handler returns.</p>
+            <pre class="turn__code"><code><mark>if (fetchPromises.length === 20) {</mark>
+<mark>  await Promise.allSettled(fetchPromises.splice(0));</mark>
+<mark>}</mark>
+</code></pre>
+            <pre class="turn__code"><code>for (const job of jobsToRun) {
+<mark>  const { count } = await prisma.webhookScheduledTriggers.deleteMany({ where: { id: job.id } });</mark>
+<mark>  if (count === 0) continue;</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/calcom/cal.diy" rel="noopener noreferrer">calcom/cal.diy</a> at commit ae027bb · MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-2">
         <h3 class="story__title">Your app may never hear the job is done</h3>
         <p class="story__what"><em>Firecrawl reads websites and hands their content to apps and AI assistants.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When Firecrawl finishes reading a website, it sends your app a message. If you run Firecrawl yourself and your app is down at that moment, the message is lost and never sent again.</p>
-        <p class="story__example"><strong>For example:</strong> A shop checks its rivals&#39; prices every night. Its app restarts just as the check finishes, so the new prices never arrive and the shop opens with yesterday&#39;s.</p>
-        <p class="story__fix"><strong>The fix:</strong> Keep the message and send it again until the app has received it.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/firecrawl/firecrawl/blob/6e271214211ef7a9f248f64326ee169475955d79/apps/api/src/services/webhook/delivery.ts#L119" rel="noopener noreferrer">delivery.ts, line 119</a></p>
-          <pre class="code" tabindex="0" aria-label="delivery.ts, line 119"><code><span class="ln ln--finding" data-n="119"><span class="ln__code"><mark class="finding">    delivery.catch(() =&#62; {});</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">firecrawl/firecrawl at commit 6e27121 · AGPL-3.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> When a crawl or batch scrape finishes, <code>crawl-logic.ts</code> sends the completion webhook with <code>void sender.send(...)</code>, and <code>WebhookSender</code> in <code>apps/api/src/services/webhook/delivery.ts</code> ends the delivery with <code>delivery.catch(() =&#62; {})</code>. The default delivery module of a self-hosted Firecrawl tries once, so if your app does not answer at that moment, the message is lost and only a server log line remains.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">A shop checks its rivals&#39; prices every night with its own Firecrawl. Its app restarts just as the check finishes, so the new prices never arrive and the shop opens with yesterday&#39;s.</p>
+            <p class="story__file"><a href="https://github.com/firecrawl/firecrawl/blob/6e271214211ef7a9f248f64326ee169475955d79/apps/api/src/services/webhook/delivery.ts#L119" rel="noopener noreferrer">delivery.ts, line 119</a></p>
+            <pre class="turn__code"><code><mark>delivery.catch(() =&#62; {});</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The shop&#39;s app restarts just as the check finishes. Firecrawl sends the message again a few seconds later, and the shop opens with the new prices.</p>
+            <p class="turn__fix"><strong>The fix:</strong> When a delivery fails, try again after 10, 20, 40 and 80 seconds.</p>
+            <pre class="turn__code"><code><mark>const sendAgain = (delayMs: number) =&#62; {</mark>
+<mark>  if (delayMs &#62; 80_000) return;</mark>
+<mark>  setTimeout(() =&#62; {</mark>
+<mark>    this.deliver(payload, scrapeId).catch(() =&#62; sendAgain(delayMs * 2));</mark>
+<mark>  }, delayMs);</mark>
+<mark>};</mark>
+<mark>delivery.catch(() =&#62; sendAgain(10_000));</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/firecrawl/firecrawl" rel="noopener noreferrer">firecrawl/firecrawl</a> at commit 6e27121 · AGPL-3.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-3">
         <h3 class="story__title">Adding one AI tool can erase your others</h3>
         <p class="story__what"><em>shadcn/ui gives people ready-made buttons, forms and menus for their websites.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> A setup command adds shadcn to the list of tools your AI helper can use. If that list contains a note or a typo, the command cannot read it and replaces the whole list.</p>
-        <p class="story__example"><strong>For example:</strong> Your AI editor is connected to your calendar and your design files, with a short note beside each. After the setup, only shadcn is left in the list.</p>
-        <p class="story__fix"><strong>The fix:</strong> If the list cannot be read, leave it alone and tell the person.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/shadcn-ui/ui/blob/6d83e152aab22f1dd7b39e7be82f2243a94943c2/packages/shadcn/src/commands/mcp.ts#L251" rel="noopener noreferrer">mcp.ts, line 251</a></p>
-          <pre class="code" tabindex="0" aria-label="mcp.ts, line 251"><code><span class="ln ln--finding" data-n="251"><span class="ln__code"><mark class="finding">  try {</mark></span></span>
-<span class="ln ln--finding" data-n="252"><span class="ln__code"><mark class="finding">    const content = await fs.readFile(configPath, &#34;utf-8&#34;)</mark></span></span>
-<span class="ln ln--finding" data-n="253"><span class="ln__code"><mark class="finding">    existingConfig = JSON.parse(content)</mark></span></span>
-<span class="ln ln--finding" data-n="254"><span class="ln__code"><mark class="finding">  } catch {}</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">shadcn-ui/ui at commit 6d83e15 · MIT licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>runMcpInit()</code> in <code>packages/shadcn/src/commands/mcp.ts</code>, run by <code>shadcn mcp init</code>, reads the editor&#39;s MCP config file with <code>JSON.parse()</code> inside an empty <code>catch</code>. If the file has a comment or a typo, <code>existingConfig</code> stays <code>{}</code>, the file is overwritten with only the shadcn entry, without a backup, and &#34;Configuration saved&#34; is printed. VS Code and OpenCode allow comments in these files, so even a valid config can be wiped.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">Your AI editor is connected to your calendar and your design files, with a short comment beside each. You run the shadcn setup command and it says the configuration was saved. Only shadcn is left in the list, and the other two connections are gone.</p>
+            <p class="story__file"><a href="https://github.com/shadcn-ui/ui/blob/6d83e152aab22f1dd7b39e7be82f2243a94943c2/packages/shadcn/src/commands/mcp.ts#L250" rel="noopener noreferrer">mcp.ts, line 250</a></p>
+            <pre class="turn__code"><code><mark>let existingConfig = {}</mark>
+<mark>try {</mark>
+<mark>  const content = await fs.readFile(configPath, &#34;utf-8&#34;)</mark>
+<mark>  existingConfig = JSON.parse(content)</mark>
+<mark>} catch {}</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The setup cannot read your list, so it tells you and stops. Your calendar and your design files stay connected.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Read the existing file with <code>fsExtra.readJson()</code> without swallowing errors, so a file that cannot be parsed stops the command and is left untouched.</p>
+            <pre class="turn__code"><code><mark>const existingConfig = (await fsExtra.pathExists(configPath))</mark>
+<mark>  ? await fsExtra.readJson(configPath)</mark>
+<mark>  : {}</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/shadcn-ui/ui" rel="noopener noreferrer">shadcn-ui/ui</a> at commit 6d83e15 · MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-4">
         <h3 class="story__title">New files can stay uncleaned and nobody notices</h3>
         <p class="story__what"><em>Stirling PDF is an app to edit, shrink, clean and sign PDF files.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> The desktop app can watch a folder and clean every new PDF in it. If it can no longer read that folder, the automatic check hides the error and skips it.</p>
-        <p class="story__example"><strong>For example:</strong> A law office has hidden data removed from every contract in one folder. Someone renames the folder. New contracts are no longer cleaned, and one can go to the other side with its hidden data.</p>
-        <p class="story__fix"><strong>The fix:</strong> Show a clear warning as soon as a watched folder can no longer be read.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/Stirling-Tools/Stirling-PDF/blob/29cce820ccb4c15f5fb2c66fa7d7c9b940be0d93/frontend/src/editor/desktop/services/localProcessingFolders.ts#L441" rel="noopener noreferrer">localProcessingFolders.ts, line 441</a></p>
-          <p class="story__file"><a href="https://github.com/Stirling-Tools/Stirling-PDF/blob/29cce820ccb4c15f5fb2c66fa7d7c9b940be0d93/frontend/src/editor/desktop/components/LocalProcessingFolders.tsx#L11" rel="noopener noreferrer">LocalProcessingFolders.tsx, line 11</a></p>
-        </details>
-        <p class="story__source">Stirling-Tools/Stirling-PDF at commit 29cce82</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>scanLocalProcessingFolders</code> in <code>frontend/src/editor/desktop/services/localProcessingFolders.ts</code> runs every 5 seconds and calls <code>sweepLocalProcessingFolder</code> for each watched folder with <code>.catch(() =&#62; {})</code>. When the folder has been renamed or removed, <code>readDir</code> throws before any file is queued, and that error is dropped, so the background check skips the folder without any message.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">A law office has hidden data removed from every contract that lands in one watched folder. Someone renames the folder. New contracts are no longer cleaned, nobody is warned, and one can go to the other side with its hidden data.</p>
+            <p class="story__file"><a href="https://github.com/Stirling-Tools/Stirling-PDF/blob/29cce820ccb4c15f5fb2c66fa7d7c9b940be0d93/frontend/src/editor/desktop/services/localProcessingFolders.ts#L441" rel="noopener noreferrer">localProcessingFolders.ts, line 441</a></p>
+            <p class="story__file"><a href="https://github.com/Stirling-Tools/Stirling-PDF/blob/29cce820ccb4c15f5fb2c66fa7d7c9b940be0d93/frontend/src/editor/desktop/services/localProcessingFolders.ts#L437" rel="noopener noreferrer">localProcessingFolders.ts, line 437</a></p>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">Someone renames the folder. The app shows a message right away, and you fix it before a contract goes out with its hidden data.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Replace the empty <code>catch</code> with <code>warnUnreadable</code>, which shows a lasting alert naming the folder, once, until the folder can be read again.</p>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/Stirling-Tools/Stirling-PDF" rel="noopener noreferrer">Stirling-Tools/Stirling-PDF</a> at commit 29cce82</p>          </div>
           <div class="explorer__panel story" id="panel-5">
         <h3 class="story__title">Pressing sign out can leave you signed in</h3>
         <p class="story__what"><em>freeCodeCamp is a free website where millions of people learn to code.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When you confirm signing out, the window closes at once, but the site still has to wait for its server. It sets no time limit, so without an answer you stay signed in and see no warning.</p>
-        <p class="story__example"><strong>For example:</strong> You study on a library computer, press sign out while the WiFi is stuck, and walk away. The next person can find your account still open, with your name and progress.</p>
-        <p class="story__fix"><strong>The fix:</strong> Stop waiting after a few seconds and say clearly that you are still signed in.</p>
-        <details class="story__code">
-          <summary>Show the real code</summary>
-          <p class="story__file"><a href="https://github.com/freeCodeCamp/freeCodeCamp/blob/1c0f04ab502a5eab07e94d0e8d633216aaf31c97/client/src/components/signout-modal/index.tsx#L50" rel="noopener noreferrer">index.tsx, line 50</a></p>
-          <pre class="code" tabindex="0" aria-label="index.tsx, line 50"><code><span class="ln ln--finding" data-n="50"><span class="ln__code"><mark class="finding">    void fetch(`${apiLocation}/signout`, {</mark></span></span>
-<span class="ln ln--finding" data-n="51"><span class="ln__code"><mark class="finding">      method: &#39;GET&#39;,</mark></span></span>
-<span class="ln ln--finding" data-n="52"><span class="ln__code"><mark class="finding">      credentials: &#39;include&#39;</mark></span></span>
-<span class="ln ln--finding" data-n="53"><span class="ln__code"><mark class="finding">    })</mark></span></span></code></pre>
-        </details>
-        <p class="story__source">freeCodeCamp/freeCodeCamp at commit 1c0f04a · BSD-3-Clause licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> The sign-out dialog (<code>client/src/components/signout-modal/index.tsx</code>) closes at once and then calls the API&#39;s <code>/signout</code> with <code>fetch</code> and no timeout, and only that server call clears the session cookies. Until the request ends the page does not change, and when it fails, <code>.catch</code> runs the same redirect as success, so you stay signed in without any warning.</p>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">You study on a library computer, press sign out while the WiFi is stuck, and walk away. The next person can find your account still open, with your name and progress.</p>
+            <p class="story__file"><a href="https://github.com/freeCodeCamp/freeCodeCamp/blob/1c0f04ab502a5eab07e94d0e8d633216aaf31c97/client/src/components/signout-modal/index.tsx#L45" rel="noopener noreferrer">index.tsx, line 45</a></p>
+            <pre class="turn__code"><code><mark>closeSignoutModal();</mark>
+callGA({ event: &#39;sign_out&#39;, user_id: undefined });
+const redirect = () =&#62; {
+  window.location.href = pathAfterSignout(window.location.pathname);
+};
+void fetch(`${apiLocation}/signout`, {
+  method: &#39;GET&#39;,
+<mark>  credentials: &#39;include&#39;</mark>
+})
+  .then(redirect)
+<mark>  .catch(redirect);</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">You press sign out while the WiFi is stuck, and the question stays on the screen. After ten seconds a message says that something went wrong, so you can try again before you walk away.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Abort the request after 10 seconds and show an error alert when it fails, instead of redirecting as if it had worked.</p>
+            <pre class="turn__code"><code>callGA({ event: &#39;sign_out&#39;, user_id: undefined });
+const redirect = () =&#62; {
+  window.location.href = pathAfterSignout(window.location.pathname);
+};
+void fetch(`${apiLocation}/signout`, {
+  method: &#39;GET&#39;,
+<mark>  credentials: &#39;include&#39;,</mark>
+<mark>  signal: AbortSignal.timeout(10000)</mark>
+})
+  .then(redirect)
+<mark>  .catch(() =&#62; alert(t(&#39;flash.generic-error&#39;)));</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source"><a href="https://github.com/freeCodeCamp/freeCodeCamp" rel="noopener noreferrer">freeCodeCamp/freeCodeCamp</a> at commit 1c0f04a · BSD-3-Clause licence</p>          </div>
         </div>
       </div>
     </div>
