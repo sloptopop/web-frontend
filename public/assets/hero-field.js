@@ -1,29 +1,38 @@
 /* hero-field.js: the home hero's living dot field, an abstraction of sloptopop.
  *
- * The dots never move and never change size: a coloured dot is exactly as big as
- * the grey halftone dot it covers. They are the hero's own halftone
- * grid (one dot per 12px cell, centred like the CSS background), and the canvas
- * only decides which of them is coloured, and in which colour (ink, red, blue).
- * Every pattern is drawn that way, in a loop (CYCLE seconds):
- *   slop       noisy clumps of mixed-colour dots crawl over the grid
- *   detect     a scan line of dots sweeps round; the worst clumps get a red ring
- *   architect  the slop quietens and the findings link up into a dotted graph
- *   implement  a fix front spreads from the centre and the dots form the
- *              sloptopop burst (red star, ink outline, dithered rays)
- *   guide      the burst holds while blue guard rings run outward
- *   decay      slop creeps back in from one edge; the next burst differs
- * A click or tap sends a shockwave whose wavefront is a symbol drawn in dots,
- * different each time (burst, check, arrow, code tag, braces, graph, layers,
- * spiral, loop...).
+ * The dots never move and never change size: they are the hero's own halftone
+ * grid (one dot per 12px cell, centred like the CSS background, same size as the
+ * grey dot). The canvas only colours some of them: ink, red or blue. Colours keep
+ * one meaning everywhere: blue = slop, red = found / being worked on, ink = clean.
  *
- * Yellow rule (at least half of the hero yellow at all times): a dot is a circle
- * of radius 1.6px (the CSS halftone dot) in a 12px cell, so even with every dot
- * coloured the dots cover pi * 1.6^2 / 144 = 5.6% of the hero. The rule holds by
- * construction.
+ * Six worlds, each a different picture of what sloptopop does, drawn beside the
+ * headline (above and below it on phones):
+ *   code      dotted code lines; a red cursor reads them, blue slop leaks in, is
+ *             flagged red and removed; lines get refactored dot by dot
+ *   graph     dependency nodes and dotted edges; a red call travels node to node;
+ *             a bad blue link appears, is flagged red and removed
+ *   layers    architecture layers; calls go down between them in ink; a forbidden
+ *             upward call is drawn blue, flagged red and erased
+ *   pipeline  the four stages as boxes; items enter blue, turn red when detected,
+ *             ink when fixed, and leave
+ *   diff      "before" lines (blue) become "after" lines (ink), line by line
+ *   checks    a grid of verification dots; red failures are fixed one by one,
+ *             with the odd regression
+ * The page opens on a random world, drawn with the page. Every click or tap
+ * switches to another world: a wave spreads from the click and rewrites the field
+ * dot by dot into the new structure, while the new behaviour starts.
+ *
+ * Speed limit: at most MAX_PER_SECOND dots change in ANY one-second window
+ * (checked against the timestamps of the last changes, not just on average).
+ * A transition gets 7 of every 10 change slots, the world's behaviour the rest.
+ *
+ * Yellow rule (at least half of the hero yellow): a dot is a 1.6px circle in a
+ * 12px cell, so even with every dot coloured the dots cover pi * 1.6^2 / 144 =
+ * 5.6% of the hero. The rule holds by construction.
  *
  * Decorative only (aria-hidden). Paused off screen and in hidden tabs. With
- * prefers-reduced-motion it draws one still frame of the burst. Without JS the
- * plain CSS halftone stays.
+ * prefers-reduced-motion the opening picture stays still. Without JS the plain
+ * CSS halftone stays.
  */
 (function () {
   'use strict';
@@ -36,184 +45,34 @@
   var inner = hero.querySelector('.home-hero__inner');
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  var MAX_PER_SECOND = 10;
   var CELL = 12;
   var DOT_R = 1.6; /* the CSS halftone dot: solid to 1.3px, soft edge to 1.7px */
-  var INK = '#111111';
-  var RED = '#e8002b';
-  var BLUE = '#1747c9';
-  var FILL = [null, INK, RED, BLUE];
+  var NONE = 0, INK = 1, RED = 2, BLUE = 3;
+  var FILL = [null, '#111111', '#e8002b', '#1747c9'];
   var TAU = Math.PI * 2;
-  var CYCLE = 18;
-  var P_DETECT = 4.5;
-  var P_ARCH = 7.5;
-  var P_IMPL = 9.5;
-  var P_GUIDE = 11.5;
-  var P_DECAY = 15;
-  /* 4x4 ordered dither: turns a 0..1 value into a fixed-size dot or none */
-  var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(function (v) { return (v + 0.5) / 16; });
 
-  /* ---------- value noise ---------- */
-  var perm = new Uint8Array(256);
-  (function () {
-    var i, j, t;
-    for (i = 0; i < 256; i++) perm[i] = i;
-    for (i = 255; i > 0; i--) {
-      j = Math.floor(Math.random() * (i + 1));
-      t = perm[i]; perm[i] = perm[j]; perm[j] = t;
-    }
-  })();
-  function hash(ix, iy) { return perm[(perm[ix & 255] + iy) & 255] / 255; }
-  function noise(x, y) {
-    var ix = Math.floor(x), iy = Math.floor(y);
-    var fx = x - ix, fy = y - iy;
-    var ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
-    var a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
-    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
-  }
   function rand(a, b) { return a + Math.random() * (b - a); }
   function randInt(a, b) { return Math.floor(rand(a, b + 1)); }
+  function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
 
-  /* ---------- shockwave symbols (polylines in unit space) ---------- */
-  function ring(cx, cy, r, n, rot) {
-    var pts = [], k, a;
-    for (k = 0; k <= n; k++) { a = rot + (k / n) * TAU; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
-    return pts;
-  }
-  function star(n, inRatio, jag) {
-    var pts = [], k, a, r;
-    for (k = 0; k <= 2 * n; k++) {
-      a = -Math.PI / 2 + (k / (2 * n)) * TAU;
-      r = k % 2 === 0 ? 1 - Math.random() * jag : inRatio;
-      if (k === 2 * n) { pts.push(pts[0]); break; }
-      pts.push([Math.cos(a) * r, Math.sin(a) * r]);
-    }
-    return [pts];
-  }
-  var SYMBOLS = {
-    burst: function () { return star(randInt(5, 11), rand(0.42, 0.6), 0.25); },
-    polygon: function () { return [ring(0, 0, 1, randInt(3, 6), rand(0, TAU))]; },
-    nested: function () {
-      var n = randInt(3, 6), r0 = rand(0, TAU);
-      return [ring(0, 0, 1, n, r0), ring(0, 0, 0.55, n, r0 + Math.PI / n)];
-    },
-    check: function () { return [[[-0.75, 0.05], [-0.2, 0.6], [0.8, -0.55]]]; },
-    arrow: function () { return [[[-0.9, 0], [0.9, 0]], [[0.4, -0.5], [0.9, 0], [0.4, 0.5]]]; },
-    tag: function () {
-      return [[[-0.35, -0.55], [-0.9, 0], [-0.35, 0.55]], [[0.35, -0.55], [0.9, 0], [0.35, 0.55]],
-        [[0.18, -0.7], [-0.18, 0.7]]];
-    },
-    braces: function () {
-      var l = [[-0.3, -0.85], [-0.55, -0.75], [-0.55, -0.15], [-0.8, 0], [-0.55, 0.15], [-0.55, 0.75], [-0.3, 0.85]];
-      return [l, l.map(function (p) { return [-p[0], p[1]]; })];
-    },
-    cross: function () { return [[[-0.75, -0.75], [0.75, 0.75]], [[0.75, -0.75], [-0.75, 0.75]]]; },
-    graph: function () {
-      var n = randInt(4, 6), nodes = [], lines = [], k, j, best, bd, d;
-      for (k = 0; k < n; k++) {
-        var a = (k / n) * TAU + rand(-0.4, 0.4), r = k === 0 ? 0 : rand(0.45, 0.9);
-        nodes.push([Math.cos(a) * r, Math.sin(a) * r]);
-      }
-      for (k = 0; k < n; k++) {
-        lines.push(ring(nodes[k][0], nodes[k][1], 0.13, 6, 0));
-        if (k === 0) continue;
-        best = 0; bd = 1e9;
-        for (j = 0; j < k; j++) {
-          d = Math.hypot(nodes[k][0] - nodes[j][0], nodes[k][1] - nodes[j][1]);
-          if (d < bd) { bd = d; best = j; }
-        }
-        lines.push([nodes[k], nodes[best]]);
-      }
-      return lines;
-    },
-    layers: function () {
-      var out = [], k, y;
-      for (k = 0; k < 3; k++) {
-        y = -0.7 + k * 0.55;
-        out.push([[-0.85, y], [0.85, y], [0.85, y + 0.32], [-0.85, y + 0.32], [-0.85, y]]);
-      }
-      return out;
-    },
-    spiral: function () {
-      var pts = [], k, u, a, turns = rand(1.8, 2.8), dir = Math.random() < 0.5 ? -1 : 1;
-      for (k = 0; k <= 28; k++) { u = k / 28; a = dir * u * turns * TAU; pts.push([Math.cos(a) * (0.08 + 0.92 * u), Math.sin(a) * (0.08 + 0.92 * u)]); }
-      return [pts];
-    },
-    loop: function () {
-      var pts = [], k, t, s;
-      for (k = 0; k <= 24; k++) { t = (k / 24) * TAU; s = 1 + Math.sin(t) * Math.sin(t); pts.push([Math.cos(t) / s, (Math.sin(t) * Math.cos(t)) / s]); }
-      return [pts];
-    },
-    bang: function () {
-      return [[[-0.12, -0.9], [0.12, -0.9], [0.06, 0.35], [-0.06, 0.35], [-0.12, -0.9]], ring(0, 0.68, 0.14, 6, 0)];
-    }
-  };
-  var SYMBOL_NAMES = Object.keys(SYMBOLS);
-  var recentSymbols = [];
+  /* ---------- grid ---------- */
+  var W = 0, H = 0, COLS = 0, ROWS = 0, N = 0, DPR = 1;
+  var calmL = 0, calmR = 0, calmT = 0, calmB = 0;
+  var gx, gy, cur, T, panels = [];
 
-  function toSegments(lines, sx, sy) {
-    var segs = [], bound = 0, k, j, a, b;
-    for (k = 0; k < lines.length; k++) {
-      for (j = 0; j + 1 < lines[k].length; j++) {
-        a = lines[k][j]; b = lines[k][j + 1];
-        segs.push(a[0] * sx, a[1] * sy, b[0] * sx, b[1] * sy);
-        bound = Math.max(bound, Math.hypot(a[0] * sx, a[1] * sy), Math.hypot(b[0] * sx, b[1] * sy));
-      }
+  function idx(c, r) { return c < 0 || r < 0 || c >= COLS || r >= ROWS ? -1 : r * COLS + c; }
+  function calm(i) { return gx[i] > calmL && gx[i] < calmR && gy[i] > calmT && gy[i] < calmB; }
+  /* a usable cell (on the grid, outside the text) or -1 */
+  function at(c, r) { var i = idx(c, r); return i >= 0 && !calm(i) ? i : -1; }
+  /* cells on a straight line between two grid points, every `gap` cells */
+  function line(c0, r0, c1, r1, gap) {
+    var n = Math.max(Math.abs(c1 - c0), Math.abs(r1 - r0)), out = [], k, seen = {};
+    for (k = 0; k <= n; k += gap) {
+      var i = at(Math.round(c0 + ((c1 - c0) * k) / (n || 1)), Math.round(r0 + ((r1 - r0) * k) / (n || 1)));
+      if (i >= 0 && !seen[i]) { seen[i] = 1; out.push(i); }
     }
-    return { segs: new Float32Array(segs), bound: bound };
-  }
-  function segDist(qx, qy, segs) {
-    var best = 1e9, k, ax, ay, bx, by, px, py, l, h, dx, dy, d;
-    for (k = 0; k < segs.length; k += 4) {
-      ax = segs[k]; ay = segs[k + 1]; bx = segs[k + 2] - ax; by = segs[k + 3] - ay;
-      px = qx - ax; py = qy - ay; l = bx * bx + by * by;
-      h = l > 0 ? (px * bx + py * by) / l : 0;
-      h = h < 0 ? 0 : h > 1 ? 1 : h;
-      dx = px - bx * h; dy = py - by * h; d = dx * dx + dy * dy;
-      if (d < best) best = d;
-    }
-    return Math.sqrt(best);
-  }
-
-  /* ---------- grid state ---------- */
-  var W = 0, H = 0, COLS = 0, ROWS = 0, N = 0, DPR = 1, CX = 0, CY = 0, MAXR = 1, DIAG = 1;
-  var gx, gy, dr, dth, calm, reg, flag, flagCycle, flash, flashCol, hold, dith, popV, popC, over, col;
-  var star0 = null, decayX = 0, decayY = 0, cycleId = 0, beam0 = 0;
-  var flagged = [], edges = [], waves = [];
-  var T = 0, cycleStart = -(P_DETECT - 1.5), last = 0, running = false, raf = 0, ready = false;
-
-  function newStar() {
-    var n = randInt(7, 12), tips = new Float32Array(n), k;
-    for (k = 0; k < n; k++) tips[k] = rand(0.78, 1.08);
-    star0 = { n: n, rot: rand(0, TAU), inner: rand(0.4, 0.56), tips: tips, rout: rand(0.78, 0.95) * MAXR };
-  }
-  function starR(th) {
-    var a = ((((th - star0.rot) % TAU) + TAU) % TAU) / TAU * star0.n;
-    var k = Math.floor(a), f = a - k, n = star0.n;
-    var tri = Math.abs(f - 0.5) * 2;
-    var tip = f < 0.5 ? star0.tips[k % n] : star0.tips[(k + 1) % n];
-    var rin = star0.rout * star0.inner;
-    return { s: rin + (star0.rout * tip - rin) * tri, tri: tri };
-  }
-  /* the burst as dot colours: solid red inside, an ink outline,
-     dithered ink rays and a fading ink halo outside */
-  function computePop() {
-    var i, sr, o, v;
-    for (i = 0; i < N; i++) {
-      sr = starR(dth[i]);
-      o = dr[i] - sr.s;
-      if (Math.abs(o) < CELL * 0.75) { popV[i] = 1; popC[i] = 1; continue; }
-      if (o < 0) { v = 1; popC[i] = 2; }
-      else {
-        v = 0.55 * Math.exp(-o / (0.08 * star0.rout)) + 0.6 * Math.pow(sr.tri, 8) * Math.exp(-o / (0.4 * star0.rout));
-        popC[i] = 1;
-      }
-      popV[i] = v > 1 ? 1 : v;
-    }
-  }
-  function pickDecayEdge() {
-    var side = randInt(0, 3);
-    decayX = side === 0 ? 0 : side === 1 ? W : rand(0, W);
-    decayY = side === 2 ? 0 : side === 3 ? H : rand(0, H);
+    return out;
   }
 
   function layout() {
@@ -223,179 +82,321 @@
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
     COLS = Math.ceil(W / CELL); ROWS = Math.ceil(H / CELL); N = COLS * ROWS;
     var ir = inner ? inner.getBoundingClientRect() : { left: hr.left + W / 2, right: hr.left + W / 2, top: hr.top + H / 2, bottom: hr.top + H / 2 };
-    var L = ir.left - hr.left - 18, R = ir.right - hr.left + 18, Tp = ir.top - hr.top - 18, B = ir.bottom - hr.top + 18;
-    CX = (L + R) / 2; CY = (Tp + B) / 2;
-    DIAG = Math.hypot(W, H);
-    MAXR = Math.max(Math.hypot(CX, CY), Math.hypot(W - CX, CY), Math.hypot(CX, H - CY), Math.hypot(W - CX, H - CY));
-    var F = function () { return new Float32Array(N); };
-    gx = F(); gy = F(); dr = F(); dth = F(); calm = F(); reg = F(); flag = F(); flash = F(); hold = F(); dith = F(); popV = F();
-    flagCycle = new Int32Array(N).fill(-1); flashCol = new Uint8Array(N); popC = new Uint8Array(N);
-    over = new Uint8Array(N); col = new Uint8Array(N);
-    var i = 0, c, r, x, y, dx, dy;
-    for (r = 0; r < ROWS; r++) {
-      for (c = 0; c < COLS; c++, i++) {
-        x = c * CELL + CELL / 2; y = r * CELL + CELL / 2; /* same centres as the CSS halftone */
-        gx[i] = x; gy[i] = y;
-        dr[i] = Math.hypot(x - CX, y - CY); dth[i] = Math.atan2(y - CY, x - CX);
-        dx = Math.max(L - x, 0, x - R); dy = Math.max(Tp - y, 0, y - B);
-        calm[i] = 0.22 + 0.78 * Math.min(1, Math.hypot(dx, dy) / 70);
-        dith[i] = BAYER[(r & 3) * 4 + (c & 3)];
-      }
-    }
-    if (!star0) newStar(); else star0.rout = Math.min(star0.rout, 0.95 * MAXR);
-    computePop();
-    pickDecayEdge();
-    flagged = []; edges = []; waves = [];
-  }
+    calmL = ir.left - hr.left - 24; calmR = ir.right - hr.left + 24;
+    calmT = ir.top - hr.top - 24; calmB = ir.bottom - hr.top + 24;
+    gx = new Float32Array(N); gy = new Float32Array(N); cur = new Uint8Array(N); T = new Uint8Array(N);
+    var i, c, r;
+    for (r = 0, i = 0; r < ROWS; r++) for (c = 0; c < COLS; c++, i++) { gx[i] = c * CELL + CELL / 2; gy[i] = r * CELL + CELL / 2; }
 
-  function buildEdges() {
-    edges = [];
-    var k, j, a, b, d, n = flagged.length, b1, b2, d1, d2;
-    for (k = 0; k < n; k++) {
-      a = flagged[k]; b1 = -1; b2 = -1; d1 = 1e9; d2 = 1e9;
-      for (j = 0; j < n; j++) {
-        if (j === k) continue;
-        b = flagged[j];
-        d = Math.hypot(gx[a] - gx[b], gy[a] - gy[b]);
-        if (d > 260) continue;
-        if (d < d1) { d2 = d1; b2 = b1; d1 = d; b1 = b; } else if (d < d2) { d2 = d; b2 = b; }
-      }
-      if (b1 >= 0 && a < b1) edges.push(a, b1);
-      if (b2 >= 0 && a < b2) edges.push(a, b2);
-      if (edges.length > 1200) break;
+    /* two panels: beside the headline when there is room, else above and below */
+    panels = [];
+    var m = 3, lw = Math.floor(calmL / CELL) - 2 * m, rc0 = Math.ceil(calmR / CELL) + m, rw = COLS - rc0 - m;
+    if (lw >= 12 && rw >= 12) {
+      var w = Math.min(30, lw, rw);
+      panels.push({ c0: m + (lw - w), r0: m, w: w, h: ROWS - 2 * m });
+      panels.push({ c0: rc0, r0: m, w: w, h: ROWS - 2 * m });
+    } else {
+      var top = Math.floor(calmT / CELL) - m, br0 = Math.ceil(calmB / CELL) + 1, pw = COLS - 2 * m;
+      if (top >= 5) panels.push({ c0: m, r0: m - 1, w: pw, h: top });
+      if (ROWS - br0 - 1 >= 5) panels.push({ c0: m, r0: br0, w: pw, h: ROWS - br0 - 1 });
     }
   }
 
-  function spawnWave(x, y) {
-    var pool = SYMBOL_NAMES.filter(function (n) { return recentSymbols.indexOf(n) < 0; });
-    var name = pool[Math.floor(Math.random() * pool.length)];
-    recentSymbols.push(name); if (recentSymbols.length > 4) recentSymbols.shift();
-    var aspect = rand(0.85, 1.2), flip = Math.random() < 0.5 ? -1 : 1;
-    var shape = toSegments(SYMBOLS[name](), aspect * flip, 1 / aspect);
-    var echoes = randInt(1, 3), c = randInt(1, 3), rot = rand(0, TAU);
-    var twist = Math.random() < 0.5 ? 0 : rand(-1.4, 1.4), maxScale = rand(0.14, 0.22) * DIAG;
-    for (var e = 0; e < echoes; e++) {
-      waves.push({ x: x, y: y, t0: T + e * 0.16, life: 1.8, segs: shape.segs, bound: shape.bound,
-        rot: rot, twist: twist, max: maxScale * (1 - e * 0.22), col: c, band: CELL * 0.9 });
+  /* ---------- worlds ----------
+     A world fills T (its picture) and returns plan(ops): push the next
+     [cell, colour] changes of its behaviour. Each op changes one dot. */
+  var WORLDS = {};
+
+  /* code: dotted lines with indents and word-like tokens */
+  function codeLine(w, indent) {
+    var cols = [], c = indent, end = Math.min(w, indent + randInt(4, Math.max(5, w - indent)));
+    while (c < end) { var tok = randInt(2, 5); for (var k = 0; k < tok && c < end; k++, c++) cols.push(c); c += 1; }
+    return cols;
+  }
+  WORLDS.code = function () {
+    var blocks = [], codeSet = {}, reading = [];
+    panels.forEach(function (p) {
+      var lines = Math.min(9, Math.floor(p.h / 3)), w = Math.min(16, p.w), indent = 0, b, k;
+      b = { c0: p.c0 + Math.floor((p.w - w) / 2), r0: p.r0 + Math.floor((p.h - lines * 3) / 2), w: w, code: [] };
+      for (k = 0; k < lines; k++) {
+        indent = Math.max(0, Math.min(6, indent + (Math.random() < 0.3 ? 2 : Math.random() < 0.3 ? -2 : 0)));
+        b.code.push(Math.random() < 0.1 ? [] : codeLine(w, indent));
+      }
+      blocks.push(b);
+    });
+    function cells(b, k, cols) { var out = []; cols.forEach(function (c) { var i = at(b.c0 + c, b.r0 + k * 3); if (i >= 0) out.push(i); }); return out; }
+    function rebuild() {
+      codeSet = {}; reading = [];
+      blocks.forEach(function (b) { b.code.forEach(function (cols, k) { cells(b, k, cols).forEach(function (i) { codeSet[i] = 1; reading.push(i); }); }); });
     }
-    while (waves.length > 6) waves.shift();
+    rebuild();
+    reading.forEach(function (i) { T[i] = INK; });
+    var cursorK = 0, cursorOn = -1, slop = [], found = [], beat = 0;
+    function slopCell() {
+      for (var t = 0; t < 30 && blocks.length; t++) {
+        var b = pick(blocks), k = randInt(0, b.code.length - 1);
+        var i = at(b.c0 + randInt(0, b.w + 2), b.r0 + k * 3 + (Math.random() < 0.35 ? 1 : 0));
+        if (i >= 0 && T[i] === NONE) return i;
+      }
+      return -1;
+    }
+    return function plan(ops) {
+      beat++;
+      if (beat % 2 === 1 && reading.length) {           /* the cursor reads */
+        if (cursorOn >= 0) ops.push([cursorOn, codeSet[cursorOn] ? INK : NONE]);
+        cursorK = (cursorK + 1) % reading.length; cursorOn = reading[cursorK];
+        ops.push([cursorOn, RED]);
+        return;
+      }
+      var act = beat % 12 === 0 ? 'refactor' : pick(['leak', 'leak', 'detect', 'fix']);
+      if (act === 'leak' && slop.length + found.length < 24) { var s = slopCell(); if (s >= 0) { slop.push(s); ops.push([s, BLUE]); } }
+      else if (act === 'detect' && slop.length) {
+        var bi = 0, bd = 1e9, cx = gx[cursorOn] || 0, cy = gy[cursorOn] || 0;
+        slop.forEach(function (i, k) { var d = Math.hypot(gx[i] - cx, gy[i] - cy); if (d < bd) { bd = d; bi = k; } });
+        var f = slop.splice(bi, 1)[0]; found.push(f); ops.push([f, RED]);
+      } else if (act === 'fix' && found.length) ops.push([found.shift(), NONE]);
+      else if (act === 'refactor' && blocks.length) {
+        var b = pick(blocks), k = randInt(0, b.code.length - 1);
+        var oldC = cells(b, k, b.code[k]), nb = codeLine(b.w, b.code[k].length ? b.code[k][0] : 0), newC = cells(b, k, nb);
+        b.code[k] = nb; rebuild();
+        var inNew = {}; newC.forEach(function (i) { inNew[i] = 1; });
+        oldC.forEach(function (i) { if (!inNew[i]) ops.push([i, NONE]); });
+        newC.forEach(function (i) { ops.push([i, INK]); });
+        slop = slop.filter(function (i) { return !codeSet[i]; }); found = found.filter(function (i) { return !codeSet[i]; });
+      }
+    };
+  };
+
+  /* graph: nodes (plus shapes) joined by dotted edges; a call travels the edges */
+  WORLDS.graph = function () {
+    var base = {}, nodes = [], edges = [], calls = [], bad = null, beat = 0;
+    function plus(c, r) { return [at(c, r), at(c - 1, r), at(c + 1, r), at(c, r - 1), at(c, r + 1)].filter(function (i) { return i >= 0; }); }
+    function addEdge(a, b) {
+      var e = { a: a, b: b, path: line(a.c, a.r, b.c, b.r, 2) };
+      edges.push(e); a.links.push(e); b.links.push(e);
+    }
+    panels.forEach(function (p, pi) {
+      var mine = [], tries = 0;
+      while (mine.length < 6 && tries++ < 200) {
+        var c = p.c0 + randInt(2, p.w - 3), r = p.r0 + randInt(2, p.h - 3), ok = at(c, r) >= 0;
+        mine.forEach(function (n) { if (Math.hypot(n.c - c, n.r - r) < 7) ok = false; });
+        if (ok) mine.push({ c: c, r: r, panel: pi, links: [] });
+      }
+      if (!mine.length) return;
+      /* minimum spanning tree */
+      var inTree = [mine[0]], rest = mine.slice(1);
+      while (rest.length) {
+        var best = null, bd = 1e9;
+        inTree.forEach(function (a) { rest.forEach(function (b) { var d = Math.hypot(a.c - b.c, a.r - b.r); if (d < bd) { bd = d; best = [a, b]; } }); });
+        addEdge(best[0], best[1]); inTree.push(best[1]); rest.splice(rest.indexOf(best[1]), 1);
+      }
+      nodes = nodes.concat(mine);
+    });
+    nodes.forEach(function (n) { plus(n.c, n.r).forEach(function (i) { base[i] = INK; }); });
+    edges.forEach(function (e) { e.path.forEach(function (i) { if (!base[i]) base[i] = INK; }); });
+    Object.keys(base).forEach(function (i) { T[i] = base[i]; });
+    nodes.forEach(function (n) {
+      if (n.links.length && !calls.some(function (c) { return c.panel === n.panel; })) calls.push({ panel: n.panel, node: n, edge: null, k: 0, on: -1, dir: 1 });
+    });
+    function callStep(c, ops) {
+      if (!c.edge || c.k >= c.edge.path.length) {
+        if (c.edge) c.node = c.edge.a === c.node ? c.edge.b : c.edge.a;
+        c.edge = pick(c.node.links); c.k = 0;
+        c.dir = c.edge.a === c.node ? 1 : -1;
+      }
+      var p = c.edge.path, i = p[c.dir === 1 ? c.k : p.length - 1 - c.k]; c.k++;
+      if (c.on >= 0) ops.push([c.on, base[c.on] || NONE]);
+      c.on = i; ops.push([i, RED]);
+    }
+    return function plan(ops) {
+      beat++;
+      if (calls.length && beat % 3 !== 0) { callStep(calls[beat % calls.length], ops); return; }
+      /* a bad link: drawn blue, flagged red, removed */
+      if (!bad && nodes.length > 3) {
+        var a = pick(nodes), b = pick(nodes);
+        if (a === b || a.panel !== b.panel || a.links.some(function (e) { return e.a === b || e.b === b; })) return;
+        var path = line(a.c, a.r, b.c, b.r, 2).filter(function (i) { return !base[i]; });
+        if (path.length < 2) return;
+        bad = { path: path, stage: 0, k: 0 };
+      }
+      if (!bad) return;
+      ops.push([bad.path[bad.k++], [BLUE, RED, NONE][bad.stage]]);
+      if (bad.k >= bad.path.length) { bad.k = 0; bad.stage++; if (bad.stage > 2) bad = null; }
+    };
+  };
+
+  /* layers: stacked architecture layers; calls go down, a violation goes up */
+  WORLDS.layers = function () {
+    var bands = [];
+    panels.forEach(function (p) {
+      var n = 4, gap = Math.floor((p.h - 2) / n), rows = [], k;
+      for (k = 0; k < n; k++) rows.push(p.r0 + 1 + k * gap + Math.floor(gap / 2));
+      rows.forEach(function (r) { for (var c = p.c0; c < p.c0 + p.w; c += 2) { var i = at(c, r); if (i >= 0) T[i] = INK; } });
+      bands.push({ p: p, rows: rows });
+    });
+    var call = null, beat = 0;
+    return function plan(ops) {
+      beat++;
+      if (!call && bands.length) {
+        var b = bands[beat % bands.length], k = randInt(0, b.rows.length - 2), up = Math.random() < 0.3;
+        var c = b.p.c0 + 1 + 2 * randInt(0, Math.floor((b.p.w - 3) / 2));
+        var path = [];
+        for (var r = b.rows[k] + 1; r <= b.rows[k + 1] - 1; r += 2) { var i = at(c, r); if (i >= 0) path.push(i); }
+        if (up) path.reverse();
+        if (!path.length) return;
+        call = { path: path, k: 0, stages: up ? [BLUE, RED, NONE] : [INK, NONE], stage: 0 };
+      }
+      if (!call) return;
+      ops.push([call.path[call.k++], call.stages[call.stage]]);
+      if (call.k >= call.path.length) { call.k = 0; call.stage++; if (call.stage >= call.stages.length) call = null; }
+    };
+  };
+
+  /* pipeline: the four stages as boxes; items flow through and change colour */
+  WORLDS.pipeline = function () {
+    var lanes = [], base = {};
+    panels.forEach(function (p) {
+      var vertical = p.h >= p.w, len = vertical ? p.h : p.w, boxes = [], k, s;
+      var mid = vertical ? p.c0 + Math.floor(p.w / 2) : p.r0 + Math.floor(p.h / 2);
+      var cell = function (along, across) { return vertical ? at(mid + across, p.r0 + along) : at(p.c0 + along, mid + across); };
+      var step = Math.floor(len / 4);
+      for (k = 0; k < 4; k++) boxes.push(k * step + Math.floor(step / 2));
+      boxes.forEach(function (b) {
+        for (s = -2; s <= 2; s++) [[b - 2, s], [b + 2, s], [b + s, -2], [b + s, 2]].forEach(function (q) { var i = cell(q[0], q[1]); if (i >= 0) base[i] = INK; });
+      });
+      for (s = 0; s < len; s += 2) {
+        var i = cell(s, 0);
+        if (i >= 0 && !base[i] && !boxes.some(function (b) { return Math.abs(s - b) <= 2; })) base[i] = INK;
+      }
+      var path = [];
+      for (s = 0; s < len; s++) { var j = cell(s, 0); if (j >= 0) path.push({ i: j, along: s }); }
+      lanes.push({ path: path, boxes: boxes, items: [], since: 0 });
+    });
+    Object.keys(base).forEach(function (i) { T[i] = base[i]; });
+    var beat = 0;
+    function colourAt(lane, along) {
+      if (along < lane.boxes[0]) return BLUE;     /* slop coming in */
+      if (along < lane.boxes[2]) return RED;      /* detected, planned */
+      return INK;                                  /* fixed, guarded */
+    }
+    return function plan(ops) {
+      beat++;
+      if (!lanes.length) return;
+      var lane = lanes[beat % lanes.length];
+      lane.since++;
+      if (lane.since > 14 && (!lane.items.length || lane.items[lane.items.length - 1].k > 6)) { lane.items.push({ k: -1, on: -1 }); lane.since = 0; }
+      if (!lane.items.length) return;
+      var it = lane.items[beat % lane.items.length];
+      if (it.on >= 0) ops.push([it.on, base[it.on] || NONE]);
+      it.k++;
+      if (it.k >= lane.path.length) { lane.items.splice(lane.items.indexOf(it), 1); return; }
+      var pc = lane.path[it.k]; it.on = pc.i;
+      ops.push([pc.i, colourAt(lane, pc.along)]);
+    };
+  };
+
+  /* diff: "before" lines (blue) on one side become "after" lines (ink) on the other */
+  WORLDS.diff = function () {
+    if (panels.length < 2) return WORLDS.checks();
+    var a = panels[0], b = panels[1], lines = Math.min(9, Math.floor(Math.min(a.h, b.h) / 3)), w = Math.min(16, a.w, b.w);
+    var ra = a.r0 + Math.floor((a.h - lines * 3) / 2), rb = b.r0 + Math.floor((b.h - lines * 3) / 2);
+    var ca = a.c0 + Math.floor((a.w - w) / 2), cb = b.c0 + Math.floor((b.w - w) / 2);
+    var before = [], after = [], k;
+    function lineCells(c0, r, cols) { return cols.map(function (c) { return at(c0 + c, r); }).filter(function (i) { return i >= 0; }); }
+    function fresh() {
+      before = []; after = [];
+      for (k = 0; k < lines; k++) {
+        var ind = 2 * randInt(0, 2);
+        before.push(lineCells(ca, ra + k * 3, codeLine(w, ind)));
+        after.push(lineCells(cb, rb + k * 3, codeLine(w, ind)));
+      }
+    }
+    fresh();
+    before.forEach(function (l) { l.forEach(function (i) { T[i] = BLUE; }); });
+    var ln = 0, stage = 0, j = 0, reset = null;
+    return function plan(ops) {
+      if (reset) { if (reset.length) ops.push(reset.shift()); else { reset = null; ln = 0; stage = 0; j = 0; } return; }
+      var src = before[ln], dst = after[ln];
+      if (stage === 0) { if (j < src.length) { ops.push([src[j++], RED]); return; } stage = 1; j = 0; }
+      if (stage === 1) { if (j < src.length) { ops.push([src[j++], NONE]); return; } stage = 2; j = 0; }
+      if (stage === 2 && j < dst.length) { ops.push([dst[j++], INK]); return; }
+      ln++; stage = 0; j = 0;
+      if (ln >= lines) {
+        /* all transformed: clear the after side, bring in new slop */
+        var old = after; fresh(); reset = [];
+        old.forEach(function (l) { l.forEach(function (i) { reset.push([i, NONE]); }); });
+        before.forEach(function (l) { l.forEach(function (i) { reset.push([i, BLUE]); }); });
+      }
+    };
+  };
+
+  /* checks: a grid of verification dots; failures get fixed, the odd regression */
+  WORLDS.checks = function () {
+    var cells = [];
+    panels.forEach(function (p) {
+      var cols = Math.min(9, Math.floor(p.w / 2)), rows = Math.min(14, Math.floor(p.h / 2));
+      var c0 = p.c0 + Math.floor((p.w - cols * 2) / 2), r0 = p.r0 + Math.floor((p.h - rows * 2) / 2);
+      for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
+        var i = at(c0 + c * 2, r0 + r * 2);
+        if (i < 0) continue;
+        cells.push(i);
+        T[i] = Math.random() < 0.3 ? RED : Math.random() < 0.1 ? BLUE : INK;
+      }
+    });
+    return function plan(ops) {
+      if (!cells.length) return;
+      var reds = cells.filter(function (i) { return T[i] === RED; });
+      var blues = cells.filter(function (i) { return T[i] === BLUE; });
+      var r = Math.random();
+      if (blues.length && r < 0.25) ops.push([pick(blues), Math.random() < 0.5 ? RED : INK]);   /* a new check runs */
+      else if (reds.length && r < 0.75) ops.push([pick(reds), INK]);                           /* fixed */
+      else if (r < 0.9) ops.push([pick(cells), RED]);                                            /* regression */
+      else ops.push([pick(cells), BLUE]);                                                        /* new, unverified */
+    };
+  };
+
+  var NAMES = Object.keys(WORLDS);
+
+  /* ---------- engine ---------- */
+  var world = null, worldName = '', ops = [], trans = [], transK = 0, slotN = 0;
+  var recent = [], timer = 0, running = false, ready = false, lastW = 0, lastH = 0;
+
+  function enter(name, fromX, fromY, instant) {
+    worldName = name; T = new Uint8Array(N); ops = [];
+    world = WORLDS[name]();
+    hero.setAttribute('data-field-world', worldName);
+    if (instant) { cur.set(T); trans = []; transK = 0; draw(); return; }
+    /* the transition: every dot that differs, nearest the click first */
+    trans = [];
+    for (var i = 0; i < N; i++) if (cur[i] !== T[i]) trans.push(i);
+    trans.sort(function (p, q) { return Math.hypot(gx[p] - fromX, gy[p] - fromY) - Math.hypot(gx[q] - fromX, gy[q] - fromY); });
+    transK = 0;
   }
 
-  /* colour one grid cell by pixel position (overlays: beam, rings, graph) */
-  function mark(x, y, c) {
-    var cc = Math.floor(x / CELL), rr = Math.floor(y / CELL);
-    if (cc < 0 || rr < 0 || cc >= COLS || rr >= ROWS) return;
-    over[rr * COLS + cc] = c;
+  /* At most MAX_PER_SECOND dots change in ANY one-second window: a change is
+     allowed only if the MAX_PER_SECOND-th most recent change is >= 1000 ms old. */
+  function allowed(now) { return recent.length < MAX_PER_SECOND || now - recent[0] >= 1000; }
+  function apply(i, now) {
+    if (cur[i] === T[i]) return false;
+    cur[i] = T[i];
+    recent.push(now); if (recent.length > MAX_PER_SECOND) recent.shift();
+    return true;
   }
-  function dottedLine(x0, y0, x1, y1, c) {
-    var len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round(len / CELL)), k;
-    for (k = 0; k <= n; k++) mark(x0 + ((x1 - x0) * k) / n, y0 + ((y1 - y0) * k) / n, c);
-  }
-
-  /* ---------- simulation: decide every dot's colour ---------- */
-  function step(dt, still) {
-    var t = still ? P_GUIDE + 1.6 : T - cycleStart;
-    if (!still && t >= CYCLE) {
-      cycleStart += CYCLE * Math.floor(t / CYCLE); t = T - cycleStart; cycleId++;
-      newStar(); computePop(); pickDecayEdge(); flagged = []; edges = [];
-      beam0 = rand(0, TAU);
-    }
-    var detecting = !still && t >= P_DETECT && t < P_ARCH;
-    var sweepPrev = detecting ? Math.max(0, (t - dt - P_DETECT) / (P_ARCH - P_DETECT)) * TAU : 0;
-    var sweep = detecting ? ((t - P_DETECT) / (P_ARCH - P_DETECT)) * TAU : 0;
-    if (!still && t >= P_ARCH && edges.length === 0 && flagged.length > 1) buildEdges();
-    var implFront = Math.min(1, Math.max(0, (t - P_IMPL) / (P_GUIDE - P_IMPL))) * MAXR * 1.02;
-    var decayFront = Math.max(0, (t - P_DECAY) / (CYCLE - P_DECAY)) * DIAG * 1.05;
-    var pulseR = !still && t >= P_GUIDE && t < P_DECAY ? (((t - P_GUIDE) % 1.4) / 1.4) * MAXR * 1.1 : -1e9;
-    var hush = still ? 1 : t < P_ARCH ? 1 : t < P_ARCH + 0.6 ? 1 - 0.6 * (t - P_ARCH) / 0.6 : t < P_IMPL ? 0.4 : t < P_IMPL + 1 ? 0.4 + 0.6 * (t - P_IMPL) : 1;
-    var regRate = still ? 1 : Math.min(1, dt * 4.5), fDecay = Math.max(0, 1 - dt * 5), flDecay = Math.max(0, 1 - dt * 0.55);
-    var i, w, k, target, sv, sc, rel, v;
-
-    over.fill(0);
-
-    /* shockwaves: dots on the moving symbol outline light up */
-    var live = [];
-    for (k = 0; k < waves.length; k++) {
-      w = waves[k];
-      var age = T - w.t0;
-      if (age > w.life) continue;
-      live.push(w);
-      if (age < 0) continue;
-      var u = age / w.life, scale = w.max * (1 - Math.pow(1 - u, 2.2)) + 1;
-      var rot = w.rot + w.twist * age, cr = Math.cos(-rot), sn = Math.sin(-rot);
-      var reach = scale * w.bound + w.band, s0 = Math.pow(1 - u, 0.7);
-      for (i = 0; i < N; i++) {
-        var px = gx[i] - w.x, py = gy[i] - w.y;
-        if (px > reach || px < -reach || py > reach || py < -reach) continue;
-        var d = segDist((px * cr - py * sn) / scale, (px * sn + py * cr) / scale, w.segs) * scale;
-        if (d >= w.band) continue;
-        var s = (1 - d / w.band) * s0;
-        if (s > flash[i]) { flash[i] = s; flashCol[i] = w.col; }
-        hold[i] = T + 1.6;
+  /* one slot: at most one dot changes */
+  function slot(now) {
+    var transTurn = transK < trans.length && slotN++ % 10 < 7;
+    for (var guard = 0; guard < 200; guard++) {
+      if (transTurn && transK < trans.length) { if (apply(trans[transK++], now)) return true; continue; }
+      if (!ops.length) {
+        world(ops);
+        if (!ops.length) { if (transK < trans.length) { transTurn = true; continue; } return false; }
       }
+      var op = ops.shift();
+      if (op[0] < 0) continue;
+      T[op[0]] = op[1];
+      if (apply(op[0], now)) return true;
     }
-    waves = live;
-
-    for (i = 0; i < N; i++) {
-      /* registration target from the cycle: 0 = slop, 1 = clean burst */
-      if (still) target = 1;
-      else if (t >= P_DECAY) target = Math.hypot(gx[i] - decayX, gy[i] - decayY) < decayFront ? 0 : 1;
-      else if (t >= P_IMPL) target = dr[i] < implFront ? 1 : 0;
-      else target = 0;
-      if (!still && flagCycle[i] === cycleId && t > P_ARCH + 0.8 && t < P_DECAY) target = 1;
-      if (hold[i] > T) target = 1;
-      reg[i] += (target - reg[i]) * regRate;
-
-      /* slop: crawling clumps of mixed colours */
-      sv = noise(gx[i] * 0.011 + T * 0.09, gy[i] * 0.011 - T * 0.07);
-      sc = 1 + Math.floor(noise(gx[i] * 0.05 - T * 0.4 + 31, gy[i] * 0.05 + 7) * 2.999);
-
-      /* detector beam: flag the worst clumps it passes */
-      if (detecting && calm[i] > 0.9) {
-        rel = ((((dth[i] - beam0) % TAU) + TAU) % TAU);
-        if (rel >= sweepPrev && rel < sweep && sv > 0.74 && hash(i, i >> 8) < 0.3 && flagCycle[i] !== cycleId) {
-          flag[i] = 1; flagCycle[i] = cycleId; if (flagged.length < 420) flagged.push(i);
-        }
-      }
-      flag[i] *= flDecay;
-      flash[i] *= fDecay;
-
-      /* crossfade slop -> burst by dither, so every dot is either on or off */
-      if (reg[i] > dith[i]) {
-        v = popV[i];
-        if (pulseR > 0 && Math.abs(dr[i] - pulseR) < CELL * 0.8) { col[i] = 3; continue; }
-        col[i] = v * calm[i] > dith[i] ? popC[i] : 0;
-      } else {
-        v = Math.max(0, (sv - 0.45) / 0.4) * hush;
-        col[i] = v * calm[i] > dith[i] ? sc : 0;
-      }
-      if (flash[i] > 0.35) col[i] = flashCol[i];
-    }
-
-    if (still) return t;
-
-    /* findings: a ring of red dots round each one, plus the node dot itself */
-    for (k = 0; k < flagged.length; k++) {
-      i = flagged[k];
-      var showRing = flag[i] > 0.2 && t < P_IMPL;
-      var showNode = t >= P_ARCH && t < P_IMPL + 1;
-      if (showRing) {
-        var rr0 = CELL * 1.6;
-        for (var a = 0; a < 10; a++) mark(gx[i] + Math.cos((a / 10) * TAU) * rr0, gy[i] + Math.sin((a / 10) * TAU) * rr0, 2);
-      }
-      if (showNode || showRing) mark(gx[i], gy[i], 1);
-    }
-    /* detector beam: a line of ink dots from the centre */
-    if (detecting) {
-      var ba = beam0 + ((t - P_DETECT) / (P_ARCH - P_DETECT)) * TAU;
-      dottedLine(CX + Math.cos(ba) * 40, CY + Math.sin(ba) * 40, CX + Math.cos(ba) * DIAG, CY + Math.sin(ba) * DIAG, 1);
-    }
-    /* architecture: the findings joined by dotted ink lines */
-    if (edges.length && t >= P_ARCH + 0.3 && t < P_IMPL + 0.8) {
-      for (k = 0; k < edges.length; k += 2) dottedLine(gx[edges[k]], gy[edges[k]], gx[edges[k + 1]], gy[edges[k + 1]], 1);
-    }
-    for (i = 0; i < N; i++) if (over[i] && !(flash[i] > 0.35)) col[i] = over[i];
-    return t;
+    return false;
   }
 
   function draw() {
@@ -405,7 +406,7 @@
       ctx.fillStyle = FILL[c];
       ctx.beginPath();
       for (var i = 0; i < N; i++) {
-        if (col[i] !== c) continue;
+        if (cur[i] !== c) continue;
         ctx.moveTo(gx[i] + DOT_R, gy[i]);
         ctx.arc(gx[i], gy[i], DOT_R, 0, TAU);
       }
@@ -413,33 +414,33 @@
     }
   }
 
-  function frame(now) {
-    raf = 0;
+  function tick() {
+    timer = 0;
     if (!running) return;
-    var dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
-    last = now; T += dt;
-    step(dt, false); draw();
-    raf = requestAnimationFrame(frame);
+    var now = performance.now();
+    if (allowed(now) && slot(now)) draw();
+    timer = setTimeout(tick, 1000 / MAX_PER_SECOND + 2);
   }
   function start() {
     if (running || reduced.matches) return;
-    running = true; last = 0;
-    if (!raf) raf = requestAnimationFrame(frame);
+    running = true;
+    if (!timer) timer = setTimeout(tick, 1000 / MAX_PER_SECOND + 2);
   }
-  function stop() { running = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
-  function drawStill() { step(0, true); draw(); }
+  function stop() { running = false; if (timer) { clearTimeout(timer); timer = 0; } }
 
   function init() {
     layout();
+    lastW = W; lastH = H;
+    enter(pick(NAMES), 0, 0, true);
     hero.classList.add('home-hero--field');
     ready = true;
-    if (reduced.matches) drawStill(); else start();
+    if (!reduced.matches) start();
   }
 
   var visible = true;
   function sync() {
     if (!ready) return;
-    if (reduced.matches) { stop(); drawStill(); return; }
+    if (reduced.matches) { stop(); return; }
     if (visible && !document.hidden) start(); else stop();
   }
   if ('IntersectionObserver' in window) {
@@ -451,16 +452,17 @@
     var pending = 0;
     new ResizeObserver(function () {
       if (!ready) return;
+      var hr = hero.getBoundingClientRect();
+      if (Math.round(hr.width) === lastW && Math.round(hr.height) === lastH) return;
       clearTimeout(pending);
-      pending = setTimeout(function () { layout(); if (reduced.matches) drawStill(); }, 120);
+      pending = setTimeout(function () { layout(); lastW = W; lastH = H; enter(worldName, 0, 0, true); }, 150);
     }).observe(hero);
   }
   hero.addEventListener('pointerdown', function (e) {
     if (!ready || reduced.matches || (e.pointerType === 'mouse' && e.button !== 0)) return;
     if (e.target.closest && e.target.closest('a, button, input, select, textarea, summary, label')) return;
     var hr = hero.getBoundingClientRect();
-    spawnWave(e.clientX - hr.left, e.clientY - hr.top);
-    start();
+    enter(pick(NAMES.filter(function (n) { return n !== worldName; })), e.clientX - hr.left, e.clientY - hr.top, false);
   });
 
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(init, init); else init();
