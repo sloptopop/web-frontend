@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,13 +190,13 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">Refunds can run through steps you did not choose</h3>
-        <p class="story__what"><em>Conductor is a tool companies use to run long jobs step by step, such as handling an order.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>ForkJoinDynamicTaskMapper.getDynamicTasksSimple</code> parses <code>forkTaskWorkflowVersion</code> with <code>Integer.parseInt</code> and swallows the <code>NumberFormatException</code>, so a value like &#34;v1&#34; or &#34;1.0&#34; leaves the version <code>null</code>. <code>SubWorkflowTaskMapper</code> treats a missing version as &#34;use the latest definition&#34;, so every forked sub-workflow runs the newest version, without a log line.</p>
+        <h3 class="story__title"><a href="https://github.com/conductor-oss/conductor" rel="noopener noreferrer">conductor-oss/conductor</a> at commit fc69f0a</h3>
+        <p class="story__what"><em>Conductor is a tool companies use to run long jobs as a series of steps, such as handling an order or a refund.</em></p>
+        <h4 class="story__risk">Refunds can run through unfinished steps nobody chose</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A shop writes &#34;v1&#34; for its refund steps, and all goes well while there is only one version. Then a colleague saves a half-finished version 2. The next 500 refunds run through the unfinished steps.</p>
+            <p class="turn__said">A shop has written its refund process in Conductor as a list of steps, and each saved change becomes a new version. Its refund job asks for version &#34;v1&#34;. Conductor cannot read &#34;v1&#34; as a version number, so it quietly uses the newest version instead. Nobody notices while there is only one version. Then a colleague saves a half-finished version 2. The next 500 refunds run through the unfinished steps.</p>
             <p class="story__file"><a href="https://github.com/conductor-oss/conductor/blob/fc69f0a5f17d9615e2754907ec054a405e503334/core/src/main/java/com/netflix/conductor/core/execution/mapper/ForkJoinDynamicTaskMapper.java#L426" rel="noopener noreferrer">ForkJoinDynamicTaskMapper.java, line 426</a></p>
             <pre class="turn__code"><code><mark>try {</mark>
 <mark>    forkSubWorkflowVersion = Integer.parseInt(forkSubWorkflowVersionStr);</mark>
@@ -206,8 +206,8 @@
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The shop writes &#34;v1&#34; again. Conductor stops and says that this is not a valid version, so no refund runs through the unfinished steps.</p>
-            <p class="turn__fix"><strong>The fix:</strong> When a version is given but is not a whole number, throw a <code>TerminateWorkflowException</code> that names it; an empty version still means the latest.</p>
+            <p class="turn__said">The refund job asks for &#34;v1&#34; again. Conductor stops and says that this is not a valid version, so no refund runs through the unfinished steps.</p>
+            <p class="turn__fix"><strong>The fix:</strong> When a version is given but is not a whole number, throw a <code>TerminateWorkflowException</code> that names the bad value, so the job stops with a clear error. An empty version still means the latest.</p>
             <pre class="turn__code"><code><mark>if (StringUtils.isNotBlank(forkSubWorkflowVersionStr)) {</mark>
 <mark>    try {</mark>
 <mark>        forkSubWorkflowVersion = Integer.parseInt(forkSubWorkflowVersionStr);</mark>
@@ -219,7 +219,8 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/conductor-oss/conductor" rel="noopener noreferrer">conductor-oss/conductor</a> at commit fc69f0a · Apache-2.0 licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>ForkJoinDynamicTaskMapper.getDynamicTasksSimple</code> starts the sub-workflows of a dynamic fork (several sub-jobs started side by side). It reads the requested version from <code>forkTaskWorkflowVersion</code> with <code>Integer.parseInt</code> and swallows the <code>NumberFormatException</code>, so a value like &#34;v1&#34; or &#34;1.0&#34; silently leaves the version <code>null</code>. <code>SubWorkflowTaskMapper</code> treats a missing version as &#34;use the latest definition&#34;. So every forked sub-workflow runs the newest version, and no log line says so.</p>
+        <p class="story__source">Apache-2.0 licence</p>
     </div>
   </div>
 
@@ -2096,7 +2097,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

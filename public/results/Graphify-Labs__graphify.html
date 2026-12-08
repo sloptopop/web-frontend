@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,13 +190,13 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">Adding one AI service can erase the others</h3>
-        <p class="story__what"><em>Graphify draws a map of your project so that you and your AI can find things.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>graphify provider add</code> in <code>graphify/cli.py</code> reads the custom providers file with <code>json.loads</code> inside <code>try ... except Exception: pass</code>, so a file that does not parse leaves <code>existing</code> as an empty dict. The command then writes that dict, holding only the new provider, over the file with <code>write_text</code>, and every provider that was in it is lost.</p>
+        <h3 class="story__title"><a href="https://github.com/Graphify-Labs/graphify" rel="noopener noreferrer">Graphify-Labs/graphify</a> at commit 9d5aaf1</h3>
+        <p class="story__what"><em>Graphify draws a map of your code project so that you and your AI assistant can find things in it.</em></p>
+        <h4 class="story__risk">Adding one AI service can erase the ones you set up before</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You change a price in the providers file by hand and leave one comma too many. Later you add a new AI service with `graphify provider add`, and the three you had set up before are missing.</p>
+            <p class="turn__said">Graphify keeps the AI services you set up in a small providers file. You change a price in that file by hand and leave one comma too many. Later you add a new AI service with Graphify&#39;s add command, and the three you had set up before are missing.</p>
             <p class="story__file"><a href="https://github.com/Graphify-Labs/graphify/blob/9d5aaf128f36a4b58fdff617434b3fb114dbbd19/graphify/cli.py#L2145" rel="noopener noreferrer">cli.py, line 2145</a></p>
             <pre class="turn__code"><code>try:
     existing = _json.loads(global_path.read_text(encoding=&#34;utf-8&#34;))
@@ -207,7 +207,7 @@
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">Graphify says that it cannot read the file and changes nothing. You remove the comma, and all your AI services are still there.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Catch <code>ValueError</code> when reading the file, print that it cannot be read and exit, so the file is never overwritten.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Catch <code>ValueError</code> when reading the file (the error type Python raises for broken JSON), print that the file cannot be read and exit, so the file is never overwritten.</p>
             <pre class="turn__code"><code>try:
     existing = _json.loads(global_path.read_text(encoding=&#34;utf-8&#34;))
 <mark>except ValueError as exc:</mark>
@@ -216,7 +216,8 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/Graphify-Labs/graphify" rel="noopener noreferrer">Graphify-Labs/graphify</a> at commit 9d5aaf1 · Apache-2.0 licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>graphify provider add</code> in <code>graphify/cli.py</code> is the command that adds an AI service. It reads the custom providers file with <code>json.loads</code> inside <code>try ... except Exception: pass</code>. An extra comma, which JSON does not allow, makes the parse fail, the error is dropped, and <code>existing</code> stays an empty dict. The command then writes that dict, holding only the new provider, over the file with <code>write_text</code>. Every provider that was in it is lost, and no message says why.</p>
+        <p class="story__source">Apache-2.0 licence</p>
           </div>
   </div>
 
@@ -484,7 +485,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

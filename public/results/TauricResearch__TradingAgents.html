@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,13 +190,13 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">The app can offer AI models you cannot use</h3>
+        <h3 class="story__title"><a href="https://github.com/TauricResearch/TradingAgents" rel="noopener noreferrer">TauricResearch/TradingAgents</a> at commit 121265d</h3>
         <p class="story__what"><em>TradingAgents lets a team of AI helpers study a share and discuss whether to buy it.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>planOptions</code> in <code>src/cli/setup/setup-flows.ts</code> calls <code>actions.planModels()</code> with <code>.catch(() =&#62; undefined)</code>, and on any error it returns the fixed catalog of four models. The setup shows that catalog exactly like the list your ChatGPT plan really includes, and the choice is not checked when it is saved.</p>
+        <h4 class="story__risk">The setup can offer AI models your plan does not include</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">The connection fails for a moment while you choose a model. You pick one that your plan does not include, and your first question about a share ends with an error.</p>
+            <p class="turn__said">During setup, the app asks your ChatGPT plan which AI models you may use and lets you pick one. The connection fails for a moment while you choose, and the app quietly shows a fixed list instead. You pick a model that your plan does not include, and your first question about a share ends with an error.</p>
             <p class="story__file"><a href="https://github.com/TauricResearch/TradingAgents/blob/121265d18d467ac717f7af99cb0d669c15d2e73c/src/cli/setup/setup-flows.ts#L199" rel="noopener noreferrer">setup-flows.ts, line 199</a></p>
             <pre class="turn__code"><code><mark>const plan = await actions.planModels().catch(() =&#62; undefined);</mark>
 <mark>if (!plan?.length) return catalog;</mark>
@@ -205,7 +205,7 @@
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">The list says that these models were not checked with your plan. If your first question fails, you know why and choose another one.</p>
-            <p class="turn__fix"><strong>The fix:</strong> When <code>planModels()</code> throws, return the catalog with each model marked &#34;not checked with your plan&#34;.</p>
+            <p class="turn__fix"><strong>The fix:</strong> When <code>planModels()</code> throws, return the catalog with each model marked &#34;not checked with your plan&#34;, so the user can tell it apart from the real list.</p>
             <pre class="turn__code"><code><mark>let plan: Awaited&#60;ReturnType&#60;SetupActions[&#34;planModels&#34;]&#62;&#62;;</mark>
 <mark>try {</mark>
 <mark>  plan = await actions.planModels();</mark>
@@ -216,7 +216,8 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/TauricResearch/TradingAgents" rel="noopener noreferrer">TauricResearch/TradingAgents</a> at commit 121265d · Apache-2.0 licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>planOptions</code> in <code>src/cli/setup/setup-flows.ts</code> builds the list of models shown during setup. It calls <code>actions.planModels()</code>, which asks which models your plan includes, with <code>.catch(() =&#62; undefined)</code>, so any error is dropped, and in that case it returns the fixed catalog of four models. The setup shows that catalog exactly like the list your ChatGPT plan really includes, and the choice is not checked when it is saved.</p>
+        <p class="story__source">Apache-2.0 licence</p>
           </div>
   </div>
 
@@ -1028,7 +1029,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

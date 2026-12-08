@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,26 +190,27 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">One stuck answer can hold up tests for hours</h3>
+        <h3 class="story__title"><a href="https://github.com/nvm-sh/nvm" rel="noopener noreferrer">nvm-sh/nvm</a> at commit a549731</h3>
         <p class="story__what"><em>nvm lets developers switch between versions of Node.js.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>registry_get()</code> in <code>.github/scripts/docker-image.sh</code> asks a container registry which test image to download with <code>curl --retry 5 --retry-all-errors</code>, but with no time limit. curl retries only after an error, so an answer that stalls is never retried. The workflows that use it, <code>tests-xenial.yml</code> and <code>tests-installation-node.yml</code>, set no <code>timeout-minutes</code>, so the run waits until GitHub&#39;s six-hour default ends it.</p>
+        <h4 class="story__risk">One stuck answer can hold up tests for hours</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A volunteer sends a fix for installing Node on old Ubuntu. The registry stalls during one request, so the test run hangs. The volunteer only learns six hours later that the tests never ran.</p>
+            <p class="turn__said">The nvm team runs automatic tests on every proposed change. A volunteer sends a fix for installing Node on old Ubuntu. During the tests, an online service that supplies the test setup stalls on one request, so the test run hangs. The volunteer only learns six hours later that the tests never ran.</p>
             <p class="story__file"><a href="https://github.com/nvm-sh/nvm/blob/a549731187a17d34f8ecdcf51870f43a669fe123/.github/scripts/docker-image.sh#L26" rel="noopener noreferrer">docker-image.sh, line 26</a></p>
             <pre class="turn__code"><code><mark>curl -fsSL --retry 5 --retry-all-errors -H &#34;Accept: ${ACCEPT}&#34; -o &#34;$2&#34; &#34;$1&#34;</mark>
 </code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The question is given up after a minute and asked again. The tests run and the helper sees the result the same morning.</p>
+            <p class="turn__said">The stalled request is given up after a minute and asked again. The tests run and the volunteer sees the result the same morning.</p>
             <p class="turn__fix"><strong>The fix:</strong> Add <code>--connect-timeout 15 --max-time 60</code> to the curl call, so a stalled request fails within a minute and <code>--retry 5</code> asks again.</p>
             <pre class="turn__code"><code><mark>curl -fsSL --connect-timeout 15 --max-time 60 --retry 5 --retry-all-errors -H &#34;Accept: ${ACCEPT}&#34; -o &#34;$2&#34; &#34;$1&#34;</mark>
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/nvm-sh/nvm" rel="noopener noreferrer">nvm-sh/nvm</a> at commit a549731 · MIT licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>registry_get()</code> in <code>.github/scripts/docker-image.sh</code> asks a container registry which test image to download with <code>curl --retry 5 --retry-all-errors</code>, but with no time limit. curl retries only after an error, so an answer that stalls is never retried. The workflows that use it, <code>tests-xenial.yml</code> and <code>tests-installation-node.yml</code>, set no <code>timeout-minutes</code>, so the run waits until GitHub&#39;s six-hour default ends it.</p>
+        <p class="story__source">MIT licence</p>
           </div>
   </div>
 
@@ -432,7 +433,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

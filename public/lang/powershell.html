@@ -176,7 +176,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -185,9 +185,9 @@
   <div class="home-hero__inner">
     <p class="home-hero__kicker"><span class="home-hero__slop">Slop</span> <span aria-hidden="true">→</span><span class="visually-hidden">to</span> <span class="home-hero__pop">Pop!</span></p>
     <h1 id="hero-title" class="home-hero__title">Catch AI mistakes before they ship.</h1>
-    <p class="home-hero__lede">Connect GitHub and sloptopop reads your real code. It finds real problems, shows you the exact line, and tells you how to fix each one.</p>
+    <p class="home-hero__lede">Plug in your code and sloptopop reads your real code. It finds real problems, shows you the exact line, and tells you how to fix each one.</p>
     <p class="home-hero__actions">
-      <a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub — free</a>
+      <a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code — free</a>
       <a class="button button--quiet" href="#report">See a real report</a>
     </p>
     <ul class="home-hero__facts" aria-label="In short">
@@ -229,38 +229,38 @@
         <input class="explorer__radio visually-hidden" type="radio" name="demo" id="demo-5">
         <ul class="explorer__files" aria-label="Problems, the worst first">
           <li><label class="explorer__file" for="demo-1"><span class="explorer__dir">Open WebUI</span><span class="explorer__name">Deleted documents can stay in the AI&#39;s memory</span></label></li>
-          <li><label class="explorer__file" for="demo-2"><span class="explorer__dir">Cal.com</span><span class="explorer__name">One busy minute can hold up everyone&#39;s alerts</span></label></li>
+          <li><label class="explorer__file" for="demo-2"><span class="explorer__dir">Cal.com</span><span class="explorer__name">One busy minute can delay or lose alerts to your other tools</span></label></li>
           <li><label class="explorer__file" for="demo-3"><span class="explorer__dir">Krayin CRM</span><span class="explorer__name">The app says &#34;Email sent&#34; when it was not</span></label></li>
           <li><label class="explorer__file" for="demo-4"><span class="explorer__dir">MarkItDown</span><span class="explorer__name">One unusual formula can remove all the others</span></label></li>
           <li><label class="explorer__file" for="demo-5"><span class="explorer__dir">Coolify</span><span class="explorer__name">All your websites can go offline without a warning</span></label></li>
         </ul>
         <div class="explorer__panels">
           <div class="explorer__panel story" id="panel-1">
-        <h3 class="story__title">Deleted documents can stay in the AI&#39;s memory</h3>
-        <p class="story__what"><em>Open WebUI is a private ChatGPT-style app that companies run themselves.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>sync_knowledge_cleanup()</code> in <code>routers/knowledge.py</code> first unlinks a deleted file from the knowledge base and then deletes its search entries from the vector database inside <code>except Exception: pass</code>, and returns success either way. The Chroma client&#39;s <code>delete()</code> also swallows every error. Because the next sync only looks at files that are still linked, a failed delete is never retried, and search keeps returning the deleted file&#39;s text.</p>
+        <h3 class="story__title"><a href="https://github.com/open-webui/open-webui" rel="noopener noreferrer">open-webui/open-webui</a> at commit 926f826</h3>
+        <p class="story__what"><em>Open WebUI is a ChatGPT-style app for companies.</em></p>
+        <h4 class="story__risk">Deleted documents can stay in the AI&#39;s memory</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You put a salary list in the synced folder by mistake, delete it and sync again. The app says the sync worked, but the list&#39;s text was never removed from the AI&#39;s search. A week later a colleague asks the AI about pay, and it answers from that list.</p>
+            <p class="turn__said">Your company&#39;s AI can search and quote the documents in a synced folder. You put a salary list there by mistake, delete it and sync again. The app says the sync worked, but the list&#39;s text was never removed from the AI&#39;s search. A week later a colleague asks the AI about pay, and it answers from that list.</p>
             <p class="story__file"><a href="https://github.com/open-webui/open-webui/blob/926f826eaef6179c092a936eede6c7363e425975/backend/open_webui/routers/knowledge.py#L2113" rel="noopener noreferrer">knowledge.py, line 2113</a></p>
             <p class="story__file"><a href="https://github.com/open-webui/open-webui/blob/926f826eaef6179c092a936eede6c7363e425975/backend/open_webui/retrieval/vector/dbs/chroma.py#L202" rel="noopener noreferrer">chroma.py, line 202</a></p>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">You delete the salary list and sync again. If the AI can still find it, the app tells you, and you sync once more until it is gone.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Delete the search entries first, return an error if that fails, and unlink the file only afterwards; the Chroma <code>delete()</code> now ignores only a missing collection (<code>NotFoundError</code>).</p>
+            <p class="turn__fix"><strong>The fix:</strong> Delete the search entries first, return an error if that fails, and unlink the file only afterwards; the Chroma <code>delete()</code> now ignores only a missing collection (<code>NotFoundError</code>). A failed removal then shows an error and is tried again on the next sync.</p>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/open-webui/open-webui" rel="noopener noreferrer">open-webui/open-webui</a> at commit 926f826</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>sync_knowledge_cleanup()</code> in <code>routers/knowledge.py</code> removes deleted files from a knowledge base (the documents the AI can search). It first unlinks a deleted file from the knowledge base and then deletes its search entries from the vector database inside <code>except Exception: pass</code>, and returns success either way. The Chroma client&#39;s <code>delete()</code> also swallows every error. Because the next sync only looks at files that are still linked, a failed delete is never retried, and search keeps returning the deleted file&#39;s text.</p>          </div>
           <div class="explorer__panel story" id="panel-2">
-        <h3 class="story__title">One busy minute can hold up everyone&#39;s alerts</h3>
+        <h3 class="story__title"><a href="https://github.com/calcom/cal.diy" rel="noopener noreferrer">calcom/cal.diy</a> at commit ae027bb</h3>
         <p class="story__what"><em>Cal.com is a booking app: people pick a free time, and the meeting lands in your calendar.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>handleWebhookScheduledTriggers</code> in <code>packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts</code> loads every due webhook trigger of all users with one <code>findMany</code> and starts a <code>fetch</code> for each at once, with no limit and no timeout. It deletes each job right after starting its request and ends with a <code>Promise.allSettled</code> that is not awaited, so the handler can return before the requests finish, and a request that never completes is not retried.</p>
+        <h4 class="story__risk">One busy minute can delay or lose alerts to your other tools</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">It&#39;s Monday, 9:00, and thousands of meetings start at once. Cal.com fires every alert in the same moment and does not wait for them. Your customer list hears about some meetings late, and about others never.</p>
+            <p class="turn__said">Cal.com can send an alert to your other tools, such as your customer list, at a set time around a meeting. It&#39;s Monday, 9:00, and thousands of meetings start at once. Cal.com fires every alert in the same moment and does not wait for them. Your customer list hears about some meetings late, and about others never.</p>
             <p class="story__file"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e694e2d2c44569f398d6cbcee0389b1/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L78" rel="noopener noreferrer">handleWebhookScheduledTriggers.ts, line 78</a></p>
             <pre class="turn__code"><code><mark>// clean finished job</mark>
 <mark>await prisma.webhookScheduledTriggers.delete({</mark>
@@ -287,15 +287,16 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/calcom/cal.diy" rel="noopener noreferrer">calcom/cal.diy</a> at commit ae027bb · MIT licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>handleWebhookScheduledTriggers</code> in <code>packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts</code> is the job that sends scheduled webhooks, messages to other tools at a set time. It loads every due webhook trigger of all users with one <code>findMany</code> and starts a <code>fetch</code> for each at once, with no limit and no timeout. It deletes each job right after starting its request and ends with a <code>Promise.allSettled</code> that is not awaited, so the handler can return before the requests finish. A request that never completes is not retried, because its job is already gone.</p>
+        <p class="story__source">MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-3">
-        <h3 class="story__title">The app says &#34;Email sent&#34; when it was not</h3>
+        <h3 class="story__title"><a href="https://github.com/krayin/laravel-crm" rel="noopener noreferrer">krayin/laravel-crm</a> at commit d8f5615</h3>
         <p class="story__what"><em>Krayin is an app where sales teams keep their customers, deals and emails.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> In <code>EmailController::store()</code>, <code>Mail::send()</code> runs inside a <code>try</code> whose <code>catch (Exception $e)</code> is empty, and <code>update()</code> does the same. The mail is sent right there, not queued, so a mail server error is swallowed and nothing is logged. The controller then always answers with &#34;Email sent successfully&#34;, and the unsent email stays in the outbox, which nothing retries.</p>
+        <h4 class="story__risk">The app says &#34;Email sent&#34; when it was not</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You send a client the final price on Friday, and the mail service is down for a minute. You see the green &#34;Email sent successfully&#34; message and wait for an answer. The client never got your offer and buys from someone else.</p>
+            <p class="turn__said">You send a client your final price from the email screen in the app on Friday, and the mail service is down for a minute. You see the green &#34;Email sent successfully&#34; message and wait for an answer. The client never got your offer and buys from someone else.</p>
             <p class="story__file"><a href="https://github.com/krayin/laravel-crm/blob/d8f56150214ac5f89f3f6f5fc10e9254e84ec567/packages/Webkul/Admin/src/Http/Controllers/Mail/EmailController.php#L186" rel="noopener noreferrer">EmailController.php, line 186</a></p>
             <pre class="turn__code"><code>} catch (Exception $e) {
 }
@@ -304,7 +305,7 @@
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">The mail service is down for the same minute, and you see a red message that the email was not sent. You send the final price again, and the client gets your offer.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Report the exception and answer with a &#34;sending failed&#34; message (status 500 for AJAX requests) instead of the success message.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Report the exception and answer with a &#34;sending failed&#34; message (status 500 for AJAX requests) instead of the success message. The user then sees that the email did not go out.</p>
             <pre class="turn__code"><code>} catch (Exception $e) {
 <mark>    report($e);</mark>
 <mark></mark>
@@ -319,11 +320,12 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/krayin/laravel-crm" rel="noopener noreferrer">krayin/laravel-crm</a> at commit d8f5615 · MIT licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>EmailController::store()</code> is the code that runs when you send an email from the app. It calls <code>Mail::send()</code> inside a <code>try</code> whose <code>catch (Exception $e)</code> is empty, and <code>update()</code> does the same. The mail is sent right there, not queued, so when the mail server fails, the error is swallowed and nothing is logged. The controller then always answers with &#34;Email sent successfully&#34;, and the unsent email stays in the outbox, which nothing retries.</p>
+        <p class="story__source">MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-4">
-        <h3 class="story__title">One unusual formula can remove all the others</h3>
+        <h3 class="story__title"><a href="https://github.com/microsoft/markitdown" rel="noopener noreferrer">microsoft/markitdown</a> at commit 06dd724</h3>
         <p class="story__what"><em>MarkItDown turns Word, PDF and other files into plain text that an AI can read.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When MarkItDown converts a Word file, <code>_pre_process_math()</code> turns all formulas in <code>word/document.xml</code> into LaTeX in one pass. <code>oMath2Latex()</code> raises <code>NotImplementedError</code> for some formulas, for example a brace with text under it, and nothing in that step catches it. The caller drops the error and keeps the file unconverted, and the Word reader used after it skips formula elements, so every formula is missing from the output.</p>
+        <h4 class="story__risk">One unusual formula can remove all the others</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
@@ -344,15 +346,16 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/microsoft/markitdown" rel="noopener noreferrer">microsoft/markitdown</a> at commit 06dd724 · MIT licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> When MarkItDown converts a Word file, <code>_pre_process_math()</code> turns all formulas in <code>word/document.xml</code> (the file inside a Word document that holds the text) into LaTeX, a text format for formulas, in one pass. <code>oMath2Latex()</code> raises <code>NotImplementedError</code> for some formulas, for example a brace with text under it, and nothing in that step catches it. The caller drops the error and keeps the file unconverted, and the Word reader used after it skips formula elements, so every formula is missing from the output without any message.</p>
+        <p class="story__source">MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-5">
-        <h3 class="story__title">All your websites can go offline without a warning</h3>
+        <h3 class="story__title"><a href="https://github.com/coollabsio/coolify" rel="noopener noreferrer">coollabsio/coolify</a> at commit c0e7dd7</h3>
         <p class="story__what"><em>Coolify is an app people use to put their own websites and apps online.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When the <code>coolify-proxy</code> container is missing, <code>PushServerUpdateJob::updateProxyStatus</code> (<code>app/Jobs/PushServerUpdateJob.php</code>) and <code>ServerCheckJob</code> run <code>StartProxy</code>, which throws when <code>docker compose pull</code> or <code>up</code> fails. The <code>catch (\Throwable $e)</code> is empty, and the only notification, <code>ContainerRestarted</code>, is sent after a successful start, so a failed restart is reported to nobody.</p>
+        <h4 class="story__risk">All your websites can go offline without a warning</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">The proxy on your server stops on Saturday morning and its image cannot be downloaded, so Coolify cannot start it again. Your shop, your blog and your booking page stop opening, and you hear about it from an angry customer.</p>
+            <p class="turn__said">Coolify runs a small gatekeeper program on your server, the proxy, that sends every visitor to the right website. On Saturday morning the proxy stops. Coolify tries to start it again, but the package it is installed from cannot be downloaded, so the restart fails. Nobody is told. Your shop, your blog and your booking page stop opening, and you hear about it from an angry customer.</p>
             <p class="story__file"><a href="https://github.com/coollabsio/coolify/blob/c0e7dd7cf6a0a78709f1a32b82c0f3909a28a59b/app/Jobs/PushServerUpdateJob.php#L843" rel="noopener noreferrer">PushServerUpdateJob.php, line 843</a></p>
             <pre class="turn__code"><code>} catch (\Throwable $e) {
 }
@@ -360,8 +363,8 @@
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The same program stops on Saturday morning and cannot be started again. Coolify sends the reason to your team chat right away, so you hear it before your customers do.</p>
-            <p class="turn__fix"><strong>The fix:</strong> In that <code>catch</code>, notify the server&#39;s team with the reason, at most once a day per server.</p>
+            <p class="turn__said">The proxy stops on Saturday morning and cannot be started again. Coolify sends the reason to your team chat right away, so you hear it before your customers do.</p>
+            <p class="turn__fix"><strong>The fix:</strong> In that <code>catch</code>, notify the server&#39;s team with the reason the restart failed, at most once a day per server.</p>
             <pre class="turn__code"><code>} catch (\Throwable $e) {
 <mark>    if (NotificationThrottle::claim($this-&#62;server, &#39;proxy-start-failed&#39;, now()-&#62;subDay())) {</mark>
 <mark>        $this-&#62;server-&#62;team?-&#62;notify(new GeneralNotification(&#34;The proxy on {$this-&#62;server-&#62;name} could not be started: {$e-&#62;getMessage()}&#34;, success: false));</mark>
@@ -370,7 +373,8 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/coollabsio/coolify" rel="noopener noreferrer">coollabsio/coolify</a> at commit c0e7dd7 · Apache-2.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> When the <code>coolify-proxy</code> container (the proxy that routes visitors to each site) is missing, <code>PushServerUpdateJob::updateProxyStatus</code> (<code>app/Jobs/PushServerUpdateJob.php</code>) and <code>ServerCheckJob</code> run <code>StartProxy</code> to bring it back. <code>StartProxy</code> throws when <code>docker compose pull</code> or <code>up</code> fails. The <code>catch (\Throwable $e)</code> around it is empty, so the error disappears. The only notification, <code>ContainerRestarted</code>, is sent after a successful start, so a failed restart is reported to nobody.</p>
+        <p class="story__source">Apache-2.0 licence</p>          </div>
         </div>
       </div>
     </div>
@@ -400,7 +404,7 @@
       <p>Everything our advanced deterministic analyzers find is in one list, the most dangerous first. Each problem shows the exact line and how to fix it. With the Transform plan (invite only), sloptopop makes the fix for you. The report also says which checks ran and which did not.</p>
     </li>
   </ol>
-  <p class="home-how__note">For Free and Detect there is nothing to install on your computer and nothing to set up: everything starts from <a href="https://app.sloptopop.dev/">Connect GitHub</a>.</p>
+  <p class="home-how__note">For Free and Detect there is nothing to install on your computer and nothing to set up: everything starts from <a href="https://app.sloptopop.dev/">Plug in my code</a>.</p>
 </section>
 
 <section class="home-section home-plans" id="plans" aria-labelledby="plans-title">
@@ -413,50 +417,49 @@
   <li class="plan plan--free" id="plan-free">
     <h3 class="plan__name">Free</h3>
     <p class="plan__status">Available now</p>
-    <p class="plan__price"><span class="plan__amount">0 USD</span></p>
-    <p class="plan__lead">sloptopop&#39;s core checks on up to three repositories.</p>
+    <p class="plan__price"><span class="plan__amount">0 USD</span> <span class="plan__per">a month</span></p>
+    <p class="plan__lead">Core checks, free.</p>
     <ul class="plan__features">
-      <li>Up to 3 repositories, public or private, up to 100,000 lines each</li>
-      <li>Our high-precision agent-slop, security and hygiene rules, plus secret and dependency-vulnerability scanning</li>
-      <li>3 runs per repository per day, on push or when you ask</li>
-      <li>Every finding counted; the top 50 in full, and every high or critical security finding always in full</li>
-      <li>The last 2 runs, kept for 30 days</li>
+      <li>3 repositories, up to 100,000 lines each</li>
+      <li>AI-slop, security, secret and dependency checks</li>
+      <li>3 runs per repository a day</li>
+      <li>Top 50 findings in full, plus every high or critical one</li>
+      <li>Last 2 runs, kept 30 days</li>
     </ul>
     <div class="plan__actions">
-      <a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub</a>
+      <a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code</a>
     </div>
   </li>
   <li class="plan plan--detect" id="plan-detect">
     <h3 class="plan__name">Detect</h3>
     <p class="plan__status">Available now</p>
-    <p class="plan__price"><span class="plan__amount">10 USD</span> <span class="plan__per">a month for up to 2 active contributors</span></p>
-    <p class="plan__alternative">Then 5 USD for each extra one. By the year: 100 USD, then 50 USD for each extra one.</p>
-    <p class="plan__lead">All our advanced deterministic analyzers, in one report.</p>
+    <p class="plan__price"><span class="plan__amount">10 USD</span> <span class="plan__per">a month</span></p>
+    <p class="plan__lead">Every analyzer, one report.</p>
     <ul class="plan__features">
       <li>Everything in Free</li>
-      <li>All our advanced deterministic analyzers, in one clear list</li>
-      <li>A run on every push</li>
-      <li>Up to 20 repositories and 1 million lines</li>
-      <li>12 months of history, with new and fixed findings per run</li>
-      <li>SARIF export</li>
+      <li>All our deterministic analyzers, on every push</li>
+      <li>20 repositories and 1 million lines</li>
+      <li>2 active contributors, then 5 USD a month each</li>
+      <li>Yearly: 100 USD, then 50 USD per extra contributor</li>
     </ul>
-    <p class="plan__note">An active contributor is anyone who committed to a connected private repository in the last 90 days. With fewer than 2, the price is the same. Contributors to public repositories are free.</p>
+    <p class="plan__note">Active contributor: anyone who committed to a connected private repository in the last 90 days. Public repositories are free.</p>
     <div class="plan__actions">
-      <a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub</a>
+      <a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code</a>
     </div>
   </li>
   <li class="plan plan--transform" id="plan-transform">
     <h3 class="plan__name">Transform</h3>
     <p class="plan__status plan__status--invite">Invite only</p>
-    <p class="plan__price"><span class="plan__amount">15 USD</span> <span class="plan__per">per active contributor / month</span></p>
-    <p class="plan__lead">Deterministic, verified fixes instead of AI guesses.</p>
+    <p class="plan__price"><span class="plan__amount">15 USD</span> <span class="plan__per">a month</span></p>
+    <p class="plan__lead">Verified fixes, not AI guesses.</p>
     <ul class="plan__features">
       <li>Everything in Detect</li>
-      <li>Fixes as commits on a branch, built from a closed set of known-safe edits; no AI model chooses the change</li>
-      <li>No new unknown mistakes: a fix is kept only if the finding is gone on a re-scan and your project&#39;s own build, linter and tests still pass</li>
-      <li>Reproducible: the same plan gives the same diff every time</li>
-      <li>Cheaper than AI tokens: no language model is paid per fix</li>
-      <li>Evidence toward some compliance controls, for the findings it fixes</li>
+      <li>Per active contributor</li>
+      <li>Fixes as commits on a branch, from a closed set of safe edits</li>
+      <li>Kept only if the finding is gone and your build, linter and tests pass</li>
+      <li>Same plan, same diff, every time</li>
+      <li>No AI tokens to pay for</li>
+      <li>Compliance evidence for the findings it fixes</li>
     </ul>
     <div class="plan__actions">
       <button class="button button--pop" type="button" popovertarget="interest-box-transform">Register interest</button>
@@ -467,11 +470,11 @@
     <h3 class="plan__name">Enterprise</h3>
     <p class="plan__status plan__status--invite">Invite only</p>
     <p class="plan__price"><span class="plan__amount">By contract</span></p>
-    <p class="plan__lead">Full compliance coverage, on our servers or yours.</p>
+    <p class="plan__lead">Full compliance, your servers or ours.</p>
     <ul class="plan__features">
       <li>Everything in Transform</li>
-      <li>Full compliance coverage across frameworks, including the controls a fix alone cannot prove</li>
-      <li>On-premises option: sloptopop runs on your own servers, and your code never leaves them</li>
+      <li>Coverage across frameworks, including controls a fix cannot prove</li>
+      <li>On-premises: your code never leaves your servers</li>
       <li>Repositories, limits and support by contract</li>
     </ul>
     <div class="plan__actions">
@@ -736,8 +739,8 @@
 
 <section class="home-final" id="start" aria-labelledby="start-title">
   <h2 id="start-title">See what is in your repository</h2>
-  <p>Connect GitHub, pick a repository, read the report.</p>
-  <p><a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+  <p>Plug in your code, pick a repository, read the report.</p>
+  <p><a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
 </section>
 
 </main>
@@ -746,7 +749,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,13 +190,13 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">One stuck cloud drive can lock you out</h3>
-        <p class="story__what"><em>AList puts all your cloud drives, such as OneDrive or Google Drive, together on one website.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>LoadStorages</code> in <code>internal/bootstrap/storage.go</code> starts the drives one after another and sets <code>StoragesLoaded</code> only after the last one; until then <code>server/middlewares/check.go</code> answers every page with &#34;Loading storage, please wait&#34;. The OneDrive share-link driver (<code>drivers/onedrive_sharelink/util.go</code>) fetches the share page and the password cookies with <code>http.Get</code> and an <code>http.Client</code> that have no timeout, so a server that accepts the connection and then never answers holds up the whole start.</p>
+        <h3 class="story__title"><a href="https://github.com/AlistGo/alist" rel="noopener noreferrer">AlistGo/alist</a> at commit 92e7453</h3>
+        <p class="story__what"><em>AList is a file-list website that shows all your cloud drives, such as OneDrive or Google Drive, together in one place.</em></p>
+        <h4 class="story__risk">One stuck cloud drive can lock you out of all of them</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You share the family photos through AList, and one of the drives is a OneDrive link with a password. After a restart that OneDrive server accepts the connection but never answers. Everyone only sees &#34;Loading storage, please wait&#34;, even for the other drives.</p>
+            <p class="turn__said">You share the family photos through AList, which connects several drives. One of them is a OneDrive share link with a password. After a restart, that OneDrive server accepts the connection but never answers. AList keeps waiting for it, and everyone only sees &#34;Loading storage, please wait&#34;, even for the other drives.</p>
             <p class="story__file"><a href="https://github.com/AlistGo/alist/blob/92e745360766cce32564f94a468cb576f577d27e/drivers/onedrive_sharelink/util.go#L38" rel="noopener noreferrer">util.go, line 38</a></p>
             <pre class="turn__code"><code><mark>resp, err := http.Get(link)</mark>
 </code></pre>
@@ -208,7 +208,7 @@
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">The same OneDrive link gets no answer after a restart. AList gives up on it after 30 seconds, and everyone can open the photos on your other drives.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Give both requests of the OneDrive share-link driver a client with <code>base.DefaultTimeout</code>, so a server that does not answer makes that one drive fail instead of blocking the others.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Give both requests of the OneDrive share-link driver an HTTP client with <code>base.DefaultTimeout</code>. A server that does not answer then makes only that one drive fail, and the other drives load.</p>
             <pre class="turn__code"><code><mark>pageClient := &#38;http.Client{Timeout: base.DefaultTimeout}</mark>
 <mark>resp, err := pageClient.Get(link)</mark>
 </code></pre>
@@ -218,7 +218,8 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/AlistGo/alist" rel="noopener noreferrer">AlistGo/alist</a> at commit 92e7453 · AGPL-3.0 licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> At start, <code>LoadStorages</code> in <code>internal/bootstrap/storage.go</code> connects the drives one after another and sets <code>StoragesLoaded</code> only after the last one. Until then, <code>server/middlewares/check.go</code> (a check that runs before every page) answers every page with &#34;Loading storage, please wait&#34;. The OneDrive share-link driver (<code>drivers/onedrive_sharelink/util.go</code>) fetches the share page and the password cookies with <code>http.Get</code> and an <code>http.Client</code> that have no timeout, and Go&#39;s default client waits without limit. So a server that accepts the connection and then never answers holds up the whole start.</p>
+        <p class="story__source">AGPL-3.0 licence</p>
     </div>
   </div>
 
@@ -375,7 +376,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

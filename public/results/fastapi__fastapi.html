@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,27 +190,28 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">Two FastAPI files depend on each other</h3>
-        <p class="story__what"><em>FastAPI is a toolkit for building the server side of apps.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>fastapi/_compat/__init__.py</code> imports the shared names first and then imports <code>v2</code>, and <code>fastapi/_compat/v2.py</code> imports <code>lenient_issubclass</code> back from the half-loaded <code>fastapi._compat</code> package. This circular import works only because those lines come first in <code>__init__.py</code>, which is written nowhere; nobody using FastAPI sees anything today.</p>
+        <h3 class="story__title"><a href="https://github.com/fastapi/fastapi" rel="noopener noreferrer">fastapi/fastapi</a> at commit 1cdd873</h3>
+        <p class="story__what"><em>FastAPI is a toolkit developers use to build the server side of apps.</em></p>
+        <h4 class="story__risk">Two FastAPI files only work while their lines stay in order</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A volunteer adds a small helper, lists it at the end of that file and uses it in the other one. FastAPI then stops at the start, and he has to work out which order the file needs.</p>
+            <p class="turn__said">Inside FastAPI, two files borrow small helpers from each other. This only works because the shared helpers are listed first in one of them, and nothing says so. A volunteer adds a small helper, lists it at the end of that file and uses it in the other one. FastAPI then stops at the start, and he has to work out which order the file needs.</p>
             <p class="story__file"><a href="https://github.com/fastapi/fastapi/blob/1cdd87318767c3737a9d3afe8bea346f2892738a/fastapi/_compat/v2.py#L18" rel="noopener noreferrer">v2.py, line 18</a></p>
             <pre class="turn__code"><code><mark>from fastapi._compat import lenient_issubclass, shared</mark>
 </code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The second file takes the helpers straight from where they are written. The order no longer matters, and FastAPI starts.</p>
+            <p class="turn__said">The second file now takes the helpers straight from where they are written. The order no longer matters, and FastAPI starts.</p>
             <p class="turn__fix"><strong>The fix:</strong> Import <code>lenient_issubclass</code> in <code>v2.py</code> straight from <code>fastapi._compat.shared</code>, so it no longer depends on the order in <code>__init__.py</code>.</p>
             <pre class="turn__code"><code><mark>from fastapi._compat import shared</mark>
 <mark>from fastapi._compat.shared import lenient_issubclass</mark>
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/fastapi/fastapi" rel="noopener noreferrer">fastapi/fastapi</a> at commit 1cdd873 · MIT licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>fastapi/_compat/__init__.py</code> (the package that hides differences between Pydantic versions) imports the shared names first and then imports <code>v2</code>. <code>fastapi/_compat/v2.py</code> imports <code>lenient_issubclass</code> back from the half-loaded <code>fastapi._compat</code> package. This circular import works only because those lines come first in <code>__init__.py</code>, which is written down nowhere. If the order changes, Python fails at startup because the name does not exist yet. Nobody using FastAPI sees anything today.</p>
+        <p class="story__source">MIT licence</p>
           </div>
   </div>
 
@@ -2121,7 +2122,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

@@ -176,7 +176,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -185,9 +185,9 @@
   <div class="home-hero__inner">
     <p class="home-hero__kicker"><span class="home-hero__slop">Slop</span> <span aria-hidden="true">→</span><span class="visually-hidden">to</span> <span class="home-hero__pop">Pop!</span></p>
     <h1 id="hero-title" class="home-hero__title">Catch AI mistakes before they ship.</h1>
-    <p class="home-hero__lede">Connect GitHub and sloptopop reads your real code. It finds real problems, shows you the exact line, and tells you how to fix each one.</p>
+    <p class="home-hero__lede">Plug in your code and sloptopop reads your real code. It finds real problems, shows you the exact line, and tells you how to fix each one.</p>
     <p class="home-hero__actions">
-      <a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub — free</a>
+      <a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code — free</a>
       <a class="button button--quiet" href="#report">See a real report</a>
     </p>
     <ul class="home-hero__facts" aria-label="In short">
@@ -229,20 +229,20 @@
         <input class="explorer__radio visually-hidden" type="radio" name="demo" id="demo-5">
         <ul class="explorer__files" aria-label="Problems, the worst first">
           <li><label class="explorer__file" for="demo-1"><span class="explorer__dir">Gitea</span><span class="explorer__name">A project&#39;s backup copy can stop updating</span></label></li>
-          <li><label class="explorer__file" for="demo-2"><span class="explorer__dir">1Panel</span><span class="explorer__name">One typo can make all your apps disappear</span></label></li>
-          <li><label class="explorer__file" for="demo-3"><span class="explorer__dir">Certimate</span><span class="explorer__name">Your website can start scaring visitors away</span></label></li>
-          <li><label class="explorer__file" for="demo-4"><span class="explorer__dir">AList</span><span class="explorer__name">One stuck cloud drive can lock you out</span></label></li>
+          <li><label class="explorer__file" for="demo-2"><span class="explorer__dir">1Panel</span><span class="explorer__name">One typo in a settings file can take all your apps offline</span></label></li>
+          <li><label class="explorer__file" for="demo-3"><span class="explorer__dir">Certimate</span><span class="explorer__name">One stuck renewal can let your shop&#39;s certificate run out</span></label></li>
+          <li><label class="explorer__file" for="demo-4"><span class="explorer__dir">AList</span><span class="explorer__name">One stuck cloud drive can lock you out of all of them</span></label></li>
           <li><label class="explorer__file" for="demo-5"><span class="explorer__dir">Ollama</span><span class="explorer__name">Downloading an AI model can get stuck</span></label></li>
         </ul>
         <div class="explorer__panels">
           <div class="explorer__panel story" id="panel-1">
-        <h3 class="story__title">A project&#39;s backup copy can stop updating</h3>
-        <p class="story__what"><em>Gitea is a place where teams keep their code and project files on their own server.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>BasicTransferAdapter.Download</code> in <code>modules/lfs/transferadapter.go</code> returns the body of an LFS file download, and neither the HTTP client nor the context of a pull-mirror sync limits how long reading it may take. <code>SyncPullMirror</code> holds a per-repository <code>TryLock</code> while syncing and skips every later sync as &#34;already syncing&#34;, so a server that stays connected but stops sending in the middle of a large file blocks all updates of that mirror until Gitea restarts.</p>
+        <h3 class="story__title"><a href="https://github.com/go-gitea/gitea" rel="noopener noreferrer">go-gitea/gitea</a> at commit 47805c4</h3>
+        <p class="story__what"><em>Gitea is a place where teams keep their code and project files.</em></p>
+        <h4 class="story__risk">A project&#39;s backup copy can stop updating</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A design team uses the mirror as its backup. On Monday the other site freezes in the middle of a large file, and the mirror stops updating. On Friday the team needs the backup, and four days of work are missing.</p>
+            <p class="turn__said">A design team keeps a mirror in Gitea, a copy of a project from another site that Gitea updates on its own, and uses it as its backup. On Monday the other site freezes in the middle of sending a large file. Gitea keeps waiting and skips every later update, because the first one never ends. On Friday the team needs the backup, and four days of work are missing.</p>
             <p class="story__file"><a href="https://github.com/go-gitea/gitea/blob/47805c415130cf6e2310ea88d9ea30eff6e097a5/modules/lfs/transferadapter.go#L45" rel="noopener noreferrer">transferadapter.go, line 45</a></p>
             <pre class="turn__code"><code><mark>	return resp.Body, nil</mark>
 }
@@ -267,38 +267,40 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/go-gitea/gitea" rel="noopener noreferrer">go-gitea/gitea</a> at commit 47805c4 · MIT licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> Gitea fetches the large files of a mirrored project through Git LFS (large file storage). <code>BasicTransferAdapter.Download</code> in <code>modules/lfs/transferadapter.go</code> returns the body of an LFS file download, and neither the HTTP client nor the context of a pull-mirror sync limits how long reading it may take. <code>SyncPullMirror</code> holds a per-repository <code>TryLock</code> while syncing and skips every later sync as &#34;already syncing&#34;. So a server that stays connected but stops sending in the middle of a large file blocks all updates of that mirror until Gitea restarts.</p>
+        <p class="story__source">MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-2">
-        <h3 class="story__title">One typo can make all your apps disappear</h3>
-        <p class="story__what"><em>1Panel is a control panel for running websites and apps on your own server.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>UpdateConf</code> in <code>agent/app/service/docker.go</code> reads Docker&#39;s <code>daemon.json</code> and throws away the error when the file cannot be parsed, so it carries on with an empty map. It then sets the one option you changed, writes that map back over the file and restarts Docker, so every other line of the file, such as <code>data-root</code> (where the apps are stored), is gone.</p>
+        <h3 class="story__title"><a href="https://github.com/1Panel-dev/1Panel" rel="noopener noreferrer">1Panel-dev/1Panel</a> at commit 8b6c65f</h3>
+        <p class="story__what"><em>1Panel is a web control panel that people use to run websites and apps on a server, including the Docker containers the apps run in.</em></p>
+        <h4 class="story__risk">One typo in a settings file can take all your apps offline</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">Your apps live on a second disk, which is set in that file. You edit the file by hand and forget a comma. Later you switch on another option in 1Panel, Docker restarts without the line that points to the second disk, and your shop and your blog are offline until you put the lost line back.</p>
+            <p class="turn__said">1Panel runs your apps with Docker, and Docker reads its settings from one small settings file. Your apps live on a second disk, and a line in that file points Docker to it. You edit the file by hand and forget a comma. Later you switch on another option in 1Panel. Docker restarts without the line that points to the second disk, and your shop and your blog are offline until you put the lost line back.</p>
             <p class="story__file"><a href="https://github.com/1Panel-dev/1Panel/blob/8b6c65fd54c7a7af766288bc243c9dae39a363fc/agent/app/service/docker.go#L294" rel="noopener noreferrer">docker.go, line 294</a></p>
             <pre class="turn__code"><code><mark>_ = json.Unmarshal(file, &#38;daemonMap)</mark>
 </code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">Later you switch on another option in 1Panel. It tells you that the file has a mistake and changes nothing, so your shop and your blog stay online.</p>
-            <p class="turn__fix"><strong>The fix:</strong> When <code>json.Unmarshal</code> fails on a non-empty <code>daemon.json</code>, return an error that names the file instead of writing over it.</p>
+            <p class="turn__said">Later you switch on another option in 1Panel. It tells you that the settings file has a mistake and changes nothing, so your shop and your blog stay online.</p>
+            <p class="turn__fix"><strong>The fix:</strong> When <code>json.Unmarshal</code> (Go&#39;s JSON parser) fails on a non-empty <code>daemon.json</code>, return an error that names the file instead of writing over it. The user then sees which file has a mistake, and the file and Docker stay as they were.</p>
             <pre class="turn__code"><code><mark>if err := json.Unmarshal(file, &#38;daemonMap); err != nil &#38;&#38; len(bytes.TrimSpace(file)) &#62; 0 {</mark>
 <mark>	return fmt.Errorf(&#34;%s has a mistake: %w&#34;, constant.DaemonJsonPath, err)</mark>
 <mark>}</mark>
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/1Panel-dev/1Panel" rel="noopener noreferrer">1Panel-dev/1Panel</a> at commit 8b6c65f · GPL-3.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>UpdateConf</code> in <code>agent/app/service/docker.go</code> is the function that saves a Docker option you change in 1Panel. It reads Docker&#39;s settings file <code>daemon.json</code>, and when the file cannot be parsed, for example because of a missing comma, it throws away the parse error and carries on with an empty map. It then sets the one option you changed, writes that map back over the file and restarts Docker. Every other line of the file, such as <code>data-root</code> (where the apps are stored), is gone, and no error is shown.</p>
+        <p class="story__source">GPL-3.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-3">
-        <h3 class="story__title">Your website can start scaring visitors away</h3>
+        <h3 class="story__title"><a href="https://github.com/certimate-go/certimate" rel="noopener noreferrer">certimate-go/certimate</a> at commit 4b98139</h3>
         <p class="story__what"><em>Certimate renews the security certificates of websites, so that browsers keep showing them as safe.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> The Qiniu clients in <code>pkg/sdk3rd/qiniu</code> (<code>sslcert.go</code>, <code>cdn.go</code>, <code>kodo.go</code>) use an <code>http.Client</code> without <code>Timeout</code>, and the Qiniu SDK&#39;s transport limits only connecting and the TLS handshake, not the wait for the answer. The deploy step gets a context without a deadline, and the dispatcher runs one run per workflow at a time, so a Qiniu server that stays connected but never answers blocks that run and every later renewal of the workflow.</p>
+        <h4 class="story__risk">One stuck renewal can let your shop&#39;s certificate run out</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You run a web shop on Qiniu and let Certimate do the renewals. One renewal gets stuck on a Tuesday, and the later ones wait behind it. Weeks later the old certificate runs out, and every customer sees a warning that your shop is not safe.</p>
+            <p class="turn__said">A certificate proves to browsers that a website is really yours, and it runs out after a while. You run a web shop on Qiniu, a cloud provider, and let Certimate do the renewals. One renewal gets stuck on a Tuesday, and the later ones wait behind it. Weeks later the old certificate runs out, and every customer sees a warning that your shop is not safe.</p>
             <p class="story__file"><a href="https://github.com/certimate-go/certimate/blob/4b98139b9c29955ad86c9f0675591361a7ab8b22/pkg/sdk3rd/qiniu/sslcert.go#L21" rel="noopener noreferrer">sslcert.go, line 21</a></p>
             <pre class="turn__code"><code><mark>client := &#38;client.Client{Client: &#38;http.Client{Transport: newTransport(mac, nil)}}</mark>
 </code></pre>
@@ -314,15 +316,16 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/certimate-go/certimate" rel="noopener noreferrer">certimate-go/certimate</a> at commit 4b98139 · MIT licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> The Qiniu clients in <code>pkg/sdk3rd/qiniu</code> (<code>sslcert.go</code>, <code>cdn.go</code>, <code>kodo.go</code>) are the code that talks to Qiniu to put a new certificate in place. They use an <code>http.Client</code> without <code>Timeout</code>, and the Qiniu SDK&#39;s transport limits only connecting and the TLS handshake, not the wait for the answer. The deploy step gets a context without a deadline, and the dispatcher runs one run per workflow at a time. A Qiniu server that stays connected but never answers therefore blocks that run and every later renewal of the workflow, and no error is ever raised.</p>
+        <p class="story__source">MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-4">
-        <h3 class="story__title">One stuck cloud drive can lock you out</h3>
-        <p class="story__what"><em>AList puts all your cloud drives, such as OneDrive or Google Drive, together on one website.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>LoadStorages</code> in <code>internal/bootstrap/storage.go</code> starts the drives one after another and sets <code>StoragesLoaded</code> only after the last one; until then <code>server/middlewares/check.go</code> answers every page with &#34;Loading storage, please wait&#34;. The OneDrive share-link driver (<code>drivers/onedrive_sharelink/util.go</code>) fetches the share page and the password cookies with <code>http.Get</code> and an <code>http.Client</code> that have no timeout, so a server that accepts the connection and then never answers holds up the whole start.</p>
+        <h3 class="story__title"><a href="https://github.com/AlistGo/alist" rel="noopener noreferrer">AlistGo/alist</a> at commit 92e7453</h3>
+        <p class="story__what"><em>AList is a file-list website that shows all your cloud drives, such as OneDrive or Google Drive, together in one place.</em></p>
+        <h4 class="story__risk">One stuck cloud drive can lock you out of all of them</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You share the family photos through AList, and one of the drives is a OneDrive link with a password. After a restart that OneDrive server accepts the connection but never answers. Everyone only sees &#34;Loading storage, please wait&#34;, even for the other drives.</p>
+            <p class="turn__said">You share the family photos through AList, which connects several drives. One of them is a OneDrive share link with a password. After a restart, that OneDrive server accepts the connection but never answers. AList keeps waiting for it, and everyone only sees &#34;Loading storage, please wait&#34;, even for the other drives.</p>
             <p class="story__file"><a href="https://github.com/AlistGo/alist/blob/92e745360766cce32564f94a468cb576f577d27e/drivers/onedrive_sharelink/util.go#L38" rel="noopener noreferrer">util.go, line 38</a></p>
             <pre class="turn__code"><code><mark>resp, err := http.Get(link)</mark>
 </code></pre>
@@ -334,7 +337,7 @@
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">The same OneDrive link gets no answer after a restart. AList gives up on it after 30 seconds, and everyone can open the photos on your other drives.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Give both requests of the OneDrive share-link driver a client with <code>base.DefaultTimeout</code>, so a server that does not answer makes that one drive fail instead of blocking the others.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Give both requests of the OneDrive share-link driver an HTTP client with <code>base.DefaultTimeout</code>. A server that does not answer then makes only that one drive fail, and the other drives load.</p>
             <pre class="turn__code"><code><mark>pageClient := &#38;http.Client{Timeout: base.DefaultTimeout}</mark>
 <mark>resp, err := pageClient.Get(link)</mark>
 </code></pre>
@@ -344,15 +347,16 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/AlistGo/alist" rel="noopener noreferrer">AlistGo/alist</a> at commit 92e7453 · AGPL-3.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> At start, <code>LoadStorages</code> in <code>internal/bootstrap/storage.go</code> connects the drives one after another and sets <code>StoragesLoaded</code> only after the last one. Until then, <code>server/middlewares/check.go</code> (a check that runs before every page) answers every page with &#34;Loading storage, please wait&#34;. The OneDrive share-link driver (<code>drivers/onedrive_sharelink/util.go</code>) fetches the share page and the password cookies with <code>http.Get</code> and an <code>http.Client</code> that have no timeout, and Go&#39;s default client waits without limit. So a server that accepts the connection and then never answers holds up the whole start.</p>
+        <p class="story__source">AGPL-3.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-5">
-        <h3 class="story__title">Downloading an AI model can get stuck</h3>
+        <h3 class="story__title"><a href="https://github.com/ollama/ollama" rel="noopener noreferrer">ollama/ollama</a> at commit 83931ae</h3>
         <p class="story__what"><em>Ollama runs AI models on your own computer.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When you pull a model, <code>pullModelManifest()</code> in <code>server/images.go</code> first fetches the model&#39;s manifest from the registry with <code>makeRequestWithRetry()</code>. The HTTP client has no <code>Timeout</code>, the default transport limits only connecting, and the request&#39;s context ends only when the user cancels. A registry that accepts the connection but never answers leaves the pull waiting forever.</p>
+        <h4 class="story__risk">Downloading an AI model can get stuck</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You want to try a new model before a meeting. The screen says &#34;pulling manifest&#34; and stays there. Nothing tells you that it is stuck or that you should try again.</p>
+            <p class="turn__said">You want to try a new AI model before a meeting. The screen says &#34;pulling manifest&#34;, the first step of the download, and stays there. Nothing tells you that it is stuck or that you should try again.</p>
             <p class="story__file"><a href="https://github.com/ollama/ollama/blob/83931ae4ee5d076569667582edf7fc2d53491623/server/images.go#L1660" rel="noopener noreferrer">images.go, line 1660</a></p>
             <pre class="turn__code"><code>resp, err := makeRequestWithRetry(ctx, http.MethodGet, requestURL, headers, nil, regOpts)
 </code></pre>
@@ -360,14 +364,15 @@
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">The model library does not answer, so Ollama stops waiting after 30 seconds and shows an error. You can try again before the meeting.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Wrap the manifest request in a <code>context.WithTimeout()</code> of 30 seconds, so a silent registry ends in an error.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Wrap the manifest request in a <code>context.WithTimeout()</code> of 30 seconds, so a silent registry ends in an error that the user sees.</p>
             <pre class="turn__code"><code><mark>ctx, cancel := context.WithTimeout(ctx, 30*time.Second)</mark>
 <mark>defer cancel()</mark>
 resp, err := makeRequestWithRetry(ctx, http.MethodGet, requestURL, headers, nil, regOpts)
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/ollama/ollama" rel="noopener noreferrer">ollama/ollama</a> at commit 83931ae · MIT licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> When you pull a model, <code>pullModelManifest()</code> in <code>server/images.go</code> first fetches the model&#39;s manifest (the list of files that make up the model) from the registry with <code>makeRequestWithRetry()</code>. The HTTP client has no <code>Timeout</code>, the default transport limits only connecting, and the request&#39;s context ends only when the user cancels. A registry that accepts the connection but never answers leaves the pull waiting forever.</p>
+        <p class="story__source">MIT licence</p>          </div>
         </div>
       </div>
     </div>
@@ -397,7 +402,7 @@ resp, err := makeRequestWithRetry(ctx, http.MethodGet, requestURL, headers, nil,
       <p>Everything our advanced deterministic analyzers find is in one list, the most dangerous first. Each problem shows the exact line and how to fix it. With the Transform plan (invite only), sloptopop makes the fix for you. The report also says which checks ran and which did not.</p>
     </li>
   </ol>
-  <p class="home-how__note">For Free and Detect there is nothing to install on your computer and nothing to set up: everything starts from <a href="https://app.sloptopop.dev/">Connect GitHub</a>.</p>
+  <p class="home-how__note">For Free and Detect there is nothing to install on your computer and nothing to set up: everything starts from <a href="https://app.sloptopop.dev/">Plug in my code</a>.</p>
 </section>
 
 <section class="home-section home-plans" id="plans" aria-labelledby="plans-title">
@@ -410,50 +415,49 @@ resp, err := makeRequestWithRetry(ctx, http.MethodGet, requestURL, headers, nil,
   <li class="plan plan--free" id="plan-free">
     <h3 class="plan__name">Free</h3>
     <p class="plan__status">Available now</p>
-    <p class="plan__price"><span class="plan__amount">0 USD</span></p>
-    <p class="plan__lead">sloptopop&#39;s core checks on up to three repositories.</p>
+    <p class="plan__price"><span class="plan__amount">0 USD</span> <span class="plan__per">a month</span></p>
+    <p class="plan__lead">Core checks, free.</p>
     <ul class="plan__features">
-      <li>Up to 3 repositories, public or private, up to 100,000 lines each</li>
-      <li>Our high-precision agent-slop, security and hygiene rules, plus secret and dependency-vulnerability scanning</li>
-      <li>3 runs per repository per day, on push or when you ask</li>
-      <li>Every finding counted; the top 50 in full, and every high or critical security finding always in full</li>
-      <li>The last 2 runs, kept for 30 days</li>
+      <li>3 repositories, up to 100,000 lines each</li>
+      <li>AI-slop, security, secret and dependency checks</li>
+      <li>3 runs per repository a day</li>
+      <li>Top 50 findings in full, plus every high or critical one</li>
+      <li>Last 2 runs, kept 30 days</li>
     </ul>
     <div class="plan__actions">
-      <a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub</a>
+      <a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code</a>
     </div>
   </li>
   <li class="plan plan--detect" id="plan-detect">
     <h3 class="plan__name">Detect</h3>
     <p class="plan__status">Available now</p>
-    <p class="plan__price"><span class="plan__amount">10 USD</span> <span class="plan__per">a month for up to 2 active contributors</span></p>
-    <p class="plan__alternative">Then 5 USD for each extra one. By the year: 100 USD, then 50 USD for each extra one.</p>
-    <p class="plan__lead">All our advanced deterministic analyzers, in one report.</p>
+    <p class="plan__price"><span class="plan__amount">10 USD</span> <span class="plan__per">a month</span></p>
+    <p class="plan__lead">Every analyzer, one report.</p>
     <ul class="plan__features">
       <li>Everything in Free</li>
-      <li>All our advanced deterministic analyzers, in one clear list</li>
-      <li>A run on every push</li>
-      <li>Up to 20 repositories and 1 million lines</li>
-      <li>12 months of history, with new and fixed findings per run</li>
-      <li>SARIF export</li>
+      <li>All our deterministic analyzers, on every push</li>
+      <li>20 repositories and 1 million lines</li>
+      <li>2 active contributors, then 5 USD a month each</li>
+      <li>Yearly: 100 USD, then 50 USD per extra contributor</li>
     </ul>
-    <p class="plan__note">An active contributor is anyone who committed to a connected private repository in the last 90 days. With fewer than 2, the price is the same. Contributors to public repositories are free.</p>
+    <p class="plan__note">Active contributor: anyone who committed to a connected private repository in the last 90 days. Public repositories are free.</p>
     <div class="plan__actions">
-      <a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub</a>
+      <a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code</a>
     </div>
   </li>
   <li class="plan plan--transform" id="plan-transform">
     <h3 class="plan__name">Transform</h3>
     <p class="plan__status plan__status--invite">Invite only</p>
-    <p class="plan__price"><span class="plan__amount">15 USD</span> <span class="plan__per">per active contributor / month</span></p>
-    <p class="plan__lead">Deterministic, verified fixes instead of AI guesses.</p>
+    <p class="plan__price"><span class="plan__amount">15 USD</span> <span class="plan__per">a month</span></p>
+    <p class="plan__lead">Verified fixes, not AI guesses.</p>
     <ul class="plan__features">
       <li>Everything in Detect</li>
-      <li>Fixes as commits on a branch, built from a closed set of known-safe edits; no AI model chooses the change</li>
-      <li>No new unknown mistakes: a fix is kept only if the finding is gone on a re-scan and your project&#39;s own build, linter and tests still pass</li>
-      <li>Reproducible: the same plan gives the same diff every time</li>
-      <li>Cheaper than AI tokens: no language model is paid per fix</li>
-      <li>Evidence toward some compliance controls, for the findings it fixes</li>
+      <li>Per active contributor</li>
+      <li>Fixes as commits on a branch, from a closed set of safe edits</li>
+      <li>Kept only if the finding is gone and your build, linter and tests pass</li>
+      <li>Same plan, same diff, every time</li>
+      <li>No AI tokens to pay for</li>
+      <li>Compliance evidence for the findings it fixes</li>
     </ul>
     <div class="plan__actions">
       <button class="button button--pop" type="button" popovertarget="interest-box-transform">Register interest</button>
@@ -464,11 +468,11 @@ resp, err := makeRequestWithRetry(ctx, http.MethodGet, requestURL, headers, nil,
     <h3 class="plan__name">Enterprise</h3>
     <p class="plan__status plan__status--invite">Invite only</p>
     <p class="plan__price"><span class="plan__amount">By contract</span></p>
-    <p class="plan__lead">Full compliance coverage, on our servers or yours.</p>
+    <p class="plan__lead">Full compliance, your servers or ours.</p>
     <ul class="plan__features">
       <li>Everything in Transform</li>
-      <li>Full compliance coverage across frameworks, including the controls a fix alone cannot prove</li>
-      <li>On-premises option: sloptopop runs on your own servers, and your code never leaves them</li>
+      <li>Coverage across frameworks, including controls a fix cannot prove</li>
+      <li>On-premises: your code never leaves your servers</li>
       <li>Repositories, limits and support by contract</li>
     </ul>
     <div class="plan__actions">
@@ -733,8 +737,8 @@ resp, err := makeRequestWithRetry(ctx, http.MethodGet, requestURL, headers, nil,
 
 <section class="home-final" id="start" aria-labelledby="start-title">
   <h2 id="start-title">See what is in your repository</h2>
-  <p>Connect GitHub, pick a repository, read the report.</p>
-  <p><a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+  <p>Plug in your code, pick a repository, read the report.</p>
+  <p><a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
 </section>
 
 </main>
@@ -743,7 +747,7 @@ resp, err := makeRequestWithRetry(ctx, http.MethodGet, requestURL, headers, nil,
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,13 +190,13 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">One broken download can block a picture model</h3>
-        <p class="story__what"><em>Stable Diffusion web UI makes pictures with AI on your own computer.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>load_model_wrapper</code> in <code>enable_midas_autodownload</code> (<code>modules/sd_models.py</code>) downloads the depth helper model with <code>urlretrieve</code> straight to its final path, and only downloads when no file exists at that path. If the download breaks off, the partial file stays, and every later start uses it without any size or content check instead of downloading again.</p>
+        <h3 class="story__title"><a href="https://github.com/AUTOMATIC1111/stable-diffusion-webui" rel="noopener noreferrer">AUTOMATIC1111/stable-diffusion-webui</a> at commit 82a973c</h3>
+        <p class="story__what"><em>Stable Diffusion web UI is a browser app that makes pictures with AI on your own computer.</em></p>
+        <h4 class="story__risk">One broken download can keep a picture model failing at every start</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You want to turn photos of your living room into new designs with a depth model, and the Wi-Fi drops during the first download. The model then fails every time, also after a restart, until you find and delete the half file.</p>
+            <p class="turn__said">You want to turn photos of your living room into new designs with a depth model, which works out how far away each part of a photo is. The app downloads a helper file for it the first time, and the Wi-Fi drops during that download. The model then fails every time, also after a restart, until you find and delete the half file.</p>
             <p class="story__file"><a href="https://github.com/AUTOMATIC1111/stable-diffusion-webui/blob/82a973c04367123ae98bd9abdf80d9eda9b910e2/modules/sd_models.py#L577" rel="noopener noreferrer">sd_models.py, line 577</a></p>
             <pre class="turn__code"><code><mark>request.urlretrieve(midas_urls[model_type], path)</mark>
 </code></pre>
@@ -204,13 +204,14 @@
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">The Wi-Fi drops during the same download. The half file is not used, so the next try downloads it again and you get your new designs.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Download to <code>path + &#34;.part&#34;</code> and move it to the final path with <code>os.replace</code> only once the download has finished.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Download to <code>path + &#34;.part&#34;</code> and move it to the final path with <code>os.replace</code> only once the download has finished. A broken download then leaves only the <code>.part</code> file, so the next start finds nothing at the final path and downloads again.</p>
             <pre class="turn__code"><code><mark>request.urlretrieve(midas_urls[model_type], path + &#34;.part&#34;)</mark>
 <mark>os.replace(path + &#34;.part&#34;, path)</mark>
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/AUTOMATIC1111/stable-diffusion-webui" rel="noopener noreferrer">AUTOMATIC1111/stable-diffusion-webui</a> at commit 82a973c · AGPL-3.0 licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>load_model_wrapper</code> in <code>enable_midas_autodownload</code> (<code>modules/sd_models.py</code>) fetches the depth helper model the first time it is needed. It downloads with <code>urlretrieve</code> straight to the final path, and it only downloads when no file exists at that path. If the download breaks off, the partial file stays there. Every later start sees a file and uses it without any size or content check, instead of downloading again.</p>
+        <p class="story__source">AGPL-3.0 licence</p>
           </div>
   </div>
 
@@ -466,7 +467,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

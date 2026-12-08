@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,27 +190,28 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">Signing in can wait for a missing window</h3>
-        <p class="story__what"><em>Impeccable helps an AI improve the design of a website.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When you sign in, the extension&#39;s panel disables the button and already says &#34;Finish in the window Chrome opened&#34;. <code>signIn()</code> in <code>extension/account/session.js</code> then first awaits <code>server(at)</code>, whose <code>fetch(metadataUrl(at))</code> has no time limit, while the two other reads of the same address are cut off after 4 seconds by <code>within()</code>. If the server hangs at that moment, no window opens and the button stays disabled.</p>
+        <h3 class="story__title"><a href="https://github.com/pbakaus/impeccable" rel="noopener noreferrer">pbakaus/impeccable</a> at commit 1b869a1</h3>
+        <p class="story__what"><em>Impeccable helps an AI improve the design of a website, and comes with a Chrome extension.</em></p>
+        <h4 class="story__risk">Signing in can wait forever for a window that never opens</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You press &#34;Sign in with Pro&#34; just as the server gets stuck. You read &#34;Finish in the window Chrome opened&#34;, but no window ever opens, and the button stays grey.</p>
+            <p class="turn__said">You press &#34;Sign in with Pro&#34; in the extension. The button turns grey and you read &#34;Finish in the window Chrome opened&#34;. But the server got stuck at that moment, so no window ever opens. The button stays grey and you cannot try again.</p>
             <p class="story__file"><a href="https://github.com/pbakaus/impeccable/blob/1b869a1e565a7e7961b5b1f7698a85e11700f84e/extension/account/session.js#L141" rel="noopener noreferrer">session.js, line 141</a></p>
             <pre class="turn__code"><code><mark>const answer = await fetch(metadataUrl(at), { headers: { accept: &#39;application/json&#39; }, credentials: &#39;omit&#39;, redirect: &#39;error&#39; });</mark>
 </code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">After 4 seconds you read that the sign-in did not finish. The button works again, and you try once more.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Pass <code>AbortSignal.timeout(OFFER_DEADLINE_MS)</code> (4 seconds) to that <code>fetch()</code>, so a hanging server ends in &#34;Sign-in didn&#39;t finish. Try again.&#34;</p>
+            <p class="turn__said">The server gets stuck again. After 4 seconds you read that the sign-in did not finish. The button works again, and you try once more.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Pass <code>AbortSignal.timeout(OFFER_DEADLINE_MS)</code> (4 seconds, the same limit the other two reads use) to that <code>fetch()</code>, so a hanging server ends in &#34;Sign-in didn&#39;t finish. Try again.&#34;</p>
             <pre class="turn__code"><code><mark>const signal = AbortSignal.timeout(OFFER_DEADLINE_MS);</mark>
 <mark>const answer = await fetch(metadataUrl(at), { headers: { accept: &#39;application/json&#39; }, credentials: &#39;omit&#39;, redirect: &#39;error&#39;, signal });</mark>
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/pbakaus/impeccable" rel="noopener noreferrer">pbakaus/impeccable</a> at commit 1b869a1 · Apache-2.0 licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> Signing in to the extension runs <code>signIn()</code> in <code>extension/account/session.js</code>. Before anything is loaded, the extension&#39;s panel disables the button and already says &#34;Finish in the window Chrome opened&#34;. <code>signIn()</code> then first awaits <code>server(at)</code>, which reads the server&#39;s sign-in details with <code>fetch(metadataUrl(at))</code>. That request has no time limit, while the two other reads of the same address are cut off after 4 seconds by <code>within()</code>. If the server hangs at that moment, the await never ends: no window opens, no error is shown, and the button stays disabled.</p>
+        <p class="story__source">Apache-2.0 licence</p>
           </div>
   </div>
 
@@ -568,7 +569,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

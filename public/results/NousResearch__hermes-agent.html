@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,13 +190,13 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">A removed service can keep its saved sign-in</h3>
-        <p class="story__what"><em>Hermes Agent is a personal AI assistant that can use your other services for you.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>cmd_mcp_remove</code> in <code>hermes_cli/mcp_config.py</code> removes the server entry, prints that it was removed, and then deletes the saved OAuth tokens through <code>get_manager().remove(name)</code> inside <code>except Exception: pass</code>. The token store deletes the files with a plain <code>unlink</code>, so a permission error is dropped and the tokens stay on disk without any message.</p>
+        <h3 class="story__title"><a href="https://github.com/NousResearch/hermes-agent" rel="noopener noreferrer">NousResearch/hermes-agent</a> at commit 82d5965</h3>
+        <p class="story__what"><em>Hermes Agent is a personal AI assistant that can use your other services, such as a project board, for you.</em></p>
+        <h4 class="story__risk">A removed service can keep its saved sign-in on your disk</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You once started Hermes as administrator, so the folder with its saved sign-ins now belongs to the administrator. You remove your company&#39;s project board, Hermes says it is removed, and its sign-in stays on the disk without a word.</p>
+            <p class="turn__said">Hermes keeps a saved sign-in for each service it connects to, in one folder. You once started Hermes as administrator, so that folder now belongs to the administrator. You remove your company&#39;s project board. Hermes says it is removed, but its sign-in stays on the disk, and nothing tells you.</p>
             <p class="story__file"><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/hermes_cli/mcp_config.py#L989" rel="noopener noreferrer">mcp_config.py, line 989</a></p>
             <pre class="turn__code"><code><mark>except Exception:</mark>
 <mark>    pass</mark>
@@ -205,13 +205,14 @@
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">Hermes tells you that the saved sign-in could not be deleted, and why. You delete the file yourself.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Replace the <code>pass</code> with a warning that the OAuth tokens could not be cleaned up, including the error.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Replace the <code>pass</code> with a warning that the OAuth tokens (the saved sign-in) could not be cleaned up, including the error.</p>
             <pre class="turn__code"><code><mark>except Exception as exc:</mark>
 <mark>    _warning(f&#34;Could not clean up OAuth tokens: {exc}&#34;)</mark>
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/NousResearch/hermes-agent" rel="noopener noreferrer">NousResearch/hermes-agent</a> at commit 82d5965 · MIT licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>cmd_mcp_remove</code> in <code>hermes_cli/mcp_config.py</code> is the command that removes a connected service (an MCP server). It removes the server entry, prints that it was removed, and then deletes the saved OAuth tokens through <code>get_manager().remove(name)</code> inside <code>except Exception: pass</code>. The token store deletes the files with a plain <code>unlink</code>, which fails when the files belong to another user. That permission error is dropped, so the tokens stay on disk without any message.</p>
+        <p class="story__source">MIT licence</p>
           </div>
   </div>
 
@@ -433,7 +434,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

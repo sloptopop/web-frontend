@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,13 +190,13 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">A tool can open in the wrong language</h3>
+        <h3 class="story__title"><a href="https://github.com/microsoft/PowerToys" rel="noopener noreferrer">microsoft/PowerToys</a> at commit fb049cb</h3>
         <p class="story__what"><em>PowerToys is a free set of helper tools for Windows, such as a quick app launcher and a color picker.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>LanguageHelper.LoadLanguage()</code> reads the chosen language with <code>File.Open(file, FileMode.Open)</code>, which asks for read and write access and shares the file with nobody. A second PowerToys tool reading the same file at that moment gets an exception, the empty <code>catch</code> returns an empty string, and that tool starts in the Windows language instead.</p>
+        <h4 class="story__risk">A tool can open in the wrong language</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You set PowerToys to English on a German Windows. After you sign in, PowerToys Run and Awake start almost at the same moment. One of them cannot read the language setting and comes up in German.</p>
+            <p class="turn__said">You set PowerToys to English on a German Windows, and PowerToys keeps that choice in a small settings file that each tool reads when it starts. After you sign in, PowerToys Run and Awake start almost at the same moment. One of them cannot read the file and comes up in German.</p>
             <p class="story__file"><a href="https://github.com/microsoft/PowerToys/blob/fb049cbbb7b35a3b93d72bdd70e8199c4b6e0698/src/common/ManagedCommon/LanguageHelper.cs#L33" rel="noopener noreferrer">LanguageHelper.cs, line 33</a></p>
             <pre class="turn__code"><code><mark>    var inputStream = File.Open(file, FileMode.Open);</mark>
 <mark>    StreamReader reader = new StreamReader(inputStream);</mark>
@@ -214,7 +214,7 @@
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">Both tools can read the file at the same time. They come up in English.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Read the file with <code>File.ReadAllText()</code>, which only needs read access, and log the error with <code>Logger.LogError()</code> when it still fails.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Read the file with <code>File.ReadAllText()</code>, which only needs read access, and log the error with <code>Logger.LogError()</code> when it still fails. Tools that start together then all get the chosen language.</p>
             <pre class="turn__code"><code><mark>    string data = File.ReadAllText(file);</mark>
 
     return JsonSerializer.Deserialize&#60;OutGoingLanguageSettings&#62;(data, SourceGenerationContext.Default.OutGoingLanguageSettings).LanguageTag;
@@ -226,7 +226,8 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/microsoft/PowerToys" rel="noopener noreferrer">microsoft/PowerToys</a> at commit fb049cb · MIT licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>LanguageHelper.LoadLanguage()</code> is the code each PowerToys tool uses to read the chosen language at start. It opens the settings file with <code>File.Open(file, FileMode.Open)</code>, which asks for read and write access and shares the file with nobody. A second PowerToys tool reading the same file at that moment gets an exception, the empty <code>catch</code> returns an empty string without logging, and that tool starts in the Windows language instead.</p>
+        <p class="story__source">MIT licence</p>
           </div>
   </div>
 
@@ -870,7 +871,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

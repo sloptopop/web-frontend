@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,13 +190,13 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">A percent sign can keep a contract from opening</h3>
+        <h3 class="story__title"><a href="https://github.com/docusealco/docuseal" rel="noopener noreferrer">docusealco/docuseal</a> at commit 50e7ff7</h3>
         <p class="story__what"><em>DocuSeal is an app for sending contracts and signing them online.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>create_file_params_from_url</code> in <code>app/controllers/templates_uploads_controller.rb</code> runs <code>URI.decode_www_form_component</code> on <code>params[:filename]</code>, which Rails has already decoded. A name with a <code>%</code> that is not followed by two hex digits, such as &#34;Offer 20% off.pdf&#34;, makes Ruby raise <code>ArgumentError</code> (invalid %-encoding), and the <code>rescue</code> in <code>create</code> redirects with &#34;Unable to upload file&#34;.</p>
+        <h4 class="story__risk">A percent sign in a file name can block a contract</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">Your office app has a button to get an offer signed, and it works for months. Then you try &#34;Offer 20% off.pdf&#34;, and DocuSeal only says that it cannot upload the file. It works again only after you rename it.</p>
+            <p class="turn__said">Your office app has a button that sends an offer to DocuSeal, which turns it into a document ready to be signed. It works for months. Then you try &#34;Offer 20% off.pdf&#34;. DocuSeal only says that it cannot upload the file, without saying why. The percent sign in the name is the cause, and it works again only after you rename the file.</p>
             <p class="story__file"><a href="https://github.com/docusealco/docuseal/blob/50e7ff77b78971eca82ba9a11a44288bfea9e021/app/controllers/templates_uploads_controller.rb#L66" rel="noopener noreferrer">templates_uploads_controller.rb, line 66</a></p>
             <pre class="turn__code"><code><mark>filename = URI.decode_www_form_component(params[:filename]).tr(&#39;/&#39;, &#39;-&#39;) if params[:filename].present?</mark>
 </code></pre>
@@ -204,12 +204,13 @@
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">You click the button for &#34;Offer 20% off.pdf&#34;. DocuSeal opens it like any other offer, ready to be signed.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Use <code>params[:filename]</code> as Rails delivers it, without decoding it a second time.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Use <code>params[:filename]</code> as Rails delivers it, already decoded, without decoding it a second time. Names with a percent sign then upload like any other.</p>
             <pre class="turn__code"><code><mark>filename = params[:filename].tr(&#39;/&#39;, &#39;-&#39;) if params[:filename].present?</mark>
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/docusealco/docuseal" rel="noopener noreferrer">docusealco/docuseal</a> at commit 50e7ff7 · AGPL-3.0 licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>create_file_params_from_url</code> in <code>app/controllers/templates_uploads_controller.rb</code> prepares a file that another app sends to DocuSeal by web address. It runs <code>URI.decode_www_form_component</code> on <code>params[:filename]</code>, which Rails has already decoded. Decoding twice breaks on a <code>%</code> that is not followed by two hex digits, such as in &#34;Offer 20% off.pdf&#34;: Ruby raises <code>ArgumentError</code> (invalid %-encoding). The <code>rescue</code> in <code>create</code> catches it and redirects with the generic &#34;Unable to upload file&#34;, so the real cause is never shown.</p>
+        <p class="story__source">AGPL-3.0 licence</p>
     </div>
   </div>
 
@@ -952,7 +953,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,26 +190,27 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">The tool for many accounts can get stuck</h3>
-        <p class="story__what"><em>RustDesk lets you see and control another computer from far away.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> RustDesk&#39;s admin script <code>res/users.py</code> disables accounts one after the other, and <code>disable()</code> sends each request with <code>requests.post(...)</code> and no <code>timeout</code>. If the server accepts a request and never answers, the script waits forever, and the remaining accounts on the list are never disabled.</p>
+        <h3 class="story__title"><a href="https://github.com/rustdesk/rustdesk" rel="noopener noreferrer">rustdesk/rustdesk</a> at commit 40e3672</h3>
+        <p class="story__what"><em>RustDesk lets you see and control another computer from far away, for example to help a colleague.</em></p>
+        <h4 class="story__risk">The script for switching off many accounts can get stuck</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">Thirty temporary workers leave, and you start the script to switch off their accounts. The server does not answer for the fifth person, and the script stands still until you notice and start it again.</p>
+            <p class="turn__said">You manage your team&#39;s RustDesk accounts. Thirty temporary workers leave, and you start the admin script that switches off their accounts one by one. The server does not answer for the fifth person, and the script stands still, without an error, until you notice and start it again.</p>
             <p class="story__file"><a href="https://github.com/rustdesk/rustdesk/blob/40e3672a9d4d33d6db1b55bdb251a392c9085cfa/res/users.py#L80" rel="noopener noreferrer">users.py, line 80</a></p>
             <pre class="turn__code"><code><mark>response = requests.post(f&#34;{url}/api/users/{guid}/disable&#34;, headers=headers)</mark>
 </code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">After 30 seconds the tool stops with an error, right below the name it was working on. You start it again, and the other accounts are switched off too.</p>
+            <p class="turn__said">After 30 seconds the script stops with an error, right below the name it was working on. You start it again, and the other accounts are switched off too.</p>
             <p class="turn__fix"><strong>The fix:</strong> Pass <code>timeout=30</code> to <code>requests.post()</code>, so a silent server ends in an error after 30 seconds instead of a hang.</p>
             <pre class="turn__code"><code><mark>response = requests.post(f&#34;{url}/api/users/{guid}/disable&#34;, headers=headers, timeout=30)</mark>
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/rustdesk/rustdesk" rel="noopener noreferrer">rustdesk/rustdesk</a> at commit 40e3672 · AGPL-3.0 licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> RustDesk&#39;s admin script <code>res/users.py</code> disables accounts one after the other. Its <code>disable()</code> sends each request with <code>requests.post(...)</code> and no <code>timeout</code>, and the Python requests library waits forever by default. If the server accepts a request and never answers, the script hangs without any message, and the remaining accounts on the list are never disabled.</p>
+        <p class="story__source">AGPL-3.0 licence</p>
           </div>
   </div>
 
@@ -1851,7 +1852,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

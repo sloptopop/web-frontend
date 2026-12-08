@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,13 +190,13 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">A typo can erase sign-ins of a helper</h3>
+        <h3 class="story__title"><a href="https://github.com/earendil-works/pi" rel="noopener noreferrer">earendil-works/pi</a> at commit 5b9dd6c</h3>
         <p class="story__what"><em>Pi is a toolkit for building your own AI assistants with models from many companies.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>loadAuth</code> in <code>packages/ai/src/cli.ts</code> returns an empty object when <code>auth.json</code> does not parse. <code>login</code> adds the new sign-in to that empty object and writes the whole file back, so every other sign-in saved in the file is lost.</p>
+        <h4 class="story__risk">A typo in one file can erase all your saved sign-ins</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You build an app with Pi and delete an old sign-in from the file by hand, but leave a comma too many. At your next sign-in with the helper, all the others are gone and you have to do them again.</p>
+            <p class="turn__said">Pi&#39;s sign-in helper keeps your sign-ins to AI services in one small file, so you do not have to sign in each time. You delete an old sign-in from that file by hand but leave one comma too many. Now Pi cannot read the file. At your next sign-in, the helper treats the file as empty and saves only the new sign-in. All the others are gone, and you have to do them again.</p>
             <p class="story__file"><a href="https://github.com/earendil-works/pi/blob/5b9dd6c955b9b2d49e2884aa6cdebc44a42b16e2/packages/ai/src/cli.ts#L20" rel="noopener noreferrer">cli.ts, line 20</a></p>
             <pre class="turn__code"><code>if (!existsSync(AUTH_FILE)) return {};
 <mark>try {</mark>
@@ -208,14 +208,15 @@
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">At your next sign-in, the helper stops and shows the mistake in the file. The others are still there, and you take out the comma.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Let <code>JSON.parse</code> throw, so <code>login</code> stops with the error before anything is written.</p>
+            <p class="turn__said">At your next sign-in, the helper stops and shows the mistake in the file. The other sign-ins are still there, and you take out the comma.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Let <code>JSON.parse</code> throw, so <code>login</code> stops with the error before anything is written and the file stays as it was.</p>
             <pre class="turn__code"><code>if (!existsSync(AUTH_FILE)) return {};
 <mark>return JSON.parse(readFileSync(AUTH_FILE, &#34;utf-8&#34;)) as Record&#60;string, OAuthCredential&#62;;</mark>
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/earendil-works/pi" rel="noopener noreferrer">earendil-works/pi</a> at commit 5b9dd6c · MIT licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>loadAuth</code> in <code>packages/ai/src/cli.ts</code> reads <code>auth.json</code>, the file that stores every saved sign-in. When the file does not parse, for example because of a trailing comma that <code>JSON.parse</code> rejects, <code>loadAuth</code> returns an empty object instead of an error. <code>login</code> adds the new sign-in to that empty object and writes the whole file back, so every other sign-in saved in the file is lost without a warning.</p>
+        <p class="story__source">MIT licence</p>
           </div>
   </div>
 
@@ -1847,7 +1848,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

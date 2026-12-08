@@ -176,7 +176,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -185,9 +185,9 @@
   <div class="home-hero__inner">
     <p class="home-hero__kicker"><span class="home-hero__slop">Slop</span> <span aria-hidden="true">→</span><span class="visually-hidden">to</span> <span class="home-hero__pop">Pop!</span></p>
     <h1 id="hero-title" class="home-hero__title">Catch AI mistakes before they ship.</h1>
-    <p class="home-hero__lede">Connect GitHub and sloptopop reads your real code. It finds real problems, shows you the exact line, and tells you how to fix each one.</p>
+    <p class="home-hero__lede">Plug in your code and sloptopop reads your real code. It finds real problems, shows you the exact line, and tells you how to fix each one.</p>
     <p class="home-hero__actions">
-      <a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub — free</a>
+      <a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code — free</a>
       <a class="button button--quiet" href="#report">See a real report</a>
     </p>
     <ul class="home-hero__facts" aria-label="In short">
@@ -231,18 +231,18 @@
           <li><label class="explorer__file" for="demo-1"><span class="explorer__dir">JeecgBoot</span><span class="explorer__name">The AI can keep quoting a file you deleted</span></label></li>
           <li><label class="explorer__file" for="demo-2"><span class="explorer__dir">XXL-JOB</span><span class="explorer__name">A clean-up job can empty the wrong shop</span></label></li>
           <li><label class="explorer__file" for="demo-3"><span class="explorer__dir">Kestra</span><span class="explorer__name">A job you stop right away can keep running</span></label></li>
-          <li><label class="explorer__file" for="demo-4"><span class="explorer__dir">Conductor</span><span class="explorer__name">Refunds can run through steps you did not choose</span></label></li>
-          <li><label class="explorer__file" for="demo-5"><span class="explorer__dir">Ghidra</span><span class="explorer__name">Combining two people&#39;s work can lose a part</span></label></li>
+          <li><label class="explorer__file" for="demo-4"><span class="explorer__dir">Conductor</span><span class="explorer__name">Refunds can run through unfinished steps nobody chose</span></label></li>
+          <li><label class="explorer__file" for="demo-5"><span class="explorer__dir">Ghidra</span><span class="explorer__name">Merging two analysts&#39; work can silently lose a part of it</span></label></li>
         </ul>
         <div class="explorer__panels">
           <div class="explorer__panel story" id="panel-1">
-        <h3 class="story__title">The AI can keep quoting a file you deleted</h3>
+        <h3 class="story__title"><a href="https://github.com/jeecgboot/JeecgBoot" rel="noopener noreferrer">jeecgboot/JeecgBoot</a> at commit 909c804</h3>
         <p class="story__what"><em>JeecgBoot is a toolkit companies use to build their own office systems, with a built-in AI chat that answers from company files.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>removeDocByIds()</code> in <code>AiragKnowledgeDocServiceImpl</code> deletes the document rows and returns &#34;success&#34; at once, while the document&#39;s search vectors are deleted in a background <code>CompletableFuture</code> whose <code>catch (Throwable ignore)</code> is empty. If that vector delete fails, nothing is logged or retried. Because <code>searchEmbedding</code> filters only by knowledge base, the deleted document&#39;s text is still found and given to the AI.</p>
+        <h4 class="story__risk">The AI can keep quoting a file you deleted</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You delete last year&#39;s price list from the company files and are told it was deleted. The removal of its text fails in the background without a trace. On Monday a salesperson asks the AI for a price, gets the old one and sends the customer an offer that is too low.</p>
+            <p class="turn__said">The AI chat answers from a searchable copy of the text of each company file. You delete last year&#39;s price list and are told it was deleted. The removal of its searchable text fails in the background without a trace. On Monday a salesperson asks the AI for a price, gets the old one and sends the customer an offer that is too low.</p>
             <p class="story__file"><a href="https://github.com/jeecgboot/JeecgBoot/blob/909c80430912d03b9ebd090b64919a3e187cf183/jeecg-boot/jeecg-boot-module/jeecg-boot-module-airag/src/main/java/org/jeecg/modules/airag/llm/service/impl/AiragKnowledgeDocServiceImpl.java#L258" rel="noopener noreferrer">AiragKnowledgeDocServiceImpl.java, line 258</a></p>
             <pre class="turn__code"><code><mark>// 异步删除向量数据</mark>
 <mark>final String embedId = airagKnowledge.getEmbedId();</mark>
@@ -263,15 +263,16 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/jeecgboot/JeecgBoot" rel="noopener noreferrer">jeecgboot/JeecgBoot</a> at commit 909c804 · Apache-2.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>removeDocByIds()</code> in <code>AiragKnowledgeDocServiceImpl</code> deletes files from the AI&#39;s knowledge base. It deletes the document rows and returns &#34;success&#34; at once, while the document&#39;s search vectors (the searchable copy of its text that the AI answers from) are deleted in a background <code>CompletableFuture</code> whose <code>catch (Throwable ignore)</code> is empty. If that vector delete fails, nothing is logged or retried. Because <code>searchEmbedding</code> filters only by knowledge base, the deleted document&#39;s text is still found and given to the AI.</p>
+        <p class="story__source">Apache-2.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-2">
-        <h3 class="story__title">A clean-up job can empty the wrong shop</h3>
+        <h3 class="story__title"><a href="https://github.com/xuxueli/xxl-job" rel="noopener noreferrer">xuxueli/xxl-job</a> at commit 693d276</h3>
         <p class="story__what"><em>XXL-JOB runs jobs on a schedule for companies, such as nightly reports and clean-ups.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>SpringGlueFactory.injectService()</code>, which fills the fields of every job written in the web console, looks up a field marked <code>@Resource(name=...)</code> with <code>getBean(resource.name())</code> inside a <code>try</code> with an empty <code>catch</code>. If no bean has that name, the error is dropped and <code>getBean(field.getType())</code> hands over whatever bean has the field&#39;s type, when there is exactly one or one is marked primary. Spring itself never falls back to the type when a name is given.</p>
+        <h4 class="story__risk">A clean-up job can empty the wrong shop</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A nightly job empties the practice shop&#39;s database, which it asks for by name. Someone removes the practice database connection but forgets the job. That night the job gets the only remaining connection, the real shop, and empties it.</p>
+            <p class="turn__said">A nightly job, written in XXL-JOB&#39;s web console, empties the practice shop&#39;s database, which it asks for by name. Someone removes the practice database connection but forgets the job. That night the job gets the only remaining connection, the real shop, and empties it.</p>
             <p class="story__file"><a href="https://github.com/xuxueli/xxl-job/blob/693d27640be76d02ed7214ede57ce75f7f9ebb71/xxl-job-core/src/main/java/com/xxl/job/core/glue/impl/SpringGlueFactory.java#L48" rel="noopener noreferrer">SpringGlueFactory.java, line 48</a></p>
             <pre class="turn__code"><code><mark>try {</mark>
 <mark>    Resource resource = AnnotationUtils.getAnnotation(field, Resource.class);</mark>
@@ -301,15 +302,16 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/xuxueli/xxl-job" rel="noopener noreferrer">xuxueli/xxl-job</a> at commit 693d276 · GPL-3.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>SpringGlueFactory.injectService()</code> fills the fields of every job written in the web console with the services it needs (Spring beans, such as a database connection). For a field marked <code>@Resource(name=...)</code> it looks up the bean with <code>getBean(resource.name())</code> inside a <code>try</code> with an empty <code>catch</code>. If no bean has that name, the error is dropped and <code>getBean(field.getType())</code> hands over whatever bean has the field&#39;s type, when there is exactly one or one is marked primary. Spring itself never falls back to the type when a name is given, so the job silently works on a different database than the one it named.</p>
+        <p class="story__source">GPL-3.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-3">
-        <h3 class="story__title">A job you stop right away can keep running</h3>
+        <h3 class="story__title"><a href="https://github.com/kestra-io/kestra" rel="noopener noreferrer">kestra-io/kestra</a> at commit a08126a</h3>
         <p class="story__what"><em>Kestra runs a company&#39;s automatic jobs, such as reports, data imports and mailings.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When a job is stopped just as its Docker container is starting, the stop request can fail, and that is only written to the job&#39;s log. The <code>kill()</code> call in <code>cleanupContainer()</code> then does nothing because the job is already marked as killed, <code>removeContainerCmd(containerId).exec()</code> fails on the still-running container, and the empty <code>catch</code> at line 786 hides it. The job is reported as KILLED while its container keeps running.</p>
+        <h4 class="story__risk">A job you stop right away can keep running</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You start a mailing to 5,000 customers, notice a wrong price and press stop at once. Kestra shows the job as stopped, but the container behind it is still running and the emails keep going out.</p>
+            <p class="turn__said">Kestra can run each job in its own container, a sealed-off box on a server. You start a mailing to 5,000 customers, notice a wrong price and press stop at once, while the container is still starting. The stop does not reach it. Kestra shows the job as stopped, but the container is still running and the emails keep going out.</p>
             <p class="story__file"><a href="https://github.com/kestra-io/kestra/blob/a08126a4e07164c08bab0812497ac3a56651c3f8/script/src/main/java/io/kestra/plugin/scripts/runner/docker/Docker.java#L773" rel="noopener noreferrer">Docker.java, line 773</a></p>
             <pre class="turn__code"><code><mark>dockerClient.removeContainerCmd(containerId).exec();</mark>
 </code></pre>
@@ -321,7 +323,7 @@
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">You press stop at the same moment. Kestra now also ends a job that is still running when it cleans up, and no more emails go out.</p>
+            <p class="turn__said">You press stop at the same moment. Kestra now also ends a container that is still running when it cleans up, and no more emails go out.</p>
             <p class="turn__fix"><strong>The fix:</strong> Remove the container with <code>withForce(true)</code>, which also stops it if it is still running, and log an error when the clean-up still fails.</p>
             <pre class="turn__code"><code><mark>dockerClient.removeContainerCmd(containerId).withForce(true).exec();</mark>
 </code></pre>
@@ -331,15 +333,16 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/kestra-io/kestra" rel="noopener noreferrer">kestra-io/kestra</a> at commit a08126a · Apache-2.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> When a job is stopped just as its Docker container is starting, the stop request can fail, and that is only written to the job&#39;s log. The <code>kill()</code> call in <code>cleanupContainer()</code> then does nothing because the job is already marked as killed. <code>removeContainerCmd(containerId).exec()</code> fails, because Docker does not remove a running container unless forced, and the empty <code>catch</code> at line 786 hides that. The job is reported as KILLED while its container keeps running.</p>
+        <p class="story__source">Apache-2.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-4">
-        <h3 class="story__title">Refunds can run through steps you did not choose</h3>
-        <p class="story__what"><em>Conductor is a tool companies use to run long jobs step by step, such as handling an order.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>ForkJoinDynamicTaskMapper.getDynamicTasksSimple</code> parses <code>forkTaskWorkflowVersion</code> with <code>Integer.parseInt</code> and swallows the <code>NumberFormatException</code>, so a value like &#34;v1&#34; or &#34;1.0&#34; leaves the version <code>null</code>. <code>SubWorkflowTaskMapper</code> treats a missing version as &#34;use the latest definition&#34;, so every forked sub-workflow runs the newest version, without a log line.</p>
+        <h3 class="story__title"><a href="https://github.com/conductor-oss/conductor" rel="noopener noreferrer">conductor-oss/conductor</a> at commit fc69f0a</h3>
+        <p class="story__what"><em>Conductor is a tool companies use to run long jobs as a series of steps, such as handling an order or a refund.</em></p>
+        <h4 class="story__risk">Refunds can run through unfinished steps nobody chose</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A shop writes &#34;v1&#34; for its refund steps, and all goes well while there is only one version. Then a colleague saves a half-finished version 2. The next 500 refunds run through the unfinished steps.</p>
+            <p class="turn__said">A shop has written its refund process in Conductor as a list of steps, and each saved change becomes a new version. Its refund job asks for version &#34;v1&#34;. Conductor cannot read &#34;v1&#34; as a version number, so it quietly uses the newest version instead. Nobody notices while there is only one version. Then a colleague saves a half-finished version 2. The next 500 refunds run through the unfinished steps.</p>
             <p class="story__file"><a href="https://github.com/conductor-oss/conductor/blob/fc69f0a5f17d9615e2754907ec054a405e503334/core/src/main/java/com/netflix/conductor/core/execution/mapper/ForkJoinDynamicTaskMapper.java#L426" rel="noopener noreferrer">ForkJoinDynamicTaskMapper.java, line 426</a></p>
             <pre class="turn__code"><code><mark>try {</mark>
 <mark>    forkSubWorkflowVersion = Integer.parseInt(forkSubWorkflowVersionStr);</mark>
@@ -349,8 +352,8 @@
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The shop writes &#34;v1&#34; again. Conductor stops and says that this is not a valid version, so no refund runs through the unfinished steps.</p>
-            <p class="turn__fix"><strong>The fix:</strong> When a version is given but is not a whole number, throw a <code>TerminateWorkflowException</code> that names it; an empty version still means the latest.</p>
+            <p class="turn__said">The refund job asks for &#34;v1&#34; again. Conductor stops and says that this is not a valid version, so no refund runs through the unfinished steps.</p>
+            <p class="turn__fix"><strong>The fix:</strong> When a version is given but is not a whole number, throw a <code>TerminateWorkflowException</code> that names the bad value, so the job stops with a clear error. An empty version still means the latest.</p>
             <pre class="turn__code"><code><mark>if (StringUtils.isNotBlank(forkSubWorkflowVersionStr)) {</mark>
 <mark>    try {</mark>
 <mark>        forkSubWorkflowVersion = Integer.parseInt(forkSubWorkflowVersionStr);</mark>
@@ -362,15 +365,16 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/conductor-oss/conductor" rel="noopener noreferrer">conductor-oss/conductor</a> at commit fc69f0a · Apache-2.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>ForkJoinDynamicTaskMapper.getDynamicTasksSimple</code> starts the sub-workflows of a dynamic fork (several sub-jobs started side by side). It reads the requested version from <code>forkTaskWorkflowVersion</code> with <code>Integer.parseInt</code> and swallows the <code>NumberFormatException</code>, so a value like &#34;v1&#34; or &#34;1.0&#34; silently leaves the version <code>null</code>. <code>SubWorkflowTaskMapper</code> treats a missing version as &#34;use the latest definition&#34;. So every forked sub-workflow runs the newest version, and no log line says so.</p>
+        <p class="story__source">Apache-2.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-5">
-        <h3 class="story__title">Combining two people&#39;s work can lose a part</h3>
-        <p class="story__what"><em>Ghidra helps security teams understand what an unknown program does.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When two people&#39;s changes to a shared program are merged, <code>CodeUnitMerger.mergeCodeUnits</code> clears the address range and then recreates each instruction and data item one by one. If recreating one throws a <code>CodeUnitInsertionException</code>, for example because a data type that grew in the other version now overlaps the next item, the empty <code>catch</code> drops that item without a message or a conflict entry.</p>
+        <h3 class="story__title"><a href="https://github.com/NationalSecurityAgency/ghidra" rel="noopener noreferrer">NationalSecurityAgency/ghidra</a> at commit 30daeb9</h3>
+        <p class="story__what"><em>Ghidra helps security teams take apart an unknown program, such as a virus, to understand what it does.</em></p>
+        <h4 class="story__risk">Merging two analysts&#39; work can silently lose a part of it</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">Two analysts study the same virus. Ben makes a shared data type longer, while Ana marks a web address as text right behind a place that uses it. After their work is merged, Ana&#39;s mark can be missing, and nothing says so.</p>
+            <p class="turn__said">Two analysts study the same virus in a shared project, and Ghidra merges their work. Ben makes a shared data type longer, while Ana marks a web address as text right behind a place that uses it. After their work is merged, Ana&#39;s mark can be missing, and nothing says so.</p>
             <p class="story__file"><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Base/src/main/java/ghidra/app/merge/listing/CodeUnitMerger.java#L811" rel="noopener noreferrer">CodeUnitMerger.java, line 811</a></p>
             <pre class="turn__code"><code>catch (CodeUnitInsertionException exc) {
 }
@@ -387,7 +391,8 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/NationalSecurityAgency/ghidra" rel="noopener noreferrer">NationalSecurityAgency/ghidra</a> at commit 30daeb9 · Apache-2.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> When two people&#39;s changes to a shared program are merged, <code>CodeUnitMerger.mergeCodeUnits</code> rebuilds the code units, the instructions and data items (such as a text string) that make up the program. It clears the address range and then recreates each instruction and data item one by one. If recreating one throws a <code>CodeUnitInsertionException</code>, for example because a data type that grew in the other version now overlaps the next item, the empty <code>catch</code> drops that item without a message or a conflict entry. The analysts are never asked to resolve it.</p>
+        <p class="story__source">Apache-2.0 licence</p>          </div>
         </div>
       </div>
     </div>
@@ -417,7 +422,7 @@
       <p>Everything our advanced deterministic analyzers find is in one list, the most dangerous first. Each problem shows the exact line and how to fix it. With the Transform plan (invite only), sloptopop makes the fix for you. The report also says which checks ran and which did not.</p>
     </li>
   </ol>
-  <p class="home-how__note">For Free and Detect there is nothing to install on your computer and nothing to set up: everything starts from <a href="https://app.sloptopop.dev/">Connect GitHub</a>.</p>
+  <p class="home-how__note">For Free and Detect there is nothing to install on your computer and nothing to set up: everything starts from <a href="https://app.sloptopop.dev/">Plug in my code</a>.</p>
 </section>
 
 <section class="home-section home-plans" id="plans" aria-labelledby="plans-title">
@@ -430,50 +435,49 @@
   <li class="plan plan--free" id="plan-free">
     <h3 class="plan__name">Free</h3>
     <p class="plan__status">Available now</p>
-    <p class="plan__price"><span class="plan__amount">0 USD</span></p>
-    <p class="plan__lead">sloptopop&#39;s core checks on up to three repositories.</p>
+    <p class="plan__price"><span class="plan__amount">0 USD</span> <span class="plan__per">a month</span></p>
+    <p class="plan__lead">Core checks, free.</p>
     <ul class="plan__features">
-      <li>Up to 3 repositories, public or private, up to 100,000 lines each</li>
-      <li>Our high-precision agent-slop, security and hygiene rules, plus secret and dependency-vulnerability scanning</li>
-      <li>3 runs per repository per day, on push or when you ask</li>
-      <li>Every finding counted; the top 50 in full, and every high or critical security finding always in full</li>
-      <li>The last 2 runs, kept for 30 days</li>
+      <li>3 repositories, up to 100,000 lines each</li>
+      <li>AI-slop, security, secret and dependency checks</li>
+      <li>3 runs per repository a day</li>
+      <li>Top 50 findings in full, plus every high or critical one</li>
+      <li>Last 2 runs, kept 30 days</li>
     </ul>
     <div class="plan__actions">
-      <a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub</a>
+      <a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code</a>
     </div>
   </li>
   <li class="plan plan--detect" id="plan-detect">
     <h3 class="plan__name">Detect</h3>
     <p class="plan__status">Available now</p>
-    <p class="plan__price"><span class="plan__amount">10 USD</span> <span class="plan__per">a month for up to 2 active contributors</span></p>
-    <p class="plan__alternative">Then 5 USD for each extra one. By the year: 100 USD, then 50 USD for each extra one.</p>
-    <p class="plan__lead">All our advanced deterministic analyzers, in one report.</p>
+    <p class="plan__price"><span class="plan__amount">10 USD</span> <span class="plan__per">a month</span></p>
+    <p class="plan__lead">Every analyzer, one report.</p>
     <ul class="plan__features">
       <li>Everything in Free</li>
-      <li>All our advanced deterministic analyzers, in one clear list</li>
-      <li>A run on every push</li>
-      <li>Up to 20 repositories and 1 million lines</li>
-      <li>12 months of history, with new and fixed findings per run</li>
-      <li>SARIF export</li>
+      <li>All our deterministic analyzers, on every push</li>
+      <li>20 repositories and 1 million lines</li>
+      <li>2 active contributors, then 5 USD a month each</li>
+      <li>Yearly: 100 USD, then 50 USD per extra contributor</li>
     </ul>
-    <p class="plan__note">An active contributor is anyone who committed to a connected private repository in the last 90 days. With fewer than 2, the price is the same. Contributors to public repositories are free.</p>
+    <p class="plan__note">Active contributor: anyone who committed to a connected private repository in the last 90 days. Public repositories are free.</p>
     <div class="plan__actions">
-      <a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub</a>
+      <a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code</a>
     </div>
   </li>
   <li class="plan plan--transform" id="plan-transform">
     <h3 class="plan__name">Transform</h3>
     <p class="plan__status plan__status--invite">Invite only</p>
-    <p class="plan__price"><span class="plan__amount">15 USD</span> <span class="plan__per">per active contributor / month</span></p>
-    <p class="plan__lead">Deterministic, verified fixes instead of AI guesses.</p>
+    <p class="plan__price"><span class="plan__amount">15 USD</span> <span class="plan__per">a month</span></p>
+    <p class="plan__lead">Verified fixes, not AI guesses.</p>
     <ul class="plan__features">
       <li>Everything in Detect</li>
-      <li>Fixes as commits on a branch, built from a closed set of known-safe edits; no AI model chooses the change</li>
-      <li>No new unknown mistakes: a fix is kept only if the finding is gone on a re-scan and your project&#39;s own build, linter and tests still pass</li>
-      <li>Reproducible: the same plan gives the same diff every time</li>
-      <li>Cheaper than AI tokens: no language model is paid per fix</li>
-      <li>Evidence toward some compliance controls, for the findings it fixes</li>
+      <li>Per active contributor</li>
+      <li>Fixes as commits on a branch, from a closed set of safe edits</li>
+      <li>Kept only if the finding is gone and your build, linter and tests pass</li>
+      <li>Same plan, same diff, every time</li>
+      <li>No AI tokens to pay for</li>
+      <li>Compliance evidence for the findings it fixes</li>
     </ul>
     <div class="plan__actions">
       <button class="button button--pop" type="button" popovertarget="interest-box-transform">Register interest</button>
@@ -484,11 +488,11 @@
     <h3 class="plan__name">Enterprise</h3>
     <p class="plan__status plan__status--invite">Invite only</p>
     <p class="plan__price"><span class="plan__amount">By contract</span></p>
-    <p class="plan__lead">Full compliance coverage, on our servers or yours.</p>
+    <p class="plan__lead">Full compliance, your servers or ours.</p>
     <ul class="plan__features">
       <li>Everything in Transform</li>
-      <li>Full compliance coverage across frameworks, including the controls a fix alone cannot prove</li>
-      <li>On-premises option: sloptopop runs on your own servers, and your code never leaves them</li>
+      <li>Coverage across frameworks, including controls a fix cannot prove</li>
+      <li>On-premises: your code never leaves your servers</li>
       <li>Repositories, limits and support by contract</li>
     </ul>
     <div class="plan__actions">
@@ -753,8 +757,8 @@
 
 <section class="home-final" id="start" aria-labelledby="start-title">
   <h2 id="start-title">See what is in your repository</h2>
-  <p>Connect GitHub, pick a repository, read the report.</p>
-  <p><a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+  <p>Plug in your code, pick a repository, read the report.</p>
+  <p><a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
 </section>
 
 </main>
@@ -763,7 +767,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

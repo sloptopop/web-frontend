@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,13 +190,13 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">All your websites can go offline without a warning</h3>
+        <h3 class="story__title"><a href="https://github.com/coollabsio/coolify" rel="noopener noreferrer">coollabsio/coolify</a> at commit c0e7dd7</h3>
         <p class="story__what"><em>Coolify is an app people use to put their own websites and apps online.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When the <code>coolify-proxy</code> container is missing, <code>PushServerUpdateJob::updateProxyStatus</code> (<code>app/Jobs/PushServerUpdateJob.php</code>) and <code>ServerCheckJob</code> run <code>StartProxy</code>, which throws when <code>docker compose pull</code> or <code>up</code> fails. The <code>catch (\Throwable $e)</code> is empty, and the only notification, <code>ContainerRestarted</code>, is sent after a successful start, so a failed restart is reported to nobody.</p>
+        <h4 class="story__risk">All your websites can go offline without a warning</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">The proxy on your server stops on Saturday morning and its image cannot be downloaded, so Coolify cannot start it again. Your shop, your blog and your booking page stop opening, and you hear about it from an angry customer.</p>
+            <p class="turn__said">Coolify runs a small gatekeeper program on your server, the proxy, that sends every visitor to the right website. On Saturday morning the proxy stops. Coolify tries to start it again, but the package it is installed from cannot be downloaded, so the restart fails. Nobody is told. Your shop, your blog and your booking page stop opening, and you hear about it from an angry customer.</p>
             <p class="story__file"><a href="https://github.com/coollabsio/coolify/blob/c0e7dd7cf6a0a78709f1a32b82c0f3909a28a59b/app/Jobs/PushServerUpdateJob.php#L843" rel="noopener noreferrer">PushServerUpdateJob.php, line 843</a></p>
             <pre class="turn__code"><code>} catch (\Throwable $e) {
 }
@@ -204,8 +204,8 @@
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The same program stops on Saturday morning and cannot be started again. Coolify sends the reason to your team chat right away, so you hear it before your customers do.</p>
-            <p class="turn__fix"><strong>The fix:</strong> In that <code>catch</code>, notify the server&#39;s team with the reason, at most once a day per server.</p>
+            <p class="turn__said">The proxy stops on Saturday morning and cannot be started again. Coolify sends the reason to your team chat right away, so you hear it before your customers do.</p>
+            <p class="turn__fix"><strong>The fix:</strong> In that <code>catch</code>, notify the server&#39;s team with the reason the restart failed, at most once a day per server.</p>
             <pre class="turn__code"><code>} catch (\Throwable $e) {
 <mark>    if (NotificationThrottle::claim($this-&#62;server, &#39;proxy-start-failed&#39;, now()-&#62;subDay())) {</mark>
 <mark>        $this-&#62;server-&#62;team?-&#62;notify(new GeneralNotification(&#34;The proxy on {$this-&#62;server-&#62;name} could not be started: {$e-&#62;getMessage()}&#34;, success: false));</mark>
@@ -214,7 +214,8 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/coollabsio/coolify" rel="noopener noreferrer">coollabsio/coolify</a> at commit c0e7dd7 · Apache-2.0 licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> When the <code>coolify-proxy</code> container (the proxy that routes visitors to each site) is missing, <code>PushServerUpdateJob::updateProxyStatus</code> (<code>app/Jobs/PushServerUpdateJob.php</code>) and <code>ServerCheckJob</code> run <code>StartProxy</code> to bring it back. <code>StartProxy</code> throws when <code>docker compose pull</code> or <code>up</code> fails. The <code>catch (\Throwable $e)</code> around it is empty, so the error disappears. The only notification, <code>ContainerRestarted</code>, is sent after a successful start, so a failed restart is reported to nobody.</p>
+        <p class="story__source">Apache-2.0 licence</p>
     </div>
   </div>
 
@@ -544,7 +545,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

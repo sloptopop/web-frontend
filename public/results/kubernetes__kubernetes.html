@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,13 +190,13 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">A deploy from a web address can hang</h3>
-        <p class="story__what"><em>Kubernetes runs the apps and websites of many companies and starts extra copies when they get busy.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When <code>kubectl apply -f</code> (or <code>create</code>/<code>delete</code>) is given a web address, <code>httpgetImpl()</code> in <code>cli-runtime</code>&#39;s <code>visitor.go</code> fetches it with <code>http.Get()</code>. Go&#39;s default client has no overall timeout, and <code>readHttpWithRetries()</code> retries only after an error or a 5xx status. A server that accepts the connection and never answers therefore makes kubectl wait forever, with no error and no retry.</p>
+        <h3 class="story__title"><a href="https://github.com/kubernetes/kubernetes" rel="noopener noreferrer">kubernetes/kubernetes</a> at commit 95543ec</h3>
+        <p class="story__what"><em>Kubernetes runs the apps and websites of many companies on groups of servers and starts extra copies when they get busy.</em></p>
+        <h4 class="story__risk">A deploy from a web address can hang</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">Your nightly deploy runs &#34;kubectl apply&#34; with a file on the team&#39;s file server. The file server hangs, so the deploy waits all night without an error. The next morning the new version of your shop is not out, and nothing says why.</p>
+            <p class="turn__said">Every night your team installs the newest version of your shop by handing Kubernetes a file of instructions that sits on the team&#39;s file server. One night the file server hangs, so the install waits all night without an error. The next morning the new version of your shop is not out, and nothing says why.</p>
             <p class="story__file"><a href="https://github.com/kubernetes/kubernetes/blob/95543ece9b16e17d866212c9079d7757fee5220e/staging/src/k8s.io/cli-runtime/pkg/resource/visitor.go#L331" rel="noopener noreferrer">visitor.go, line 331</a></p>
             <pre class="turn__code"><code>func httpgetImpl(url string) (int, string, io.ReadCloser, error) {
 <mark>	resp, err := http.Get(url)</mark>
@@ -204,15 +204,16 @@
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">kubectl gives up after two minutes and tries again. When the file server stays stuck, the deploy stops with a clear error.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Fetch the file with an <code>http.Client</code> that has a 2-minute <code>Timeout</code>, so a silent server ends in an error and the existing retries start.</p>
+            <p class="turn__said">The Kubernetes command line tool gives up after two minutes and tries again. When the file server stays stuck, the install stops with a clear error.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Fetch the file with an <code>http.Client</code> that has a 2-minute <code>Timeout</code>, so a silent server ends in an error and the existing retries start. The user then gets an error instead of an endless wait.</p>
             <pre class="turn__code"><code>func httpgetImpl(url string) (int, string, io.ReadCloser, error) {
 <mark>	client := &#38;http.Client{Timeout: 2 * time.Minute}</mark>
 <mark>	resp, err := client.Get(url)</mark>
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/kubernetes/kubernetes" rel="noopener noreferrer">kubernetes/kubernetes</a> at commit 95543ec · Apache-2.0 licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>kubectl apply -f</code> (or <code>create</code>/<code>delete</code>) is the command that sends instructions to Kubernetes, and it accepts a web address instead of a local file. For a web address, <code>httpgetImpl()</code> in <code>cli-runtime</code>&#39;s <code>visitor.go</code> fetches it with <code>http.Get()</code>. Go&#39;s default client has no overall timeout, and <code>readHttpWithRetries()</code> retries only after an error or a 5xx status. A server that accepts the connection and never answers therefore makes kubectl wait forever, with no error and no retry.</p>
+        <p class="story__source">Apache-2.0 licence</p>
           </div>
   </div>
 
@@ -571,7 +572,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

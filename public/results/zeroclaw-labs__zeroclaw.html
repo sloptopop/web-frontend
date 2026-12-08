@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,20 +190,20 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">One stuck task can stop all your backups</h3>
+        <h3 class="story__title"><a href="https://github.com/zeroclaw-labs/zeroclaw" rel="noopener noreferrer">zeroclaw-labs/zeroclaw</a> at commit 6c14d61</h3>
         <p class="story__what"><em>ZeroClaw is a personal AI assistant that answers your messages and does tasks at set times.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>AuthService::new()</code> in <code>crates/zeroclaw-providers/src/auth/mod.rs</code> builds its HTTP client with <code>reqwest::Client::new()</code>, which has no timeout, and uses it to refresh a ChatGPT sign-in token while holding the profile&#39;s lock. The cron scheduler&#39;s <code>process_due_jobs()</code> waits for each due job in turn, and agent jobs have no time limit. So one token refresh that never gets an answer blocks every later scheduled job, including the built-in backup, until a restart.</p>
+        <h4 class="story__risk">One stuck task can stop all your backups</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">Your assistant writes a report every Monday and makes a backup every night. One Monday the sign-in renewal gets stuck. No backup is made for the rest of the week, until you notice that the report is missing.</p>
+            <p class="turn__said">Your assistant writes a report every Monday and makes a backup every night. One Monday, while it works on the report, its renewal of your ChatGPT sign-in gets stuck. No backup is made for the rest of the week, and nothing says so, until you notice that the report is missing.</p>
             <p class="story__file"><a href="https://github.com/zeroclaw-labs/zeroclaw/blob/6c14d61ca89cfe1154a7246e1a2ec23c0585041b/crates/zeroclaw-providers/src/auth/mod.rs#L50" rel="noopener noreferrer">mod.rs, line 50</a></p>
             <pre class="turn__code"><code><mark>client: reqwest::Client::new(),</mark>
 </code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The sign-in gets stuck on the same Monday. ZeroClaw gives up after a few minutes, and the backup is made that night as usual.</p>
+            <p class="turn__said">The sign-in gets stuck on the same Monday. ZeroClaw gives up after a minute, and the backup is made that night as usual.</p>
             <p class="turn__fix"><strong>The fix:</strong> Build the sign-in client with <code>.timeout(Duration::from_secs(60))</code>, so a refresh without an answer fails after a minute.</p>
             <pre class="turn__code"><code><mark>client: reqwest::Client::builder()</mark>
 <mark>    .timeout(Duration::from_secs(60))</mark>
@@ -212,7 +212,8 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/zeroclaw-labs/zeroclaw" rel="noopener noreferrer">zeroclaw-labs/zeroclaw</a> at commit 6c14d61 · Apache-2.0 licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>AuthService::new()</code> in <code>crates/zeroclaw-providers/src/auth/mod.rs</code> builds its HTTP client with <code>reqwest::Client::new()</code>, which has no timeout, and uses it to refresh a ChatGPT sign-in token while holding the profile&#39;s lock. The cron scheduler, which runs the timed tasks, waits for each due job in turn in <code>process_due_jobs()</code>, and agent jobs have no time limit. So one token refresh that never gets an answer blocks every later scheduled job, including the built-in backup, until a restart, with no error.</p>
+        <p class="story__source">Apache-2.0 licence</p>
     </div>
   </div>
 
@@ -2217,7 +2218,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

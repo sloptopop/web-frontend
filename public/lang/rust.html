@@ -176,7 +176,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -185,9 +185,9 @@
   <div class="home-hero__inner">
     <p class="home-hero__kicker"><span class="home-hero__slop">Slop</span> <span aria-hidden="true">→</span><span class="visually-hidden">to</span> <span class="home-hero__pop">Pop!</span></p>
     <h1 id="hero-title" class="home-hero__title">Catch AI mistakes before they ship.</h1>
-    <p class="home-hero__lede">Connect GitHub and sloptopop reads your real code. It finds real problems, shows you the exact line, and tells you how to fix each one.</p>
+    <p class="home-hero__lede">Plug in your code and sloptopop reads your real code. It finds real problems, shows you the exact line, and tells you how to fix each one.</p>
     <p class="home-hero__actions">
-      <a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub — free</a>
+      <a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code — free</a>
       <a class="button button--quiet" href="#report">See a real report</a>
     </p>
     <ul class="home-hero__facts" aria-label="In short">
@@ -226,19 +226,19 @@
         <input class="explorer__radio visually-hidden" type="radio" name="demo" id="demo-2">
         <input class="explorer__radio visually-hidden" type="radio" name="demo" id="demo-3">
         <ul class="explorer__files" aria-label="Problems, the worst first">
-          <li><label class="explorer__file" for="demo-1"><span class="explorer__dir">Vibe Kanban</span><span class="explorer__name">Two programs decide who is signed in</span></label></li>
+          <li><label class="explorer__file" for="demo-1"><span class="explorer__dir">Vibe Kanban</span><span class="explorer__name">Two servers each decide on their own who is signed in</span></label></li>
           <li><label class="explorer__file" for="demo-2"><span class="explorer__dir">Deno</span><span class="explorer__name">A failed final check can still show green</span></label></li>
           <li><label class="explorer__file" for="demo-3"><span class="explorer__dir">ZeroClaw</span><span class="explorer__name">One stuck task can stop all your backups</span></label></li>
         </ul>
         <div class="explorer__panels">
           <div class="explorer__panel story" id="panel-1">
-        <h3 class="story__title">Two programs decide who is signed in</h3>
-        <p class="story__what"><em>Vibe Kanban is a task board where AI agents write the code for you.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> The relay server (<code>crates/relay-tunnel/src/server_bin/auth.rs</code>) and the remote server (<code>crates/remote/src/auth/middleware.rs</code>) each have their own copy of <code>request_context_from_auth_session_id</code>, and each decides on its own that a session is signed out by checking <code>session.revoked_at.is_some()</code>. The same check is written out again in <code>routes/tokens.rs</code> and <code>auth/handoff.rs</code>, so any change to what counts as signed out has to be made by hand in every copy.</p>
+        <h3 class="story__title"><a href="https://github.com/BloopAI/vibe-kanban" rel="noopener noreferrer">BloopAI/vibe-kanban</a> at commit d5cbb53</h3>
+        <p class="story__what"><em>Vibe Kanban is a task board where AI coding agents write the code for each task.</em></p>
+        <h4 class="story__risk">Two servers each decide on their own who is signed in</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A developer changes when a session counts as signed out, for example to also end sessions that were idle too long, and updates only the remote server. The relay server keeps accepting those sessions, so someone you signed out can still get in that way.</p>
+            <p class="turn__said">Vibe Kanban has two server programs: the remote server, and a relay server that forwards connections. Each decides on its own whether a session is still signed in. A developer changes when a session counts as signed out, for example to also end sessions that were idle too long, and updates only the remote server. The relay server keeps accepting those sessions, so someone you signed out can still get in that way.</p>
             <p class="story__file"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0b32e98ef9b8d987f63decce4be3a/crates/relay-tunnel/src/server_bin/auth.rs#L180" rel="noopener noreferrer">auth.rs, line 180</a></p>
             <pre class="turn__code"><code><mark>if session.revoked_at.is_some() {</mark>
 </code></pre>
@@ -252,7 +252,7 @@
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">You change how signing out works in one place, and both programs follow it. Someone you signed out stays out.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Add one <code>is_signed_out()</code> method to the session type in <code>crates/api-types/src/auth.rs</code> and call it in all five places instead of checking <code>revoked_at</code> directly.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Add one <code>is_signed_out()</code> method to the session type in <code>crates/api-types/src/auth.rs</code> and call it in all five places instead of checking <code>revoked_at</code> directly. A change to what counts as signed out is then made once and applies everywhere.</p>
             <pre class="turn__code"><code><mark>if session.is_signed_out() {</mark>
 </code></pre>
             <pre class="turn__code"><code><mark>if session.is_signed_out() {</mark>
@@ -265,15 +265,16 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/BloopAI/vibe-kanban" rel="noopener noreferrer">BloopAI/vibe-kanban</a> at commit d5cbb53 · Apache-2.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> The risk is in future changes. The relay server (<code>crates/relay-tunnel/src/server_bin/auth.rs</code>) and the remote server (<code>crates/remote/src/auth/middleware.rs</code>) each have their own copy of <code>request_context_from_auth_session_id</code>, the function that turns the session id in a request into the signed-in user. Each decides on its own that a session is signed out by checking <code>session.revoked_at.is_some()</code> (the session has a time when it was revoked). The same check is written out again in <code>routes/tokens.rs</code> and <code>auth/handoff.rs</code>. Any change to what counts as signed out has to be made by hand in every copy, and a missed copy gives no error.</p>
+        <p class="story__source">Apache-2.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-2">
-        <h3 class="story__title">A failed final check can still show green</h3>
-        <p class="story__what"><em>Deno runs apps written in JavaScript and TypeScript, and checks them with automatic tests before release.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> In Deno&#39;s <code>node:test</code> compatibility layer (<code>ext/node/polyfills/testing.ts</code>), <code>afterEach</code> hooks run inside <code>try { ... } catch { /* ignore */ }</code>, so an assertion that throws in a hook is dropped after the test result is already decided. In Node.js a failing <code>afterEach</code> fails the test; under Deno the test is reported as passed. Tests written with <code>Deno.test</code> are not affected.</p>
+        <h3 class="story__title"><a href="https://github.com/denoland/deno" rel="noopener noreferrer">denoland/deno</a> at commit 61c773e</h3>
+        <p class="story__what"><em>Deno runs apps written in JavaScript and TypeScript, and runs the automatic tests developers use to check them before release.</em></p>
+        <h4 class="story__risk">A failed final check can still show green</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">Your AI builds a shop with tests written for Node.js and adds a check after each test that no customer was charged twice. The check finds a double charge, the test still shows green in Deno, and the shop goes live.</p>
+            <p class="turn__said">Your AI builds a shop and writes its automatic tests the way Node.js, the more common runner, expects them. After each test it adds a final check that no customer was charged twice. You run the tests in Deno. The check finds a double charge, but Deno ignores it and the test still shows green. The shop goes live.</p>
             <p class="story__file"><a href="https://github.com/denoland/deno/blob/61c773e775612c5418c8f42cf1d6b4e8e05d4bbb/ext/node/polyfills/testing.ts#L1815" rel="noopener noreferrer">testing.ts, line 1815</a></p>
             <pre class="turn__code"><code>try {
   await runInTestContext(
@@ -285,8 +286,8 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The check after the test finds the same double charge. The test now shows red, so you see it before the shop goes live.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Rethrow the hook&#39;s error as a failing &#34;afterEach&#34; step of the test, in both places where hooks run.</p>
+            <p class="turn__said">The final check finds the same double charge. The test now shows red, so you see it before the shop goes live.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Rethrow the hook&#39;s error as a failing &#34;afterEach&#34; step of the test, in both places where hooks run, so the test fails as it does in Node.js.</p>
             <pre class="turn__code"><code>try {
   await runInTestContext(
     suiteCtx,
@@ -300,22 +301,23 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/denoland/deno" rel="noopener noreferrer">denoland/deno</a> at commit 61c773e · MIT licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> Deno runs tests written for Node.js through its <code>node:test</code> compatibility layer (<code>ext/node/polyfills/testing.ts</code>). There, <code>afterEach</code> hooks (code that runs after each test, often to check its result) run inside <code>try { ... } catch { /* ignore */ }</code>. So an assertion that throws in a hook is dropped, and the test result was already decided before the hook ran. In Node.js a failing <code>afterEach</code> fails the test; under Deno the test is reported as passed. Tests written with <code>Deno.test</code> are not affected.</p>
+        <p class="story__source">MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-3">
-        <h3 class="story__title">One stuck task can stop all your backups</h3>
+        <h3 class="story__title"><a href="https://github.com/zeroclaw-labs/zeroclaw" rel="noopener noreferrer">zeroclaw-labs/zeroclaw</a> at commit 6c14d61</h3>
         <p class="story__what"><em>ZeroClaw is a personal AI assistant that answers your messages and does tasks at set times.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>AuthService::new()</code> in <code>crates/zeroclaw-providers/src/auth/mod.rs</code> builds its HTTP client with <code>reqwest::Client::new()</code>, which has no timeout, and uses it to refresh a ChatGPT sign-in token while holding the profile&#39;s lock. The cron scheduler&#39;s <code>process_due_jobs()</code> waits for each due job in turn, and agent jobs have no time limit. So one token refresh that never gets an answer blocks every later scheduled job, including the built-in backup, until a restart.</p>
+        <h4 class="story__risk">One stuck task can stop all your backups</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">Your assistant writes a report every Monday and makes a backup every night. One Monday the sign-in renewal gets stuck. No backup is made for the rest of the week, until you notice that the report is missing.</p>
+            <p class="turn__said">Your assistant writes a report every Monday and makes a backup every night. One Monday, while it works on the report, its renewal of your ChatGPT sign-in gets stuck. No backup is made for the rest of the week, and nothing says so, until you notice that the report is missing.</p>
             <p class="story__file"><a href="https://github.com/zeroclaw-labs/zeroclaw/blob/6c14d61ca89cfe1154a7246e1a2ec23c0585041b/crates/zeroclaw-providers/src/auth/mod.rs#L50" rel="noopener noreferrer">mod.rs, line 50</a></p>
             <pre class="turn__code"><code><mark>client: reqwest::Client::new(),</mark>
 </code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The sign-in gets stuck on the same Monday. ZeroClaw gives up after a few minutes, and the backup is made that night as usual.</p>
+            <p class="turn__said">The sign-in gets stuck on the same Monday. ZeroClaw gives up after a minute, and the backup is made that night as usual.</p>
             <p class="turn__fix"><strong>The fix:</strong> Build the sign-in client with <code>.timeout(Duration::from_secs(60))</code>, so a refresh without an answer fails after a minute.</p>
             <pre class="turn__code"><code><mark>client: reqwest::Client::builder()</mark>
 <mark>    .timeout(Duration::from_secs(60))</mark>
@@ -324,7 +326,8 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/zeroclaw-labs/zeroclaw" rel="noopener noreferrer">zeroclaw-labs/zeroclaw</a> at commit 6c14d61 · Apache-2.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>AuthService::new()</code> in <code>crates/zeroclaw-providers/src/auth/mod.rs</code> builds its HTTP client with <code>reqwest::Client::new()</code>, which has no timeout, and uses it to refresh a ChatGPT sign-in token while holding the profile&#39;s lock. The cron scheduler, which runs the timed tasks, waits for each due job in turn in <code>process_due_jobs()</code>, and agent jobs have no time limit. So one token refresh that never gets an answer blocks every later scheduled job, including the built-in backup, until a restart, with no error.</p>
+        <p class="story__source">Apache-2.0 licence</p>          </div>
         </div>
       </div>
     </div>
@@ -354,7 +357,7 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
       <p>Everything our advanced deterministic analyzers find is in one list, the most dangerous first. Each problem shows the exact line and how to fix it. With the Transform plan (invite only), sloptopop makes the fix for you. The report also says which checks ran and which did not.</p>
     </li>
   </ol>
-  <p class="home-how__note">For Free and Detect there is nothing to install on your computer and nothing to set up: everything starts from <a href="https://app.sloptopop.dev/">Connect GitHub</a>.</p>
+  <p class="home-how__note">For Free and Detect there is nothing to install on your computer and nothing to set up: everything starts from <a href="https://app.sloptopop.dev/">Plug in my code</a>.</p>
 </section>
 
 <section class="home-section home-plans" id="plans" aria-labelledby="plans-title">
@@ -367,50 +370,49 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
   <li class="plan plan--free" id="plan-free">
     <h3 class="plan__name">Free</h3>
     <p class="plan__status">Available now</p>
-    <p class="plan__price"><span class="plan__amount">0 USD</span></p>
-    <p class="plan__lead">sloptopop&#39;s core checks on up to three repositories.</p>
+    <p class="plan__price"><span class="plan__amount">0 USD</span> <span class="plan__per">a month</span></p>
+    <p class="plan__lead">Core checks, free.</p>
     <ul class="plan__features">
-      <li>Up to 3 repositories, public or private, up to 100,000 lines each</li>
-      <li>Our high-precision agent-slop, security and hygiene rules, plus secret and dependency-vulnerability scanning</li>
-      <li>3 runs per repository per day, on push or when you ask</li>
-      <li>Every finding counted; the top 50 in full, and every high or critical security finding always in full</li>
-      <li>The last 2 runs, kept for 30 days</li>
+      <li>3 repositories, up to 100,000 lines each</li>
+      <li>AI-slop, security, secret and dependency checks</li>
+      <li>3 runs per repository a day</li>
+      <li>Top 50 findings in full, plus every high or critical one</li>
+      <li>Last 2 runs, kept 30 days</li>
     </ul>
     <div class="plan__actions">
-      <a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub</a>
+      <a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code</a>
     </div>
   </li>
   <li class="plan plan--detect" id="plan-detect">
     <h3 class="plan__name">Detect</h3>
     <p class="plan__status">Available now</p>
-    <p class="plan__price"><span class="plan__amount">10 USD</span> <span class="plan__per">a month for up to 2 active contributors</span></p>
-    <p class="plan__alternative">Then 5 USD for each extra one. By the year: 100 USD, then 50 USD for each extra one.</p>
-    <p class="plan__lead">All our advanced deterministic analyzers, in one report.</p>
+    <p class="plan__price"><span class="plan__amount">10 USD</span> <span class="plan__per">a month</span></p>
+    <p class="plan__lead">Every analyzer, one report.</p>
     <ul class="plan__features">
       <li>Everything in Free</li>
-      <li>All our advanced deterministic analyzers, in one clear list</li>
-      <li>A run on every push</li>
-      <li>Up to 20 repositories and 1 million lines</li>
-      <li>12 months of history, with new and fixed findings per run</li>
-      <li>SARIF export</li>
+      <li>All our deterministic analyzers, on every push</li>
+      <li>20 repositories and 1 million lines</li>
+      <li>2 active contributors, then 5 USD a month each</li>
+      <li>Yearly: 100 USD, then 50 USD per extra contributor</li>
     </ul>
-    <p class="plan__note">An active contributor is anyone who committed to a connected private repository in the last 90 days. With fewer than 2, the price is the same. Contributors to public repositories are free.</p>
+    <p class="plan__note">Active contributor: anyone who committed to a connected private repository in the last 90 days. Public repositories are free.</p>
     <div class="plan__actions">
-      <a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub</a>
+      <a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code</a>
     </div>
   </li>
   <li class="plan plan--transform" id="plan-transform">
     <h3 class="plan__name">Transform</h3>
     <p class="plan__status plan__status--invite">Invite only</p>
-    <p class="plan__price"><span class="plan__amount">15 USD</span> <span class="plan__per">per active contributor / month</span></p>
-    <p class="plan__lead">Deterministic, verified fixes instead of AI guesses.</p>
+    <p class="plan__price"><span class="plan__amount">15 USD</span> <span class="plan__per">a month</span></p>
+    <p class="plan__lead">Verified fixes, not AI guesses.</p>
     <ul class="plan__features">
       <li>Everything in Detect</li>
-      <li>Fixes as commits on a branch, built from a closed set of known-safe edits; no AI model chooses the change</li>
-      <li>No new unknown mistakes: a fix is kept only if the finding is gone on a re-scan and your project&#39;s own build, linter and tests still pass</li>
-      <li>Reproducible: the same plan gives the same diff every time</li>
-      <li>Cheaper than AI tokens: no language model is paid per fix</li>
-      <li>Evidence toward some compliance controls, for the findings it fixes</li>
+      <li>Per active contributor</li>
+      <li>Fixes as commits on a branch, from a closed set of safe edits</li>
+      <li>Kept only if the finding is gone and your build, linter and tests pass</li>
+      <li>Same plan, same diff, every time</li>
+      <li>No AI tokens to pay for</li>
+      <li>Compliance evidence for the findings it fixes</li>
     </ul>
     <div class="plan__actions">
       <button class="button button--pop" type="button" popovertarget="interest-box-transform">Register interest</button>
@@ -421,11 +423,11 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
     <h3 class="plan__name">Enterprise</h3>
     <p class="plan__status plan__status--invite">Invite only</p>
     <p class="plan__price"><span class="plan__amount">By contract</span></p>
-    <p class="plan__lead">Full compliance coverage, on our servers or yours.</p>
+    <p class="plan__lead">Full compliance, your servers or ours.</p>
     <ul class="plan__features">
       <li>Everything in Transform</li>
-      <li>Full compliance coverage across frameworks, including the controls a fix alone cannot prove</li>
-      <li>On-premises option: sloptopop runs on your own servers, and your code never leaves them</li>
+      <li>Coverage across frameworks, including controls a fix cannot prove</li>
+      <li>On-premises: your code never leaves your servers</li>
       <li>Repositories, limits and support by contract</li>
     </ul>
     <div class="plan__actions">
@@ -690,8 +692,8 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 
 <section class="home-final" id="start" aria-labelledby="start-title">
   <h2 id="start-title">See what is in your repository</h2>
-  <p>Connect GitHub, pick a repository, read the report.</p>
-  <p><a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+  <p>Plug in your code, pick a repository, read the report.</p>
+  <p><a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
 </section>
 
 </main>
@@ -700,7 +702,7 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

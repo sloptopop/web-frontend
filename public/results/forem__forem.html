@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,13 +190,13 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">The Block button can do nothing when clicked</h3>
+        <h3 class="story__title"><a href="https://github.com/forem/forem" rel="noopener noreferrer">forem/forem</a> at commit 4b7be9b</h3>
         <p class="story__what"><em>Forem is the app behind online communities such as DEV, where people write posts and comments.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>initBlock</code> in <code>app/javascript/profileDropdown/blockButton.js</code> attaches the click handler to the Block button only inside the <code>.then</code> of the first <code>fetch</code> to <code>/user_blocks/{id}</code>, which has no timeout and no <code>catch</code>. The profile page shows the &#34;Block&#34; link from the start, so until that request answers the button does nothing, and if it never answers there is no error.</p>
+        <h4 class="story__risk">The Block button can do nothing when clicked</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A stranger keeps leaving nasty comments on your posts. You open his profile on a weak connection and click Block, but nothing happens. He can keep commenting until you try again.</p>
+            <p class="turn__said">A stranger keeps leaving nasty comments on your posts. You open his profile on a weak connection and click Block. The page first asks the server whether you already block him, and the button only starts working once that answer arrives. Until then, clicking does nothing, and no message says why. He can keep commenting until you try again.</p>
             <p class="story__file"><a href="https://github.com/forem/forem/blob/4b7be9bc5c9b3d50da56d25128caf8bbd57314ce/app/javascript/profileDropdown/blockButton.js#L98" rel="noopener noreferrer">blockButton.js, line 98</a></p>
             <pre class="turn__code"><code><mark>fetch(`/user_blocks/${profileUserId}`)</mark>
   .then((response) =&#62; response.json())
@@ -213,7 +213,7 @@
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">You open his profile on a weak connection and click Block. The button works right away, and he can no longer comment on your posts.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Attach the <code>block</code> handler at once, swap it for <code>unblock</code> when the answer says you already block the user, abort the request after 10 seconds, and report a failure to Honeybadger.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Attach the <code>block</code> handler at once, swap it for <code>unblock</code> when the answer says you already block the user, abort the request after 10 seconds, and report a failure to Honeybadger, an error tracker.</p>
             <pre class="turn__code"><code><mark>blockButton.addEventListener(&#39;click&#39;, block, { once: true });</mark>
 <mark>fetch(`/user_blocks/${profileUserId}`, { signal: AbortSignal.timeout(10000) })</mark>
   .then((response) =&#62; response.json())
@@ -228,7 +228,8 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/forem/forem" rel="noopener noreferrer">forem/forem</a> at commit 4b7be9b · AGPL-3.0 licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>initBlock</code> in <code>app/javascript/profileDropdown/blockButton.js</code> sets up the Block button on a profile. It attaches the click handler only inside the <code>.then</code> of the first <code>fetch</code> to <code>/user_blocks/{id}</code>, the request that asks whether you already block this user. That request has no timeout and no <code>catch</code>. The profile page shows the &#34;Block&#34; link from the start, so until that request answers the button does nothing, and if it never answers there is no error.</p>
+        <p class="story__source">AGPL-3.0 licence</p>
     </div>
   </div>
 
@@ -670,7 +671,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

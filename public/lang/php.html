@@ -176,7 +176,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -185,9 +185,9 @@
   <div class="home-hero__inner">
     <p class="home-hero__kicker"><span class="home-hero__slop">Slop</span> <span aria-hidden="true">→</span><span class="visually-hidden">to</span> <span class="home-hero__pop">Pop!</span></p>
     <h1 id="hero-title" class="home-hero__title">Catch AI mistakes before they ship.</h1>
-    <p class="home-hero__lede">Connect GitHub and sloptopop reads your real code. It finds real problems, shows you the exact line, and tells you how to fix each one.</p>
+    <p class="home-hero__lede">Plug in your code and sloptopop reads your real code. It finds real problems, shows you the exact line, and tells you how to fix each one.</p>
     <p class="home-hero__actions">
-      <a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub — free</a>
+      <a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code — free</a>
       <a class="button button--quiet" href="#report">See a real report</a>
     </p>
     <ul class="home-hero__facts" aria-label="In short">
@@ -230,19 +230,19 @@
         <ul class="explorer__files" aria-label="Problems, the worst first">
           <li><label class="explorer__file" for="demo-1"><span class="explorer__dir">Krayin CRM</span><span class="explorer__name">The app says &#34;Email sent&#34; when it was not</span></label></li>
           <li><label class="explorer__file" for="demo-2"><span class="explorer__dir">Coolify</span><span class="explorer__name">All your websites can go offline without a warning</span></label></li>
-          <li><label class="explorer__file" for="demo-3"><span class="explorer__dir">Bagisto</span><span class="explorer__name">A repeated order can leave out products</span></label></li>
+          <li><label class="explorer__file" for="demo-3"><span class="explorer__dir">Bagisto</span><span class="explorer__name">A repeated order can silently leave out products</span></label></li>
           <li><label class="explorer__file" for="demo-4"><span class="explorer__dir">Matomo</span><span class="explorer__name">Visitor data can stay after you remove an add-on</span></label></li>
           <li><label class="explorer__file" for="demo-5"><span class="explorer__dir">Snipe-IT</span><span class="explorer__name">Staff can suddenly lose their company sign-in</span></label></li>
         </ul>
         <div class="explorer__panels">
           <div class="explorer__panel story" id="panel-1">
-        <h3 class="story__title">The app says &#34;Email sent&#34; when it was not</h3>
+        <h3 class="story__title"><a href="https://github.com/krayin/laravel-crm" rel="noopener noreferrer">krayin/laravel-crm</a> at commit d8f5615</h3>
         <p class="story__what"><em>Krayin is an app where sales teams keep their customers, deals and emails.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> In <code>EmailController::store()</code>, <code>Mail::send()</code> runs inside a <code>try</code> whose <code>catch (Exception $e)</code> is empty, and <code>update()</code> does the same. The mail is sent right there, not queued, so a mail server error is swallowed and nothing is logged. The controller then always answers with &#34;Email sent successfully&#34;, and the unsent email stays in the outbox, which nothing retries.</p>
+        <h4 class="story__risk">The app says &#34;Email sent&#34; when it was not</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You send a client the final price on Friday, and the mail service is down for a minute. You see the green &#34;Email sent successfully&#34; message and wait for an answer. The client never got your offer and buys from someone else.</p>
+            <p class="turn__said">You send a client your final price from the email screen in the app on Friday, and the mail service is down for a minute. You see the green &#34;Email sent successfully&#34; message and wait for an answer. The client never got your offer and buys from someone else.</p>
             <p class="story__file"><a href="https://github.com/krayin/laravel-crm/blob/d8f56150214ac5f89f3f6f5fc10e9254e84ec567/packages/Webkul/Admin/src/Http/Controllers/Mail/EmailController.php#L186" rel="noopener noreferrer">EmailController.php, line 186</a></p>
             <pre class="turn__code"><code>} catch (Exception $e) {
 }
@@ -251,7 +251,7 @@
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">The mail service is down for the same minute, and you see a red message that the email was not sent. You send the final price again, and the client gets your offer.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Report the exception and answer with a &#34;sending failed&#34; message (status 500 for AJAX requests) instead of the success message.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Report the exception and answer with a &#34;sending failed&#34; message (status 500 for AJAX requests) instead of the success message. The user then sees that the email did not go out.</p>
             <pre class="turn__code"><code>} catch (Exception $e) {
 <mark>    report($e);</mark>
 <mark></mark>
@@ -266,15 +266,16 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/krayin/laravel-crm" rel="noopener noreferrer">krayin/laravel-crm</a> at commit d8f5615 · MIT licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>EmailController::store()</code> is the code that runs when you send an email from the app. It calls <code>Mail::send()</code> inside a <code>try</code> whose <code>catch (Exception $e)</code> is empty, and <code>update()</code> does the same. The mail is sent right there, not queued, so when the mail server fails, the error is swallowed and nothing is logged. The controller then always answers with &#34;Email sent successfully&#34;, and the unsent email stays in the outbox, which nothing retries.</p>
+        <p class="story__source">MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-2">
-        <h3 class="story__title">All your websites can go offline without a warning</h3>
+        <h3 class="story__title"><a href="https://github.com/coollabsio/coolify" rel="noopener noreferrer">coollabsio/coolify</a> at commit c0e7dd7</h3>
         <p class="story__what"><em>Coolify is an app people use to put their own websites and apps online.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When the <code>coolify-proxy</code> container is missing, <code>PushServerUpdateJob::updateProxyStatus</code> (<code>app/Jobs/PushServerUpdateJob.php</code>) and <code>ServerCheckJob</code> run <code>StartProxy</code>, which throws when <code>docker compose pull</code> or <code>up</code> fails. The <code>catch (\Throwable $e)</code> is empty, and the only notification, <code>ContainerRestarted</code>, is sent after a successful start, so a failed restart is reported to nobody.</p>
+        <h4 class="story__risk">All your websites can go offline without a warning</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">The proxy on your server stops on Saturday morning and its image cannot be downloaded, so Coolify cannot start it again. Your shop, your blog and your booking page stop opening, and you hear about it from an angry customer.</p>
+            <p class="turn__said">Coolify runs a small gatekeeper program on your server, the proxy, that sends every visitor to the right website. On Saturday morning the proxy stops. Coolify tries to start it again, but the package it is installed from cannot be downloaded, so the restart fails. Nobody is told. Your shop, your blog and your booking page stop opening, and you hear about it from an angry customer.</p>
             <p class="story__file"><a href="https://github.com/coollabsio/coolify/blob/c0e7dd7cf6a0a78709f1a32b82c0f3909a28a59b/app/Jobs/PushServerUpdateJob.php#L843" rel="noopener noreferrer">PushServerUpdateJob.php, line 843</a></p>
             <pre class="turn__code"><code>} catch (\Throwable $e) {
 }
@@ -282,8 +283,8 @@
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The same program stops on Saturday morning and cannot be started again. Coolify sends the reason to your team chat right away, so you hear it before your customers do.</p>
-            <p class="turn__fix"><strong>The fix:</strong> In that <code>catch</code>, notify the server&#39;s team with the reason, at most once a day per server.</p>
+            <p class="turn__said">The proxy stops on Saturday morning and cannot be started again. Coolify sends the reason to your team chat right away, so you hear it before your customers do.</p>
+            <p class="turn__fix"><strong>The fix:</strong> In that <code>catch</code>, notify the server&#39;s team with the reason the restart failed, at most once a day per server.</p>
             <pre class="turn__code"><code>} catch (\Throwable $e) {
 <mark>    if (NotificationThrottle::claim($this-&#62;server, &#39;proxy-start-failed&#39;, now()-&#62;subDay())) {</mark>
 <mark>        $this-&#62;server-&#62;team?-&#62;notify(new GeneralNotification(&#34;The proxy on {$this-&#62;server-&#62;name} could not be started: {$e-&#62;getMessage()}&#34;, success: false));</mark>
@@ -292,15 +293,16 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/coollabsio/coolify" rel="noopener noreferrer">coollabsio/coolify</a> at commit c0e7dd7 · Apache-2.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> When the <code>coolify-proxy</code> container (the proxy that routes visitors to each site) is missing, <code>PushServerUpdateJob::updateProxyStatus</code> (<code>app/Jobs/PushServerUpdateJob.php</code>) and <code>ServerCheckJob</code> run <code>StartProxy</code> to bring it back. <code>StartProxy</code> throws when <code>docker compose pull</code> or <code>up</code> fails. The <code>catch (\Throwable $e)</code> around it is empty, so the error disappears. The only notification, <code>ContainerRestarted</code>, is sent after a successful start, so a failed restart is reported to nobody.</p>
+        <p class="story__source">Apache-2.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-3">
-        <h3 class="story__title">A repeated order can leave out products</h3>
+        <h3 class="story__title"><a href="https://github.com/bagisto/bagisto" rel="noopener noreferrer">bagisto/bagisto</a> at commit 1152764</h3>
         <p class="story__what"><em>Bagisto is software for running an online shop.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>OrderController::reorder</code> (<code>packages/Webkul/Admin/src/Http/Controllers/Sales/OrderController.php</code>) adds each item of the old order with <code>Cart::addProduct</code>, which throws when a product is inactive, not in the channel, or not in stock in the ordered quantity. An empty <code>catch (\Exception $e)</code> drops that error, so the item is silently left out of the new cart; only skipped bookings get a message.</p>
+        <h4 class="story__risk">A repeated order can silently leave out products</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A café phones and asks for the same 20 products as last month. Only 4 of the 10 bags of coffee are left, so the coffee is missing from the new order. You don&#39;t notice, and the café finds out on Monday.</p>
+            <p class="turn__said">In the shop&#39;s admin pages you can repeat an old order with one click. A café phones and asks for the same 20 products as last month. Only 4 of the 10 bags of coffee are left, so the coffee is missing from the new order. You don&#39;t notice, and the café finds out on Monday.</p>
             <p class="story__file"><a href="https://github.com/bagisto/bagisto/blob/1152764c3e48007c884aa33720e93c041dd4083c/packages/Webkul/Admin/src/Http/Controllers/Sales/OrderController.php#L163" rel="noopener noreferrer">OrderController.php, line 163</a></p>
             <pre class="turn__code"><code>    try {
         Cart::addProduct($item-&#62;product, $item-&#62;additional);
@@ -326,15 +328,16 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/bagisto/bagisto" rel="noopener noreferrer">bagisto/bagisto</a> at commit 1152764 · MIT licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>OrderController::reorder</code> (<code>packages/Webkul/Admin/src/Http/Controllers/Sales/OrderController.php</code>) is the admin action that copies an old order into a new cart. It adds each item with <code>Cart::addProduct</code>, which throws when a product is inactive, not in the channel, or not in stock in the ordered quantity. An empty <code>catch (\Exception $e)</code> drops that error, so the item is silently left out of the new cart. Only skipped bookings get a message.</p>
+        <p class="story__source">MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-4">
-        <h3 class="story__title">Visitor data can stay after you remove an add-on</h3>
+        <h3 class="story__title"><a href="https://github.com/matomo-org/matomo" rel="noopener noreferrer">matomo-org/matomo</a> at commit 83a1536</h3>
         <p class="story__what"><em>Matomo is an app that shows website owners who visits their site and what visitors do there.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>Manager::executePluginUninstall()</code> runs the add-on&#39;s own <code>uninstall()</code> and the removal of its visit, action and conversion columns, each inside a <code>try</code> with an empty <code>catch</code>. When one of these deletes fails, the error is dropped, the add-on&#39;s settings and files are then removed, and the admin screen reports success. Nothing tries the delete again, so the collected visitor data can stay in the database.</p>
+        <h4 class="story__risk">Visitor data can stay after you remove an add-on</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You try an add-on that stores the member number of each visit, decide that this is too private and remove it. The delete of that data breaks off, but Matomo says the add-on was removed. The member numbers are still in your database while you believe they are gone.</p>
+            <p class="turn__said">You try an add-on that stores the member number of each visit, decide that this is too private and remove it. Deleting that stored data fails halfway, but Matomo says the add-on was removed. The member numbers are still in your database while you believe they are gone.</p>
             <p class="story__file"><a href="https://github.com/matomo-org/matomo/blob/83a1536e3d73227fe9647987615c76ca1ad142b3/core/Plugin/Manager.php#L1662" rel="noopener noreferrer">Manager.php, line 1662</a></p>
             <pre class="turn__code"><code><mark>try {</mark>
 <mark>    $visitDimensions = VisitDimension::getAllDimensions();</mark>
@@ -348,8 +351,8 @@
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The clean-up breaks off in the same way, but now you see an error and the add-on stays in your list. You remove it again, and the member numbers are really gone.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Remove the empty <code>try</code>/<code>catch</code> around the visit column clean-up, so a failed delete stops the uninstall with an error instead of being ignored.</p>
+            <p class="turn__said">Deleting the data fails in the same way, but now you see an error and the add-on stays in your list. You remove it again, and the member numbers are really gone.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Remove the empty <code>try</code>/<code>catch</code> around the visit column clean-up, so a failed delete stops the uninstall with an error instead of being ignored. The admin then sees that the data is still there.</p>
             <pre class="turn__code"><code><mark>$visitDimensions = VisitDimension::getAllDimensions();</mark>
 
 <mark>foreach (VisitDimension::getDimensions($plugin) as $dimension) {</mark>
@@ -358,15 +361,16 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/matomo-org/matomo" rel="noopener noreferrer">matomo-org/matomo</a> at commit 83a1536 · GPL-3.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>Manager::executePluginUninstall()</code> is the code that removes an add-on. It runs the add-on&#39;s own <code>uninstall()</code> and the removal of the columns where the add-on stored data for visits, actions and conversions, each inside a <code>try</code> with an empty <code>catch</code>. When one of these deletes fails, the error is dropped, the add-on&#39;s settings and files are then removed, and the admin screen reports success. Nothing tries the delete again, so the collected visitor data can stay in the database.</p>
+        <p class="story__source">GPL-3.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-5">
-        <h3 class="story__title">Staff can suddenly lose their company sign-in</h3>
+        <h3 class="story__title"><a href="https://github.com/grokability/snipe-it" rel="noopener noreferrer">grokability/snipe-it</a> at commit d02c325</h3>
         <p class="story__what"><em>Companies use Snipe-IT to keep track of who has which laptop, phone or key.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>Saml::loadSettings()</code> keeps the company&#39;s sign-in (SAML) details in a cache and fetches them again with <code>parseRemoteXML()</code> whenever the settings&#39; <code>updated_at</code> changes. If that fetch throws, the empty <code>catch</code> at line 214 drops the error and ignores the copy still in the cache. The SAML settings are left incomplete, so company sign-in is switched off until a fetch works again.</p>
+        <h4 class="story__risk">Staff can suddenly lose their company sign-in</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">The web address of the company&#39;s sign-in details changed months ago, and nobody noticed because Snipe-IT kept using its saved copy. Today an admin changes the text at the bottom of the page, Snipe-IT fetches the details again and the fetch fails. Staff can no longer sign in with their company account.</p>
+            <p class="turn__said">Staff sign in to Snipe-IT with their company account. For that, Snipe-IT keeps a saved copy of the company&#39;s sign-in details, downloaded from a web address. That address changed months ago, and nobody noticed because Snipe-IT kept using its saved copy. Today an admin changes the text at the bottom of the page. Any settings change makes Snipe-IT fetch the details again, and the fetch fails. Staff can no longer sign in with their company account.</p>
             <p class="story__file"><a href="https://github.com/grokability/snipe-it/blob/d02c3256dc5464f9d6028b148658d67dcdf9f091/app/Services/Saml.php#L214" rel="noopener noreferrer">Saml.php, line 214</a></p>
             <pre class="turn__code"><code>} catch (Exception $e) {
 }
@@ -385,7 +389,8 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/grokability/snipe-it" rel="noopener noreferrer">grokability/snipe-it</a> at commit d02c325 · AGPL-3.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>Saml::loadSettings()</code> prepares company sign-in (SAML, a standard for one company login across many apps). It keeps the company&#39;s sign-in details in a cache and fetches them again with <code>parseRemoteXML()</code> whenever the settings&#39; <code>updated_at</code> changes, so any settings change triggers a new fetch. If that fetch throws, the empty <code>catch</code> at line 214 drops the error and ignores the copy still in the cache. The SAML settings are left incomplete, so company sign-in is switched off until a fetch works again.</p>
+        <p class="story__source">AGPL-3.0 licence</p>          </div>
         </div>
       </div>
     </div>
@@ -415,7 +420,7 @@
       <p>Everything our advanced deterministic analyzers find is in one list, the most dangerous first. Each problem shows the exact line and how to fix it. With the Transform plan (invite only), sloptopop makes the fix for you. The report also says which checks ran and which did not.</p>
     </li>
   </ol>
-  <p class="home-how__note">For Free and Detect there is nothing to install on your computer and nothing to set up: everything starts from <a href="https://app.sloptopop.dev/">Connect GitHub</a>.</p>
+  <p class="home-how__note">For Free and Detect there is nothing to install on your computer and nothing to set up: everything starts from <a href="https://app.sloptopop.dev/">Plug in my code</a>.</p>
 </section>
 
 <section class="home-section home-plans" id="plans" aria-labelledby="plans-title">
@@ -428,50 +433,49 @@
   <li class="plan plan--free" id="plan-free">
     <h3 class="plan__name">Free</h3>
     <p class="plan__status">Available now</p>
-    <p class="plan__price"><span class="plan__amount">0 USD</span></p>
-    <p class="plan__lead">sloptopop&#39;s core checks on up to three repositories.</p>
+    <p class="plan__price"><span class="plan__amount">0 USD</span> <span class="plan__per">a month</span></p>
+    <p class="plan__lead">Core checks, free.</p>
     <ul class="plan__features">
-      <li>Up to 3 repositories, public or private, up to 100,000 lines each</li>
-      <li>Our high-precision agent-slop, security and hygiene rules, plus secret and dependency-vulnerability scanning</li>
-      <li>3 runs per repository per day, on push or when you ask</li>
-      <li>Every finding counted; the top 50 in full, and every high or critical security finding always in full</li>
-      <li>The last 2 runs, kept for 30 days</li>
+      <li>3 repositories, up to 100,000 lines each</li>
+      <li>AI-slop, security, secret and dependency checks</li>
+      <li>3 runs per repository a day</li>
+      <li>Top 50 findings in full, plus every high or critical one</li>
+      <li>Last 2 runs, kept 30 days</li>
     </ul>
     <div class="plan__actions">
-      <a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub</a>
+      <a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code</a>
     </div>
   </li>
   <li class="plan plan--detect" id="plan-detect">
     <h3 class="plan__name">Detect</h3>
     <p class="plan__status">Available now</p>
-    <p class="plan__price"><span class="plan__amount">10 USD</span> <span class="plan__per">a month for up to 2 active contributors</span></p>
-    <p class="plan__alternative">Then 5 USD for each extra one. By the year: 100 USD, then 50 USD for each extra one.</p>
-    <p class="plan__lead">All our advanced deterministic analyzers, in one report.</p>
+    <p class="plan__price"><span class="plan__amount">10 USD</span> <span class="plan__per">a month</span></p>
+    <p class="plan__lead">Every analyzer, one report.</p>
     <ul class="plan__features">
       <li>Everything in Free</li>
-      <li>All our advanced deterministic analyzers, in one clear list</li>
-      <li>A run on every push</li>
-      <li>Up to 20 repositories and 1 million lines</li>
-      <li>12 months of history, with new and fixed findings per run</li>
-      <li>SARIF export</li>
+      <li>All our deterministic analyzers, on every push</li>
+      <li>20 repositories and 1 million lines</li>
+      <li>2 active contributors, then 5 USD a month each</li>
+      <li>Yearly: 100 USD, then 50 USD per extra contributor</li>
     </ul>
-    <p class="plan__note">An active contributor is anyone who committed to a connected private repository in the last 90 days. With fewer than 2, the price is the same. Contributors to public repositories are free.</p>
+    <p class="plan__note">Active contributor: anyone who committed to a connected private repository in the last 90 days. Public repositories are free.</p>
     <div class="plan__actions">
-      <a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub</a>
+      <a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code</a>
     </div>
   </li>
   <li class="plan plan--transform" id="plan-transform">
     <h3 class="plan__name">Transform</h3>
     <p class="plan__status plan__status--invite">Invite only</p>
-    <p class="plan__price"><span class="plan__amount">15 USD</span> <span class="plan__per">per active contributor / month</span></p>
-    <p class="plan__lead">Deterministic, verified fixes instead of AI guesses.</p>
+    <p class="plan__price"><span class="plan__amount">15 USD</span> <span class="plan__per">a month</span></p>
+    <p class="plan__lead">Verified fixes, not AI guesses.</p>
     <ul class="plan__features">
       <li>Everything in Detect</li>
-      <li>Fixes as commits on a branch, built from a closed set of known-safe edits; no AI model chooses the change</li>
-      <li>No new unknown mistakes: a fix is kept only if the finding is gone on a re-scan and your project&#39;s own build, linter and tests still pass</li>
-      <li>Reproducible: the same plan gives the same diff every time</li>
-      <li>Cheaper than AI tokens: no language model is paid per fix</li>
-      <li>Evidence toward some compliance controls, for the findings it fixes</li>
+      <li>Per active contributor</li>
+      <li>Fixes as commits on a branch, from a closed set of safe edits</li>
+      <li>Kept only if the finding is gone and your build, linter and tests pass</li>
+      <li>Same plan, same diff, every time</li>
+      <li>No AI tokens to pay for</li>
+      <li>Compliance evidence for the findings it fixes</li>
     </ul>
     <div class="plan__actions">
       <button class="button button--pop" type="button" popovertarget="interest-box-transform">Register interest</button>
@@ -482,11 +486,11 @@
     <h3 class="plan__name">Enterprise</h3>
     <p class="plan__status plan__status--invite">Invite only</p>
     <p class="plan__price"><span class="plan__amount">By contract</span></p>
-    <p class="plan__lead">Full compliance coverage, on our servers or yours.</p>
+    <p class="plan__lead">Full compliance, your servers or ours.</p>
     <ul class="plan__features">
       <li>Everything in Transform</li>
-      <li>Full compliance coverage across frameworks, including the controls a fix alone cannot prove</li>
-      <li>On-premises option: sloptopop runs on your own servers, and your code never leaves them</li>
+      <li>Coverage across frameworks, including controls a fix cannot prove</li>
+      <li>On-premises: your code never leaves your servers</li>
       <li>Repositories, limits and support by contract</li>
     </ul>
     <div class="plan__actions">
@@ -751,8 +755,8 @@
 
 <section class="home-final" id="start" aria-labelledby="start-title">
   <h2 id="start-title">See what is in your repository</h2>
-  <p>Connect GitHub, pick a repository, read the report.</p>
-  <p><a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+  <p>Plug in your code, pick a repository, read the report.</p>
+  <p><a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
 </section>
 
 </main>
@@ -761,7 +765,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

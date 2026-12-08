@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,13 +190,13 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">A deleted project can stay on your computer</h3>
+        <h3 class="story__title"><a href="https://github.com/nexu-io/open-design" rel="noopener noreferrer">nexu-io/open-design</a> at commit de4359c</h3>
         <p class="story__what"><em>Open Design is an app that makes websites, slides and pictures with AI on your own computer.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> The <code>DELETE /api/projects/:id</code> handler in the daemon&#39;s <code>routes/project/index.ts</code> deletes the project&#39;s database row with <code>dbDeleteProject()</code> first and then calls <code>removeProjectDir(...).catch(() =&#62; {})</code>. The forced delete ignores missing files but still fails on locked files or missing rights, and that error is dropped while the client is told <code>ok: true</code>. With the row gone, nothing ever tries to remove the folder again.</p>
+        <h4 class="story__risk">A deleted project can stay on your computer</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">On a Windows laptop, you delete a client&#39;s secret presentation while it is still open in PowerPoint. The project disappears from the list, but its files stay on the laptop. Later you lend the laptop to a colleague.</p>
+            <p class="turn__said">On a Windows laptop, you delete a client&#39;s secret presentation project while its file is still open in PowerPoint. The project disappears from the list, but its files stay on the laptop. Later you lend the laptop to a colleague.</p>
             <p class="story__file"><a href="https://github.com/nexu-io/open-design/blob/de4359c6ee6b4f36f9585b7d6c146e26ccb7f2bf/apps/daemon/src/routes/project/index.ts#L5682" rel="noopener noreferrer">index.ts, line 5682</a></p>
             <pre class="turn__code"><code>dbDeleteProject(db, req.params.id);
 <mark>await removeProjectDir(PROJECTS_DIR, req.params.id).catch(() =&#62; {});</mark>
@@ -204,14 +204,15 @@
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">You delete the secret presentation while it is still open in PowerPoint. The project stays on your list, so you close PowerPoint and delete it for good.</p>
+            <p class="turn__said">You delete the secret presentation while it is still open in PowerPoint. The app tells you it failed and the project stays on your list, so you close PowerPoint and delete it for good.</p>
             <p class="turn__fix"><strong>The fix:</strong> Await <code>removeProjectDir()</code> before <code>dbDeleteProject()</code>, so a failed removal ends the request with an error and the project stays in the list.</p>
             <pre class="turn__code"><code><mark>await removeProjectDir(PROJECTS_DIR, req.params.id);</mark>
 dbDeleteProject(db, req.params.id);
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/nexu-io/open-design" rel="noopener noreferrer">nexu-io/open-design</a> at commit de4359c · Apache-2.0 licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> The <code>DELETE /api/projects/:id</code> handler in the daemon&#39;s <code>routes/project/index.ts</code> is the code that deletes a project. It deletes the project&#39;s database row with <code>dbDeleteProject()</code> first and then calls <code>removeProjectDir(...).catch(() =&#62; {})</code> to delete its folder. The forced delete ignores missing files but still fails on locked files or missing rights, and that error is dropped by the empty <code>.catch</code> while the client is told <code>ok: true</code>. With the row gone, nothing ever tries to remove the folder again.</p>
+        <p class="story__source">Apache-2.0 licence</p>
           </div>
   </div>
 
@@ -2553,7 +2554,7 @@ dbDeleteProject(db, req.params.id);
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

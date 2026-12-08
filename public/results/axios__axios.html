@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,13 +190,13 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">An upload can be refused without a clear reason</h3>
+        <h3 class="story__title"><a href="https://github.com/axios/axios" rel="noopener noreferrer">axios/axios</a> at commit c3ce6ee</h3>
         <p class="story__what"><em>axios is a building block that apps use to load and send data over the internet.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> For a <code>form-data</code> form, the Node.js <code>http</code> adapter (<code>lib/adapters/http.js</code>) calls <code>getLength</code> to set <code>Content-Length</code>, and an empty <code>catch (e) {}</code> drops its error. A form holding a stream of unknown size (&#34;Unknown stream&#34;) is then sent in chunks without <code>Content-Length</code>, and a service that requires it answers 411 with no hint at the cause.</p>
+        <h4 class="story__risk">An upload can be refused without a clear reason</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">Your server creates an invoice as a stream and uploads it as a form to a storage service. The service refuses it because the size is missing, and nothing in your logs tells you why axios left the size out.</p>
+            <p class="turn__said">Your server creates an invoice as a stream, a file that is produced piece by piece, and uploads it as a form to a storage service. The service refuses it because the size is missing. Nothing in your logs tells you why axios left the size out.</p>
             <p class="story__file"><a href="https://github.com/axios/axios/blob/c3ce6ee3de8fe82bed2141f14846e2722021865a/lib/adapters/http.js#L1053" rel="noopener noreferrer">http.js, line 1053</a></p>
             <pre class="turn__code"><code><mark>} catch (e) {}</mark>
 </code></pre>
@@ -204,14 +204,15 @@
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">The log of your app says why the size is missing. You add the size yourself, and the invoice arrives.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Emit a Node.js warning with the reason when the length cannot be worked out, then send the form as before.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Emit a Node.js warning with the reason when the length cannot be worked out, then send the form as before. The reason then shows up in the app&#39;s log.</p>
             <pre class="turn__code"><code><mark>} catch (e) {</mark>
 <mark>  process.emitWarning(`Form sent without Content-Length: ${e.message || e}`);</mark>
 <mark>}</mark>
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/axios/axios" rel="noopener noreferrer">axios/axios</a> at commit c3ce6ee · MIT licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> For a <code>form-data</code> form, the Node.js <code>http</code> adapter (<code>lib/adapters/http.js</code>, the part of axios that sends requests from a server) calls <code>getLength</code> to set <code>Content-Length</code>, the header that gives the size of the upload. An empty <code>catch (e) {}</code> drops its error. A form holding a stream of unknown size (&#34;Unknown stream&#34;) is then sent in chunks without <code>Content-Length</code>, and a service that requires it answers 411 (Length Required) with no hint at the cause.</p>
+        <p class="story__source">MIT licence</p>
           </div>
   </div>
 
@@ -4206,7 +4207,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

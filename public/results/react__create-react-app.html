@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,13 +190,13 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">The window that explains a crash may never open</h3>
-        <p class="story__what"><em>Create React App sets up a new website project with one command.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> Before the crash overlay from <code>react-error-overlay</code> opens, <code>map()</code> in <code>src/utils/mapper.js</code> fetches the source of every file in the crash&#39;s stack trace and waits for all of them with <code>settle()</code>. The <code>fetch()</code> has no time limit, so a file that fails is skipped, but one whose server never answers holds the overlay back forever.</p>
+        <h3 class="story__title"><a href="https://github.com/react/create-react-app" rel="noopener noreferrer">react/create-react-app</a> at commit 6254386</h3>
+        <p class="story__what"><em>Create React App sets up a new website project with one command, including the tools that show errors while you build it.</em></p>
+        <h4 class="story__risk">The window that explains a crash may never open</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You add a chat box from another company to your new website, and the page crashes inside it. Their server has just stopped answering, so the window that should show you where the crash happened never opens.</p>
+            <p class="turn__said">While you build your new website, a crash normally opens a window on top of the page that shows the line of your code that caused it. You add a chat box from another company, and the page crashes inside it. Their server has just stopped answering, so that window never opens, and you get no hint where the crash happened.</p>
             <p class="story__file"><a href="https://github.com/react/create-react-app/blob/6254386531d263688ccfa542d0e628fbc0de0b28/packages/react-error-overlay/src/utils/mapper.js#L42" rel="noopener noreferrer">mapper.js, line 42</a></p>
             <pre class="turn__code"><code><mark>const fileSource = await fetch(fetchUrl).then(r =&#62; r.text());</mark>
 </code></pre>
@@ -204,7 +204,7 @@
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">Their server does not answer. After five seconds the window opens anyway and shows you the place in your own code.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Abort each source request after five seconds with an <code>AbortController</code>, so a stalled file is skipped like a failed one.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Abort each source request after five seconds with an <code>AbortController</code>, so a stalled file is skipped like a failed one and the overlay opens with the files it did get.</p>
             <pre class="turn__code"><code><mark>const controller = new AbortController();</mark>
 <mark>setTimeout(() =&#62; controller.abort(), 5000);</mark>
 <mark>const fileSource = await fetch(fetchUrl, {</mark>
@@ -213,7 +213,8 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/react/create-react-app" rel="noopener noreferrer">react/create-react-app</a> at commit 6254386 · MIT licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>react-error-overlay</code> is the crash window Create React App shows during development. Before it opens, <code>map()</code> in <code>src/utils/mapper.js</code> fetches the source of every file in the crash&#39;s stack trace (the chain of files and lines that led to the crash), so it can show the code. It waits for all of them with <code>settle()</code>. The <code>fetch()</code> has no time limit. A file that fails is skipped, but one whose server never answers keeps the wait open, so the overlay is held back forever and no error is shown.</p>
+        <p class="story__source">MIT licence</p>
           </div>
   </div>
 
@@ -1912,7 +1913,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

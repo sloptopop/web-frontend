@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,13 +190,13 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">A release check can hang, or pass without checking</h3>
+        <h3 class="story__title"><a href="https://github.com/rust-lang/rust" rel="noopener noreferrer">rust-lang/rust</a> at commit a8e6cff</h3>
         <p class="story__what"><em>Rust is a programming language used to build fast apps and tools.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>verify-stable-version-number.sh</code>, run in CI on the stable channel, checks whether the version number was already released with <code>curl --silent --fail &#34;${url}&#34;</code>, with no time limit. A server that stops answering holds the build for hours. The <code>else</code> branch also treats every curl failure, whether a 404 or a DNS, connection or TLS error, as &#34;not released yet&#34; and passes.</p>
+        <h4 class="story__risk">A release check can hang, or pass without checking</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A team prepares a small fix release but forgets to raise the number from 1.80.0. The release server cannot be reached during the check, so the check counts the number as new and passes. The mistake is only found later in the release process.</p>
+            <p class="turn__said">Before a release, the Rust team runs an automatic check that the new version number has not been used yet. A team prepares a small fix release but forgets to raise the number from 1.80.0. The release server cannot be reached during the check, so the check counts the number as new and passes. The mistake is only found later in the release process.</p>
             <p class="story__file"><a href="https://github.com/rust-lang/rust/blob/a8e6cff860164451493592a5cd65861d84a47218/src/ci/scripts/verify-stable-version-number.sh#L21" rel="noopener noreferrer">verify-stable-version-number.sh, line 21</a></p>
             <pre class="turn__code"><code><mark>if curl --silent --fail &#34;${url}&#34; &#62;/dev/null; then</mark>
     echo &#34;The version number ${version} matches an existing release.&#34;
@@ -210,7 +210,7 @@ else
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">After at most a minute the check says that it could not reach the release server, and stops. The team runs it again and is told that 1.80.0 already exists.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Fetch with <code>--max-time 60</code> and read the HTTP status: fail on 200 (already released), pass only on 404, and fail with a message on anything else.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Fetch with <code>--max-time 60</code> and read the HTTP status: fail on 200 (already released), pass only on 404 (not found, so not released yet), and fail with a message on anything else.</p>
             <pre class="turn__code"><code><mark>status=&#34;$(curl --silent --max-time 60 --output /dev/null --write-out &#39;%{http_code}&#39; &#34;${url}&#34; || true)&#34;</mark>
 <mark>if [[ &#34;${status}&#34; == 200 ]]; then</mark>
     echo &#34;The version number ${version} matches an existing release.&#34;
@@ -225,7 +225,8 @@ else
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/rust-lang/rust" rel="noopener noreferrer">rust-lang/rust</a> at commit a8e6cff · Apache-2.0 licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>verify-stable-version-number.sh</code> runs in CI (the automatic build) on the stable channel. It checks whether the version number was already released by asking the release server with <code>curl --silent --fail &#34;${url}&#34;</code>, with no time limit, so a server that stops answering holds the build for hours. The script also cannot tell failures apart: its <code>else</code> branch treats every curl failure, whether a 404 or a DNS, connection or TLS error, as &#34;not released yet&#34; and passes. So when the server cannot be reached, a number that was already used is accepted without a warning.</p>
+        <p class="story__source">Apache-2.0 licence</p>
           </div>
   </div>
 
@@ -407,7 +408,7 @@ else
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

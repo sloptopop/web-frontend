@@ -176,7 +176,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -185,9 +185,9 @@
   <div class="home-hero__inner">
     <p class="home-hero__kicker"><span class="home-hero__slop">Slop</span> <span aria-hidden="true">→</span><span class="visually-hidden">to</span> <span class="home-hero__pop">Pop!</span></p>
     <h1 id="hero-title" class="home-hero__title">Catch AI mistakes before they ship.</h1>
-    <p class="home-hero__lede">Connect GitHub and sloptopop reads your real code. It finds real problems, shows you the exact line, and tells you how to fix each one.</p>
+    <p class="home-hero__lede">Plug in your code and sloptopop reads your real code. It finds real problems, shows you the exact line, and tells you how to fix each one.</p>
     <p class="home-hero__actions">
-      <a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub — free</a>
+      <a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code — free</a>
       <a class="button button--quiet" href="#report">See a real report</a>
     </p>
     <ul class="home-hero__facts" aria-label="In short">
@@ -229,53 +229,53 @@
         <ul class="explorer__files" aria-label="Problems, the worst first">
           <li><label class="explorer__file" for="demo-1"><span class="explorer__dir">Bitwarden</span><span class="explorer__name">You can keep paying after you delete your account</span></label></li>
           <li><label class="explorer__file" for="demo-2"><span class="explorer__dir">nopCommerce</span><span class="explorer__name">Moving your shop&#39;s pictures can erase them for good</span></label></li>
-          <li><label class="explorer__file" for="demo-3"><span class="explorer__dir">ShareX</span><span class="explorer__name">Restoring a drawing after a crash can delete it</span></label></li>
-          <li><label class="explorer__file" for="demo-4"><span class="explorer__dir">v2rayN</span><span class="explorer__name">An important warning can appear in the wrong language</span></label></li>
+          <li><label class="explorer__file" for="demo-3"><span class="explorer__dir">ShareX</span><span class="explorer__name">Restoring drawings after a crash can delete one for good</span></label></li>
+          <li><label class="explorer__file" for="demo-4"><span class="explorer__dir">v2rayN</span><span class="explorer__name">A security warning can appear in a language the user cannot read</span></label></li>
         </ul>
         <div class="explorer__panels">
           <div class="explorer__panel story" id="panel-1">
-        <h3 class="story__title">You can keep paying after you delete your account</h3>
+        <h3 class="story__title"><a href="https://github.com/bitwarden/server" rel="noopener noreferrer">bitwarden/server</a> at commit ad9e0a8</h3>
         <p class="story__what"><em>Bitwarden is an app that keeps people&#39;s passwords safe.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>UserService.DeleteAsync</code> in <code>src/Core/Services/Implementations/UserService.cs</code> cancels a paid plan through <code>CancelSubscription</code> before it deletes the user. When Stripe answers the subscription lookup with an error, the <code>StripeException</code> becomes a <code>BillingException</code>, an empty <code>catch (BillingException) { }</code> swallows it, and the user row is deleted while the subscription stays active.</p>
+        <h4 class="story__risk">You can keep paying after you delete your account</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You delete your account while the payment company has a problem. Next year your card is charged again, and you can no longer log in to cancel the plan.</p>
+            <p class="turn__said">You pay for a Bitwarden plan by card. You delete your account while the payment company has a problem. The account is gone, but the plan is not cancelled. Next year your card is charged again, and you can no longer log in to cancel the plan.</p>
             <p class="story__file"><a href="https://github.com/bitwarden/server/blob/ad9e0a8c8d83cb21156531819416c59fd3da0b17/src/Core/Services/Implementations/UserService.cs#L291" rel="noopener noreferrer">UserService.cs, line 291</a></p>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">You delete your account while the payment company has the same problem. The app says that your plan could not be cancelled and keeps your account, so you can try again later.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Return a failed <code>IdentityResult</code> and keep the account when the <code>BillingException</code> comes from a Stripe error other than 404 Not Found; a plan that is already inactive is only logged.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Return a failed <code>IdentityResult</code> and keep the account when the <code>BillingException</code> comes from a Stripe error other than 404 Not Found; a plan that is already inactive is only logged. The user then sees that the plan could not be cancelled.</p>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/bitwarden/server" rel="noopener noreferrer">bitwarden/server</a> at commit ad9e0a8</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>UserService.DeleteAsync</code> in <code>src/Core/Services/Implementations/UserService.cs</code> deletes a user account. Before it deletes the user, it cancels a paid plan through <code>CancelSubscription</code>. When Stripe, the payment company, answers the subscription lookup with an error, the <code>StripeException</code> becomes a <code>BillingException</code>. An empty <code>catch (BillingException) { }</code> swallows it, and the user row is deleted while the subscription stays active.</p>          </div>
           <div class="explorer__panel story" id="panel-2">
-        <h3 class="story__title">Moving your shop&#39;s pictures can erase them for good</h3>
-        <p class="story__what"><em>nopCommerce is a free online shop that businesses run themselves.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>PictureService.SetIsStoreInDbAsync()</code> switches the storage setting first and then moves the pictures one by one, inside a <code>try</code> whose <code>catch</code> is empty, and the settings page always reports success. If the move fails halfway, the remaining pictures stay where they were. On a move back, <code>LoadPictureBinaryAsync()</code> reads each picture from the new place, gets an empty array for every file that was never written, and <code>UpdatePictureBinaryAsync()</code> overwrites the good copy in the database with it.</p>
+        <h3 class="story__title"><a href="https://github.com/nopSolutions/nopCommerce" rel="noopener noreferrer">nopSolutions/nopCommerce</a> at commit 59c20be</h3>
+        <p class="story__what"><em>nopCommerce is online shop software for businesses.</em></p>
+        <h4 class="story__risk">Moving your shop&#39;s pictures can erase them for good</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You move your product photos from the database to disk, and the disk fills up after 2,000 of your 5,000 photos. The shop says the move worked. You press the button again to move them back, and the other 3,000 photos are now empty.</p>
+            <p class="turn__said">You move your product photos from the database to disk with one button in the settings, and the disk fills up after 2,000 of your 5,000 photos. The shop says the move worked. You press the button again to move them back, and the other 3,000 photos are now empty.</p>
             <p class="story__file"><a href="https://github.com/nopSolutions/nopCommerce/blob/59c20bedbe75e11b0091d88d6bd38205acf280fe/src/Libraries/Nop.Services/Media/PictureService.cs#L1139" rel="noopener noreferrer">PictureService.cs, line 1139</a></p>
             <p class="story__file"><a href="https://github.com/nopSolutions/nopCommerce/blob/59c20bedbe75e11b0091d88d6bd38205acf280fe/src/Libraries/Nop.Services/Media/PictureService.cs#L1166" rel="noopener noreferrer">PictureService.cs, line 1166</a></p>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">The disk fills up after 2,000 of your 5,000 photos, and the shop shows an error. You press the button again to move them back, and all 5,000 are there.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Skip pictures whose data is already in the database or whose loaded data is empty, and throw a <code>NopException</code> instead of ignoring a failed move.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Skip pictures whose data is already in the database or whose loaded data is empty, and throw a <code>NopException</code> instead of ignoring a failed move. The admin then sees an error and no good copy is overwritten.</p>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/nopSolutions/nopCommerce" rel="noopener noreferrer">nopSolutions/nopCommerce</a> at commit 59c20be</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>PictureService.SetIsStoreInDbAsync()</code> is the code behind the setting that chooses where pictures are stored. It switches the storage setting first and then moves the pictures one by one, inside a <code>try</code> whose <code>catch</code> is empty, and the settings page always reports success. If the move fails halfway, the remaining pictures stay where they were. On a move back, <code>LoadPictureBinaryAsync()</code> reads each picture from the new place, gets an empty array for every file that was never written, and <code>UpdatePictureBinaryAsync()</code> overwrites the good copy in the database with it.</p>          </div>
           <div class="explorer__panel story" id="panel-3">
-        <h3 class="story__title">Restoring a drawing after a crash can delete it</h3>
+        <h3 class="story__title"><a href="https://github.com/ShareX/ShareX" rel="noopener noreferrer">ShareX/ShareX</a> at commit 9a806ca</h3>
         <p class="story__what"><em>ShareX is a Windows app for taking screenshots, recording the screen and drawing.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> After a crash, <code>RestoreRecoveredAsync</code> in <code>ShareX.PixelEditor/UI/PixelEditorWindow.Documents.cs</code> opens each recovered drawing inside a <code>try</code> whose <code>catch (Exception)</code> is empty. Right after the loop it calls <code>_recovery.DiscardAbandoned()</code>, which deletes every recovery folder, including the copies that failed to open.</p>
+        <h4 class="story__risk">Restoring drawings after a crash can delete one for good</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You draw game characters all evening and the computer crashes before you save. You click Restore, two of three drawings come back, and the third is gone for good without any message.</p>
+            <p class="turn__said">ShareX keeps rescue copies of open drawings, so you can get them back after a crash. You draw game characters all evening and the computer crashes before you save. You click Restore, two of three drawings come back, and the third is gone for good without any message.</p>
             <p class="story__file"><a href="https://github.com/ShareX/ShareX/blob/9a806cad31da045b8d474f406a2ddc20280a86df/ShareX.PixelEditor/UI/PixelEditorWindow.Documents.cs#L297" rel="noopener noreferrer">PixelEditorWindow.Documents.cs, line 297</a></p>
             <pre class="turn__code"><code>            restored++;
         }
@@ -290,7 +290,7 @@
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">You click Restore, and two of three drawings come back. The app tells you which one did not open and keeps its rescue copy, so you can try again.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Delete a recovery copy only after its drawing has opened, show a message for each drawing that failed, and call <code>DiscardAbandoned()</code> only when every copy came back or restoring was declined.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Delete a recovery copy only after its drawing has opened, show a message for each drawing that failed, and call <code>DiscardAbandoned()</code> only when every copy came back or restoring was declined. A drawing that fails to open keeps its rescue copy.</p>
             <pre class="turn__code"><code>            restored++;
 <mark>            File.Delete(item.ProjectPath);</mark>
         }
@@ -304,15 +304,16 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/ShareX/ShareX" rel="noopener noreferrer">ShareX/ShareX</a> at commit 9a806ca · GPL-3.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> After a crash, <code>RestoreRecoveredAsync</code> in <code>ShareX.PixelEditor/UI/PixelEditorWindow.Documents.cs</code> (the code behind Restore in the drawing editor) opens each recovered drawing inside a <code>try</code> whose <code>catch (Exception)</code> is empty, so a drawing that fails to open is skipped without a message. Right after the loop it calls <code>_recovery.DiscardAbandoned()</code>, which deletes every recovery folder, including the copies that failed to open.</p>
+        <p class="story__source">GPL-3.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-4">
-        <h3 class="story__title">An important warning can appear in the wrong language</h3>
-        <p class="story__what"><em>v2rayN helps people reach blocked websites through a private connection.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> The French, Persian and Hungarian resource files (<code>ResUI.fr.resx</code>, <code>ResUI.fa.resx</code>, <code>ResUI.hu.resx</code>) have no <code>MsgInsecureConfiguration</code> or <code>MsgAllowInsecureDeprecated</code> entry. .NET falls back to the base text, so the warning that <code>NodeValidator</code> shows for a server that skips the certificate check appears in English in those three languages.</p>
+        <h3 class="story__title"><a href="https://github.com/2dust/v2rayN" rel="noopener noreferrer">2dust/v2rayN</a> at commit 19d1676</h3>
+        <p class="story__what"><em>v2rayN is a desktop app that helps people reach blocked websites through a private connection to a server.</em></p>
+        <h4 class="story__risk">A security warning can appear in a language the user cannot read</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A student uses the app in French and adds a server from a friend that skips the certificate check. The app warns that others could read along, but in English. The student does not understand it and carries on.</p>
+            <p class="turn__said">A student uses the app in French. A friend shares a server whose settings skip the certificate check, the step that proves the connection really goes to that server. The app warns that others could read along, but the warning is in English. The student does not understand it and carries on.</p>
             <p class="story__file"><a href="https://github.com/2dust/v2rayN/blob/19d16763ac30fed73aa18338a92a9bc53c773996/v2rayN/ServiceLib/Resx/ResUI.fr.resx#L1683" rel="noopener noreferrer">ResUI.fr.resx, line 1683</a></p>
             <pre class="turn__code"><code>&#60;data name=&#34;menuGenGroupServer&#34; xml:space=&#34;preserve&#34;&#62;
 </code></pre>
@@ -320,7 +321,7 @@
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">The same warning appears in French. The student reads that strangers could read along and asks the friend for a safer server.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Add the French <code>MsgInsecureConfiguration</code> entry to <code>ResUI.fr.resx</code>.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Add the French <code>MsgInsecureConfiguration</code> entry to <code>ResUI.fr.resx</code>, the file that holds the French texts of the app. French users then see the warning in French.</p>
             <pre class="turn__code"><code><mark>&#60;data name=&#34;MsgInsecureConfiguration&#34; xml:space=&#34;preserve&#34;&#62;</mark>
 <mark>  &#60;value&#62;Configuration non sécurisée détectée : AllowInsecure est activé, mais aucun certificat n&#39;est fourni. Des attaques de type MITM sont possibles.&#60;/value&#62;</mark>
 <mark>&#60;/data&#62;</mark>
@@ -328,7 +329,8 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/2dust/v2rayN" rel="noopener noreferrer">2dust/v2rayN</a> at commit 19d1676 · GPL-3.0 licence</p>          </div>
+        <p class="story__experience"><strong>What sloptopop found:</strong> The app keeps its texts for each language in resource files. The French, Persian and Hungarian files (<code>ResUI.fr.resx</code>, <code>ResUI.fa.resx</code>, <code>ResUI.hu.resx</code>) have no <code>MsgInsecureConfiguration</code> or <code>MsgAllowInsecureDeprecated</code> entry. When an entry is missing, .NET quietly falls back to the base text, with no error. So the warning that <code>NodeValidator</code> (the code that checks a server&#39;s settings) shows for a server that skips the certificate check appears in English in those three languages.</p>
+        <p class="story__source">GPL-3.0 licence</p>          </div>
         </div>
       </div>
     </div>
@@ -358,7 +360,7 @@
       <p>Everything our advanced deterministic analyzers find is in one list, the most dangerous first. Each problem shows the exact line and how to fix it. With the Transform plan (invite only), sloptopop makes the fix for you. The report also says which checks ran and which did not.</p>
     </li>
   </ol>
-  <p class="home-how__note">For Free and Detect there is nothing to install on your computer and nothing to set up: everything starts from <a href="https://app.sloptopop.dev/">Connect GitHub</a>.</p>
+  <p class="home-how__note">For Free and Detect there is nothing to install on your computer and nothing to set up: everything starts from <a href="https://app.sloptopop.dev/">Plug in my code</a>.</p>
 </section>
 
 <section class="home-section home-plans" id="plans" aria-labelledby="plans-title">
@@ -371,50 +373,49 @@
   <li class="plan plan--free" id="plan-free">
     <h3 class="plan__name">Free</h3>
     <p class="plan__status">Available now</p>
-    <p class="plan__price"><span class="plan__amount">0 USD</span></p>
-    <p class="plan__lead">sloptopop&#39;s core checks on up to three repositories.</p>
+    <p class="plan__price"><span class="plan__amount">0 USD</span> <span class="plan__per">a month</span></p>
+    <p class="plan__lead">Core checks, free.</p>
     <ul class="plan__features">
-      <li>Up to 3 repositories, public or private, up to 100,000 lines each</li>
-      <li>Our high-precision agent-slop, security and hygiene rules, plus secret and dependency-vulnerability scanning</li>
-      <li>3 runs per repository per day, on push or when you ask</li>
-      <li>Every finding counted; the top 50 in full, and every high or critical security finding always in full</li>
-      <li>The last 2 runs, kept for 30 days</li>
+      <li>3 repositories, up to 100,000 lines each</li>
+      <li>AI-slop, security, secret and dependency checks</li>
+      <li>3 runs per repository a day</li>
+      <li>Top 50 findings in full, plus every high or critical one</li>
+      <li>Last 2 runs, kept 30 days</li>
     </ul>
     <div class="plan__actions">
-      <a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub</a>
+      <a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code</a>
     </div>
   </li>
   <li class="plan plan--detect" id="plan-detect">
     <h3 class="plan__name">Detect</h3>
     <p class="plan__status">Available now</p>
-    <p class="plan__price"><span class="plan__amount">10 USD</span> <span class="plan__per">a month for up to 2 active contributors</span></p>
-    <p class="plan__alternative">Then 5 USD for each extra one. By the year: 100 USD, then 50 USD for each extra one.</p>
-    <p class="plan__lead">All our advanced deterministic analyzers, in one report.</p>
+    <p class="plan__price"><span class="plan__amount">10 USD</span> <span class="plan__per">a month</span></p>
+    <p class="plan__lead">Every analyzer, one report.</p>
     <ul class="plan__features">
       <li>Everything in Free</li>
-      <li>All our advanced deterministic analyzers, in one clear list</li>
-      <li>A run on every push</li>
-      <li>Up to 20 repositories and 1 million lines</li>
-      <li>12 months of history, with new and fixed findings per run</li>
-      <li>SARIF export</li>
+      <li>All our deterministic analyzers, on every push</li>
+      <li>20 repositories and 1 million lines</li>
+      <li>2 active contributors, then 5 USD a month each</li>
+      <li>Yearly: 100 USD, then 50 USD per extra contributor</li>
     </ul>
-    <p class="plan__note">An active contributor is anyone who committed to a connected private repository in the last 90 days. With fewer than 2, the price is the same. Contributors to public repositories are free.</p>
+    <p class="plan__note">Active contributor: anyone who committed to a connected private repository in the last 90 days. Public repositories are free.</p>
     <div class="plan__actions">
-      <a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub</a>
+      <a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code</a>
     </div>
   </li>
   <li class="plan plan--transform" id="plan-transform">
     <h3 class="plan__name">Transform</h3>
     <p class="plan__status plan__status--invite">Invite only</p>
-    <p class="plan__price"><span class="plan__amount">15 USD</span> <span class="plan__per">per active contributor / month</span></p>
-    <p class="plan__lead">Deterministic, verified fixes instead of AI guesses.</p>
+    <p class="plan__price"><span class="plan__amount">15 USD</span> <span class="plan__per">a month</span></p>
+    <p class="plan__lead">Verified fixes, not AI guesses.</p>
     <ul class="plan__features">
       <li>Everything in Detect</li>
-      <li>Fixes as commits on a branch, built from a closed set of known-safe edits; no AI model chooses the change</li>
-      <li>No new unknown mistakes: a fix is kept only if the finding is gone on a re-scan and your project&#39;s own build, linter and tests still pass</li>
-      <li>Reproducible: the same plan gives the same diff every time</li>
-      <li>Cheaper than AI tokens: no language model is paid per fix</li>
-      <li>Evidence toward some compliance controls, for the findings it fixes</li>
+      <li>Per active contributor</li>
+      <li>Fixes as commits on a branch, from a closed set of safe edits</li>
+      <li>Kept only if the finding is gone and your build, linter and tests pass</li>
+      <li>Same plan, same diff, every time</li>
+      <li>No AI tokens to pay for</li>
+      <li>Compliance evidence for the findings it fixes</li>
     </ul>
     <div class="plan__actions">
       <button class="button button--pop" type="button" popovertarget="interest-box-transform">Register interest</button>
@@ -425,11 +426,11 @@
     <h3 class="plan__name">Enterprise</h3>
     <p class="plan__status plan__status--invite">Invite only</p>
     <p class="plan__price"><span class="plan__amount">By contract</span></p>
-    <p class="plan__lead">Full compliance coverage, on our servers or yours.</p>
+    <p class="plan__lead">Full compliance, your servers or ours.</p>
     <ul class="plan__features">
       <li>Everything in Transform</li>
-      <li>Full compliance coverage across frameworks, including the controls a fix alone cannot prove</li>
-      <li>On-premises option: sloptopop runs on your own servers, and your code never leaves them</li>
+      <li>Coverage across frameworks, including controls a fix cannot prove</li>
+      <li>On-premises: your code never leaves your servers</li>
       <li>Repositories, limits and support by contract</li>
     </ul>
     <div class="plan__actions">
@@ -694,8 +695,8 @@
 
 <section class="home-final" id="start" aria-labelledby="start-title">
   <h2 id="start-title">See what is in your repository</h2>
-  <p>Connect GitHub, pick a repository, read the report.</p>
-  <p><a class="button button--pop" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+  <p>Plug in your code, pick a repository, read the report.</p>
+  <p><a class="button button--pop" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
 </section>
 
 </main>
@@ -704,7 +705,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

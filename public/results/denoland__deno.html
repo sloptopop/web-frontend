@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,13 +190,13 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">A failed final check can still show green</h3>
-        <p class="story__what"><em>Deno runs apps written in JavaScript and TypeScript, and checks them with automatic tests before release.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> In Deno&#39;s <code>node:test</code> compatibility layer (<code>ext/node/polyfills/testing.ts</code>), <code>afterEach</code> hooks run inside <code>try { ... } catch { /* ignore */ }</code>, so an assertion that throws in a hook is dropped after the test result is already decided. In Node.js a failing <code>afterEach</code> fails the test; under Deno the test is reported as passed. Tests written with <code>Deno.test</code> are not affected.</p>
+        <h3 class="story__title"><a href="https://github.com/denoland/deno" rel="noopener noreferrer">denoland/deno</a> at commit 61c773e</h3>
+        <p class="story__what"><em>Deno runs apps written in JavaScript and TypeScript, and runs the automatic tests developers use to check them before release.</em></p>
+        <h4 class="story__risk">A failed final check can still show green</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">Your AI builds a shop with tests written for Node.js and adds a check after each test that no customer was charged twice. The check finds a double charge, the test still shows green in Deno, and the shop goes live.</p>
+            <p class="turn__said">Your AI builds a shop and writes its automatic tests the way Node.js, the more common runner, expects them. After each test it adds a final check that no customer was charged twice. You run the tests in Deno. The check finds a double charge, but Deno ignores it and the test still shows green. The shop goes live.</p>
             <p class="story__file"><a href="https://github.com/denoland/deno/blob/61c773e775612c5418c8f42cf1d6b4e8e05d4bbb/ext/node/polyfills/testing.ts#L1815" rel="noopener noreferrer">testing.ts, line 1815</a></p>
             <pre class="turn__code"><code>try {
   await runInTestContext(
@@ -208,8 +208,8 @@
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The check after the test finds the same double charge. The test now shows red, so you see it before the shop goes live.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Rethrow the hook&#39;s error as a failing &#34;afterEach&#34; step of the test, in both places where hooks run.</p>
+            <p class="turn__said">The final check finds the same double charge. The test now shows red, so you see it before the shop goes live.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Rethrow the hook&#39;s error as a failing &#34;afterEach&#34; step of the test, in both places where hooks run, so the test fails as it does in Node.js.</p>
             <pre class="turn__code"><code>try {
   await runInTestContext(
     suiteCtx,
@@ -223,7 +223,8 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/denoland/deno" rel="noopener noreferrer">denoland/deno</a> at commit 61c773e · MIT licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> Deno runs tests written for Node.js through its <code>node:test</code> compatibility layer (<code>ext/node/polyfills/testing.ts</code>). There, <code>afterEach</code> hooks (code that runs after each test, often to check its result) run inside <code>try { ... } catch { /* ignore */ }</code>. So an assertion that throws in a hook is dropped, and the test result was already decided before the hook ran. In Node.js a failing <code>afterEach</code> fails the test; under Deno the test is reported as passed. Tests written with <code>Deno.test</code> are not affected.</p>
+        <p class="story__source">MIT licence</p>
           </div>
   </div>
 
@@ -2484,7 +2485,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

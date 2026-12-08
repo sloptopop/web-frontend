@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,23 +190,23 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">Deleted documents can stay in the AI&#39;s memory</h3>
-        <p class="story__what"><em>Open WebUI is a private ChatGPT-style app that companies run themselves.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>sync_knowledge_cleanup()</code> in <code>routers/knowledge.py</code> first unlinks a deleted file from the knowledge base and then deletes its search entries from the vector database inside <code>except Exception: pass</code>, and returns success either way. The Chroma client&#39;s <code>delete()</code> also swallows every error. Because the next sync only looks at files that are still linked, a failed delete is never retried, and search keeps returning the deleted file&#39;s text.</p>
+        <h3 class="story__title"><a href="https://github.com/open-webui/open-webui" rel="noopener noreferrer">open-webui/open-webui</a> at commit 926f826</h3>
+        <p class="story__what"><em>Open WebUI is a ChatGPT-style app for companies.</em></p>
+        <h4 class="story__risk">Deleted documents can stay in the AI&#39;s memory</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You put a salary list in the synced folder by mistake, delete it and sync again. The app says the sync worked, but the list&#39;s text was never removed from the AI&#39;s search. A week later a colleague asks the AI about pay, and it answers from that list.</p>
+            <p class="turn__said">Your company&#39;s AI can search and quote the documents in a synced folder. You put a salary list there by mistake, delete it and sync again. The app says the sync worked, but the list&#39;s text was never removed from the AI&#39;s search. A week later a colleague asks the AI about pay, and it answers from that list.</p>
             <p class="story__file"><a href="https://github.com/open-webui/open-webui/blob/926f826eaef6179c092a936eede6c7363e425975/backend/open_webui/routers/knowledge.py#L2113" rel="noopener noreferrer">knowledge.py, line 2113</a></p>
             <p class="story__file"><a href="https://github.com/open-webui/open-webui/blob/926f826eaef6179c092a936eede6c7363e425975/backend/open_webui/retrieval/vector/dbs/chroma.py#L202" rel="noopener noreferrer">chroma.py, line 202</a></p>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">You delete the salary list and sync again. If the AI can still find it, the app tells you, and you sync once more until it is gone.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Delete the search entries first, return an error if that fails, and unlink the file only afterwards; the Chroma <code>delete()</code> now ignores only a missing collection (<code>NotFoundError</code>).</p>
+            <p class="turn__fix"><strong>The fix:</strong> Delete the search entries first, return an error if that fails, and unlink the file only afterwards; the Chroma <code>delete()</code> now ignores only a missing collection (<code>NotFoundError</code>). A failed removal then shows an error and is tried again on the next sync.</p>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/open-webui/open-webui" rel="noopener noreferrer">open-webui/open-webui</a> at commit 926f826</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> <code>sync_knowledge_cleanup()</code> in <code>routers/knowledge.py</code> removes deleted files from a knowledge base (the documents the AI can search). It first unlinks a deleted file from the knowledge base and then deletes its search entries from the vector database inside <code>except Exception: pass</code>, and returns success either way. The Chroma client&#39;s <code>delete()</code> also swallows every error. Because the next sync only looks at files that are still linked, a failed delete is never retried, and search keeps returning the deleted file&#39;s text.</p>
           </div>
   </div>
 
@@ -1177,7 +1177,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

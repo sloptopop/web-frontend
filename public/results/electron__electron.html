@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,13 +190,13 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">One extra letter can stop all updates</h3>
+        <h3 class="story__title"><a href="https://github.com/electron/electron" rel="noopener noreferrer">electron/electron</a> at commit 70a338f</h3>
         <p class="story__what"><em>Electron is what many desktop apps, such as chat and music apps, are built with.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When an Electron app on Windows checks its MSIX update list, <code>compareVersions()</code> in <code>auto-updater-msix.ts</code> splits each version at the dots and turns every part that is not a plain number into 0. A <code>currentRelease</code> written as <code>v2.0.0</code> therefore reads as 0.0.0, so <code>parseStaticReleasFile()</code> treats it as older than the installed version and, unless downgrades are allowed, reports that no update is available, without any error.</p>
+        <h4 class="story__risk">One extra letter in a version number can stop all updates</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You publish version v2.0.0 of your app and write it that way in the update list. Everybody still on version 1.5 is told that there is nothing new, and you get no error message that would show you why.</p>
+            <p class="turn__said">Your Windows app checks an update list that you publish online to learn whether a newer version exists. You publish version 2.0.0 and write it in that list as &#34;v2.0.0&#34;, with a v in front. The app misreads that as version zero, so the new version looks older than the one installed. Everybody still on version 1.5 is told that there is nothing new, and you get no error message that would show you why.</p>
             <p class="story__file"><a href="https://github.com/electron/electron/blob/70a338f5c9932b01419f61d0fa79878064ac1965/lib/browser/api/auto-updater/auto-updater-msix.ts#L184" rel="noopener noreferrer">auto-updater-msix.ts, line 184</a></p>
             <pre class="turn__code"><code><mark>const parts1 = v1.split(&#39;.&#39;).map((part) =&#62; {</mark>
 <mark>  const parsed = parseInt(part, 10);</mark>
@@ -210,8 +210,8 @@
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">You publish version v2.0.0 of your app. Everybody with version 1.5 gets the update.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Strip a leading v from both versions before <code>compareVersions()</code> splits them into numbers.</p>
+            <p class="turn__said">You write &#34;v2.0.0&#34; in the update list again. Everybody with version 1.5 gets the update.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Strip a leading v from both versions before <code>compareVersions()</code> splits them into numbers, so &#34;v2.0.0&#34; compares as 2.0.0.</p>
             <pre class="turn__code"><code><mark>const parse = (version: string) =&#62;</mark>
 <mark>  version</mark>
 <mark>    .replace(/^v/i, &#39;&#39;)</mark>
@@ -222,7 +222,8 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/electron/electron" rel="noopener noreferrer">electron/electron</a> at commit 70a338f · MIT licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> When an Electron app on Windows checks its MSIX update list (the file that names the newest release of a Windows-installed app), <code>compareVersions()</code> in <code>auto-updater-msix.ts</code> compares the published version with the installed one. It splits each version at the dots and turns every part that is not a plain number into 0. A <code>currentRelease</code> written as <code>v2.0.0</code> therefore reads as 0.0.0. <code>parseStaticReleasFile()</code> treats it as older than the installed version and, unless downgrades are allowed, reports that no update is available. No error is raised, so nothing points to the v.</p>
+        <p class="story__source">MIT licence</p>
           </div>
   </div>
 
@@ -5885,7 +5886,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>

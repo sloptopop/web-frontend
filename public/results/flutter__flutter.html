@@ -175,7 +175,7 @@
       <li><a href="/security">Security</a></li>
       <li><a href="/docs">Docs</a></li>
     </ul>
-    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub</a></p>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -190,13 +190,13 @@
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title">A picture from your keyboard can arrive incomplete</h3>
+        <h3 class="story__title"><a href="https://github.com/flutter/flutter" rel="noopener noreferrer">flutter/flutter</a> at commit f3aac26</h3>
         <p class="story__what"><em>Flutter is the toolkit behind many phone apps, from banking apps to online shops.</em></p>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>readStreamFully</code> in Flutter&#39;s Android <code>InputConnectionAdaptor.java</code> reads an image inserted from the keyboard with <code>is.read(buffer)</code> and an empty <code>catch (IOException ex)</code>, which leaves <code>len</code> at -1, the same value as the end of the stream. A read that breaks off therefore ends the loop like a finished one, and <code>commitContent</code> hands the partial bytes to the app and returns <code>true</code>.</p>
+        <h4 class="story__risk">A picture from your keyboard can arrive incomplete</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You pick a moving picture in your keyboard for a message to a friend. The keyboard closes too early, and the app gets a picture that stops halfway or does not open.</p>
+            <p class="turn__said">In an Android chat app, you pick a moving picture from your keyboard for a message to a friend. The keyboard closes too early, while the app is still reading the picture. The app takes the half-read picture as complete, so it gets a picture that stops halfway or does not open.</p>
             <p class="story__file"><a href="https://github.com/flutter/flutter/blob/f3aac26f1fe894019e614a6e563f49ead9e14d91/engine/src/flutter/shell/platform/android/io/flutter/plugin/editing/InputConnectionAdaptor.java#L527" rel="noopener noreferrer">InputConnectionAdaptor.java, line 527</a></p>
             <pre class="turn__code"><code><mark>final byte[] data = this.readStreamFully(is, 64 * 1024);</mark>
 </code></pre>
@@ -215,8 +215,8 @@
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The app gets no broken picture. Nothing is inserted, and you can pick the picture again.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Let <code>readStreamFully</code> throw the <code>IOException</code>, and have <code>commitContent</code> release the content permission and return <code>false</code> when it does.</p>
+            <p class="turn__said">The keyboard closes too early again. The app gets no broken picture. Nothing is inserted, and you can pick the picture again.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Let <code>readStreamFully</code> throw the <code>IOException</code>, and have <code>commitContent</code> release the content permission and return <code>false</code> when it does, so nothing is inserted.</p>
             <pre class="turn__code"><code><mark>final byte[] data;</mark>
 <mark>try {</mark>
 <mark>  data = this.readStreamFully(is, 64 * 1024);</mark>
@@ -234,7 +234,8 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__source"><a href="https://github.com/flutter/flutter" rel="noopener noreferrer">flutter/flutter</a> at commit f3aac26 · BSD-3-Clause licence</p>
+        <p class="story__experience"><strong>What sloptopop found:</strong> When you insert an image from the keyboard on Android, Flutter&#39;s <code>InputConnectionAdaptor.java</code> copies it for the app. Its <code>readStreamFully</code> reads the image with <code>is.read(buffer)</code> and an empty <code>catch (IOException ex)</code>. An error leaves <code>len</code> at -1, the same value that means the end of the stream. A read that breaks off therefore ends the loop like a finished one, and <code>commitContent</code> hands the partial bytes to the app and returns <code>true</code>, so nothing reports the failure.</p>
+        <p class="story__source">BSD-3-Clause licence</p>
           </div>
   </div>
 
@@ -669,7 +670,7 @@
     <div class="site-footer__about">
       <p class="site-footer__brand"><strong>sloptopop</strong></p>
       <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
-      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Connect GitHub — free</a></p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
     </div>
     <nav class="site-footer__nav" aria-label="Product">
       <h2 class="site-footer__heading">Product</h2>
