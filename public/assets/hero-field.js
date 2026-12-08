@@ -1,25 +1,29 @@
 /* hero-field.js: the home hero's living dot field, an abstraction of sloptopop.
  *
- * One halftone field acts out the product, in a loop (CYCLE seconds):
- *   slop       dots drift, clump and print out of register (ink, red and blue apart)
- *   detect     a scan beam sweeps round; the worst dots get a red ring (findings)
- *   architect  the findings link up into a dependency graph
- *   implement  a fix front spreads from the centre; dots snap into register and
- *              their sizes draw the sloptopop burst (red star, ink outline, rays)
- *   guide      the clean burst holds while guard pulses run outward
- *   decay      slop creeps back in from one edge, and a new burst is drawn next time
- * A click or tap sends a shockwave whose wavefront is a symbol, different each
- * time (burst, check, arrow, code tag, braces, graph, layers, spiral, loop...);
- * the dots it crosses flash and snap into register.
+ * The dots never move and never change size: a coloured dot is exactly as big as
+ * the grey halftone dot it covers. They are the hero's own halftone
+ * grid (one dot per 12px cell, centred like the CSS background), and the canvas
+ * only decides which of them is coloured, and in which colour (ink, red, blue).
+ * Every pattern is drawn that way, in a loop (CYCLE seconds):
+ *   slop       noisy clumps of mixed-colour dots crawl over the grid
+ *   detect     a scan line of dots sweeps round; the worst clumps get a red ring
+ *   architect  the slop quietens and the findings link up into a dotted graph
+ *   implement  a fix front spreads from the centre and the dots form the
+ *              sloptopop burst (red star, ink outline, dithered rays)
+ *   guide      the burst holds while blue guard rings run outward
+ *   decay      slop creeps back in from one edge; the next burst differs
+ * A click or tap sends a shockwave whose wavefront is a symbol drawn in dots,
+ * different each time (burst, check, arrow, code tag, braces, graph, layers,
+ * spiral, loop...).
  *
- * Rule: at least half of the hero stays yellow at every moment. Each frame sums
- * the area of every dot about to be drawn (an upper bound: overlaps only cover
- * less) and scales all radii down if that sum would exceed the budget left after
- * the hero's own text and buttons.
+ * Yellow rule (at least half of the hero yellow at all times): a dot is a circle
+ * of radius 1.6px (the CSS halftone dot) in a 12px cell, so even with every dot
+ * coloured the dots cover pi * 1.6^2 / 144 = 5.6% of the hero. The rule holds by
+ * construction.
  *
  * Decorative only (aria-hidden). Paused off screen and in hidden tabs. With
- * prefers-reduced-motion it draws one still, clean frame. Without JS the CSS
- * halftone stays.
+ * prefers-reduced-motion it draws one still frame of the burst. Without JS the
+ * plain CSS halftone stays.
  */
 (function () {
   'use strict';
@@ -32,10 +36,12 @@
   var inner = hero.querySelector('.home-hero__inner');
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  var CELL = 12;
+  var DOT_R = 1.6; /* the CSS halftone dot: solid to 1.3px, soft edge to 1.7px */
   var INK = '#111111';
   var RED = '#e8002b';
   var BLUE = '#1747c9';
-  var COLORS = [INK, RED, BLUE];
+  var FILL = [null, INK, RED, BLUE];
   var TAU = Math.PI * 2;
   var CYCLE = 18;
   var P_DETECT = 4.5;
@@ -43,8 +49,8 @@
   var P_IMPL = 9.5;
   var P_GUIDE = 11.5;
   var P_DECAY = 15;
-  var YELLOW_MIN = 0.5;
-  var MARGIN = 0.03;
+  /* 4x4 ordered dither: turns a 0..1 value into a fixed-size dot or none */
+  var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(function (v) { return (v + 0.5) / 16; });
 
   /* ---------- value noise ---------- */
   var perm = new Uint8Array(256);
@@ -168,11 +174,9 @@
     return Math.sqrt(best);
   }
 
-  /* ---------- field state ---------- */
-  var W = 0, H = 0, S = 14, N = 0, DPR = 1, CX = 0, CY = 0, MAXR = 1, DIAG = 1;
-  var budget = 0.38;
-  var gx, gy, dr, dth, calm, reg, flag, flagCycle, flash, flashCol, kx, ky, kvx, kvy, hold, ph, popV, popC;
-  var mx, my, mr, mc, rx, ry, rr, bx, by, br;
+  /* ---------- grid state ---------- */
+  var W = 0, H = 0, COLS = 0, ROWS = 0, N = 0, DPR = 1, CX = 0, CY = 0, MAXR = 1, DIAG = 1;
+  var gx, gy, dr, dth, calm, reg, flag, flagCycle, flash, flashCol, hold, dith, popV, popC, over, col;
   var star0 = null, decayX = 0, decayY = 0, cycleId = 0, beam0 = 0;
   var flagged = [], edges = [], waves = [];
   var T = 0, cycleStart = -(P_DETECT - 1.5), last = 0, running = false, raf = 0, ready = false;
@@ -190,16 +194,18 @@
     var rin = star0.rout * star0.inner;
     return { s: rin + (star0.rout * tip - rin) * tri, tri: tri };
   }
+  /* the burst as dot colours: solid red inside, an ink outline,
+     dithered ink rays and a fading ink halo outside */
   function computePop() {
     var i, sr, o, v;
     for (i = 0; i < N; i++) {
       sr = starR(dth[i]);
       o = dr[i] - sr.s;
-      if (Math.abs(o) < S * 0.9) { v = 0.95; popC[i] = 0; }
-      else if (o < 0) { v = 0.32 + 0.5 * (dr[i] / sr.s); popC[i] = 1; }
+      if (Math.abs(o) < CELL * 0.75) { popV[i] = 1; popC[i] = 1; continue; }
+      if (o < 0) { v = 1; popC[i] = 2; }
       else {
-        v = 0.5 * Math.exp(-o / (0.1 * star0.rout)) + 0.4 * Math.pow(sr.tri, 6) * Math.exp(-o / (0.45 * star0.rout));
-        popC[i] = 0;
+        v = 0.55 * Math.exp(-o / (0.08 * star0.rout)) + 0.6 * Math.pow(sr.tri, 8) * Math.exp(-o / (0.4 * star0.rout));
+        popC[i] = 1;
       }
       popV[i] = v > 1 ? 1 : v;
     }
@@ -210,51 +216,35 @@
     decayY = side === 2 ? 0 : side === 3 ? H : rand(0, H);
   }
 
-  function measureBudget() {
-    var hr = hero.getBoundingClientRect(), area = hr.width * hr.height, used = 0, k, r;
-    if (!inner || area <= 0) { budget = 0.38; return; }
-    var solid = inner.querySelectorAll('.button, .home-hero__kicker');
-    for (k = 0; k < solid.length; k++) { r = solid[k].getBoundingClientRect(); used += r.width * r.height; }
-    var text = inner.querySelectorAll('h1, .home-hero__lede, .home-hero__facts');
-    for (k = 0; k < text.length; k++) { r = text[k].getBoundingClientRect(); used += 0.35 * r.width * r.height; }
-    budget = Math.max(0.15, Math.min(0.4, 1 - YELLOW_MIN - used / area - MARGIN));
-  }
-
   function layout() {
     var hr = hero.getBoundingClientRect();
     W = Math.max(1, Math.round(hr.width)); H = Math.max(1, Math.round(hr.height));
     DPR = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
-    var maxDots = W < 700 ? 2200 : 6500;
-    S = Math.max(12, Math.ceil(Math.sqrt((W * H) / maxDots)));
-    var cols = Math.floor(W / S), rows = Math.floor(H / S);
-    var ox = (W - (cols - 1) * S) / 2, oy = (H - (rows - 1) * S) / 2;
-    N = cols * rows;
+    COLS = Math.ceil(W / CELL); ROWS = Math.ceil(H / CELL); N = COLS * ROWS;
     var ir = inner ? inner.getBoundingClientRect() : { left: hr.left + W / 2, right: hr.left + W / 2, top: hr.top + H / 2, bottom: hr.top + H / 2 };
     var L = ir.left - hr.left - 18, R = ir.right - hr.left + 18, Tp = ir.top - hr.top - 18, B = ir.bottom - hr.top + 18;
     CX = (L + R) / 2; CY = (Tp + B) / 2;
     DIAG = Math.hypot(W, H);
     MAXR = Math.max(Math.hypot(CX, CY), Math.hypot(W - CX, CY), Math.hypot(CX, H - CY), Math.hypot(W - CX, H - CY));
     var F = function () { return new Float32Array(N); };
-    gx = F(); gy = F(); dr = F(); dth = F(); calm = F(); reg = F(); flag = F(); flash = F();
-    kx = F(); ky = F(); kvx = F(); kvy = F(); hold = F(); ph = F(); popV = F();
+    gx = F(); gy = F(); dr = F(); dth = F(); calm = F(); reg = F(); flag = F(); flash = F(); hold = F(); dith = F(); popV = F();
     flagCycle = new Int32Array(N).fill(-1); flashCol = new Uint8Array(N); popC = new Uint8Array(N);
-    mx = F(); my = F(); mr = F(); mc = new Uint8Array(N); rx = F(); ry = F(); rr = F(); bx = F(); by = F(); br = F();
-    var i = 0, c, r, x, y, dx, dy, d;
-    for (r = 0; r < rows; r++) {
-      for (c = 0; c < cols; c++, i++) {
-        x = ox + c * S; y = oy + r * S;
+    over = new Uint8Array(N); col = new Uint8Array(N);
+    var i = 0, c, r, x, y, dx, dy;
+    for (r = 0; r < ROWS; r++) {
+      for (c = 0; c < COLS; c++, i++) {
+        x = c * CELL + CELL / 2; y = r * CELL + CELL / 2; /* same centres as the CSS halftone */
         gx[i] = x; gy[i] = y;
         dr[i] = Math.hypot(x - CX, y - CY); dth[i] = Math.atan2(y - CY, x - CX);
-        dx = Math.max(L - x, 0, x - R); dy = Math.max(Tp - y, 0, y - B); d = Math.hypot(dx, dy);
-        calm[i] = 0.26 + 0.74 * Math.min(1, d / 70);
-        ph[i] = Math.random() * TAU;
+        dx = Math.max(L - x, 0, x - R); dy = Math.max(Tp - y, 0, y - B);
+        calm[i] = 0.22 + 0.78 * Math.min(1, Math.hypot(dx, dy) / 70);
+        dith[i] = BAYER[(r & 3) * 4 + (c & 3)];
       }
     }
     if (!star0) newStar(); else star0.rout = Math.min(star0.rout, 0.95 * MAXR);
     computePop();
     pickDecayEdge();
-    measureBudget();
     flagged = []; edges = []; waves = [];
   }
 
@@ -282,16 +272,27 @@
     recentSymbols.push(name); if (recentSymbols.length > 4) recentSymbols.shift();
     var aspect = rand(0.85, 1.2), flip = Math.random() < 0.5 ? -1 : 1;
     var shape = toSegments(SYMBOLS[name](), aspect * flip, 1 / aspect);
-    var echoes = randInt(1, 3), col = randInt(0, 2), rot = rand(0, TAU);
+    var echoes = randInt(1, 3), c = randInt(1, 3), rot = rand(0, TAU);
     var twist = Math.random() < 0.5 ? 0 : rand(-1.4, 1.4), maxScale = rand(0.14, 0.22) * DIAG;
     for (var e = 0; e < echoes; e++) {
       waves.push({ x: x, y: y, t0: T + e * 0.16, life: 1.8, segs: shape.segs, bound: shape.bound,
-        rot: rot, twist: twist, max: maxScale * (1 - e * 0.22), col: col, band: S * 1.25 });
+        rot: rot, twist: twist, max: maxScale * (1 - e * 0.22), col: c, band: CELL * 0.9 });
     }
     while (waves.length > 6) waves.shift();
   }
 
-  /* ---------- simulation + drawing ---------- */
+  /* colour one grid cell by pixel position (overlays: beam, rings, graph) */
+  function mark(x, y, c) {
+    var cc = Math.floor(x / CELL), rr = Math.floor(y / CELL);
+    if (cc < 0 || rr < 0 || cc >= COLS || rr >= ROWS) return;
+    over[rr * COLS + cc] = c;
+  }
+  function dottedLine(x0, y0, x1, y1, c) {
+    var len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round(len / CELL)), k;
+    for (k = 0; k <= n; k++) mark(x0 + ((x1 - x0) * k) / n, y0 + ((y1 - y0) * k) / n, c);
+  }
+
+  /* ---------- simulation: decide every dot's colour ---------- */
   function step(dt, still) {
     var t = still ? P_GUIDE + 1.6 : T - cycleStart;
     if (!still && t >= CYCLE) {
@@ -299,19 +300,20 @@
       newStar(); computePop(); pickDecayEdge(); flagged = []; edges = [];
       beam0 = rand(0, TAU);
     }
-    var detecting = t >= P_DETECT && t < P_ARCH;
+    var detecting = !still && t >= P_DETECT && t < P_ARCH;
     var sweepPrev = detecting ? Math.max(0, (t - dt - P_DETECT) / (P_ARCH - P_DETECT)) * TAU : 0;
     var sweep = detecting ? ((t - P_DETECT) / (P_ARCH - P_DETECT)) * TAU : 0;
     if (!still && t >= P_ARCH && edges.length === 0 && flagged.length > 1) buildEdges();
     var implFront = Math.min(1, Math.max(0, (t - P_IMPL) / (P_GUIDE - P_IMPL))) * MAXR * 1.02;
     var decayFront = Math.max(0, (t - P_DECAY) / (CYCLE - P_DECAY)) * DIAG * 1.05;
-    var pulseR = t >= P_GUIDE && t < P_DECAY ? (((t - P_GUIDE) % 1.2) / 1.2) * MAXR * 1.1 : -1e9;
+    var pulseR = !still && t >= P_GUIDE && t < P_DECAY ? (((t - P_GUIDE) % 1.4) / 1.4) * MAXR * 1.1 : -1e9;
+    var hush = still ? 1 : t < P_ARCH ? 1 : t < P_ARCH + 0.6 ? 1 - 0.6 * (t - P_ARCH) / 0.6 : t < P_IMPL ? 0.4 : t < P_IMPL + 1 ? 0.4 + 0.6 * (t - P_IMPL) : 1;
     var regRate = still ? 1 : Math.min(1, dt * 4.5), fDecay = Math.max(0, 1 - dt * 5), flDecay = Math.max(0, 1 - dt * 0.55);
-    var i, w, k, target, sr, n2, ang, disp, fx, fy, v, m, a2, ca, sa, r, inDetect, rel;
-    /* the slop quiets down while the architecture graph is shown */
-    var hush = still ? 1 : t < P_ARCH ? 1 : t < P_ARCH + 0.6 ? 1 - 0.55 * (t - P_ARCH) / 0.6 : t < P_IMPL ? 0.45 : t < P_IMPL + 1 ? 0.45 + 0.55 * (t - P_IMPL) : 1;
+    var i, w, k, target, sv, sc, rel, v;
 
-    /* shockwaves */
+    over.fill(0);
+
+    /* shockwaves: dots on the moving symbol outline light up */
     var live = [];
     for (k = 0; k < waves.length; k++) {
       w = waves[k];
@@ -319,129 +321,95 @@
       if (age > w.life) continue;
       live.push(w);
       if (age < 0) continue;
-      var u = age / w.life, sc = w.max * (1 - Math.pow(1 - u, 2.2)) + 1;
+      var u = age / w.life, scale = w.max * (1 - Math.pow(1 - u, 2.2)) + 1;
       var rot = w.rot + w.twist * age, cr = Math.cos(-rot), sn = Math.sin(-rot);
-      var reach = sc * w.bound + w.band, strength0 = Math.pow(1 - u, 0.7);
+      var reach = scale * w.bound + w.band, s0 = Math.pow(1 - u, 0.7);
       for (i = 0; i < N; i++) {
         var px = gx[i] - w.x, py = gy[i] - w.y;
         if (px > reach || px < -reach || py > reach || py < -reach) continue;
-        var d = segDist((px * cr - py * sn) / sc, (px * sn + py * cr) / sc, w.segs) * sc;
+        var d = segDist((px * cr - py * sn) / scale, (px * sn + py * cr) / scale, w.segs) * scale;
         if (d >= w.band) continue;
-        var s = (1 - d / w.band) * strength0, len = Math.hypot(px, py) || 1;
+        var s = (1 - d / w.band) * s0;
         if (s > flash[i]) { flash[i] = s; flashCol[i] = w.col; }
-        kvx[i] += (px / len) * s * 2600 * dt; kvy[i] += (py / len) * s * 2600 * dt;
         hold[i] = T + 1.6;
       }
     }
     waves = live;
 
     for (i = 0; i < N; i++) {
-      r = dr[i];
-      /* registration target from the cycle */
+      /* registration target from the cycle: 0 = slop, 1 = clean burst */
       if (still) target = 1;
       else if (t >= P_DECAY) target = Math.hypot(gx[i] - decayX, gy[i] - decayY) < decayFront ? 0 : 1;
-      else if (t >= P_IMPL) target = r < implFront ? 1 : 0;
+      else if (t >= P_IMPL) target = dr[i] < implFront ? 1 : 0;
       else target = 0;
       if (!still && flagCycle[i] === cycleId && t > P_ARCH + 0.8 && t < P_DECAY) target = 1;
       if (hold[i] > T) target = 1;
       reg[i] += (target - reg[i]) * regRate;
 
-      /* slop: clumped size, flow drift, misregistration */
-      sr = noise(gx[i] * 0.012 + T * 0.06, gy[i] * 0.012 - T * 0.04);
-      sr = 0.12 + 0.8 * sr * sr;
-      if (reg[i] < 0.999) {
-        n2 = noise(gx[i] * 0.006 + T * 0.05 + 40, gy[i] * 0.006 + 17);
-        ang = n2 * TAU * 2; disp = S * 0.6 * n2;
-        fx = Math.cos(ang) * disp; fy = Math.sin(ang) * disp;
-      } else { fx = 0; fy = 0; }
+      /* slop: crawling clumps of mixed colours */
+      sv = noise(gx[i] * 0.011 + T * 0.09, gy[i] * 0.011 - T * 0.07);
+      sc = 1 + Math.floor(noise(gx[i] * 0.05 - T * 0.4 + 31, gy[i] * 0.05 + 7) * 2.999);
 
-      /* detector beam */
+      /* detector beam: flag the worst clumps it passes */
       if (detecting && calm[i] > 0.9) {
         rel = ((((dth[i] - beam0) % TAU) + TAU) % TAU);
-        inDetect = rel >= sweepPrev && rel < sweep;
-        if (inDetect && sr > 0.7 && hash(i, i >> 8) < 0.32 && flagCycle[i] !== cycleId) {
+        if (rel >= sweepPrev && rel < sweep && sv > 0.74 && hash(i, i >> 8) < 0.3 && flagCycle[i] !== cycleId) {
           flag[i] = 1; flagCycle[i] = cycleId; if (flagged.length < 420) flagged.push(i);
         }
       }
       flag[i] *= flDecay;
-
-      /* kick spring */
-      kvx[i] += (-60 * kx[i] - 10 * kvx[i]) * dt; kvy[i] += (-60 * ky[i] - 10 * kvy[i]) * dt;
-      kx[i] += kvx[i] * dt; ky[i] += kvy[i] * dt;
       flash[i] *= fDecay;
 
-      var g = reg[i];
-      var node = !still && flagCycle[i] === cycleId && t >= P_ARCH && t < P_IMPL + 1;
-      v = node ? 0.9 : (1 - g) * sr * 0.7 * hush + g * popV[i];
-      if (pulseR > 0) { m = Math.abs(r - pulseR); if (m < 2.2 * S) v += 0.22 * (1 - m / (2.2 * S)) * g; }
-      mx[i] = gx[i] + (1 - g) * fx + kx[i];
-      my[i] = gy[i] + (1 - g) * fy + ky[i];
-      mr[i] = Math.max(v * S * 0.5 * calm[i], flash[i] * S * 0.6 * Math.sqrt(calm[i]));
-      mc[i] = flash[i] > 0.4 ? flashCol[i] : g > 0.5 && popC[i] === 1 ? 1 : 0;
-      a2 = ph[i] + T * 0.35; ca = Math.cos(a2); sa = Math.sin(a2);
-      m = (1 - g) * S * 0.36 * (0.4 + sr);
-      rx[i] = mx[i] + ca * m; ry[i] = my[i] + sa * m;
-      bx[i] = mx[i] - ca * m; by[i] = my[i] - sa * m;
-      rr[i] = br[i] = (1 - g) * sr * S * 0.36 * calm[i] * (node ? 0 : hush);
-      if (node) mc[i] = flash[i] > 0.4 ? flashCol[i] : 0;
+      /* crossfade slop -> burst by dither, so every dot is either on or off */
+      if (reg[i] > dith[i]) {
+        v = popV[i];
+        if (pulseR > 0 && Math.abs(dr[i] - pulseR) < CELL * 0.8) { col[i] = 3; continue; }
+        col[i] = v * calm[i] > dith[i] ? popC[i] : 0;
+      } else {
+        v = Math.max(0, (sv - 0.45) / 0.4) * hush;
+        col[i] = v * calm[i] > dith[i] ? sc : 0;
+      }
+      if (flash[i] > 0.35) col[i] = flashCol[i];
     }
+
+    if (still) return t;
+
+    /* findings: a ring of red dots round each one, plus the node dot itself */
+    for (k = 0; k < flagged.length; k++) {
+      i = flagged[k];
+      var showRing = flag[i] > 0.2 && t < P_IMPL;
+      var showNode = t >= P_ARCH && t < P_IMPL + 1;
+      if (showRing) {
+        var rr0 = CELL * 1.6;
+        for (var a = 0; a < 10; a++) mark(gx[i] + Math.cos((a / 10) * TAU) * rr0, gy[i] + Math.sin((a / 10) * TAU) * rr0, 2);
+      }
+      if (showNode || showRing) mark(gx[i], gy[i], 1);
+    }
+    /* detector beam: a line of ink dots from the centre */
+    if (detecting) {
+      var ba = beam0 + ((t - P_DETECT) / (P_ARCH - P_DETECT)) * TAU;
+      dottedLine(CX + Math.cos(ba) * 40, CY + Math.sin(ba) * 40, CX + Math.cos(ba) * DIAG, CY + Math.sin(ba) * DIAG, 1);
+    }
+    /* architecture: the findings joined by dotted ink lines */
+    if (edges.length && t >= P_ARCH + 0.3 && t < P_IMPL + 0.8) {
+      for (k = 0; k < edges.length; k += 2) dottedLine(gx[edges[k]], gy[edges[k]], gx[edges[k + 1]], gy[edges[k + 1]], 1);
+    }
+    for (i = 0; i < N; i++) if (over[i] && !(flash[i] > 0.35)) col[i] = over[i];
     return t;
   }
 
-  function draw(t, still) {
-    var i, k, sum = 0;
-    for (i = 0; i < N; i++) sum += mr[i] * mr[i] + rr[i] * rr[i] + br[i] * br[i];
-    sum *= Math.PI;
-    var ringArea = 0;
-    for (i = 0; i < N; i++) if (flag[i] > 0.15) ringArea += TAU * S * 0.75 * 1.5;
-    var limit = budget * W * H - ringArea;
-    var scale = sum > limit && sum > 0 ? Math.sqrt(Math.max(0, limit) / sum) : 1;
-
+  function draw() {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    var passes = [[BLUE, 2], [RED, 1], [INK, 0]];
-    for (k = 0; k < passes.length; k++) {
-      ctx.fillStyle = passes[k][0];
+    for (var c = 1; c <= 3; c++) {
+      ctx.fillStyle = FILL[c];
       ctx.beginPath();
-      var col = passes[k][1], r;
-      for (i = 0; i < N; i++) {
-        if (col === 2) { r = br[i] * scale; if (r > 0.35) { ctx.moveTo(bx[i] + r, by[i]); ctx.arc(bx[i], by[i], r, 0, TAU); } }
-        if (col === 1) { r = rr[i] * scale; if (r > 0.35) { ctx.moveTo(rx[i] + r, ry[i]); ctx.arc(rx[i], ry[i], r, 0, TAU); } }
-        if (mc[i] === col) { r = mr[i] * scale; if (r > 0.35) { ctx.moveTo(mx[i] + r, my[i]); ctx.arc(mx[i], my[i], r, 0, TAU); } }
+      for (var i = 0; i < N; i++) {
+        if (col[i] !== c) continue;
+        ctx.moveTo(gx[i] + DOT_R, gy[i]);
+        ctx.arc(gx[i], gy[i], DOT_R, 0, TAU);
       }
       ctx.fill();
-    }
-    if (still) return;
-
-    /* findings: red rings */
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = RED;
-    for (i = 0; i < N; i++) {
-      if (flag[i] <= 0.15) continue;
-      ctx.globalAlpha = Math.min(1, flag[i]);
-      ctx.beginPath();
-      ctx.arc(mx[i], my[i], S * 0.62 * (1 + (1 - flag[i]) * 0.4), 0, TAU);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-
-    /* detector beam */
-    if (t >= P_DETECT && t < P_ARCH) {
-      var a = beam0 + ((t - P_DETECT) / (P_ARCH - P_DETECT)) * TAU;
-      ctx.strokeStyle = INK; ctx.globalAlpha = 0.45; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(CX + Math.cos(a) * DIAG, CY + Math.sin(a) * DIAG); ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
-
-    /* architecture: findings linked into a graph */
-    if (edges.length && t >= P_ARCH && t < P_GUIDE) {
-      var env = t < P_ARCH + 0.6 ? (t - P_ARCH) / 0.6 : t < P_IMPL + 0.4 ? 1 : Math.max(0, 1 - (t - P_IMPL - 0.4) / 1.2);
-      ctx.strokeStyle = INK; ctx.globalAlpha = 0.8 * env; ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (k = 0; k < edges.length; k += 2) {
-        ctx.moveTo(mx[edges[k]], my[edges[k]]); ctx.lineTo(mx[edges[k + 1]], my[edges[k + 1]]);
-      }
-      ctx.stroke(); ctx.globalAlpha = 1;
     }
   }
 
@@ -450,7 +418,7 @@
     if (!running) return;
     var dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     last = now; T += dt;
-    draw(step(dt, false), false);
+    step(dt, false); draw();
     raf = requestAnimationFrame(frame);
   }
   function start() {
@@ -459,7 +427,7 @@
     if (!raf) raf = requestAnimationFrame(frame);
   }
   function stop() { running = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
-  function drawStill() { draw(step(0, true), true); }
+  function drawStill() { step(0, true); draw(); }
 
   function init() {
     layout();
