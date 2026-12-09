@@ -6,7 +6,7 @@ OWNER/REPO">) in pages/index.html, asks GitHub for the
 repository's stargazers_count (gh api, so real numbers only), and writes a
 badge as the panel's first child:
 
-    <a class="story__stars" href="https://github.com/OWNER/REPO/stargazers"
+    <a class="story__stars" href="https://github.com/OWNER/REPO"
        title="128,431 GitHub stars on 9 Dec 2026">★ 128k</a>
 
 Running it again refreshes the counts (old badges are replaced). Afterwards
@@ -56,7 +56,7 @@ def main() -> int:
 
         def badge(m: re.Match) -> str:
             n = counts[m.group(3)]
-            return (f'{m.group(1)}<a class="story__stars" href="https://github.com/{m.group(3)}/stargazers" '
+            return (f'{m.group(1)}<a class="story__stars" href="https://github.com/{m.group(3)}" '
                     f'title="{n:,} GitHub stars on {when}">★ {short(n)}</a>\n        {m.group(2)}')
 
         new = TITLE.sub(badge, text)
