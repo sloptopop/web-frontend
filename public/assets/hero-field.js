@@ -15,11 +15,13 @@
  * there. A click or tap sends the nearest resting mirror slithering to the
  * click (or as near as there is room).
  *
- * Speed limit: at most MAX_PER_SECOND dots change in ANY one-second window
- * (checked against the timestamps of the last changes, not just on average).
- * Shapes decide what they want; the changes reach the screen one at a time
- * under that limit, and a shape plans its next step only once the queue is
- * nearly empty.
+ * Speed limit, per shape: a resting mirror changes at most MIRROR_PER_SECOND
+ * dots in ANY one-second window, a snake (pouring, slithering, curling) at most
+ * SNAKE_PER_SECOND, a little faster (checked against the timestamps of that
+ * shape's last changes, not just on average). Each shape decides what it wants;
+ * its changes reach the screen one at a time under its own limit, and it plans
+ * its next step only once its queue is nearly empty. Each snake comes from a
+ * mirror picked at random, never the one that moved last.
  *
  * Yellow rule (at least half of the hero yellow): a dot is a 1.6px circle in a
  * 12px cell, so even with every dot coloured the dots cover pi * 1.6^2 / 144 =
@@ -40,13 +42,15 @@
   var inner = hero.querySelector('.home-hero__inner');
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  var MAX_PER_SECOND = 10;
+  var MIRROR_PER_SECOND = 10;
+  var SNAKE_PER_SECOND = 13;
+  var BREATH_MS = 300; /* a resting mirror breathes a rim dot about 3 times a second */
   var CELL = 12;
   var DOT_R = 1.6; /* the CSS halftone dot: solid to 1.3px, soft edge to 1.7px */
   var NONE = 0, RED = 1, BLUE = 2;
   var FILL = [null, '#e8002b', '#1747c9'];
   var TAU = Math.PI * 2;
-  var MAX_SNAKES = 2;
+  var MAX_SNAKES = 3;
 
   function rand(a, b) { return a + Math.random() * (b - a); }
   function randInt(a, b) { return Math.floor(rand(a, b + 1)); }
@@ -91,20 +95,20 @@
   }
 
   /* ---------- changes ----------
-     set() records what a cell should become; the queue carries it to the
-     screen one dot at a time under the speed limit. */
-  var queue = [], recent = [];
-  function set(i, id, colour) { own[i] = id; want[i] = colour; queue.push(i); }
-  /* At most MAX_PER_SECOND dots change in ANY one-second window: a change is
-     allowed only if the MAX_PER_SECOND-th most recent change is >= 1000 ms old. */
-  function allowed(now) { return recent.length < MAX_PER_SECOND || now - recent[0] >= 1000; }
-  /* one slot: at most one dot changes */
-  function flushOne(now) {
-    while (queue.length) {
-      var i = queue.shift();
+     set() records what a cell should become; the shape's own queue carries it
+     to the screen one dot at a time under the shape's own speed limit. */
+  function set(m, i, id, colour) { own[i] = id; want[i] = colour; m.queue.push(i); }
+  function limit(m) { return m.mode === 'rest' ? MIRROR_PER_SECOND : SNAKE_PER_SECOND; }
+  /* At most limit(m) of m's dots change in ANY one-second window: a change is
+     allowed only if m's limit(m)-th most recent change is >= 1000 ms old. */
+  function allowed(m, now) { var k = limit(m); return m.recent.length < k || now - m.recent[m.recent.length - k] >= 1000; }
+  /* one slot of shape m: at most one dot changes */
+  function flushOne(m, now) {
+    while (m.queue.length) {
+      var i = m.queue.shift();
       if (cur[i] === want[i]) continue;
       cur[i] = want[i];
-      recent.push(now); if (recent.length > MAX_PER_SECOND) recent.shift();
+      m.recent.push(now); if (m.recent.length > SNAKE_PER_SECOND) m.recent.shift();
       return true;
     }
     return false;
@@ -179,8 +183,8 @@
     }
     var limit = Math.max(3, Math.round(m.target * 0.12)), drift = m.n - m.target;
     var grow = drift > limit ? false : drift < -limit ? true : Math.random() < 0.5;
-    if (rim.length && (!add.length || !grow)) { i = pick(rim); delete m.cells[i]; m.n--; set(i, 0, NONE); }
-    else if (add.length) { i = pick(add); m.cells[i] = 1; m.n++; set(i, m.id, m.colour); }
+    if (rim.length && (!add.length || !grow)) { i = pick(rim); delete m.cells[i]; m.n--; set(m, i, 0, NONE); }
+    else if (add.length) { i = pick(add); m.cells[i] = 1; m.n++; set(m, i, m.id, m.colour); }
   }
 
   /* ---------- snakes ----------
@@ -224,10 +228,10 @@
       if (diff < bd) { bd = diff; best = j; }
     }
     if (best < 0 || bd > 2.2) return false;
-    m.body.push(best); set(best, m.id, m.colour);
+    m.body.push(best); set(m, best, m.id, m.colour);
     return true;
   }
-  function dropTail(m) { set(m.body.shift(), 0, NONE); }
+  function dropTail(m) { set(m, m.body.shift(), 0, NONE); }
 
   function snakeStep(m) {
     m.steps++;
@@ -235,7 +239,7 @@
       if (!advance(m) && m.body.length > 1) dropTail(m);
       var rest = Object.keys(m.cells), h = head(m);
       rest.sort(function (p, q) { return dist(+q, h) - dist(+p, h); });
-      for (var k = 0; k < 2 && k < rest.length; k++) { delete m.cells[rest[k]]; m.n--; set(+rest[k], 0, NONE); }
+      for (var k = 0; k < 2 && k < rest.length; k++) { delete m.cells[rest[k]]; m.n--; set(m, +rest[k], 0, NONE); }
       if (m.body.length > m.len) dropTail(m);
       if (m.n <= 0) { m.mode = 'slither'; m.steps = 0; }
       return;
@@ -254,7 +258,7 @@
       for (var g = 0; g < 2 && m.grow.length; g++) {
         var i = m.grow.shift();
         if (!free(i, m.id, 1)) continue;
-        m.cells[i] = 1; m.n++; set(i, m.id, m.colour);
+        m.cells[i] = 1; m.n++; set(m, i, m.id, m.colour);
       }
       if (m.body.length) dropTail(m);
       if (!m.grow.length && !m.body.length) { m.mode = 'rest'; m.target = Math.max(m.n, 6); }
@@ -279,7 +283,7 @@
 
   /* ---------- scene ---------- */
   function populate() {
-    shapes = []; queue = [];
+    shapes = [];
     var area = 0, i;
     for (i = 0; i < N; i++) if (!calm(i)) area++;
     var max = Math.max(2, Math.min(9, Math.round(area / 900)));
@@ -291,7 +295,7 @@
     colours.forEach(function (colour) {
       var d = size(), id = nextId++, at = spot(id, d.rx, d.ry);
       if (!at) return;
-      var m = { id: id, colour: colour, cx: at.c, cy: at.r, cells: {}, n: 0, mode: 'rest' };
+      var m = { id: id, colour: colour, cx: at.c, cy: at.r, cells: {}, n: 0, mode: 'rest', queue: [], recent: [], breath: 0 };
       m.shape = oval(at.c, at.r, d.rx, d.ry, colour === BLUE);
       m.shape.cells.forEach(function (j) {
         if (!free(j, id, 1)) return;
@@ -302,22 +306,24 @@
     });
   }
 
-  var turn = 0, nextSnake = 0;
+  var nextSnake = 0, lastMover = 0;
   function moving() { return shapes.filter(function (m) { return m.mode !== 'rest'; }); }
   function resting() { return shapes.filter(function (m) { return m.mode === 'rest'; }); }
-  /* plan the next step of some shape: snakes first, the odd breath between */
-  function plan(now) {
-    var snakes = moving();
-    if (snakes.length < MAX_SNAKES && now >= nextSnake) {
-      var idle = resting();
-      nextSnake = idle.length && toSnake(pick(idle)) ? now + rand(5000, 11000) : now + 2000;
-      snakes = moving();
-    }
-    turn++;
-    if (snakes.length && turn % 4) { snakeStep(snakes[turn % snakes.length]); return; }
-    var calmOnes = resting();
-    if (calmOnes.length && (snakes.length || turn % 3 === 0)) breathe(pick(calmOnes));
-    else if (snakes.length) snakeStep(snakes[0]);
+  /* a resting mirror picked at random, never the one that moved last */
+  function chooseMirror() {
+    var idle = resting(), fresh = idle.filter(function (m) { return m.id !== lastMover; });
+    return fresh.length ? pick(fresh) : null;
+  }
+  function launch(m, nearC, nearR) {
+    if (!m || !toSnake(m, nearC, nearR)) return false;
+    lastMover = m.id;
+    return true;
+  }
+  /* each shape plans its own next step once its queue is nearly empty */
+  function plan(m, now) {
+    if (m.queue.length >= 3) return;
+    if (m.mode !== 'rest') { snakeStep(m); return; }
+    if (now >= m.breath) { m.breath = now + BREATH_MS * rand(0.6, 1.4); breathe(m); }
   }
 
   function draw() {
@@ -336,18 +342,25 @@
   }
 
   var running = false, timer = 0, ready = false, lastW = 0, lastH = 0;
+  var TICK_MS = 20;
   function tick() {
     timer = 0;
     if (!running) return;
-    var now = performance.now();
-    if (queue.length < 3) plan(now);
-    if (allowed(now) && flushOne(now)) draw();
-    timer = setTimeout(tick, 1000 / MAX_PER_SECOND + 2);
+    var now = performance.now(), changed = false;
+    if (moving().length < Math.min(2, MAX_SNAKES) && now >= nextSnake) {
+      nextSnake = launch(chooseMirror()) ? now + rand(5000, 11000) : now + 2000;
+    }
+    shapes.forEach(function (m) {
+      plan(m, now);
+      if (allowed(m, now) && flushOne(m, now)) changed = true;
+    });
+    if (changed) draw();
+    timer = setTimeout(tick, TICK_MS);
   }
   function start() {
     if (running || reduced.matches) return;
     running = true;
-    if (!timer) timer = setTimeout(tick, 1000 / MAX_PER_SECOND + 2);
+    if (!timer) timer = setTimeout(tick, TICK_MS);
   }
   function stop() { running = false; if (timer) { clearTimeout(timer); timer = 0; } }
 
@@ -387,21 +400,17 @@
       pending = setTimeout(reset, 150);
     }).observe(hero);
   }
-  /* a click sends the nearest resting mirror slithering to it; with the
-     snakes all busy it redirects the newest one instead */
+  /* a click sends a mirror picked at random (never the one that moved last)
+     slithering to it; with every snake busy it redirects the newest one */
   hero.addEventListener('pointerdown', function (e) {
     if (!ready || reduced.matches || (e.pointerType === 'mouse' && e.button !== 0)) return;
     if (e.target.closest && e.target.closest('a, button, input, select, textarea, summary, label')) return;
     var hr = hero.getBoundingClientRect();
     var c = (e.clientX - hr.left) / CELL, r = (e.clientY - hr.top) / CELL;
-    var snakes = moving(), idle = resting();
-    if (snakes.length >= MAX_SNAKES || !idle.length) {
-      var s = snakes[snakes.length - 1];
-      if (s && s.mode !== 'curl') { var d = spot(s.id, s.dims.rx, s.dims.ry, c, r); if (d) s.dest = d; }
-      return;
-    }
-    idle.sort(function (p, q) { return Math.hypot(p.cx - c, p.cy - r) - Math.hypot(q.cx - c, q.cy - r); });
-    toSnake(idle[0], c, r);
+    var snakes = moving(), m = snakes.length < MAX_SNAKES ? chooseMirror() : null;
+    if (m) { launch(m, c, r); return; }
+    var s = snakes[snakes.length - 1];
+    if (s && s.mode !== 'curl') { var d = spot(s.id, s.dims.rx, s.dims.ry, c, r); if (d) s.dest = d; }
   });
 
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(init, init); else init();
