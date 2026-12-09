@@ -2482,13 +2482,50 @@ code {
   margin: 0 0 0.75rem;
 }
 
-.standards-menu__groups {
-  columns: 13rem;
-  column-gap: 1.5rem;
+/* A grid, not newspaper columns: each region stays whole in its cell, so a heading never ends a column
+   with its links at the top of the next one (multicol split them, worst in Safari). */
+.site-nav .standards-menu__panel .standards-menu__groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 1rem 1.5rem;
+  align-items: start;
 }
 
-.standards-menu__group {
-  margin-bottom: 0.9rem;
+/* A long region (9 links or more) takes two cells and lists its links in two columns: only on the
+   desktop dropdown; in the phone menu one cell is the full width (a span would add a column). */
+@media (min-width: 80rem) {
+  .standards-menu__group:has(li:nth-child(9)) {
+    grid-column: span 2;
+  }
+
+  .site-nav .standards-menu__panel .standards-menu__group:has(li:nth-child(9)) ul {
+    columns: 2;
+    column-gap: 1.5rem;
+  }
+}
+
+/* A new kind of document starts a new row under its own heading, which runs the full width of the
+   panel (in one cell it read as the heading of its first region only). */
+.standards-menu__group:has(.standards-menu__type) {
+  grid-column: 1 / -1;
+}
+
+/* Under it, its regions keep the width of one cell: the group takes the panel's columns (subgrid). */
+@media (min-width: 80rem) {
+  .site-nav .standards-menu__panel .standards-menu__group:has(.standards-menu__type) {
+    display: grid;
+    grid-template-columns: subgrid;
+    row-gap: 0;
+  }
+
+  .standards-menu__group:has(.standards-menu__type) > * {
+    grid-column: 1;
+  }
+
+  .standards-menu__group:has(.standards-menu__type) > .standards-menu__type {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
 }
 
 .standards-menu__region {
@@ -4473,6 +4510,7 @@ body {
 
   .site-nav .site-nav__links .standards-menu__panel a {
     min-height: 2.25rem;
+    white-space: normal; /* a long name (DORA RTS 2024/1774) wraps in its half instead of running out */
   }
 }
 
@@ -4522,14 +4560,14 @@ body {
   font-weight: 600;
 }
 
+/* The kind of document: a quiet label with the brand's yellow marker, not a black block. */
 .standards-menu__type {
-  margin: 0 0 0.4rem;
-  padding: 0.15rem 0.5rem;
-  border-radius: 6px;
-  background: var(--ink);
-  color: var(--paper, #fff);
-  font: 900 0.85rem/1.4 var(--font-display);
-  break-after: avoid;
+  display: inline-block;
+  margin: 0 0 0.5rem;
+  padding: 0 0.3rem;
+  background: linear-gradient(transparent 55%, var(--yellow) 55%);
+  color: var(--ink);
+  font: 800 0.95rem/1.4 var(--font-display);
 }
 
 .standards-menu__type + ul,
