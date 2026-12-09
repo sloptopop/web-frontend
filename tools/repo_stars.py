@@ -2,7 +2,7 @@
 """Put each story's GitHub star count in the top-right corner of its panel.
 
 Finds every story panel (<h3 class="story__title"><a href="https://github.com/
-OWNER/REPO">) in pages/index.html and public/lang/*.html, asks GitHub for the
+OWNER/REPO">) in pages/index.html, asks GitHub for the
 repository's stargazers_count (gh api, so real numbers only), and writes a
 badge as the panel's first child:
 
@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FILES = [ROOT / "pages" / "index.html", *sorted((ROOT / "public" / "lang").glob("*.html"))]
+FILES = [ROOT / "pages" / "index.html"]
 TITLE = re.compile(r'(<div class="explorer__panel story" id="[^"]+">\s*)(?:<a class="story__stars"[^>]*>[^<]*</a>\s*)?'
                    r'(<h3 class="story__title"><a href="https://github\.com/([\w.-]+/[\w.-]+)"[^>]*>)')
 
