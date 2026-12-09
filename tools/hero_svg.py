@@ -47,6 +47,8 @@ DURATION = 60.0  # seconds forward; the loop is twice this
 MIRROR_LIMIT = 10
 SNAKE_LIMIT = 18
 RED, BLUE, GREEN = "#e8002b", "#1747c9", "#2bb3a3"
+# On the closing section's dark blue the hero blue would vanish: a lighter blue.
+FINAL_BLUE = "#5b8cff"
 # Section colours and their halftone (style.css --yellow + --halftone, and the
 # closing section's --blueprint with white dots).
 HERO_BG, HERO_GRID = "#ffd400", ("#111111", 0.13)
@@ -72,8 +74,12 @@ HERO = {
 # Closing section: the text is ~1120px wide at >=1200px (one-line heading),
 # narrower below; the section is ~270-380px tall.
 FINAL = {
-    "w": dict(half=(80, 16), calm=(585, 104), core=(700, 170), n=(6, 12), r=(1.4, 2.6), aspect=(0.8, 1.2)),
-    "n": dict(half=(43, 16), calm=(360, 106), core=(180, 160), n=(3, 6), r=(1.2, 2.0), aspect=(0.8, 1.1)),
+    # calm/core are half sizes from the centre (px). Text box measured 283x173 (320px) .. 398x141 (600px); section padding 8rem
+    "s": dict(half=(25, 19), calm=(175, 92), core=(150, 192), n_core=(2, 4), n_outer=(1, 2), r=(1.6, 2.2), aspect=(1.0, 1.2)),
+    # 398x141 (600px) .. ~690x205 (1023px); padding 8.5rem
+    "m": dict(half=(43, 21), calm=(350, 106), core=(290, 200), n_core=(2, 4), n_outer=(1, 3), r=(1.8, 2.6), aspect=(1.0, 1.25)),
+    # 680x200 (1024px) .. 1123x144 (1440px+); padding 8.5rem
+    "l": dict(half=(80, 21), calm=(566, 108), core=(500, 200), n_core=(3, 5), n_outer=(2, 4), r=(2.2, 3.4), aspect=(1.0, 1.3)),
 }
 
 
@@ -499,7 +505,7 @@ def b36(n: int) -> str:
             return "a" + out
 
 
-def write(path: Path, g: Grid, rec: Recorder, fill: str, r: float, bg: str, grid: tuple[str, float]) -> int:
+def write(path: Path, g: Grid, rec: Recorder, fill: str, r: float, bg: str, grid: tuple[str, float], blue: str = BLUE) -> int:
     """The SVG paints the section's own background and grey grid (a 12px
     pattern), so a coloured dot sits exactly on its grid dot at any zoom; the
     coloured dot (r >= 1.6px) covers the grid dot under it."""
@@ -544,7 +550,7 @@ def write(path: Path, g: Grid, rec: Recorder, fill: str, r: float, bg: str, grid
         f'<rect width="{w}" height="{h}" fill="{bg}"/><rect width="{w}" height="{h}" fill="url(#h)"/>'
         f'<g fill="{fill}">' + "".join(body) + "</g></svg>\n"
     )
-    path.write_text(doc)
+    path.write_text(doc.replace(BLUE, blue))
     return len(doc)
 
 
@@ -571,13 +577,14 @@ def main() -> int:
     for name, cfg in FINAL.items():
         for v in range(1, args.variants + 1):
             rng = random.Random(f"{base}-final-{name}-{v}")
-            g, rec, shapes = run_final(cfg, rng)
-            check(rec, shapes, MIRROR_LIMIT)
-            size = write(out / f"final-{name}-{v}.svg", g, rec, GREEN, 2.4, FINAL_BG, FINAL_GRID)
+            # the same red and blue mirrors and snakes as the hero
+            g, rec, shapes = run_hero(cfg, rng)
+            check(rec, shapes)
+            size = write(out / f"final-{name}-{v}.svg", g, rec, RED, 1.6, FINAL_BG, FINAL_GRID, FINAL_BLUE)
             total += size
             if v == 1:
                 (out / f"final-{name}.svg").write_bytes((out / f"final-{name}-{v}.svg").read_bytes())
-            print(f"final-{name}-{v}.svg {size} bytes, {len(shapes)} bulges", file=sys.stderr)
+            print(f"final-{name}-{v}.svg {size} bytes, {len(shapes)} mirrors", file=sys.stderr)
     print(f"total {total} bytes", file=sys.stderr)
     return 0
 
