@@ -265,12 +265,46 @@
             <h4 class="turn__name">Before</h4>
             <p class="turn__said">Your company&#39;s AI can search and quote the documents in a synced folder. You put a salary list there by mistake, delete it and sync again. The app says the sync worked, but the list&#39;s text was never removed from the AI&#39;s search. A week later a colleague asks the AI about pay, and it answers from that list.</p>
             <p class="story__file"><a href="https://github.com/open-webui/open-webui/blob/926f826eaef6/backend/open_webui/routers/knowledge.py#L2113">knowledge.py, line 2113</a></p>
+            <pre class="turn__code"><code><mark>await Knowledges.remove_file_from_knowledge_by_id(id, file_id, db=db)</mark>
+
+try:
+    await ASYNC_VECTOR_DB_CLIENT.delete(collection_name=id, filter={&#x27;file_id&#x27;: file_id})
+    if file.hash:
+        await ASYNC_VECTOR_DB_CLIENT.delete(collection_name=id, filter={&#x27;hash&#x27;: file.hash})
+<mark>except Exception:</mark>
+<mark>    pass</mark>
+</code></pre>
             <p class="story__file"><a href="https://github.com/open-webui/open-webui/blob/926f826eaef6/backend/open_webui/retrieval/vector/dbs/chroma.py#L202">chroma.py, line 202</a></p>
+            <pre class="turn__code"><code>try:
+    collection = self.client.get_collection(name=collection_name, embedding_function=None)
+    if collection:
+        if ids:
+            collection.delete(ids=ids)
+        elif filter:
+            collection.delete(where=filter)
+<mark>except Exception as e:</mark>
+    # If collection doesn&#x27;t exist, that&#x27;s fine - nothing to delete
+    log.debug(&#x27;Attempted to delete from non-existent collection %s. Ignoring.&#x27;, collection_name)
+<mark>    pass</mark>
+</code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said">You delete the salary list and sync again. If the AI can still find it, the app tells you, and you sync once more until it is gone.</p>
             <p class="turn__fix"><strong>The fix:</strong> Delete the search entries first, return an error if that fails, and unlink the file only afterwards; the Chroma <code>delete()</code> now ignores only a missing collection (<code>NotFoundError</code>). A failed removal then shows an error and is tried again on the next sync.</p>
+            <pre class="turn__code"><code>try:
+    await ASYNC_VECTOR_DB_CLIENT.delete(collection_name=id, filter={&#x27;file_id&#x27;: file_id})
+    if file.hash:
+        await ASYNC_VECTOR_DB_CLIENT.delete(collection_name=id, filter={&#x27;hash&#x27;: file.hash})
+except Exception:
+<mark>    log.exception(&#x27;Removing file %s from search failed&#x27;, file_id)</mark>
+<mark>    raise HTTPException(status_code=500, detail=&#x27;The file could not be removed from search. Sync again.&#x27;)</mark>
+
+<mark>await Knowledges.remove_file_from_knowledge_by_id(id, file_id, db=db)</mark>
+</code></pre>
+            <pre class="turn__code"><code><mark>except NotFoundError:</mark>
+    log.debug(&#x27;Attempted to delete from non-existent collection %s. Ignoring.&#x27;, collection_name)
+</code></pre>
           </section>
         </div>
           </div>
