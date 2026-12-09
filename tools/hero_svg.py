@@ -588,8 +588,37 @@ def visitor_frames() -> list[set[tuple[int, int]]]:
     return frames
 
 
+VISIT_BREATHS = 9  # breathing frames after the curl (the first is the curled mirror)
+
+
+def visitor_breaths(base: set[tuple[int, int]]) -> list[set[tuple[int, int]]]:
+    """Like breathe(): one rim dot in or out per frame, never drifting more than
+    two dots from the curled size, so the landed mirror changes at the same
+    rate as the scene's (CSS plays one frame per ~1.1 s, back and forth)."""
+    rng = random.Random("visitor-breath")
+    near = lambda c, r: math.hypot(c - 8, (r - 8) * 0.85)
+    out = [set(base)]
+    cur = set(base)
+    while len(out) < VISIT_BREATHS:
+        rim = [cr for cr in cur if near(*cr) > 1.2 and any((cr[0] + dc, cr[1] + dr) not in cur for dc, dr in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+        add = sorted({(c + dc, r + dr) for c, r in cur for dc, dr in ((1, 0), (-1, 0), (0, 1), (0, -1))} - cur)
+        add = [cr for cr in add if near(*cr) <= 3.0]
+        drift = len(cur) - len(base)
+        grow = False if drift >= 2 else True if drift <= -2 else rng.random() < 0.5
+        cur = set(cur)
+        if grow and add:
+            cur.add(rng.choice(add))
+        else:
+            cur.discard(rng.choice(sorted(rim)))
+        out.append(cur)
+    for a, b in zip(out, out[1:]):
+        assert len(a ^ b) == 1
+    return out
+
+
 def write_visitor(path: Path, colour: str) -> int:
     frames = visitor_frames()
+    frames += visitor_breaths(frames[-1])[1:]
     w = ZONE * CELL
     dots = "".join(f'<circle cx="{k * w + c * CELL}" cy="{r * CELL}"/>' for k, f in enumerate(frames) for c, r in sorted(f))
     doc = (
