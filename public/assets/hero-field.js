@@ -17,9 +17,10 @@
  * the click redirects it.
  *
  * Speed limit, per shape: a resting mirror changes at most MIRROR_PER_SECOND
- * dots in ANY one-second window, a snake (pouring, slithering, curling) at most
- * SNAKE_PER_SECOND, a little faster (checked against the timestamps of that
- * shape's last changes, not just on average). Each shape decides what it wants;
+ * dots in ANY one-second window (checked against the timestamps of its last
+ * changes). A snake (pouring, slithering, curling) moves on an even beat: one
+ * step every STEP_MS, each step at most STEP_CHANGES dots, so it never changes
+ * more than SNAKE_PER_SECOND dots in any second and never bursts and pauses. Each shape decides what it wants;
  * its changes reach the screen one at a time under its own limit, and it plans
  * its next step only once its queue is nearly empty. Each snake comes from a
  * mirror picked at random, never the one that moved last.
@@ -44,7 +45,9 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   var MIRROR_PER_SECOND = 10;
-  var SNAKE_PER_SECOND = 13;
+  var SNAKE_PER_SECOND = 18;
+  var STEP_CHANGES = 3;
+  var STEP_MS = (1000 * STEP_CHANGES) / SNAKE_PER_SECOND; /* ~167 ms: 6 cells a second */
   var BREATH_MS = 300; /* a resting mirror breathes a rim dot about 3 times a second */
   var CELL = 12;
   var DOT_R = 1.6; /* the CSS halftone dot: solid to 1.3px, soft edge to 1.7px */
@@ -208,28 +211,54 @@
     delete m.cells[best]; m.n--;
     m.mode = 'pour'; m.body = [best];
     m.len = randInt(9, 15); m.dest = dest; m.dims = dims;
-    m.phase = rand(0, TAU); m.wave = rand(0.7, 1.1); m.steps = 0;
+    m.phase = rand(0, TAU); m.wave = rand(0.7, 1.1); m.steps = 0; m.field = null;
     return true;
   }
 
   function head(m) { return m.body[m.body.length - 1]; }
-  /* one cell forward, aiming at the target with a sideways weave */
-  function advance(m) {
-    var h = head(m), c = colOf(h), r = rowOf(h);
+  /* Route: a distance field (8-neighbour steps) from the target over every
+     cell the snake may use, so the head always has a next cell that is
+     strictly closer and never runs into the headline or a mirror. */
+  function route(m) {
+    var field = new Int32Array(N).fill(-1), q = [], qi = 0, i, c, r, dc, dr, j;
+    var t = idx(Math.round(m.dest.c), Math.round(m.dest.r));
+    if (t < 0) return false;
+    field[t] = 0; q.push(t);
+    while (qi < q.length) {
+      i = q[qi++]; c = colOf(i); r = rowOf(i);
+      for (dc = -1; dc <= 1; dc++) for (dr = -1; dr <= 1; dr++) {
+        j = idx(c + dc, r + dr);
+        if (j < 0 || field[j] >= 0 || m.cells[j] || !free(j, m.id, 1)) continue;
+        field[j] = field[i] + 1; q.push(j);
+      }
+    }
+    m.field = field;
+    return field[head(m)] >= 0 || neighbourOnRoute(m) >= 0;
+  }
+  function neighbourOnRoute(m) {
+    var h = head(m), c = colOf(h), r = rowOf(h), here = m.field[h] >= 0 ? m.field[h] : Infinity;
     var aim = Math.atan2(m.dest.r - r, m.dest.c - c) + Math.sin(m.phase) * m.wave;
-    m.phase += 0.55;
     var best = -1, bd = Infinity, dc, dr, j, a, diff, inBody = {};
     m.body.forEach(function (i) { inBody[i] = 1; });
     for (dc = -1; dc <= 1; dc++) for (dr = -1; dr <= 1; dr++) {
       if (!dc && !dr) continue;
       j = idx(c + dc, r + dr);
-      if (j < 0 || inBody[j] || m.cells[j] || !free(j, m.id, 1)) continue;
+      if (j < 0 || inBody[j] || m.cells[j] || m.field[j] < 0 || m.field[j] >= here || !free(j, m.id, 1)) continue;
+      /* among the cells that get closer, the one nearest the weaving aim */
       a = Math.atan2(dr, dc);
       diff = Math.abs(Math.atan2(Math.sin(a - aim), Math.cos(a - aim)));
       if (diff < bd) { bd = diff; best = j; }
     }
-    if (best < 0 || bd > 2.2) return false;
-    m.body.push(best); set(m, best, m.id, m.colour);
+    return best;
+  }
+  /* one cell forward along the route, weaving */
+  function advance(m) {
+    if (!m.field) route(m);
+    var j = neighbourOnRoute(m);
+    if (j < 0 && route(m)) j = neighbourOnRoute(m); /* something moved in the way: re-route */
+    m.phase += 0.55;
+    if (j < 0) return false;
+    m.body.push(j); set(m, j, m.id, m.colour);
     return true;
   }
   function dropTail(m) { set(m, m.body.shift(), 0, NONE); }
@@ -237,29 +266,27 @@
   function snakeStep(m) {
     m.steps++;
     if (m.mode === 'pour') {
+      /* head + drain = at most STEP_CHANGES: drain 2, or drain 1 and the tail */
       if (!advance(m) && m.body.length > 1) dropTail(m);
+      var long = m.body.length > m.len;
+      if (long) dropTail(m);
       var rest = Object.keys(m.cells), h = head(m);
       rest.sort(function (p, q) { return dist(+q, h) - dist(+p, h); });
-      for (var k = 0; k < 2 && k < rest.length; k++) { delete m.cells[rest[k]]; m.n--; set(m, +rest[k], 0, NONE); }
-      if (m.body.length > m.len) dropTail(m);
+      for (var k = 0; k < (long ? 1 : 2) && k < rest.length; k++) { delete m.cells[rest[k]]; m.n--; set(m, +rest[k], 0, NONE); }
       if (m.n <= 0) { m.mode = 'slither'; m.steps = 0; }
       return;
     }
     if (m.mode === 'slither') {
       var hh = head(m);
-      if (Math.hypot(colOf(hh) - m.dest.c, rowOf(hh) - m.dest.r) <= 1.5 || m.steps > 400) { curlStart(m); return; }
-      if (advance(m)) { if (m.body.length > m.len) dropTail(m); return; }
-      /* boxed in: shorten so the snake can turn, and pick another spot */
-      if (m.body.length > 3) dropTail(m);
-      var d = spot(m.id, m.dims.rx, m.dims.ry);
-      if (d) m.dest = d;
-      return;
+      if ((m.field && m.field[hh] === 0) || Math.hypot(colOf(hh) - m.dest.c, rowOf(hh) - m.dest.r) <= 1.5 || m.steps > 400) curlStart(m);
+      else if (advance(m)) { if (m.body.length > m.len) dropTail(m); return; }
+      else curlStart(m); /* no way on at all: curl up right here rather than stall */
     }
     if (m.mode === 'curl') {
-      for (var g = 0; g < 2 && m.grow.length; g++) {
+      for (var g = 0; g < 2 && m.grow.length;) {
         var i = m.grow.shift();
         if (!free(i, m.id, 1)) continue;
-        m.cells[i] = 1; m.n++; set(m, i, m.id, m.colour);
+        m.cells[i] = 1; m.n++; set(m, i, m.id, m.colour); g++;
       }
       if (m.body.length) dropTail(m);
       if (!m.grow.length && !m.body.length) { m.mode = 'rest'; m.target = Math.max(m.n, 6); }
@@ -322,8 +349,14 @@
   }
   /* each shape plans its own next step once its queue is nearly empty */
   function plan(m, now) {
+    if (m.mode !== 'rest') {
+      /* a snake: one whole step on the beat, shown at once */
+      if (now - (m.lastStep || 0) < STEP_MS) return;
+      m.lastStep = now;
+      snakeStep(m);
+      return;
+    }
     if (m.queue.length >= 3) return;
-    if (m.mode !== 'rest') { snakeStep(m); return; }
     if (now >= m.breath) { m.breath = now + BREATH_MS * rand(0.6, 1.4); breathe(m); }
   }
 
@@ -343,7 +376,7 @@
   }
 
   var running = false, timer = 0, ready = false, lastW = 0, lastH = 0;
-  var TICK_MS = 20;
+  var TICK_MS = 8;
   function tick() {
     timer = 0;
     if (!running) return;
@@ -352,8 +385,10 @@
       nextSnake = launch(chooseMirror()) ? now + rand(5000, 11000) : now + 2000;
     }
     shapes.forEach(function (m) {
+      var snake = m.mode !== 'rest';
       plan(m, now);
-      if (allowed(m, now) && flushOne(m, now)) changed = true;
+      if (snake) { while (flushOne(m, now)) changed = true; }
+      else if (allowed(m, now) && flushOne(m, now)) changed = true;
     });
     if (changed) draw();
     timer = setTimeout(tick, TICK_MS);
@@ -411,7 +446,7 @@
     var snakes = moving(), m = snakes.length < MAX_SNAKES ? chooseMirror() : null;
     if (m) { launch(m, c, r); return; }
     var s = snakes[snakes.length - 1];
-    if (s && s.mode !== 'curl') { var d = spot(s.id, s.dims.rx, s.dims.ry, c, r); if (d) s.dest = d; }
+    if (s && s.mode !== 'curl') { var d = spot(s.id, s.dims.rx, s.dims.ry, c, r); if (d) { s.dest = d; s.field = null; } }
   });
 
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(init, init); else init();
