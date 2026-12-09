@@ -3142,26 +3142,79 @@ code {
 }
 
 /* hero-field:start
-   The hero's living dot field (/assets/hero-field.js). The canvas covers the
-   hero behind its text and colours dots of the CSS halftone in place (same
-   12px grid, same centres, fixed size); the grey halftone stays underneath. */
-.home-hero__inner {
-  position: relative;
-  z-index: 1;
+   The hero's dot art, without script: /assets/hero/<size>.svg animates itself
+   (CSS keyframes inside the SVG) and the server picks a random scene for each
+   request. Each SVG is 12 * odd px in both directions and centred, and paints
+   the hero's own yellow and grey grid, so its coloured dots sit exactly on the
+   grid dots; the CSS halftone continues beyond its edges, centred the same way.
+   A click on the hero (outside its text and buttons) checks the next radio,
+   whose URL loads another random scene (?2, ?3). */
+.home-hero {
+  background-position: center;
 }
 
-.home-hero__field {
+.home-hero__inner {
+  position: relative;
+  z-index: 2;
+}
+
+.home-hero__scene {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
   pointer-events: none;
 }
 
-.home-hero--field {
+.home-hero__art,
+.home-hero__next {
+  position: absolute;
+  inset: 0;
+}
+
+.home-hero__art {
+  background: url("/assets/hero/xs.svg") center no-repeat;
+}
+
+.home-hero__next {
+  z-index: 1;
+  display: none;
   cursor: crosshair;
-  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#hero-scene-1:checked ~ .home-hero__next--2,
+#hero-scene-2:checked ~ .home-hero__next--3,
+#hero-scene-3:checked ~ .home-hero__next--1 {
+  display: block;
+}
+
+#hero-scene-2:checked ~ .home-hero__art { background-image: url("/assets/hero/xs.svg?2"); }
+#hero-scene-3:checked ~ .home-hero__art { background-image: url("/assets/hero/xs.svg?3"); }
+
+@media (min-width: 22.5rem) {
+  .home-hero__art { background-image: url("/assets/hero/s.svg"); }
+  #hero-scene-2:checked ~ .home-hero__art { background-image: url("/assets/hero/s.svg?2"); }
+  #hero-scene-3:checked ~ .home-hero__art { background-image: url("/assets/hero/s.svg?3"); }
+}
+
+@media (min-width: 37.5rem) {
+  .home-hero__art { background-image: url("/assets/hero/m.svg"); }
+  #hero-scene-2:checked ~ .home-hero__art { background-image: url("/assets/hero/m.svg?2"); }
+  #hero-scene-3:checked ~ .home-hero__art { background-image: url("/assets/hero/m.svg?3"); }
+}
+
+@media (min-width: 64rem) {
+  .home-hero__art { background-image: url("/assets/hero/l.svg"); }
+  #hero-scene-2:checked ~ .home-hero__art { background-image: url("/assets/hero/l.svg?2"); }
+  #hero-scene-3:checked ~ .home-hero__art { background-image: url("/assets/hero/l.svg?3"); }
+}
+
+/* Phones: room above and below the headline for the mirrors. */
+@media (max-width: 37.49rem) {
+  .home-hero {
+    padding-block: 7rem;
+  }
 }
 /* hero-field:end */
 
@@ -3319,18 +3372,25 @@ code {
   text-align: center;
 }
 
-/* Small green bulges drawn in the section's own dots by /assets/hero-mirrors.js;
-   the SVG starts at the section's corner so every dot lands on a grid dot. */
-.home-final__dots {
-  position: absolute;
-  top: 0;
-  left: 0;
-  fill: var(--atomic-teal);
+/* Small green bulges: /assets/hero/final-<size>.svg animates itself and paints
+   the section's own blue and dot grid, centred like the CSS dots. */
+.home-final {
+  background-image: url("/assets/hero/final-n.svg"), radial-gradient(circle, rgb(255 255 255 / 0.14) 1.3px, transparent 1.7px);
+  background-position: center;
+  background-repeat: no-repeat, repeat;
+  background-size: auto, 12px 12px;
 }
 
-.home-final > :not(.home-final__dots) {
-  position: relative;
-  z-index: 1;
+@media (min-width: 75rem) {
+  .home-final {
+    background-image: url("/assets/hero/final-w.svg"), radial-gradient(circle, rgb(255 255 255 / 0.14) 1.3px, transparent 1.7px);
+  }
+}
+
+@media (max-width: 37.49rem) {
+  .home-final {
+    padding-block: 5.5rem;
+  }
 }
 
 .home-final h2 {
@@ -3684,18 +3744,7 @@ code {
   cursor: pointer;
 }
 
-/* The three steps stand on the hero's yellow dots. */
-
-.home-how {
-  background-color: var(--yellow);
-  background-image: var(--halftone);
-  background-size: 12px 12px;
-  color: var(--ink);
-}
-
-.home-how .eyebrow {
-  background: var(--paper);
-}
+/* The three steps: the same plain page background as the findings below. */
 
 .story__file {
   font: 0.82rem/1.5 var(--font-mono);
