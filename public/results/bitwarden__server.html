@@ -205,7 +205,6 @@
             <p class="turn__fix"><strong>The fix:</strong> Return a failed <code>IdentityResult</code> and keep the account when the <code>BillingException</code> comes from a Stripe error other than 404 Not Found; a plan that is already inactive is only logged. The user then sees that the plan could not be cancelled.</p>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>UserService.DeleteAsync</code> in <code>src/Core/Services/Implementations/UserService.cs</code> deletes a user account. Before it deletes the user, it cancels a paid plan through <code>CancelSubscription</code>. When Stripe, the payment company, answers the subscription lookup with an error, the <code>StripeException</code> becomes a <code>BillingException</code>. An empty <code>catch (BillingException) { }</code> swallows it, and the user row is deleted while the subscription stays active.</p>
     </div>
   </div>
 
