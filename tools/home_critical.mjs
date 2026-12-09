@@ -136,6 +136,23 @@ const css = stripComments(readFileSync(cssPath, 'utf8'));
 const tree = parse(css);
 const html = readFileSync(srcPath, 'utf8');
 
+// The story explorer pairs radio demo-<lang>-<n> with panel panel-<lang>-<n>
+// (the stylesheet shows a panel by id). A duplicated or missing id shows two
+// stories at once or none (SITE-RESULTS, 2026-12-09), so refuse to build.
+{
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+  const seen = new Set();
+  const dupes = ids.filter((id) => (seen.has(id) ? true : (seen.add(id), false)));
+  const missing = ids
+    .filter((id) => /^demo-[a-z]+-\d+$/.test(id))
+    .map((id) => id.replace(/^demo-/, 'panel-'))
+    .filter((id) => !seen.has(id));
+  if (dupes.length || missing.length) {
+    console.error(`pages/index.html: duplicate ids [${dupes.join(', ')}], radios without a panel [${missing.join(', ')}]`);
+    process.exit(1);
+  }
+}
+
 // Every selector that occurs, for one round trip to the browser.
 const selectors = new Set();
 (function collect(rules) {
