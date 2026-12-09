@@ -3127,204 +3127,32 @@ code {
 }
 
 /* hero-field:start
-   The hero's dot art, without script and without any extra request: the
-   mirrors are elements in the page. Each is a dot pattern (on the 12px grid,
-   centred like the CSS dots) the dots inside an ellipse that breathes; a snake is
-   six one-dot elements. Positions are --x/--y, rounded to whole grid steps,
-   so every dot sits on a grid dot. The server picks one of a few page
-   variants at random; each carries its own scene (homes, colours, sizes,
-   wander routes) in a few custom properties (tools/hero_scene.py).
-
-   Clicks: the hero is 11 columns x 7 rows of invisible 192px zones; each
-   column has one mirror and a radio per row. A click sets the mirror's target
-   (pushed clear of the text in the middle columns) and CSS transitions move it
-   there from wherever it is, mid-move included, so a click turns an existing
-   mirror or snake towards it. The tail follows 1/6 s per dot behind. */
-@property --x { syntax: "<length>"; inherits: true; initial-value: 0px; }
-@property --y { syntax: "<length>"; inherits: true; initial-value: 0px; }
-@property --k { syntax: "<number>"; inherits: true; initial-value: 1; }
-@property --b { syntax: "<number>"; inherits: true; initial-value: 1; }
-
-.home-hero {
+   The home page's dot art (hero mirrors and snakes, the closing section's
+   green blobs) is drawn by pages/hero.js, inlined into the page, on a canvas
+   under the text. Its dots sit on this background's grid dots: cell (i, j) is
+   the section's centre + 12px * (i, j), as background-position: center puts
+   them. Without script the sections show the plain dot pattern. */
+.home-hero,
+.home-final {
   background-position: center;
 }
 
-.home-hero__inner {
-  position: relative;
-  z-index: 2;
-}
-
-/* how far above/below the centre the text ends, plus room: per screen size */
-.home-hero__zones {
-  --band: 300px;
-  --sz: 0.7;
+.home-hero > canvas,
+.home-final > canvas {
   position: absolute;
   inset: 0;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: repeat(11, 192px);
-  justify-content: center;
-  align-content: center;
-  overflow: hidden;
-  -webkit-tap-highlight-color: transparent;
-}
-
-@media (min-width: 22.5rem) {
-  .home-hero__zones { --band: 248px; --sz: 0.75; }
-}
-
-@media (min-width: 37.5rem) {
-  .home-hero__zones { --band: 216px; --sz: 0.85; }
-}
-
-@media (min-width: 64rem) {
-  .home-hero__zones { --band: 228px; --sz: 1; }
-}
-
-.home-hero__col {
-  --cl: 0px;
-  position: relative;
-  display: grid;
-  grid-template-rows: repeat(7, 192px);
-}
-
-/* the three middle columns run under the text: mirrors stay above or below it */
-.home-hero__col:nth-child(n + 5):nth-child(-n + 7) {
-  --cl: calc(var(--band) + 36px);
-}
-
-.home-hero__col label {
-  cursor: crosshair;
-}
-
-.home-hero__col input {
-  position: absolute;
-  width: 0;
-  height: 0;
-  margin: 0;
-  opacity: 0;
-}
-
-.home-hero__mirror {
-  --x: var(--hx);
-  --y: var(--hy);
-  position: absolute;
-  top: 50%;
-  left: 50%;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 
-.home-hero__mirror > *,
-.home-final__blobs > * {
-  position: absolute;
-  translate: round(var(--x), 12px) round(var(--y), 12px);
+.home-hero__inner,
+.home-final > :not(canvas) {
+  position: relative;
 }
 
-/* a snake segment: one dot */
-.home-hero__mirror i {
-  width: 12px;
-  height: 12px;
-  margin: -6px;
-  background: radial-gradient(circle, var(--c) 1.6px, #0000 1.7px);
-  transition: --x 3s linear, --y 3s linear;
-  animation: var(--w, none) 120s linear var(--d, 0s) infinite;
-}
-
-/* each dot of the tail one step (1/6 s) behind the one before */
-.home-hero__mirror i:nth-child(2) { transition-delay: 0.17s; animation-delay: calc(var(--d, 0s) + 0.17s); }
-.home-hero__mirror i:nth-child(3) { transition-delay: 0.33s; animation-delay: calc(var(--d, 0s) + 0.33s); }
-.home-hero__mirror i:nth-child(4) { transition-delay: 0.5s; animation-delay: calc(var(--d, 0s) + 0.5s); }
-.home-hero__mirror i:nth-child(5) { transition-delay: 0.67s; animation-delay: calc(var(--d, 0s) + 0.67s); }
-.home-hero__mirror i:nth-child(6) { transition-delay: 0.83s; animation-delay: calc(var(--d, 0s) + 0.83s); }
-
-/* a mirror (and a green blob): the grid dots whose centres lie inside a
-   breathing ellipse, whole dots only. Nine rows (j = -4..4, 12px apart); row j
-   shows the 2n+1 dots with |i| <= rx * sqrt(1 - (j / ry)^2) (rx, ry in grid
-   steps, scaled by size, pour --k and breath --b); none past ry or once poured. */
-.home-hero__mirror s,
-.home-final__blobs s {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 0;
-  margin-top: -54px;
-  animation: hero-breathe 3.3s steps(3) var(--bd, 0s) infinite alternate;
-}
-
-.home-hero__mirror u,
-.home-final__blobs u {
-  --q: calc(var(--k) * var(--b) * var(--sz, 1));
-  --e: calc(1 - pow(var(--j) / (var(--ry) * var(--q)), 2));
-  flex: none;
-  height: 12px;
-  width: calc(12px * (2 * round(down, var(--rx) * var(--q) * sqrt(max(0, var(--e))), 1) + 1) * clamp(0, round(up, var(--k) - 0.1, 1), 1) * clamp(0, round(up, var(--e), 1), 1));
-  background: radial-gradient(circle, var(--c) 1.6px, #0000 1.7px) center / 12px 12px;
-}
-
-s > u:nth-child(1) { --j: -4; }
-s > u:nth-child(2) { --j: -3; }
-s > u:nth-child(3) { --j: -2; }
-s > u:nth-child(4) { --j: -1; }
-s > u:nth-child(5) { --j: 0; }
-s > u:nth-child(6) { --j: 1; }
-s > u:nth-child(7) { --j: 2; }
-s > u:nth-child(8) { --j: 3; }
-s > u:nth-child(9) { --j: 4; }
-
-.home-hero__mirror s {
-  transition: --x 0s 3s, --y 0s 3s;
-  animation: hero-breathe 3.3s steps(3) var(--bd) infinite alternate, var(--wb, none) 120s linear var(--d, 0s) infinite;
-}
-
-@keyframes hero-breathe {
-  to { --b: 1.09; }
-}
-
-/* a click: the column's mirror pours into a snake, goes there, curls up */
-.home-hero__col:has(:checked) .home-hero__mirror {
-  --x: 0px;
-}
-
-.home-hero__col:has(:checked) .home-hero__mirror i {
-  animation: none;
-}
-
-/* a new name per row restarts the pour/curl on every click */
-.home-hero__col:has(:checked) s {
-  animation: hero-breathe 3.3s steps(3) var(--bd) infinite alternate, var(--mv) 4s linear;
-}
-
-.home-hero__col:has(> :nth-child(1) :checked) .home-hero__mirror { --y: min(-576px, -1 * var(--cl)); --mv: hero-move1; }
-.home-hero__col:has(> :nth-child(2) :checked) .home-hero__mirror { --y: min(-384px, -1 * var(--cl)); --mv: hero-move2; }
-.home-hero__col:has(> :nth-child(3) :checked) .home-hero__mirror { --y: min(-192px, -1 * var(--cl)); --mv: hero-move3; }
-.home-hero__col:has(> :nth-child(4) :checked) .home-hero__mirror { --y: min(0px, -1 * var(--cl)); --mv: hero-move4; }
-.home-hero__col:has(> :nth-child(5) :checked) .home-hero__mirror { --y: max(192px, var(--cl)); --mv: hero-move5; }
-.home-hero__col:has(> :nth-child(6) :checked) .home-hero__mirror { --y: max(384px, var(--cl)); --mv: hero-move6; }
-.home-hero__col:has(> :nth-child(7) :checked) .home-hero__mirror { --y: max(576px, var(--cl)); --mv: hero-move7; }
-
-
-/* one per row so that every click restarts it */
-@keyframes hero-move1 { 0% { --k: 1; } 30%, 75% { --k: 0; } 100% { --k: 1; } }
-@keyframes hero-move2 { 0% { --k: 1; } 30%, 75% { --k: 0; } 100% { --k: 1; } }
-@keyframes hero-move3 { 0% { --k: 1; } 30%, 75% { --k: 0; } 100% { --k: 1; } }
-@keyframes hero-move4 { 0% { --k: 1; } 30%, 75% { --k: 0; } 100% { --k: 1; } }
-@keyframes hero-move5 { 0% { --k: 1; } 30%, 75% { --k: 0; } 100% { --k: 1; } }
-@keyframes hero-move6 { 0% { --k: 1; } 30%, 75% { --k: 0; } 100% { --k: 1; } }
-@keyframes hero-move7 { 0% { --k: 1; } 30%, 75% { --k: 0; } 100% { --k: 1; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .home-hero__mirror *,
-  .home-final__blobs * {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-/* Phones: room above and below the headline for the mirrors. */
-@media (max-width: 37.49rem) {
-  .home-hero {
-    padding-block: 7rem;
-  }
+.home-hero__inner {
+  z-index: 2;
 }
 /* hero-field:end */
 
@@ -3482,33 +3310,9 @@ s > u:nth-child(9) { --j: 4; }
   text-align: center;
 }
 
-/* Green blobs that breathe like the hero's mirrors, without snakes: elements
-   in the page (see hero-field), placed by the page's scene around the text. */
 .home-final {
   overflow: hidden;
   padding-block: 8.5rem;
-  background-position: center;
-}
-
-.home-final > :not(.home-final__blobs) {
-  position: relative;
-}
-
-.home-final__blobs {
-  --band: 150px;
-  --c: #2bb3a3;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  pointer-events: none;
-}
-
-@media (min-width: 37.5rem) {
-  .home-final__blobs { --band: 138px; }
-}
-
-@media (min-width: 64rem) {
-  .home-final__blobs { --band: 140px; }
 }
 
 @media (max-width: 37.49rem) {

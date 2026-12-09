@@ -261,44 +261,54 @@ next = next.replace(/\sclass="([^"]*)"/g, (_, v) => {
   return kept.length ? ` class="${kept.join(' ')}"` : '';
 });
 
-// 3. One page per scene (pages/scenes/scene-N.css, tools/hero_scene.py): the
-// server picks one per request, so every visit gets its own art in the one
-// response. Each variant has its own CSP hash file.
-const sceneDir = join(root, '..', 'pages', 'scenes');
-const scenes = readdirSync(sceneDir).filter((f) => /^scene-\d+\.css$/.test(f)).sort((a, b) => parseInt(a.slice(6)) - parseInt(b.slice(6)));
-if (!scenes.length) throw new Error('no pages/scenes/scene-N.css: run python3 tools/hero_scene.py');
-const sceneCss = scenes.map((f) => stripComments(readFileSync(join(sceneDir, f), 'utf8')).trim());
 // Custom property names: short names too, most used first (they appear only in
-// CSS: no style attributes, no script).
+// CSS: no style attributes; the script reads none).
 const VAR = /--[a-zA-Z][\w-]*/g;
 if (/\sstyle="/.test(next)) throw new Error('style attribute on the page: custom property names would need mapping there too');
-const vcount = new Map();
-for (const c of [out, ...sceneCss]) for (const [v] of c.matchAll(VAR)) vcount.set(v, (vcount.get(v) || 0) + 1);
-const vnames = new Map([...vcount].sort((a, b) => b[1] - a[1]).map(([v], i) => [v, '--' + short(i)]));
-const mangleVars = (c) => c.replace(VAR, (v) => vnames.get(v));
-out = mangleVars(out);
-const variants = scenes.map((f, i) => {
-  const scene = mangleVars(mapSelectors(sceneCss[i], (p) => eachClass(p, (c) => {
-    if (!names.has(c)) throw new Error(`${f}: class ${c} is not on the page`);
-    return names.get(c);
-  })));
-  const css = out + scene;
-  const page = next.replace('<style>\u0000</style>', `<style>${css}</style>`);
-  return { n: i + 1, css, page, hash: 'sha256-' + createHash('sha256').update(css, 'utf8').digest('base64') };
-});
+{
+  const vcount = new Map();
+  for (const [v] of out.matchAll(VAR)) vcount.set(v, (vcount.get(v) || 0) + 1);
+  const vnames = new Map([...vcount].sort((a, b) => b[1] - a[1]).map(([v], i) => [v, '--' + short(i)]));
+  out = out.replace(VAR, (v) => vnames.get(v));
+}
+
+// 3. The dot art script (pages/hero.js), minified (esbuild) and inlined with
+// its own CSP hash; the favicon inlined as a data: URI (the logo again, so it
+// compresses against the inline logo): the page is one request.
+function loadEsbuild() {
+  const require = createRequire(import.meta.url);
+  const tries = [process.env.ESBUILD, 'esbuild'];
+  const npx = join(homedir(), '.npm', '_npx');
+  if (existsSync(npx)) for (const d of readdirSync(npx)) tries.push(join(npx, d, 'node_modules', 'esbuild'));
+  for (const t of tries) {
+    if (!t) continue;
+    try { return require(t); } catch { /* next */ }
+  }
+  throw new Error('esbuild not found; npx -y esbuild --version, or set ESBUILD=/path/to/esbuild');
+}
+const js = loadEsbuild().transformSync(readFileSync(join(root, '..', 'pages', 'hero.js'), 'utf8'), { minify: true, target: 'es2020' }).code.trim();
+if (/<\/script/i.test(js)) throw new Error('hero.js contains </script');
+const icon = 'data:image/svg+xml,' + readFileSync(logoPath, 'utf8').trim().replace(' aria-hidden="true" focusable="false"', ' xmlns="http://www.w3.org/2000/svg"').replace(/"/g, "'").replace(/#/g, '%23');
+if (!next.includes('<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">')) throw new Error('favicon link not found');
+next = next.replace('<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">', `<link rel="icon" href="${icon}">`);
+if (!next.includes('</body>')) throw new Error('no </body>');
+next = next.replace('</body>', `<script>${js}</script></body>`);
+const sha = (s) => 'sha256-' + createHash('sha256').update(s, 'utf8').digest('base64');
+const variants = [{ css: out, page: next.replace('<style>\u0000</style>', `<style>${out}</style>`), hash: sha(out) }];
+const scriptHashPath = join(root, 'assets', 'home-script.sha256');
 const brotli = (s) => brotliCompressSync(Buffer.from(s), { params: { [Z.BROTLI_PARAM_QUALITY]: 11, [Z.BROTLI_PARAM_LGWIN]: 24, [Z.BROTLI_PARAM_SIZE_HINT]: Buffer.byteLength(s) } });
-// index.html (+ home-style.sha256) = variant 1: the fallback and what tests read.
-const files = [{ html: htmlPath, hashFile: hashPath, v: variants[0] }]
-  .concat(variants.map((v) => ({ html: join(root, `index-${v.n}.html`), hashFile: join(root, 'assets', `home-style-${v.n}.sha256`), v })));
+const files = [{ html: htmlPath, hashFile: hashPath, v: variants[0] }];
+const scriptHash = sha(js);
 
 if (args.has('--check')) {
   const fresh = (f) => existsSync(f.html) && readFileSync(f.html, 'utf8') === f.v.page && existsSync(f.html + '.br') && existsSync(f.html + '.gz') &&
     brotliDecompressSync(readFileSync(f.html + '.br')).toString() === f.v.page && gunzipSync(readFileSync(f.html + '.gz')).toString() === f.v.page &&
-    existsSync(f.hashFile) && readFileSync(f.hashFile, 'utf8').trim() === f.v.hash;
-  const stale = readdirSync(root).filter((f) => /^index-\d+\.html$/.test(f) && parseInt(f.slice(6)) > variants.length);
-  if (!files.every(fresh) || stale.length) { console.error('home page variants are stale: run node tools/home_critical.mjs'); process.exit(1); }
+    existsSync(f.hashFile) && readFileSync(f.hashFile, 'utf8').trim() === f.v.hash &&
+    existsSync(scriptHashPath) && readFileSync(scriptHashPath, 'utf8').trim() === scriptHash;
+  if (!files.every(fresh)) { console.error('home page is stale: run node tools/home_critical.mjs'); process.exit(1); }
   process.exit(0);
 }
+// old per-scene variants (index-N.html), if any
 for (const f of readdirSync(root)) if (/^index-\d+\.html(\.br|\.gz)?$/.test(f)) unlinkSync(join(root, f));
 for (const f of readdirSync(join(root, 'assets'))) if (/^home-style-\d+\.sha256$/.test(f)) unlinkSync(join(root, 'assets', f));
 // Pre-compressed at the highest levels (nginx brotli_static/gzip_static serve
@@ -309,5 +319,5 @@ for (const f of files) {
   writeFileSync(f.html + '.gz', gzipSync(Buffer.from(f.v.page), { level: 9 }));
   writeFileSync(f.hashFile, f.v.hash + '\n');
 }
-const sizes = variants.map((v) => brotli(v.page).length);
-console.log(`inline css ${out.length} B + scene, ${Object.values(used).filter(Boolean).length}/${selectors.size} selectors kept; ${variants.length} variants, brotli ${Math.min(...sizes)}-${Math.max(...sizes)} B`);
+writeFileSync(scriptHashPath, scriptHash + '\n');
+console.log(`inline css ${out.length} B, script ${js.length} B, ${Object.values(used).filter(Boolean).length}/${selectors.size} selectors kept; brotli ${brotli(variants[0].page).length} B`);
