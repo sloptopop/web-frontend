@@ -12,8 +12,9 @@
  * Snakes: now and then a mirror pours itself out into a snake: a dotted line
  * leaves its rim while the mirror drains behind it. The snake slithers across
  * the field to a new free spot and curls up into a new mirror of the same colour
- * there. A click or tap sends the nearest resting mirror slithering to the
- * click (or as near as there is room).
+ * there. Only one snake is out at a time. A click or tap sends a mirror
+ * slithering to the click (or as near as there is room); while a snake is out
+ * the click redirects it.
  *
  * Speed limit, per shape: a resting mirror changes at most MIRROR_PER_SECOND
  * dots in ANY one-second window, a snake (pouring, slithering, curling) at most
@@ -50,7 +51,7 @@
   var NONE = 0, RED = 1, BLUE = 2;
   var FILL = [null, '#e8002b', '#1747c9'];
   var TAU = Math.PI * 2;
-  var MAX_SNAKES = 3;
+  var MAX_SNAKES = 1; /* one snake at a time */
 
   function rand(a, b) { return a + Math.random() * (b - a); }
   function randInt(a, b) { return Math.floor(rand(a, b + 1)); }
@@ -347,7 +348,7 @@
     timer = 0;
     if (!running) return;
     var now = performance.now(), changed = false;
-    if (moving().length < Math.min(2, MAX_SNAKES) && now >= nextSnake) {
+    if (moving().length < MAX_SNAKES && now >= nextSnake) {
       nextSnake = launch(chooseMirror()) ? now + rand(5000, 11000) : now + 2000;
     }
     shapes.forEach(function (m) {
@@ -401,7 +402,7 @@
     }).observe(hero);
   }
   /* a click sends a mirror picked at random (never the one that moved last)
-     slithering to it; with every snake busy it redirects the newest one */
+     slithering to it; while a snake is out it sends that snake there instead */
   hero.addEventListener('pointerdown', function (e) {
     if (!ready || reduced.matches || (e.pointerType === 'mouse' && e.button !== 0)) return;
     if (e.target.closest && e.target.closest('a, button, input, select, textarea, summary, label')) return;
