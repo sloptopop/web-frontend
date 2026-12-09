@@ -47,8 +47,6 @@ DURATION = 60.0  # seconds forward; the loop is twice this
 MIRROR_LIMIT = 10
 SNAKE_LIMIT = 18
 RED, BLUE, GREEN = "#e8002b", "#1747c9", "#2bb3a3"
-# On the closing section's dark blue the hero blue would vanish: a lighter blue.
-FINAL_BLUE = "#5b8cff"
 # Section colours and their halftone (style.css --yellow + --halftone, and the
 # closing section's --blueprint with white dots).
 HERO_BG, HERO_GRID = "#ffd400", ("#111111", 0.13)
@@ -252,7 +250,8 @@ def route(g: Grid, m: Shape, dest: int) -> dict[int, int]:
     return field
 
 
-def run_hero(cfg: dict, rng: random.Random):
+def run_hero(cfg: dict, rng: random.Random, mono: str | None = None, snakes: bool = True):
+    """mono: every mirror in this one colour; snakes=False: mirrors only breathe."""
     g = Grid(cfg["half"][0], cfg["half"][1], cfg["calm"])
     rec = Recorder()
     shapes: list[Shape] = []
@@ -274,12 +273,12 @@ def run_hero(cfg: dict, rng: random.Random):
         at = spot(g, rng, sid, rx, ry, cfg["core"] if k < n_core else outer)
         if not at:
             continue
-        m = Shape(sid, colour, at[0], at[1], rx, ry, colour == BLUE, g, rng)
+        m = Shape(sid, mono or colour, at[0], at[1], rx, ry, colour == BLUE, g, rng)
         for i in m.plan:
             if g.free(i, sid, 1):
                 m.cells.add(i)
                 g.own[i] = sid
-                rec.set(i, 0.0, colour, sid)
+                rec.set(i, 0.0, m.colour, sid)
         m.target = len(m.cells)
         m.breath = rng.uniform(0.2, 1.2)
         shapes.append(m)
@@ -291,7 +290,7 @@ def run_hero(cfg: dict, rng: random.Random):
     last_step = -10
     for k in range(int(DURATION * 60)):
         t = k / 60.0
-        if snake is None and t >= next_snake:
+        if snakes and snake is None and t >= next_snake:
             idle = [m for m in shapes if m.mode == "rest" and m.id != last_mover]
             if idle:
                 m = rng.choice(idle)
@@ -505,7 +504,7 @@ def b36(n: int) -> str:
             return "a" + out
 
 
-def write(path: Path, g: Grid, rec: Recorder, fill: str, r: float, bg: str, grid: tuple[str, float], blue: str = BLUE) -> int:
+def write(path: Path, g: Grid, rec: Recorder, fill: str, r: float, bg: str, grid: tuple[str, float]) -> int:
     """The SVG paints the section's own background and grey grid (a 12px
     pattern), so a coloured dot sits exactly on its grid dot at any zoom; the
     coloured dot (r >= 1.6px) covers the grid dot under it."""
@@ -550,7 +549,7 @@ def write(path: Path, g: Grid, rec: Recorder, fill: str, r: float, bg: str, grid
         f'<rect width="{w}" height="{h}" fill="{bg}"/><rect width="{w}" height="{h}" fill="url(#h)"/>'
         f'<g fill="{fill}">' + "".join(body) + "</g></svg>\n"
     )
-    path.write_text(doc.replace(BLUE, blue))
+    path.write_text(doc)
     return len(doc)
 
 
@@ -652,10 +651,10 @@ def main() -> int:
     for name, cfg in FINAL.items():
         for v in range(1, args.variants + 1):
             rng = random.Random(f"{base}-final-{name}-{v}")
-            # the same red and blue mirrors and snakes as the hero
-            g, rec, shapes = run_hero(cfg, rng)
+            # green blobs that only breathe (no snakes)
+            g, rec, shapes = run_hero(cfg, rng, mono=GREEN, snakes=False)
             check(rec, shapes)
-            size = write(out / f"final-{name}-{v}.svg", g, rec, RED, 1.6, FINAL_BG, FINAL_GRID, FINAL_BLUE)
+            size = write(out / f"final-{name}-{v}.svg", g, rec, GREEN, 1.6, FINAL_BG, FINAL_GRID)
             total += size
             if v == 1:
                 (out / f"final-{name}.svg").write_bytes((out / f"final-{name}-{v}.svg").read_bytes())
