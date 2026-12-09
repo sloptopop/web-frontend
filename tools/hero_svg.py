@@ -554,6 +554,52 @@ def write(path: Path, g: Grid, rec: Recorder, fill: str, r: float, bg: str, grid
     return len(doc)
 
 
+# --- click visitors ---------------------------------------------------------
+# The hero is tiled by invisible 192px click zones (16 grid dots), centred like
+# the art, so a zone's corner is always on a grid dot. A click plays a sprite
+# strip in that zone (CSS steps(), restarts on every click): a snake crawls in
+# from the zone's outer side and curls up into a mirror at its centre. One beat
+# per frame (1/6 s), at most 3 dots change per frame, like the scene's snakes.
+ZONE = 16  # cells
+VISIT_LEN = 6
+
+
+def visitor_frames() -> list[set[tuple[int, int]]]:
+    path = [(1, 8), (2, 8), (3, 7), (4, 7), (5, 8), (6, 9), (7, 9), (8, 8)]
+    disc = sorted(
+        [(c, r) for c in range(5, 12) for r in range(5, 12) if math.hypot(c - 8, (r - 8) * 0.85) <= 2.3 and (c, r) != (8, 8)],
+        key=lambda cr: (math.atan2(cr[1] - 8, cr[0] - 8) + math.pi * 1.25) % (2 * math.pi),
+    )
+    frames: list[set[tuple[int, int]]] = [set()]
+    body: list[tuple[int, int]] = []
+    for cell in path:
+        body.append(cell)
+        if len(body) > VISIT_LEN:
+            body.pop(0)
+        frames.append(set(body))
+    grown: list[tuple[int, int]] = []
+    while disc or len(body) > 1:
+        grown += [disc.pop(0) for _ in range(min(2, len(disc)))]
+        if len(body) > 1:
+            body.pop(0)
+        frames.append(set(body) | set(grown))
+    for a, b in zip(frames, frames[1:]):
+        assert len(a ^ b) <= 3, "a visitor frame changes more than 3 dots"
+    return frames
+
+
+def write_visitor(path: Path, colour: str) -> int:
+    frames = visitor_frames()
+    w = ZONE * CELL
+    dots = "".join(f'<circle cx="{k * w + c * CELL}" cy="{r * CELL}"/>' for k, f in enumerate(frames) for c, r in sorted(f))
+    doc = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{len(frames) * w}" height="{w}">'
+        f'<g fill="{colour}"><style>circle{{r:1.6px}}</style>{dots}</g></svg>\n'
+    )
+    path.write_text(doc)
+    return len(frames)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--variants", type=int, default=8)
@@ -585,6 +631,9 @@ def main() -> int:
             if v == 1:
                 (out / f"final-{name}.svg").write_bytes((out / f"final-{name}-{v}.svg").read_bytes())
             print(f"final-{name}-{v}.svg {size} bytes, {len(shapes)} mirrors", file=sys.stderr)
+    for name, colour in (("red", RED), ("blue", BLUE)):
+        n = write_visitor(out / f"visitor-{name}.svg", colour)
+    print(f"visitor strips: {n} frames of {ZONE * CELL}px", file=sys.stderr)
     print(f"total {total} bytes", file=sys.stderr)
     return 0
 
