@@ -250,7 +250,7 @@
             <p class="turn__fix"><strong>The fix:</strong> Return a failed <code>IdentityResult</code> and keep the account when the <code>BillingException</code> comes from a Stripe error other than 404 Not Found; a plan that is already inactive is only logged. The user then sees that the plan could not be cancelled.</p>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>UserService.DeleteAsync</code> in <code>src/Core/Services/Implementations/UserService.cs</code> deletes a user account. Before it deletes the user, it cancels a paid plan through <code>CancelSubscription</code>. When Stripe, the payment company, answers the subscription lookup with an error, the <code>StripeException</code> becomes a <code>BillingException</code>. An empty <code>catch (BillingException) { }</code> swallows it, and the user row is deleted while the subscription stays active.</p>          </div>
+          </div>
           <div class="explorer__panel story" id="panel-2">
         <a class="story__stars" href="https://github.com/nopSolutions/nopCommerce/stargazers" title="10,191 GitHub stars on 9 Dec 2026">★ 10k</a>
         <h3 class="story__title"><a href="https://github.com/nopSolutions/nopCommerce" rel="noopener noreferrer">nopSolutions/nopCommerce</a> at commit 59c20be</h3>
@@ -269,7 +269,7 @@
             <p class="turn__fix"><strong>The fix:</strong> Skip pictures whose data is already in the database or whose loaded data is empty, and throw a <code>NopException</code> instead of ignoring a failed move. The admin then sees an error and no good copy is overwritten.</p>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>PictureService.SetIsStoreInDbAsync()</code> is the code behind the setting that chooses where pictures are stored. It switches the storage setting first and then moves the pictures one by one, inside a <code>try</code> whose <code>catch</code> is empty, and the settings page always reports success. If the move fails halfway, the remaining pictures stay where they were. On a move back, <code>LoadPictureBinaryAsync()</code> reads each picture from the new place, gets an empty array for every file that was never written, and <code>UpdatePictureBinaryAsync()</code> overwrites the good copy in the database with it.</p>          </div>
+          </div>
           <div class="explorer__panel story" id="panel-3">
         <a class="story__stars" href="https://github.com/ShareX/ShareX/stargazers" title="41,970 GitHub stars on 9 Dec 2026">★ 42k</a>
         <h3 class="story__title"><a href="https://github.com/ShareX/ShareX" rel="noopener noreferrer">ShareX/ShareX</a> at commit 9a806ca</h3>
@@ -307,7 +307,6 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> After a crash, <code>RestoreRecoveredAsync</code> in <code>ShareX.PixelEditor/UI/PixelEditorWindow.Documents.cs</code> (the code behind Restore in the drawing editor) opens each recovered drawing inside a <code>try</code> whose <code>catch (Exception)</code> is empty, so a drawing that fails to open is skipped without a message. Right after the loop it calls <code>_recovery.DiscardAbandoned()</code>, which deletes every recovery folder, including the copies that failed to open.</p>
         <p class="story__source">GPL-3.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-4">
         <a class="story__stars" href="https://github.com/2dust/v2rayN/stargazers" title="122,473 GitHub stars on 9 Dec 2026">★ 122k</a>
@@ -333,7 +332,6 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> The app keeps its texts for each language in resource files. The French, Persian and Hungarian files (<code>ResUI.fr.resx</code>, <code>ResUI.fa.resx</code>, <code>ResUI.hu.resx</code>) have no <code>MsgInsecureConfiguration</code> or <code>MsgAllowInsecureDeprecated</code> entry. When an entry is missing, .NET quietly falls back to the base text, with no error. So the warning that <code>NodeValidator</code> (the code that checks a server&#39;s settings) shows for a server that skips the certificate check appears in English in those three languages.</p>
         <p class="story__source">GPL-3.0 licence</p>          </div>
         </div>
       </div>

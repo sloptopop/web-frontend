@@ -250,7 +250,7 @@
             <p class="turn__fix"><strong>The fix:</strong> Retry a failed upload up to 40 times, 15 seconds apart, before giving up with the error. The recording stays in the browser while it retries.</p>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>stopRecorderAndUpload</code> in <code>app/javascript/dashboard/composables/useWhatsappCallSession.js</code> runs when a WhatsApp call ends. It uploads the call recording from the browser with <code>WhatsappCallsAPI.uploadRecording</code> and swallows any error in an empty <code>catch</code>. Both callers, <code>endActiveCall</code> and <code>handleWhatsappRemoteEnd</code> (your side or the customer ends the call), then run <code>cleanup</code>, which empties <code>recorderChunks</code>, the recorded audio held in memory. The only copy is gone, nothing retries, and nobody is told.</p>          </div>
+          </div>
           <div class="explorer__panel story" id="panel-2">
         <a class="story__stars" href="https://github.com/forem/forem/stargazers" title="22,841 GitHub stars on 9 Dec 2026">★ 23k</a>
         <h3 class="story__title"><a href="https://github.com/forem/forem" rel="noopener noreferrer">forem/forem</a> at commit 4b7be9b</h3>
@@ -291,7 +291,6 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>initBlock</code> in <code>app/javascript/profileDropdown/blockButton.js</code> sets up the Block button on a profile. It attaches the click handler only inside the <code>.then</code> of the first <code>fetch</code> to <code>/user_blocks/{id}</code>, the request that asks whether you already block this user. That request has no timeout and no <code>catch</code>. The profile page shows the &#34;Block&#34; link from the start, so until that request answers the button does nothing, and if it never answers there is no error.</p>
         <p class="story__source">AGPL-3.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-3">
         <a class="story__stars" href="https://github.com/opf/openproject/stargazers" title="18,121 GitHub stars on 9 Dec 2026">★ 18k</a>
@@ -322,7 +321,6 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> In the budget form&#39;s <code>budget-subform.controller.ts</code>, <code>valueChanged()</code> calls <code>void this.refreshRow(id)</code> each time a line changes, and <code>refreshRow()</code> disables the submit buttons with <code>disableForm()</code> before it fetches the new totals. <code>enableForm()</code> is only reached after a successful fetch, with no <code>finally</code> and no timeout. A failed or hanging request leaves Save disabled, and no message says why.</p>
         <p class="story__source">GPL-3.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-4">
         <a class="story__stars" href="https://github.com/docusealco/docuseal/stargazers" title="19,303 GitHub stars on 9 Dec 2026">★ 19k</a>
@@ -345,7 +343,6 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>create_file_params_from_url</code> in <code>app/controllers/templates_uploads_controller.rb</code> prepares a file that another app sends to DocuSeal by web address. It runs <code>URI.decode_www_form_component</code> on <code>params[:filename]</code>, which Rails has already decoded. Decoding twice breaks on a <code>%</code> that is not followed by two hex digits, such as in &#34;Offer 20% off.pdf&#34;: Ruby raises <code>ArgumentError</code> (invalid %-encoding). The <code>rescue</code> in <code>create</code> catches it and redirects with the generic &#34;Unable to upload file&#34;, so the real cause is never shown.</p>
         <p class="story__source">AGPL-3.0 licence</p>          </div>
         </div>
       </div>

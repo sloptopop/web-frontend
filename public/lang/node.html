@@ -270,7 +270,6 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>handleWebhookScheduledTriggers</code> in <code>packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts</code> is the job that sends scheduled webhooks, messages to other tools at a set time. It loads every due webhook trigger of all users with one <code>findMany</code> and starts a <code>fetch</code> for each at once, with no limit and no timeout. It deletes each job right after starting its request and ends with a <code>Promise.allSettled</code> that is not awaited, so the handler can return before the requests finish. A request that never completes is not retried, because its job is already gone.</p>
         <p class="story__source">MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-2">
         <a class="story__stars" href="https://github.com/firecrawl/firecrawl/stargazers" title="218,582 GitHub stars on 9 Dec 2026">★ 219k</a>
@@ -299,7 +298,6 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When a crawl or batch scrape finishes, <code>crawl-logic.ts</code> sends the completion webhook (a message to a web address you gave, saying the job is done) with <code>void sender.send(...)</code>, which does not wait for the result. <code>WebhookSender</code> in <code>apps/api/src/services/webhook/delivery.ts</code> ends the delivery with <code>delivery.catch(() =&#62; {})</code>, which drops any failure. The default delivery module of a self-hosted Firecrawl tries once, so if your app does not answer at that moment, the message is lost and only a server log line remains.</p>
         <p class="story__source">AGPL-3.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-3">
         <a class="story__stars" href="https://github.com/shadcn-ui/ui/stargazers" title="130,342 GitHub stars on 9 Dec 2026">★ 130k</a>
@@ -328,7 +326,6 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>shadcn mcp init</code> runs <code>runMcpInit()</code> in <code>packages/shadcn/src/commands/mcp.ts</code>, which adds shadcn to the editor&#39;s MCP config file (the list of tools the editor is connected to). It reads that file with <code>JSON.parse()</code> inside an empty <code>catch</code>. <code>JSON.parse()</code> rejects comments and typos, and the empty <code>catch</code> hides that, so <code>existingConfig</code> silently stays <code>{}</code>. The command then writes the file back with only the shadcn entry, keeps no backup, and prints &#34;Configuration saved&#34;. VS Code and OpenCode allow comments in these files, so even a correct config can be wiped.</p>
         <p class="story__source">MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-4">
         <a class="story__stars" href="https://github.com/Stirling-Tools/Stirling-PDF/stargazers" title="98,484 GitHub stars on 9 Dec 2026">★ 98k</a>
@@ -348,7 +345,7 @@
             <p class="turn__fix"><strong>The fix:</strong> Replace the empty <code>catch</code> with <code>warnUnreadable</code>, which shows a lasting alert naming the folder, once, until the folder can be read again.</p>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>scanLocalProcessingFolders</code> in <code>frontend/src/editor/desktop/services/localProcessingFolders.ts</code> is the background check of the desktop app for watched folders. It runs every 5 seconds and calls <code>sweepLocalProcessingFolder</code> for each watched folder with <code>.catch(() =&#62; {})</code>, a handler that ignores every error. When the folder has been renamed or removed, <code>readDir</code> throws before any file is queued, and that error is dropped, so the background check skips the folder without any message.</p>          </div>
+          </div>
           <div class="explorer__panel story" id="panel-5">
         <a class="story__stars" href="https://github.com/freeCodeCamp/freeCodeCamp/stargazers" title="460,119 GitHub stars on 9 Dec 2026">★ 460k</a>
         <h3 class="story__title"><a href="https://github.com/freeCodeCamp/freeCodeCamp" rel="noopener noreferrer">freeCodeCamp/freeCodeCamp</a> at commit 1c0f04a</h3>
@@ -390,7 +387,6 @@ void fetch(`${apiLocation}/signout`, {
 </code></pre>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> The sign-out dialog (<code>client/src/components/signout-modal/index.tsx</code>) closes at once and then calls the API&#39;s <code>/signout</code> with <code>fetch</code> and no timeout. Only that server call clears the session cookies, which are what keep you signed in. Until the request ends the page does not change. When it fails, <code>.catch</code> runs the same redirect as success, so you stay signed in without any warning.</p>
         <p class="story__source">BSD-3-Clause licence</p>          </div>
         </div>
       </div>

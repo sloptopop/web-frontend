@@ -268,7 +268,6 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> Gitea fetches the large files of a mirrored project through Git LFS (large file storage). <code>BasicTransferAdapter.Download</code> in <code>modules/lfs/transferadapter.go</code> returns the body of an LFS file download, and neither the HTTP client nor the context of a pull-mirror sync limits how long reading it may take. <code>SyncPullMirror</code> holds a per-repository <code>TryLock</code> while syncing and skips every later sync as &#34;already syncing&#34;. So a server that stays connected but stops sending in the middle of a large file blocks all updates of that mirror until Gitea restarts.</p>
         <p class="story__source">MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-2">
         <a class="story__stars" href="https://github.com/1Panel-dev/1Panel/stargazers" title="37,621 GitHub stars on 9 Dec 2026">★ 38k</a>
@@ -293,7 +292,6 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>UpdateConf</code> in <code>agent/app/service/docker.go</code> is the function that saves a Docker option you change in 1Panel. It reads Docker&#39;s settings file <code>daemon.json</code>, and when the file cannot be parsed, for example because of a missing comma, it throws away the parse error and carries on with an empty map. It then sets the one option you changed, writes that map back over the file and restarts Docker. Every other line of the file, such as <code>data-root</code> (where the apps are stored), is gone, and no error is shown.</p>
         <p class="story__source">GPL-3.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-3">
         <a class="story__stars" href="https://github.com/certimate-go/certimate/stargazers" title="9,503 GitHub stars on 9 Dec 2026">★ 9.5k</a>
@@ -319,7 +317,6 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> The Qiniu clients in <code>pkg/sdk3rd/qiniu</code> (<code>sslcert.go</code>, <code>cdn.go</code>, <code>kodo.go</code>) are the code that talks to Qiniu to put a new certificate in place. They use an <code>http.Client</code> without <code>Timeout</code>, and the Qiniu SDK&#39;s transport limits only connecting and the TLS handshake, not the wait for the answer. The deploy step gets a context without a deadline, and the dispatcher runs one run per workflow at a time. A Qiniu server that stays connected but never answers therefore blocks that run and every later renewal of the workflow, and no error is ever raised.</p>
         <p class="story__source">MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-4">
         <a class="story__stars" href="https://github.com/AlistGo/alist/stargazers" title="50,536 GitHub stars on 9 Dec 2026">★ 51k</a>
@@ -351,7 +348,6 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> At start, <code>LoadStorages</code> in <code>internal/bootstrap/storage.go</code> connects the drives one after another and sets <code>StoragesLoaded</code> only after the last one. Until then, <code>server/middlewares/check.go</code> (a check that runs before every page) answers every page with &#34;Loading storage, please wait&#34;. The OneDrive share-link driver (<code>drivers/onedrive_sharelink/util.go</code>) fetches the share page and the password cookies with <code>http.Get</code> and an <code>http.Client</code> that have no timeout, and Go&#39;s default client waits without limit. So a server that accepts the connection and then never answers holds up the whole start.</p>
         <p class="story__source">AGPL-3.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-5">
         <a class="story__stars" href="https://github.com/ollama/ollama/stargazers" title="189,721 GitHub stars on 9 Dec 2026">★ 190k</a>
@@ -376,7 +372,6 @@ resp, err := makeRequestWithRetry(ctx, http.MethodGet, requestURL, headers, nil,
 </code></pre>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When you pull a model, <code>pullModelManifest()</code> in <code>server/images.go</code> first fetches the model&#39;s manifest (the list of files that make up the model) from the registry with <code>makeRequestWithRetry()</code>. The HTTP client has no <code>Timeout</code>, the default transport limits only connecting, and the request&#39;s context ends only when the user cancels. A registry that accepts the connection but never answers leaves the pull waiting forever.</p>
         <p class="story__source">MIT licence</p>          </div>
         </div>
       </div>

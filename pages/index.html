@@ -287,7 +287,7 @@
             <p class="turn__fix"><strong>The fix:</strong> Delete the search entries first, return an error if that fails, and unlink the file only afterwards; the Chroma <code>delete()</code> now ignores only a missing collection (<code>NotFoundError</code>). A failed removal then shows an error and is tried again on the next sync.</p>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>sync_knowledge_cleanup()</code> in <code>routers/knowledge.py</code> removes deleted files from a knowledge base (the documents the AI can search). It first unlinks a deleted file from the knowledge base and then deletes its search entries from the vector database inside <code>except Exception: pass</code>, and returns success either way. The Chroma client&#39;s <code>delete()</code> also swallows every error. Because the next sync only looks at files that are still linked, a failed delete is never retried, and search keeps returning the deleted file&#39;s text.</p>          </div>
+          </div>
           <div class="explorer__panel story" id="panel-2">
         <a class="story__stars" href="https://github.com/calcom/cal.diy/stargazers" title="50,701 GitHub stars on 9 Dec 2026">★ 51k</a>
         <h3 class="story__title"><a href="https://github.com/calcom/cal.diy">calcom/cal.diy</a> at commit ae027bb</h3>
@@ -323,7 +323,6 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>handleWebhookScheduledTriggers</code> in <code>packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts</code> is the job that sends scheduled webhooks, messages to other tools at a set time. It loads every due webhook trigger of all users with one <code>findMany</code> and starts a <code>fetch</code> for each at once, with no limit and no timeout. It deletes each job right after starting its request and ends with a <code>Promise.allSettled</code> that is not awaited, so the handler can return before the requests finish. A request that never completes is not retried, because its job is already gone.</p>
         <p class="story__source">MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-3">
         <a class="story__stars" href="https://github.com/krayin/laravel-crm/stargazers" title="24,309 GitHub stars on 9 Dec 2026">★ 24k</a>
@@ -357,7 +356,6 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>EmailController::store()</code> is the code that runs when you send an email from the app. It calls <code>Mail::send()</code> inside a <code>try</code> whose <code>catch (Exception $e)</code> is empty, and <code>update()</code> does the same. The mail is sent right there, not queued, so when the mail server fails, the error is swallowed and nothing is logged. The controller then always answers with &#34;Email sent successfully&#34;, and the unsent email stays in the outbox, which nothing retries.</p>
         <p class="story__source">MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-4">
         <a class="story__stars" href="https://github.com/microsoft/markitdown/stargazers" title="200,573 GitHub stars on 9 Dec 2026">★ 201k</a>
@@ -384,7 +382,6 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When MarkItDown converts a Word file, <code>_pre_process_math()</code> turns all formulas in <code>word/document.xml</code> (the file inside a Word document that holds the text) into LaTeX, a text format for formulas, in one pass. <code>oMath2Latex()</code> raises <code>NotImplementedError</code> for some formulas, for example a brace with text under it, and nothing in that step catches it. The caller drops the error and keeps the file unconverted, and the Word reader used after it skips formula elements, so every formula is missing from the output without any message.</p>
         <p class="story__source">MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-5">
         <a class="story__stars" href="https://github.com/coollabsio/coolify/stargazers" title="68,104 GitHub stars on 9 Dec 2026">★ 68k</a>
@@ -412,7 +409,6 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When the <code>coolify-proxy</code> container (the proxy that routes visitors to each site) is missing, <code>PushServerUpdateJob::updateProxyStatus</code> (<code>app/Jobs/PushServerUpdateJob.php</code>) and <code>ServerCheckJob</code> run <code>StartProxy</code> to bring it back. <code>StartProxy</code> throws when <code>docker compose pull</code> or <code>up</code> fails. The <code>catch (\Throwable $e)</code> around it is empty, so the error disappears. The only notification, <code>ContainerRestarted</code>, is sent after a successful start, so a failed restart is reported to nobody.</p>
         <p class="story__source">Apache-2.0 licence</p>          </div>
         </div>
       </div>

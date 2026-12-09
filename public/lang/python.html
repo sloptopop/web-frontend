@@ -253,7 +253,7 @@
             <p class="turn__fix"><strong>The fix:</strong> Delete the search entries first, return an error if that fails, and unlink the file only afterwards; the Chroma <code>delete()</code> now ignores only a missing collection (<code>NotFoundError</code>). A failed removal then shows an error and is tried again on the next sync.</p>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>sync_knowledge_cleanup()</code> in <code>routers/knowledge.py</code> removes deleted files from a knowledge base (the documents the AI can search). It first unlinks a deleted file from the knowledge base and then deletes its search entries from the vector database inside <code>except Exception: pass</code>, and returns success either way. The Chroma client&#39;s <code>delete()</code> also swallows every error. Because the next sync only looks at files that are still linked, a failed delete is never retried, and search keeps returning the deleted file&#39;s text.</p>          </div>
+          </div>
           <div class="explorer__panel story" id="panel-2">
         <a class="story__stars" href="https://github.com/microsoft/markitdown/stargazers" title="200,573 GitHub stars on 9 Dec 2026">★ 201k</a>
         <h3 class="story__title"><a href="https://github.com/microsoft/markitdown" rel="noopener noreferrer">microsoft/markitdown</a> at commit 06dd724</h3>
@@ -279,7 +279,6 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> When MarkItDown converts a Word file, <code>_pre_process_math()</code> turns all formulas in <code>word/document.xml</code> (the file inside a Word document that holds the text) into LaTeX, a text format for formulas, in one pass. <code>oMath2Latex()</code> raises <code>NotImplementedError</code> for some formulas, for example a brace with text under it, and nothing in that step catches it. The caller drops the error and keeps the file unconverted, and the Word reader used after it skips formula elements, so every formula is missing from the output without any message.</p>
         <p class="story__source">MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-3">
         <a class="story__stars" href="https://github.com/langgenius/dify/stargazers" title="162,733 GitHub stars on 9 Dec 2026">★ 163k</a>
@@ -298,7 +297,7 @@
             <p class="turn__fix"><strong>The fix:</strong> Wrap each <code>self._mail.send()</code> call in a <code>try</code>/<code>except</code> that logs the failure and goes on to the next recipient. One bad address then no longer stops the others from getting the form.</p>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>EmailHumanInputFormDeliveryProvider.send()</code> is the code that emails the approval form when a workflow waits for a person. It sends to each recipient in one loop, and <code>self._mail.send()</code> raises when the mail server refuses an address. There is no <code>try</code> inside the loop, so the first failure ends it and every recipient after that one gets nothing. The error is only logged further up, and the mail task does not retry.</p>          </div>
+          </div>
           <div class="explorer__panel story" id="panel-4">
         <a class="story__stars" href="https://github.com/Comfy-Org/ComfyUI/stargazers" title="150,641 GitHub stars on 9 Dec 2026">★ 151k</a>
         <h3 class="story__title"><a href="https://github.com/Comfy-Org/ComfyUI" rel="noopener noreferrer">Comfy-Org/ComfyUI</a> at commit 9e7bef5</h3>
@@ -333,7 +332,6 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>.ci/update_windows/update.py</code> is the updater script of the Windows package. It prints &#34;Done!&#34; right after it checks out the new version, and only then installs that version&#39;s Python requirements with <code>pip</code>. A failed install is swallowed by a bare <code>except: pass</code>, which catches every error and does nothing. The <code>.bat</code> files that start the updater do not check its result either, so the update looks finished while packages are missing.</p>
         <p class="story__source">GPL-3.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-5">
         <a class="story__stars" href="https://github.com/debpalash/VoiceStudio/stargazers" title="125,039 GitHub stars on 9 Dec 2026">★ 125k</a>
@@ -373,7 +371,6 @@
 </code></pre>
           </section>
         </div>
-        <p class="story__experience"><strong>What sloptopop found:</strong> <code>pdf_to_chapter_script</code> in <code>backend/services/longform_import.py</code> turns an imported PDF into the text the app reads aloud. It reads the PDF page by page with pypdf&#39;s <code>page.extract_text()</code>, and any error on a page goes to <code>except Exception: continue</code>. That page is dropped with no log line, no count and no note in the returned text. The import only complains when no page at all gave text.</p>
         <p class="story__source">AGPL-3.0 licence</p>          </div>
         </div>
       </div>
