@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sloptopop · AI code review for AI-generated code on GitHub</title>
+<meta name="description" content="AI code review for AI-generated code on GitHub. sloptopop finds the bugs, security issues and compliance gaps AI-written code ships, with deterministic static analysis, read-only.">
+<link rel="canonical" href="https://sloptopop.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="sloptopop">
+<meta property="og:url" content="https://sloptopop.dev/">
+<meta property="og:title" content="sloptopop · catch AI slop before it ships">
+<meta property="og:description" content="AI code review for AI-generated code on GitHub. sloptopop finds the bugs, security issues and compliance gaps AI-written code ships, with deterministic static analysis, read-only.">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"sloptopop","url":"https://sloptopop.dev/","applicationCategory":"DeveloperApplication","applicationSubCategory":"Static code analysis","operatingSystem":"Web","description":"AI code review for AI-generated code on GitHub. sloptopop finds the bugs, security issues and compliance gaps AI-written code ships, with deterministic static analysis, read-only.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Kotto LLC","url":"https://sloptopop.dev/"}}</script>
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffd400">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>:root{--p:#111111;--H:#fffaf0;--s:#ffffff;--r:#ffd400;--O:#e8002b;--L:#b0001f;--Y:#ff6f86;--x:#1747c9;--Z:#0e2f86;--P:#7fd6ff;--Q:#b9a3ff;--I:#14b86a;--M:#636b3f;--D:4.5rem;--E:14px;--B:6px 6px 0 var(--p);--w:"Arial Black", "Helvetica Neue", Impact, "Franklin Gothic Heavy", system-ui, sans-serif;--ab:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;--F:ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;--R:radial-gradient(circle, rgb(17 17 17 / 0.13) 1.3px, transparent 1.7px);--S:#5b4636;--C:var(--H);--G:var(--s);--v:var(--p);--T:var(--S);--q:var(--p);--J:var(--x);--U:var(--L);--N:120ms}@media (prefers-reduced-motion:reduce){:root{--N:0ms}}*,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(var(--D) + 1rem)}body{margin:0;overflow-x:clip;background:var(--C);color:var(--v);font:1.0625rem/1.6 var(--ab);-webkit-text-size-adjust:100%}img,svg{display:block;max-width:100%;height:auto}h1,h2,h3{font-family:var(--w);line-height:1.05;letter-spacing:-0.01em}h2{margin:0.2em 0 0.4em;font-size:clamp(2rem,5.5vw,3.6rem);text-transform:uppercase}h3{margin:0.2em 0 0.4em;font-size:1.3rem}a{color:var(--J);text-decoration-thickness:2px;text-underline-offset:3px}a:hover{color:var(--U)}:focus-visible{outline:4px solid var(--x);outline-offset:3px;box-shadow:0 0 0 9px var(--r)}main:focus{outline:none}code{font-family:var(--F)}.I{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}.ub{position:absolute;top:-10rem;left:1rem;z-index:200;padding:0.7rem 1.1rem;border:3px solid var(--p);border-radius:999px;background:var(--r);color:var(--p);font-weight:800;text-decoration:none;box-shadow:var(--B)}.ub:focus{top:1rem}.vb{display:none}.jb{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem 1.5rem;min-height:var(--D);padding:0.6rem clamp(1rem,4vw,2.5rem);border-bottom:4px solid var(--q);background:var(--C)}.kb{display:inline-flex;align-items:center;gap:0.6rem;color:var(--v);text-decoration:none}.Db{width:2.5rem;height:2.5rem}.lb{font:900 1.5rem/1 var(--w);letter-spacing:-0.02em}.e ul{display:flex;flex-wrap:wrap;gap:0.4rem;margin:0;padding:0;list-style:none}.e a{display:inline-block;padding:0.35rem 0.85rem;border:3px solid transparent;border-radius:999px;color:var(--v);font-weight:800;text-decoration:none}.e a:hover{border-color:var(--q);background:var(--r);color:var(--p)}.p{padding:2.5rem clamp(1rem,4vw,2.5rem);border-top:4px solid var(--q);background:var(--p);color:var(--s)}.p a{color:var(--r)}.p a:hover{color:var(--s)}.p p{max-width:46rem;margin:0.4rem auto}.wb{font-size:0.9rem;opacity:0.85}.d{display:inline-block;padding:0.8em 1.35em;border:3px solid var(--q);border-radius:999px;background:var(--s);color:var(--p);font:900 1rem/1.1 var(--w);text-decoration:none;text-transform:uppercase;box-shadow:4px 4px 0 var(--q);transition:transform var(--N) ease-out,box-shadow var(--N) ease-out}.d:hover{color:var(--p);transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--q)}.d:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--q)}.V{background:var(--r)}.q{max-width:48rem;margin:0 auto 2.5rem;text-align:center}.q p{margin:0;font-size:1.15rem}.q .W{display:inline-block;margin-bottom:0.3rem;padding:0.2rem 0.8rem;border:3px solid var(--q);border-radius:999px;background:var(--r);color:var(--p);font:900 0.85rem/1.3 var(--w);text-transform:uppercase;box-shadow:3px 3px 0 var(--q)}.J{min-width:0}.xb{display:grid;grid-template-columns:minmax(9rem,13rem) minmax(0,1fr)}.h{display:flex;flex-direction:column;gap:0.3rem;margin:0;padding:0.75rem 0.5rem;border-right:4px solid var(--p);background:var(--H);list-style:none}.K{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 0.4rem;padding:0.4rem 0.5rem;border:2px solid transparent;border-radius:6px;font:0.75rem/1.35 var(--F);cursor:pointer}.K:hover{border-color:var(--p)}.L{grid-column:1 / -1;overflow-wrap:anywhere;opacity:0.75}.X{font-weight:700;overflow-wrap:anywhere}.M{min-width:0}.J{display:none}.Eb{margin:0;padding:0.6rem 1rem;border-bottom:3px solid var(--p);background:var(--s);font-size:0.92rem}.Y{padding:clamp(1rem,3vw,1.75rem);background:var(--s)}.N{margin:0 0 0.35rem;font-size:clamp(1.2rem,2.6vw,1.6rem);line-height:1.2;overflow-wrap:anywhere}.N a{color:inherit}.O{font-size:0.95rem;color:var(--T)}.Z{margin:1.25rem 0 0.75rem;font-size:clamp(1.05rem,2vw,1.25rem);line-height:1.25}.ab{max-width:60ch;margin:1.25rem 0 1rem}.O,.k{max-width:60ch;margin:0 0 0.35rem}.k{font:0.82rem/1.5 var(--F);overflow-wrap:anywhere}.fb{margin:0;font-size:0.82rem}@media (max-width:40rem){.xb{grid-template-columns:minmax(0,1fr)}.h{flex-flow:row wrap;border-right:0;border-bottom:4px solid var(--p)}.L{display:none}}.Fb{min-width:0;margin:0;padding:0;border:0}.f{display:inline-block;margin:0 0.5rem 0.6rem 0;padding:0.4rem 1rem;border:3px solid var(--q);border-radius:999px;background:var(--G);color:var(--v);font-weight:800;text-decoration:none}.f[aria-current="true"]{background:var(--r);color:var(--p);box-shadow:3px 3px 0 var(--q)}.f:focus-visible{outline:4px solid var(--x);outline-offset:3px;box-shadow:0 0 0 9px var(--r)}@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){.vb{position:fixed;inset:0 0 auto;z-index:100;display:block;height:6px;background:linear-gradient(90deg,var(--M),var(--O),var(--r),var(--x),var(--I));animation:progress 1ms linear both;animation-timeline:scroll(root block)}}}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.d{transition:none}}.r{display:block;width:100%;height:0.9rem;border:2px solid var(--p);border-radius:4px}.s{fill:var(--I)}.t{fill:var(--r)}.u{fill:var(--P)}.v{fill:var(--Q)}.a{display:inline-block;margin:0.15rem 0.2rem 0.15rem 0;padding:0.05rem 0.45rem;border:2px solid var(--p);border-radius:999px;white-space:nowrap}.w{background:var(--I)}.x{background:var(--r)}.y{background:var(--P)}.z{background:var(--Q)}.mb{max-width:76rem;margin:0 auto;padding:clamp(2.5rem,6vw,4.5rem) clamp(1rem,4vw,2.5rem)}.mb{--v:var(--p);--q:var(--p);--J:var(--x);--B:6px 6px 0 var(--p);max-width:none;border-block:4px solid var(--q);background-color:var(--r);background-image:var(--R);background-size:12px 12px;color:var(--p)}.mb>*{max-width:76rem;margin-inline:auto}.Gb{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:1rem;padding:0;list-style:none}.n a{display:flex;flex-direction:column;gap:0.4rem;height:100%;padding:1rem;border:3px solid var(--p);border-radius:var(--E);background:var(--s);box-shadow:var(--B);color:var(--p);text-decoration:none}.n a:hover{transform:translate(-2px,-2px)}.A{font-family:var(--w);font-size:1.3rem}.B,.C{font-size:0.85rem}.Hb{margin-top:2rem;text-align:center}.F>summary{display:inline-block;padding:0.35rem 0.85rem;border:3px solid transparent;border-radius:999px;font-weight:800;list-style:none;cursor:pointer}.F>summary::-webkit-details-marker{display:none}.F>summary::after{content:" ▾" / ""}.F>summary:hover,.F[open]>summary{border-color:var(--p);background:var(--r)}.gb{position:absolute;top:calc(100% + 4px);right:clamp(0.5rem,2vw,2rem);left:clamp(0.5rem,2vw,2rem);z-index:60;max-height:calc(100dvh - var(--D) - 2rem);overflow-y:auto;padding:1rem 1.25rem 1.25rem;border:3px solid var(--p);border-radius:var(--E);background:var(--s);box-shadow:var(--B)}.e .gb ul{display:block}.Ib{margin:0 0 0.75rem}.Jb{columns:13rem;column-gap:1.5rem}.bb{margin-bottom:0.9rem}.cb{margin:0 0 0.3rem;padding-bottom:0.2rem;border-bottom:3px solid var(--p);font:900 0.8rem/1.4 var(--w);letter-spacing:0.04em;text-transform:uppercase;break-after:avoid}.e .gb a{display:block;padding:0.25rem 0.5rem;border-width:2px;border-radius:6px;font-size:0.9rem;font-weight:600;break-inside:avoid}.e{display:flex;flex-wrap:wrap;align-items:center;gap:0.4rem 1rem}.G{display:flex;align-items:center;gap:0.6rem;margin:0}.e .G .d{border-color:var(--q);color:var(--p)}.e .G .d:hover{background:var(--r)}.yb{padding:0.55em 1em;font-size:0.85rem}.nb{background:transparent;color:var(--v);box-shadow:none}.nb:hover{background:var(--G);color:var(--v);box-shadow:4px 4px 0 var(--q)}.Kb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:2rem;max-width:76rem;margin:0 auto 2rem;text-align:left}.ob{grid-column:span 2}@media (max-width:47.99rem){.ob{grid-column:auto}}.Lb{font:900 1.4rem/1 var(--w)}.p .ob p{margin:0 0 0.8rem}.p .d{border-color:var(--s);box-shadow:4px 4px 0 var(--s);color:var(--p)}.pb{margin:0 0 0.6rem;color:var(--r);font-size:1rem;text-transform:uppercase}.P ul{margin:0;padding:0;list-style:none}.P li{margin:0 0 0.4rem}.p .wb{max-width:76rem;margin:0 auto;text-align:center}.Mb{--C:var(--H);--G:var(--s);--v:var(--p);--T:var(--S);--q:var(--p);--J:var(--x);--U:var(--L);--B:6px 6px 0 var(--p);background:var(--C);color:var(--v)}.hb{--v:var(--p);--q:var(--p);--J:var(--x);padding:clamp(4.5rem,12vw,9.5rem) clamp(1.25rem,5vw,3rem) clamp(4.5rem,11vw,8.5rem);border-bottom:4px solid var(--q);position:relative;display:flex;flex-direction:column;justify-content:center;min-height:calc(100svh - var(--D));background-color:var(--r);background-image:var(--R);background-size:12px 12px;color:var(--p);text-align:center}.zb{max-width:60rem;margin:0 auto}.Nb{display:inline-flex;align-items:center;gap:0.5rem;margin:0 0 2rem;padding:0.3rem 1rem;border:3px solid var(--p);border-radius:999px;background:var(--s);box-shadow:3px 3px 0 var(--p);font:900 0.95rem/1.3 var(--w);text-transform:uppercase}.Ob{color:var(--M);text-decoration:line-through wavy var(--M)}.Pb{color:var(--L)}.Qb{margin:0 auto 0.75em;max-width:18ch;font-size:clamp(2.2rem,6.5vw,4.6rem);line-height:1;text-transform:uppercase;text-wrap:balance}.qb{max-width:44rem;margin:0 auto 2.75rem;font:900 clamp(1.25rem,2.6vw,1.75rem) / 1.15 var(--w);letter-spacing:0.12em;text-transform:uppercase}@supports (background-clip:text) or (-webkit-background-clip:text){.qb,.rb{color:transparent;background:radial-gradient(circle,var(--bb,var(--p)) 1.05px,transparent 1.45px) 0 0 / 3px 3px;-webkit-background-clip:text;background-clip:text}.rb{--bb:var(--O)}}@media (forced-colors:active){.qb,.rb{color:CanvasText;background:none}}.Rb{display:flex;flex-wrap:wrap;justify-content:center;gap:1.25rem;margin:0 0 2.5rem}.hb .nb{background:var(--s);color:var(--p)}.Ab{display:flex;flex-wrap:wrap;justify-content:center;gap:0.75rem 2rem;margin:0;padding:0;font-weight:800;list-style:none}.Ab li::before{content:"✓ ";color:var(--p)}@property --d{syntax:"<length>";inherits:true;initial-value:0px}@property --c{syntax:"<length>";inherits:true;initial-value:0px}@property --h{syntax:"<number>";inherits:true;initial-value:1}@property --V{syntax:"<number>";inherits:true;initial-value:1}.hb{background-position:center}.zb{position:relative;z-index:2}.ib{--n:300px;--K:0.7;position:absolute;inset:0;z-index:1;display:grid;grid-template-columns:repeat(11,192px);justify-content:center;align-content:center;overflow:hidden;-webkit-tap-highlight-color:transparent}@media (min-width:22.5rem){.ib{--n:248px;--K:0.75}}@media (min-width:37.5rem){.ib{--n:216px;--K:0.85}}@media (min-width:64rem){.ib{--n:228px;--K:1}}.c{--z:0px;position:relative;display:grid;grid-template-rows:repeat(7,192px)}.c:nth-child(n+5):nth-child(-n+7){--z:calc(var(--n) + 36px)}.c label{cursor:crosshair}.c input{position:absolute;width:0;height:0;margin:0;opacity:0}.b{--d:var(--a);--c:var(--b);position:absolute;top:50%;left:50%;pointer-events:none}.b>*,.D>*{position:absolute;translate:round(var(--d),12px) round(var(--c),12px)}.b i{width:12px;height:12px;margin:-6px;background:radial-gradient(circle,var(--m) 1.6px,#0000 1.7px);transition:--d 3s linear,--c 3s linear;animation:var(--t,none) 120s linear var(--l,0s) infinite}.b i:nth-child(2){transition-delay:0.17s;animation-delay:calc(var(--l,0s) + 0.17s)}.b i:nth-child(3){transition-delay:0.33s;animation-delay:calc(var(--l,0s) + 0.33s)}.b i:nth-child(4){transition-delay:0.5s;animation-delay:calc(var(--l,0s) + 0.5s)}.b i:nth-child(5){transition-delay:0.67s;animation-delay:calc(var(--l,0s) + 0.67s)}.b i:nth-child(6){transition-delay:0.83s;animation-delay:calc(var(--l,0s) + 0.83s)}.b s,.D s{display:flex;flex-direction:column;align-items:center;width:0;margin-top:-54px;animation:k0 3.3s steps(3) var(--e,0s) infinite alternate}.b u,.D u{--W:calc(var(--h) * var(--V) * var(--K, 1));--X:calc(1 - pow(var(--y) / (var(--f) * var(--W)), 2));flex:none;height:12px;width:calc(12px * (2 * round(down,var(--g) * var(--W) * sqrt(max(0,var(--X))),1) + 1) * clamp(0,round(up,var(--h) - 0.1,1),1) * clamp(0,round(up,var(--X),1),1));background:radial-gradient(circle,var(--m) 1.6px,#0000 1.7px) center / 12px 12px}s>u:nth-child(1){--y:-4}s>u:nth-child(2){--y:-3}s>u:nth-child(3){--y:-2}s>u:nth-child(4){--y:-1}s>u:nth-child(5){--y:0}s>u:nth-child(6){--y:1}s>u:nth-child(7){--y:2}s>u:nth-child(8){--y:3}s>u:nth-child(9){--y:4}.b s{transition:--d 0s 3s,--c 0s 3s;animation:k0 3.3s steps(3) var(--e) infinite alternate,var(--u,none) 120s linear var(--l,0s) infinite}.c:has(:checked) .b{--d:0px}.c:has(:checked) .b i{animation:none}.c:has(:checked) s{animation:k0 3.3s steps(3) var(--e) infinite alternate,var(--A) 4s linear}.c:has(>:nth-child(1) :checked) .b{--c:min(-576px, -1 * var(--z));--A:k1}.c:has(>:nth-child(2) :checked) .b{--c:min(-384px, -1 * var(--z));--A:k2}.c:has(>:nth-child(3) :checked) .b{--c:min(-192px, -1 * var(--z));--A:k3}.c:has(>:nth-child(4) :checked) .b{--c:min(0px, -1 * var(--z));--A:k4}.c:has(>:nth-child(5) :checked) .b{--c:max(192px, var(--z));--A:k5}.c:has(>:nth-child(6) :checked) .b{--c:max(384px, var(--z));--A:k6}.c:has(>:nth-child(7) :checked) .b{--c:max(576px, var(--z));--A:k7}@media (prefers-reduced-motion:reduce){.b *,.D *{animation:none!important;transition:none!important}}@media (max-width:37.49rem){.hb{padding-block:7rem}}.E{padding:clamp(3.5rem,8vw,6rem) clamp(1rem,4vw,2.5rem)}.E+.E{border-top:4px solid var(--q)}.E>*{max-width:76rem;margin-inline:auto}.E .q{max-width:48rem}.Sb{text-align:center}.Tb{width:100%;margin:0 0 0.6rem;font-weight:800}.Ub{margin-top:1rem;overflow:hidden;border:4px solid var(--q);border-radius:var(--E);box-shadow:10px 10px 0 var(--q)}.Bb,.Cb,.Vb{margin-top:2rem;text-align:center;font-weight:800}.Wb,.Xb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1.5rem;padding:0;list-style:none}.Q,.R{padding:1.4rem 1.3rem;border:3px solid var(--q);border-radius:var(--E);background:var(--G);box-shadow:var(--B)}.Q h3,.R h3{margin:0 0 0.5rem;text-transform:uppercase}.Q p,.R p{margin:0}.Q .sb{display:inline-grid;place-items:center;width:2.8rem;height:2.8rem;margin:0 0 0.8rem;border:3px solid var(--p);border-radius:50%;background:var(--r);color:var(--p);font:900 1.4rem/1 var(--w)}.R{border-top-width:10px}.Yb{max-width:48rem}.o{margin:0 0 0.8rem;border:3px solid var(--q);border-radius:var(--E);background:var(--G)}.o summary{padding:1rem 1.2rem;font-weight:800;cursor:pointer}.o[open] summary{border-bottom:2px solid var(--q)}.o p{margin:0;padding:1rem 1.2rem}.S{--v:var(--s);position:relative;padding:clamp(3.5rem,8vw,6rem) clamp(1rem,4vw,2.5rem);border-top:4px solid var(--q);background-color:var(--Z);background-image:radial-gradient(circle,rgb(255 255 255 / 0.14) 1.3px,transparent 1.7px);background-size:12px 12px;color:var(--s);text-align:center}.S{overflow:hidden;padding-block:8.5rem;background-position:center}.S>:not(.D){position:relative}.D{--n:150px;--m:#2bb3a3;position:absolute;top:50%;left:50%;pointer-events:none}@media (min-width:37.5rem){.D{--n:138px}}@media (min-width:64rem){.D{--n:140px}}@media (max-width:37.49rem){.S{padding-block:8rem}}.S h2{margin-top:0}.S .d{border-color:var(--s);box-shadow:6px 6px 0 var(--p)}.k{font:0.82rem/1.5 var(--F);overflow-wrap:anywhere}#demo-1:checked~.h label[for="demo-1"],#demo-2:checked~.h label[for="demo-2"],#demo-3:checked~.h label[for="demo-3"],#demo-4:checked~.h label[for="demo-4"],#demo-5:checked~.h label[for="demo-5"]{border-color:var(--p);background:var(--r);box-shadow:3px 3px 0 var(--p)}#demo-1:focus-visible~.h label[for="demo-1"],#demo-2:focus-visible~.h label[for="demo-2"],#demo-3:focus-visible~.h label[for="demo-3"],#demo-4:focus-visible~.h label[for="demo-4"],#demo-5:focus-visible~.h label[for="demo-5"]{outline:3px solid var(--x);outline-offset:2px}#demo-1:checked~.M>#panel-1,#demo-2:checked~.M>#panel-2,#demo-3:checked~.M>#panel-3,#demo-4:checked~.M>#panel-4,#demo-5:checked~.M>#panel-5{display:var(--cb,block)}.db{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem;margin:1.25rem 0 1rem}.l{min-width:0;padding:0 1rem 1rem;border:3px solid var(--p);border-radius:8px;background:var(--s)}.i{margin:0 -1rem 0.75rem;padding:0.4rem 1rem;border-bottom:3px solid var(--p);border-radius:5px 5px 0 0;font-size:1rem}.T .i{background:var(--Y)}.U .i{background:var(--I)}.m,.eb{margin:0 0 0.75rem}.j{margin:0 0 0.75rem;padding:0.75rem;border:2px solid var(--p);border-radius:6px;background:var(--H);font:0.8rem/1.6 var(--F);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}.j mark{color:inherit}.T mark{background:rgb(255 111 134 / 0.35)}.U mark{background:rgb(20 184 106 / 0.28)}body{overflow-wrap:break-word}:not(pre)>code,.j{overflow-wrap:anywhere}.p a:not(.d),.k a,.Bb a,.Cb a{display:inline-block;padding-block:0.3rem}@media (max-width:47.99rem){.e a,.F>summary{display:inline-flex;align-items:center;min-height:2.75rem;padding:0.3rem 0.7rem;white-space:nowrap}.G .d{min-height:2.75rem;display:inline-flex;align-items:center;padding-inline:0.9rem}.P a{min-height:2.75rem;display:inline-flex;align-items:center;padding-block:0.2rem}.P li{margin:0}}@media (max-width:26rem){.Zb{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.G .d{padding-inline:0.7rem;font-size:0.8rem}}.H{position:absolute;width:1px;height:1px;margin:0;opacity:0}.g{display:none}@media (max-width:79.99rem){.jb{flex-wrap:nowrap;gap:0.5rem}.e{flex-wrap:nowrap;gap:0.5rem}.G{order:1}.g{order:2;position:relative;display:inline-flex;flex:none;width:2.75rem;height:2.75rem;border:3px solid var(--q);border-radius:999px;background:var(--C);cursor:pointer;-webkit-tap-highlight-color:transparent}.g::before,.g::after,.g span{content:"";position:absolute;left:0.7rem;right:0.7rem;height:3px;border-radius:3px;background:var(--v)}.g::before{top:0.75rem}.g span{top:calc(50% - 1.5px)}.g::after{bottom:0.75rem}.H:checked+.g{background:var(--r)}.H:checked+.g span{opacity:0}.H:checked+.g::before{top:calc(50% - 1.5px);transform:rotate(45deg)}.H:checked+.g::after{bottom:calc(50% - 1.5px);transform:rotate(-45deg)}.H:focus-visible+.g{outline:3px solid var(--x);outline-offset:2px}.kb{flex:none}.e .tb{display:none;position:absolute;top:calc(100% + 4px);right:0;left:0;z-index:60;flex-direction:column;gap:0.25rem;max-height:calc(100dvh - var(--D));overflow-y:auto;overscroll-behavior:contain;padding:0.75rem clamp(1rem,4vw,2.5rem) 1rem;border-bottom:4px solid var(--q);background:var(--C)}.H:checked~.tb{display:flex}.e .tb a,.e .F>summary{display:flex;align-items:center;min-height:2.75rem}.e .gb{position:static;max-height:none;margin-top:0.5rem;box-shadow:none}}@media (max-width:26rem){.jb{padding-inline:0.75rem;gap:0.375rem}.e{gap:0.375rem}.kb{gap:0.4rem}.lb{font-size:1.1rem}.e .G .d{padding-inline:0.6rem;font-size:0.75rem}}@media (max-width:22.49rem){.lb{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}@keyframes progress{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}@keyframes k0{to{--V:1.09}}@keyframes k1{0%{--h:1}30%,75%{--h:0}100%{--h:1}}@keyframes k2{0%{--h:1}30%,75%{--h:0}100%{--h:1}}@keyframes k3{0%{--h:1}30%,75%{--h:0}100%{--h:1}}@keyframes k4{0%{--h:1}30%,75%{--h:0}100%{--h:1}}@keyframes k5{0%{--h:1}30%,75%{--h:0}100%{--h:1}}@keyframes k6{0%{--h:1}30%,75%{--h:0}100%{--h:1}}@keyframes k7{0%{--h:1}30%,75%{--h:0}100%{--h:1}}@keyframes wc{0%{--d:var(--a);--c:var(--b)}0.28%{--d:calc(var(--a) + var(--k));--c:var(--b)}0.69%,50%{--d:calc(var(--a) + var(--k));--c:calc(var(--b) + var(--o))}50.42%{--d:calc(var(--a) + var(--k));--c:var(--b)}50.69%,100%{--d:var(--a);--c:var(--b)}}@keyframes bc{0%{--h:1;--d:var(--a);--c:var(--b)}0.69%{--h:0;--d:var(--a);--c:var(--b)}0.7%{--d:calc(var(--a) + var(--k));--c:calc(var(--b) + var(--o))}1.69%,50%{--h:1}50.69%{--h:0;--d:calc(var(--a) + var(--k));--c:calc(var(--b) + var(--o))}50.7%{--d:var(--a);--c:var(--b)}51.69%,100%{--h:1}}@keyframes wo{0%{--d:var(--a);--c:var(--b)}0.28%{--d:calc(var(--a) + var(--k));--c:var(--b)}1.94%,50%{--d:calc(var(--a) + var(--k));--c:calc(var(--b) + var(--o))}51.67%{--d:calc(var(--a) + var(--k));--c:var(--b)}51.94%,100%{--d:var(--a);--c:var(--b)}}@keyframes bo{0%{--h:1;--d:var(--a);--c:var(--b)}1%{--h:0}1.94%{--h:0;--d:var(--a);--c:var(--b)}1.95%{--d:calc(var(--a) + var(--k));--c:calc(var(--b) + var(--o))}2.94%,50%{--h:1}51%{--h:0}51.94%{--h:0;--d:calc(var(--a) + var(--k));--c:calc(var(--b) + var(--o))}51.95%{--d:var(--a);--c:var(--b)}52.94%,100%{--h:1}}.c .b{--t:wo;--u:bo;--k:calc(var(--i) * 24px);--o:calc(var(--j) * 144px)}.c:nth-child(n + 5):nth-child(-n + 7) .b{--t:wc;--u:bc;--k:calc(var(--i) * 24px);--o:calc(var(--j) * 36px)}.c:nth-child(1) .b{--a:36px;--b:180px;--m:#e8002b;--g:2.5;--f:3;--e:-0.9s;--i:-1;--j:-1;--l:7.2s}.c:nth-child(2) .b{--a:-24px;--b:-192px;--m:#1747c9;--g:2.7;--f:2.7;--e:-1.4s;--i:1;--j:1;--l:1.9s}.c:nth-child(3) .b{--a:-12px;--b:180px;--m:#1747c9;--g:3.2;--f:4;--e:-1.7s;--i:1;--j:-1;--l:40.4s}.c:nth-child(4) .b{--a:-24px;--b:96px;--m:#e8002b;--g:3.1;--f:3.9;--e:-0.6s;--i:1;--j:-1;--l:12.8s}.c:nth-child(5) .b{--a:36px;--b:calc(-1 * (var(--n) + 72px));--m:#1747c9;--g:2.5;--f:2.7;--e:-2.8s;--i:-1;--j:1;--l:18.4s}.c:nth-child(6) .b{--a:24px;--b:calc(-1 * (var(--n) + 84px));--m:#e8002b;--g:2.9;--f:3.2;--e:-2.0s;--i:-1;--j:1;--l:51.5s}.c:nth-child(7) .b{--a:-36px;--b:calc(var(--n) + 84px);--m:#e8002b;--g:2.7;--f:3.3;--e:-0.6s;--i:1;--j:-1;--l:31.8s}.c:nth-child(8) .b{--a:24px;--b:-156px;--m:#1747c9;--g:3.2;--f:3.8;--e:-1.8s;--i:-1;--j:1;--l:35.7s}.c:nth-child(9) .b{--a:-12px;--b:-168px;--m:#1747c9;--g:2.7;--f:3.1;--e:-2.8s;--i:-1;--j:1;--l:21.7s}.c:nth-child(10) .b{--a:-36px;--b:-108px;--m:#e8002b;--g:3.2;--f:3.7;--e:-2.4s;--i:1;--j:1;--l:26.7s}.c:nth-child(11) .b{--a:-24px;--b:156px;--m:#1747c9;--g:2.4;--f:2.9;--e:-2.0s;--i:1;--j:-1;--l:45.8s}.D s:nth-child(1){--d:-48px;--c:calc(-1 * (var(--n) + 0px));--g:2.2;--f:2.3;--e:-2.3s}.D s:nth-child(2){--d:24px;--c:calc(-1 * (var(--n) + 24px));--g:2;--f:2.3;--e:-3.0s}.D s:nth-child(3){--d:-96px;--c:calc(var(--n) + 0px);--g:1.7;--f:1.8;--e:-0.1s}.D s:nth-child(4){--d:84px;--c:calc(var(--n) + 24px);--g:1.8;--f:2;--e:-2.0s}.D s:nth-child(5){--d:-684px;--c:-12px;--g:2.4;--f:2.4;--e:-0.0s}.D s:nth-child(6){--d:708px;--c:24px;--g:2.5;--f:2.7;--e:-2.7s}</style>
+</head>
+<body>
+<div class="vb" aria-hidden="true"></div>
+<a class="ub" href="#main">Skip to content</a>
+<header class="jb">
+<a class="kb" href="/">
+<svg class="Db" width="40" height="40" aria-hidden="true" focusable="false" viewBox="0 0 64 64"><defs><linearGradient id="a" y2="1"><stop offset="0" stop-color="#ff334d"/><stop offset="1" stop-color="#d9002b"/></linearGradient><linearGradient id="b" y2="1"><stop offset="0" stop-color="#ffb52e"/><stop offset="1" stop-color="#ff6900"/></linearGradient></defs><rect width="58" height="58" x="3" y="3" fill="#ffd400" stroke="#111" stroke-width="5" rx="10"/><path fill="none" stroke="#111" stroke-linecap="round" stroke-width="3" d="m10 14 4 2m36-2-3 3M9 48l4-2m38 2-4-2"/><path fill="#a90022" stroke="#111" stroke-linejoin="round" stroke-width="3.5" d="m32 10 5.2 15.2 16-2.8-11 12 10.2 13-15.8-4.1L31 58.5l-5.3-15.2-15.2 5.1 10.2-13-10-12L26 26.2z"/><path fill="url(#a)" stroke="#111" stroke-linejoin="round" stroke-width="3.5" d="m32 8.5 5.2 15.2 16-2.8-11 12 10.2 13-15.8-4.1L31 57l-5.3-15.2-15.2 5.1 10.2-13-10-12L26 24.7z"/><path fill="#ff8490" d="m19 29 7-8 3 1-6 8z" opacity=".9"/><g stroke="#111" stroke-linejoin="round" stroke-width="2.5" transform="rotate(-32 32 32)"><path fill="#111" d="M28 13.2q4-2 8 0l-1.4 24q-2.6 2-5.2 0z"/><path fill="url(#b)" d="M28 12q4-2 8 0l-1.4 24q-2.6 2-5.2 0z"/><path fill="#ffe08a" stroke="none" d="m29.5 15 4-1-.9 16-3 .8z"/><path fill="#111" d="M30 43.2q0-2 2-2h1q2 0 2 2v6q0 2-2 2h-1q-2 0-2-2z"/><path fill="url(#b)" d="M30 42q0-2 2-2h1q2 0 2 2v6q0 2-2 2h-1q-2 0-2-2z"/><circle cx="31.8" cy="44.3" r=".8" fill="#ffe08a" stroke="none"/></g><path fill="#fff4b0" stroke="#111" stroke-linejoin="round" stroke-width="1.3" d="m45 12 1.3 2.6 2.8.7-2.4 1.5-.2 2.8-1.8-2.2-2.8.5 1.5-2.4-.9-2.7L45 14z"/></svg>
+<span class="lb">sloptopop</span>
+</a>
+<nav class="e" aria-label="Main">
+<input class="H" type="checkbox" id="site-menu" aria-label="Menu" aria-controls="site-menu-links"><label class="g" for="site-menu" aria-hidden="true"><span></span></label><ul class="tb" id="site-menu-links">
+<li><a href="/#how">How it works</a></li>
+<li><a href="/pricing">Pricing</a></li>
+<li><details class="F">
+<summary>Compliance</summary>
+<div class="gb">
+<p class="Ib"><a href="/compliance">All frameworks: overview</a></p>
+<ul class="Jb">
+<li class="bb">
+<p class="cb">International</p>
+<ul>
+<li><a href="/compliance/intl-owasp-asvs">ASVS</a></li>
+<li><a href="/compliance/intl-mitre-attack">ATT&#38;CK</a></li>
+<li><a href="/compliance/intl-cis-controls">CIS Controls</a></li>
+<li><a href="/compliance/intl-csa-ccm">CSA CCM</a></li>
+<li><a href="/compliance/intl-cwe">CWE</a></li>
+<li><a href="/compliance/intl-etsi-en-303-645">EN 303 645</a></li>
+<li><a href="/compliance/intl-owasp-top10">OWASP Top 10</a></li>
+<li><a href="/compliance/intl-owasp-samm">SAMM</a></li>
+<li><a href="/compliance/intl-scf">SCF</a></li>
+</ul>
+</li>
+<li class="bb">
+<p class="cb">European Union</p>
+<ul>
+<li><a href="/compliance/eu-ai-act">AI Act</a></li>
+<li><a href="/compliance/eu-nl-bio2">BIO2</a></li>
+<li><a href="/compliance/eu-de-bsig">BSIG 2025</a></li>
+<li><a href="/compliance/eu-de-bsi-c5">C5</a></li>
+<li><a href="/compliance/eu-nl-cbw">Cbw</a></li>
+<li><a href="/compliance/eu-cra">CRA</a></li>
+<li><a href="/compliance/eu-cybersecurity-act">CSA</a></li>
+<li><a href="/compliance/eu-data-act">Data Act</a></li>
+<li><a href="/compliance/eu-dora">DORA</a></li>
+<li><a href="/compliance/eu-dora-rts-2024-1774">DORA RTS 2024/1774</a></li>
+<li><a href="/compliance/eu-eaa">EAA</a></li>
+<li><a href="/compliance/eu-eba-gl-2019-04">EBA/GL/2019/04</a></li>
+<li><a href="/compliance/eu-ehds">EHDS</a></li>
+<li><a href="/compliance/eu-eidas">eIDAS 2</a></li>
+<li><a href="/compliance/eu-es-ens">ENS</a></li>
+<li><a href="/compliance/eu-eprivacy">ePrivacy</a></li>
+<li><a href="/compliance/eu-eucs">EUCS</a></li>
+<li><a href="/compliance/eu-gdpr">GDPR</a></li>
+<li><a href="/compliance/eu-it-nis">IT NIS</a></li>
+<li><a href="/compliance/eu-ivdr">IVDR</a></li>
+<li><a href="/compliance/eu-mdr">MDR</a></li>
+<li><a href="/compliance/eu-mica">MiCA</a></li>
+<li><a href="/compliance/eu-nis2">NIS2</a></li>
+<li><a href="/compliance/eu-nis2-ir-2024-2690">NIS2 IR 2024/2690</a></li>
+<li><a href="/compliance/eu-psd2">PSD2</a></li>
+<li><a href="/compliance/eu-psd2-rts-sca">PSD2 RTS SCA</a></li>
+<li><a href="/compliance/eu-red-da-2022-30">RED DA 2022/30</a></li>
+<li><a href="/compliance/eu-fr-secnumcloud">SecNumCloud</a></li>
+<li><a href="/compliance/eu-de-bsi-tr-02102">TR-02102</a></li>
+<li><a href="/compliance/eu-cz-264-2025">ZKB 264/2025</a></li>
+</ul>
+</li>
+<li class="bb">
+<p class="cb">United States</p>
+<ul>
+<li><a href="/compliance/us-ma-201-cmr-17">201 CMR 17</a></li>
+<li><a href="/compliance/us-ny-23-nycrr-500">23 NYCRR 500</a></li>
+<li><a href="/compliance/us-disa-asd-stig">ASD STIG</a></li>
+<li><a href="/compliance/us-ca-ccpa">CCPA/CPRA</a></li>
+<li><a href="/compliance/us-cjis">CJIS</a></li>
+<li><a href="/compliance/us-cmmc">CMMC</a></li>
+<li><a href="/compliance/us-coppa">COPPA Rule</a></li>
+<li><a href="/compliance/us-co-cpa">CPA</a></li>
+<li><a href="/compliance/us-nist-csf">CSF 2.0</a></li>
+<li><a href="/compliance/us-ct-ctdpa">CTDPA</a></li>
+<li><a href="/compliance/us-dfars-252-204-7012">DFARS 7012</a></li>
+<li><a href="/compliance/us-de-dpdpa">DPDPA</a></li>
+<li><a href="/compliance/us-eo-14028">EO 14028</a></li>
+<li><a href="/compliance/us-fda-524b">FDA 524B</a></li>
+<li><a href="/compliance/us-fedramp">FedRAMP</a></li>
+<li><a href="/compliance/us-ferpa">FERPA</a></li>
+<li><a href="/compliance/us-fips-140-3">FIPS 140-3</a></li>
+<li><a href="/compliance/us-fisma">FISMA</a></li>
+<li><a href="/compliance/us-glba-safeguards">GLBA Safeguards</a></li>
+<li><a href="/compliance/us-govramp">GovRAMP</a></li>
+<li><a href="/compliance/us-ftc-hbnr">HBNR</a></li>
+<li><a href="/compliance/us-hipaa-security">HIPAA Security</a></li>
+<li><a href="/compliance/us-ia-icdpa">ICDPA</a></li>
+<li><a href="/compliance/us-in-icdpa">ICDPA (IN)</a></li>
+<li><a href="/compliance/us-irs-pub-1075">IRS Pub 1075</a></li>
+<li><a href="/compliance/us-omb-m-22-18">M-22-18</a></li>
+<li><a href="/compliance/us-mt-mcdpa">MCDPA</a></li>
+<li><a href="/compliance/us-mn-mcdpa">MCDPA (MN)</a></li>
+<li><a href="/compliance/us-wa-mhmda">MHMDA</a></li>
+<li><a href="/compliance/us-md-modpa">MODPA</a></li>
+<li><a href="/compliance/us-naic-668">NAIC 668</a></li>
+<li><a href="/compliance/us-nerc-cip">NERC CIP</a></li>
+<li><a href="/compliance/us-ny-shield">NY SHIELD</a></li>
+<li><a href="/compliance/us-sec-reg-s-p">Reg S-P</a></li>
+<li><a href="/compliance/us-sec-reg-sci">Reg SCI</a></li>
+<li><a href="/compliance/us-section-508">Section 508</a></li>
+<li><a href="/compliance/us-nist-800-171">SP 800-171r3</a></li>
+<li><a href="/compliance/us-nist-800-172">SP 800-172</a></li>
+<li><a href="/compliance/us-nist-800-218a">SP 800-218A</a></li>
+<li><a href="/compliance/us-nist-800-52">SP 800-52r2</a></li>
+<li><a href="/compliance/us-nist-800-53">SP 800-53r5</a></li>
+<li><a href="/compliance/us-nist-800-63b">SP 800-63B-4</a></li>
+<li><a href="/compliance/us-nist-ssdf">SSDF</a></li>
+<li><a href="/compliance/us-tx-tdpsa">TDPSA</a></li>
+<li><a href="/compliance/us-tx-521">Tex. BCC 521</a></li>
+<li><a href="/compliance/us-tx-ramp">TX-RAMP</a></li>
+</ul>
+</li>
+<li class="bb">
+<p class="cb">Canada</p>
+<ul>
+<li><a href="/compliance/ca-ab-hia">AB HIA</a></li>
+<li><a href="/compliance/ca-ab-pipa">AB PIPA</a></li>
+<li><a href="/compliance/ca-bc-pipa">BC PIPA</a></li>
+<li><a href="/compliance/ca-cccs-baseline">CCCS Baseline</a></li>
+<li><a href="/compliance/ca-ccspa">CCSPA</a></li>
+<li><a href="/compliance/ca-cpcsc">CPCSC</a></li>
+<li><a href="/compliance/ca-itsg-33">ITSG-33</a></li>
+<li><a href="/compliance/ca-itsp-10-171">ITSP.10.171</a></li>
+<li><a href="/compliance/ca-itsp-40-062">ITSP.40.062</a></li>
+<li><a href="/compliance/ca-itsp-40-111">ITSP.40.111</a></li>
+<li><a href="/compliance/ca-osfi-b13">OSFI B-13</a></li>
+<li><a href="/compliance/ca-on-phipa">PHIPA</a></li>
+<li><a href="/compliance/ca-pipeda">PIPEDA</a></li>
+<li><a href="/compliance/ca-privacy-act">Privacy Act (CA)</a></li>
+<li><a href="/compliance/ca-qc-law-25">Quebec Law 25</a></li>
+<li><a href="/compliance/ca-tbs-dsm">TBS DSM</a></li>
+</ul>
+</li>
+<li class="bb">
+<p class="cb">Australia</p>
+<ul>
+<li><a href="/compliance/au-asd-essentials">ASD Essentials</a></li>
+<li><a href="/compliance/au-cdr-rules">CDR Rules</a></li>
+<li><a href="/compliance/au-apra-cpg-234">CPG 234</a></li>
+<li><a href="/compliance/au-apra-cps-234">CPS 234</a></li>
+<li><a href="/compliance/au-essential-eight">Essential Eight</a></li>
+<li><a href="/compliance/au-irap">IRAP</a></li>
+<li><a href="/compliance/au-ism">ISM</a></li>
+<li><a href="/compliance/au-my-health-records">My Health Records</a></li>
+<li><a href="/compliance/au-nsw-cyber-policy">NSW CSP</a></li>
+<li><a href="/compliance/au-privacy-app">Privacy Act / APP 11</a></li>
+<li><a href="/compliance/au-pspf">PSPF</a></li>
+<li><a href="/compliance/au-smart-device-rules">Smart Device Rules</a></li>
+<li><a href="/compliance/au-soci-rmp">SOCI RMP Rules</a></li>
+<li><a href="/compliance/au-vic-vpdss">VPDSS</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</details></li>
+<li><a href="/results">Results</a></li>
+<li><a href="/security">Security</a></li>
+<li><a href="/docs">Docs</a></li>
+</ul>
+<p class="G"><a class="Zb" href="https://app.sloptopop.dev/">Sign in</a> <a class="d V yb" href="https://app.sloptopop.dev/">Plug in my code</a></p>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<section class="hb" aria-labelledby="hero-title">
+<div class="ib" aria-hidden="true"><div class="c"><label><input type="radio" name="hz0" tabindex="-1"></label><label><input type="radio" name="hz0" tabindex="-1"></label><label><input type="radio" name="hz0" tabindex="-1"></label><label><input type="radio" name="hz0" tabindex="-1"></label><label><input type="radio" name="hz0" tabindex="-1"></label><label><input type="radio" name="hz0" tabindex="-1"></label><label><input type="radio" name="hz0" tabindex="-1"></label><b class="b"><i></i><i></i><i></i><i></i><i></i><i></i><s><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></s></b></div><div class="c"><label><input type="radio" name="hz1" tabindex="-1"></label><label><input type="radio" name="hz1" tabindex="-1"></label><label><input type="radio" name="hz1" tabindex="-1"></label><label><input type="radio" name="hz1" tabindex="-1"></label><label><input type="radio" name="hz1" tabindex="-1"></label><label><input type="radio" name="hz1" tabindex="-1"></label><label><input type="radio" name="hz1" tabindex="-1"></label><b class="b"><i></i><i></i><i></i><i></i><i></i><i></i><s><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></s></b></div><div class="c"><label><input type="radio" name="hz2" tabindex="-1"></label><label><input type="radio" name="hz2" tabindex="-1"></label><label><input type="radio" name="hz2" tabindex="-1"></label><label><input type="radio" name="hz2" tabindex="-1"></label><label><input type="radio" name="hz2" tabindex="-1"></label><label><input type="radio" name="hz2" tabindex="-1"></label><label><input type="radio" name="hz2" tabindex="-1"></label><b class="b"><i></i><i></i><i></i><i></i><i></i><i></i><s><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></s></b></div><div class="c"><label><input type="radio" name="hz3" tabindex="-1"></label><label><input type="radio" name="hz3" tabindex="-1"></label><label><input type="radio" name="hz3" tabindex="-1"></label><label><input type="radio" name="hz3" tabindex="-1"></label><label><input type="radio" name="hz3" tabindex="-1"></label><label><input type="radio" name="hz3" tabindex="-1"></label><label><input type="radio" name="hz3" tabindex="-1"></label><b class="b"><i></i><i></i><i></i><i></i><i></i><i></i><s><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></s></b></div><div class="c"><label><input type="radio" name="hz4" tabindex="-1"></label><label><input type="radio" name="hz4" tabindex="-1"></label><label><input type="radio" name="hz4" tabindex="-1"></label><label><input type="radio" name="hz4" tabindex="-1"></label><label><input type="radio" name="hz4" tabindex="-1"></label><label><input type="radio" name="hz4" tabindex="-1"></label><label><input type="radio" name="hz4" tabindex="-1"></label><b class="b"><i></i><i></i><i></i><i></i><i></i><i></i><s><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></s></b></div><div class="c"><label><input type="radio" name="hz5" tabindex="-1"></label><label><input type="radio" name="hz5" tabindex="-1"></label><label><input type="radio" name="hz5" tabindex="-1"></label><label><input type="radio" name="hz5" tabindex="-1"></label><label><input type="radio" name="hz5" tabindex="-1"></label><label><input type="radio" name="hz5" tabindex="-1"></label><label><input type="radio" name="hz5" tabindex="-1"></label><b class="b"><i></i><i></i><i></i><i></i><i></i><i></i><s><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></s></b></div><div class="c"><label><input type="radio" name="hz6" tabindex="-1"></label><label><input type="radio" name="hz6" tabindex="-1"></label><label><input type="radio" name="hz6" tabindex="-1"></label><label><input type="radio" name="hz6" tabindex="-1"></label><label><input type="radio" name="hz6" tabindex="-1"></label><label><input type="radio" name="hz6" tabindex="-1"></label><label><input type="radio" name="hz6" tabindex="-1"></label><b class="b"><i></i><i></i><i></i><i></i><i></i><i></i><s><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></s></b></div><div class="c"><label><input type="radio" name="hz7" tabindex="-1"></label><label><input type="radio" name="hz7" tabindex="-1"></label><label><input type="radio" name="hz7" tabindex="-1"></label><label><input type="radio" name="hz7" tabindex="-1"></label><label><input type="radio" name="hz7" tabindex="-1"></label><label><input type="radio" name="hz7" tabindex="-1"></label><label><input type="radio" name="hz7" tabindex="-1"></label><b class="b"><i></i><i></i><i></i><i></i><i></i><i></i><s><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></s></b></div><div class="c"><label><input type="radio" name="hz8" tabindex="-1"></label><label><input type="radio" name="hz8" tabindex="-1"></label><label><input type="radio" name="hz8" tabindex="-1"></label><label><input type="radio" name="hz8" tabindex="-1"></label><label><input type="radio" name="hz8" tabindex="-1"></label><label><input type="radio" name="hz8" tabindex="-1"></label><label><input type="radio" name="hz8" tabindex="-1"></label><b class="b"><i></i><i></i><i></i><i></i><i></i><i></i><s><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></s></b></div><div class="c"><label><input type="radio" name="hz9" tabindex="-1"></label><label><input type="radio" name="hz9" tabindex="-1"></label><label><input type="radio" name="hz9" tabindex="-1"></label><label><input type="radio" name="hz9" tabindex="-1"></label><label><input type="radio" name="hz9" tabindex="-1"></label><label><input type="radio" name="hz9" tabindex="-1"></label><label><input type="radio" name="hz9" tabindex="-1"></label><b class="b"><i></i><i></i><i></i><i></i><i></i><i></i><s><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></s></b></div><div class="c"><label><input type="radio" name="hz10" tabindex="-1"></label><label><input type="radio" name="hz10" tabindex="-1"></label><label><input type="radio" name="hz10" tabindex="-1"></label><label><input type="radio" name="hz10" tabindex="-1"></label><label><input type="radio" name="hz10" tabindex="-1"></label><label><input type="radio" name="hz10" tabindex="-1"></label><label><input type="radio" name="hz10" tabindex="-1"></label><b class="b"><i></i><i></i><i></i><i></i><i></i><i></i><s><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></s></b></div></div>
+<div class="zb">
+<p class="Nb"><span class="Ob">Slop</span> <span aria-hidden="true">→</span><span class="I">to</span> <span class="Pb">Pop!</span></p>
+<h1 id="hero-title" class="Qb">CATCH AI SLOP</h1>
+<p class="qb">Before the customer finds <span class="rb">it</span></p>
+<p class="Rb">
+<a class="d V" href="https://app.sloptopop.dev/">Plug in my code — free</a>
+<a class="d nb" href="#report">See a real report</a>
+</p>
+<ul class="Ab" aria-label="In short">
+<li>Find things that could go wrong</li>
+<li>Deterministic code transformations</li>
+</ul>
+</div>
+</section>
+<section class="E" id="how" aria-labelledby="how-title">
+<div class="q">
+<p class="W">How it works</p>
+<h2 id="how-title">Three steps!</h2>
+</div>
+<ol class="Wb">
+<li class="Q">
+<p class="sb" aria-hidden="true">1</p>
+<h3>find it</h3>
+<p>Connect a GitHub repository. sloptopop scans its code for what AI-written code gets wrong: bugs, security holes, leaked secrets and risky dependencies.</p>
+</li>
+<li class="Q">
+<p class="sb" aria-hidden="true">2</p>
+<h3>grasp it</h3>
+<p>Every problem in one list, the most dangerous first. Each one says in plain words what goes wrong, on which line, and why it matters.</p>
+</li>
+<li class="Q">
+<p class="sb" aria-hidden="true">3</p>
+<h3>pop it</h3>
+<p>Each problem comes with the fix that removes it, written for your project. On the Transform plan (invite only), sloptopop makes the fix for you.</p>
+</li>
+</ol>
+<p class="Vb">For Free and Detect there is nothing to install on your computer and nothing to set up: everything starts from <a href="https://app.sloptopop.dev/">Plug in my code</a>.</p>
+</section>
+<section class="E" id="report" aria-labelledby="report-title">
+<div class="q">
+<p class="W">Real code, real problems</p>
+<h2 id="report-title">Findings from popular repositories</h2>
+<p>We ran sloptopop through a set of popular repositories, and here is what we found.</p>
+</div>
+<nav class="Fb Sb" aria-labelledby="report-lang">
+<p class="Tb" id="report-lang">Show problems in apps written in</p>
+<a class="f" href="/#report" aria-current="true">All</a>
+<a class="f" href="/lang/node#report">TypeScript / JavaScript</a>
+<a class="f" href="/lang/python#report">Python</a>
+<a class="f" href="/lang/go#report">Go</a>
+<a class="f" href="/lang/rust#report">Rust</a>
+<a class="f" href="/lang/java#report">Java</a>
+<a class="f" href="/lang/dotnet#report">C#</a>
+<a class="f" href="/lang/php#report">PHP</a>
+<a class="f" href="/lang/ruby#report">Ruby</a>
+<a class="f" href="/lang/swift#report">Swift</a>
+<a class="f" href="/lang/cpp#report">C++</a>
+</nav>
+<div class="Ub Mb">
+<div>
+<p class="Eb"><strong>Problems you only see when you understand the whole app.</strong> sloptopop looks at how the files work together, not at one line at a time.</p>
+<div class="xb">
+<input class="I" type="radio" name="demo" id="demo-1" checked>
+<input class="I" type="radio" name="demo" id="demo-2">
+<input class="I" type="radio" name="demo" id="demo-3">
+<input class="I" type="radio" name="demo" id="demo-4">
+<input class="I" type="radio" name="demo" id="demo-5">
+<ul class="h" aria-label="Problems, the worst first">
+<li><label class="K" for="demo-1"><span class="L">Open WebUI</span><span class="X">Deleted documents can stay in the AI&#39;s memory</span></label></li>
+<li><label class="K" for="demo-2"><span class="L">Cal.com</span><span class="X">One busy minute can delay or lose alerts to your other tools</span></label></li>
+<li><label class="K" for="demo-3"><span class="L">Krayin CRM</span><span class="X">The app says &#34;Email sent&#34; when it was not</span></label></li>
+<li><label class="K" for="demo-4"><span class="L">MarkItDown</span><span class="X">One unusual formula can remove all the others</span></label></li>
+<li><label class="K" for="demo-5"><span class="L">Coolify</span><span class="X">All your websites can go offline without a warning</span></label></li>
+</ul>
+<div class="M">
+<div class="J Y" id="panel-1">
+<h3 class="N"><a href="https://github.com/open-webui/open-webui">open-webui/open-webui</a> at commit 926f826</h3>
+<p class="O"><em>Open WebUI is a ChatGPT-style app for companies.</em></p>
+<h4 class="Z">Deleted documents can stay in the AI&#39;s memory</h4>
+<div class="db">
+<section class="l T">
+<h4 class="i">Before</h4>
+<p class="m">Your company&#39;s AI can search and quote the documents in a synced folder. You put a salary list there by mistake, delete it and sync again. The app says the sync worked, but the list&#39;s text was never removed from the AI&#39;s search. A week later a colleague asks the AI about pay, and it answers from that list.</p>
+<p class="k"><a href="https://github.com/open-webui/open-webui/blob/926f826eaef6/backend/open_webui/routers/knowledge.py#L2113">knowledge.py, line 2113</a></p>
+<p class="k"><a href="https://github.com/open-webui/open-webui/blob/926f826eaef6/backend/open_webui/retrieval/vector/dbs/chroma.py#L202">chroma.py, line 202</a></p>
+</section>
+<section class="l U">
+<h4 class="i">After</h4>
+<p class="m">You delete the salary list and sync again. If the AI can still find it, the app tells you, and you sync once more until it is gone.</p>
+<p class="eb"><strong>The fix:</strong> Delete the search entries first, return an error if that fails, and unlink the file only afterwards; the Chroma <code>delete()</code> now ignores only a missing collection (<code>NotFoundError</code>). A failed removal then shows an error and is tried again on the next sync.</p>
+</section>
+</div>
+<p class="ab"><strong>What sloptopop found:</strong> <code>sync_knowledge_cleanup()</code> in <code>routers/knowledge.py</code> removes deleted files from a knowledge base (the documents the AI can search). It first unlinks a deleted file from the knowledge base and then deletes its search entries from the vector database inside <code>except Exception: pass</code>, and returns success either way. The Chroma client&#39;s <code>delete()</code> also swallows every error. Because the next sync only looks at files that are still linked, a failed delete is never retried, and search keeps returning the deleted file&#39;s text.</p> </div>
+<div class="J Y" id="panel-2">
+<h3 class="N"><a href="https://github.com/calcom/cal.diy">calcom/cal.diy</a> at commit ae027bb</h3>
+<p class="O"><em>Cal.com is a booking app: people pick a free time, and the meeting lands in your calendar.</em></p>
+<h4 class="Z">One busy minute can delay or lose alerts to your other tools</h4>
+<div class="db">
+<section class="l T">
+<h4 class="i">Before</h4>
+<p class="m">Cal.com can send an alert to your other tools, such as your customer list, at a set time around a meeting. It&#39;s Monday, 9:00, and thousands of meetings start at once. Cal.com fires every alert in the same moment and does not wait for them. Your customer list hears about some meetings late, and about others never.</p>
+<p class="k"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e69/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L78">handleWebhookScheduledTriggers.ts, line 78</a></p>
+<pre class="j"><code><mark>// clean finished job</mark>
+<mark>await prisma.webhookScheduledTriggers.delete({</mark>
+<mark>  where: {</mark>
+<mark>    id: job.id,</mark>
+<mark>  },</mark>
+<mark>});</mark>
+</code></pre>
+<p class="k"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e69/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L40">handleWebhookScheduledTriggers.ts, line 40</a></p>
+<pre class="j"><code>for (const job of jobsToRun) {
+</code></pre>
+</section>
+<section class="l U">
+<h4 class="i">After</h4>
+<p class="m">It&#39;s Monday, 9:00, and thousands of meetings start. The alerts go out 20 at a time, so the app keeps up and your tools hear about the meeting.</p>
+<p class="eb"><strong>The fix:</strong> Claim each job by deleting it first, send at most 20 requests at a time with a 10-second timeout, and await every batch before the handler returns.</p>
+<pre class="j"><code><mark>if (fetchPromises.length === 20) {</mark>
+<mark>  await Promise.allSettled(fetchPromises.splice(0));</mark>
+<mark>}</mark>
+</code></pre>
+<pre class="j"><code>for (const job of jobsToRun) {
+<mark>  const { count } = await prisma.webhookScheduledTriggers.deleteMany({ where: { id: job.id } });</mark>
+<mark>  if (count === 0) continue;</mark>
+</code></pre>
+</section>
+</div>
+<p class="ab"><strong>What sloptopop found:</strong> <code>handleWebhookScheduledTriggers</code> in <code>packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts</code> is the job that sends scheduled webhooks, messages to other tools at a set time. It loads every due webhook trigger of all users with one <code>findMany</code> and starts a <code>fetch</code> for each at once, with no limit and no timeout. It deletes each job right after starting its request and ends with a <code>Promise.allSettled</code> that is not awaited, so the handler can return before the requests finish. A request that never completes is not retried, because its job is already gone.</p>
+<p class="fb">MIT licence</p> </div>
+<div class="J Y" id="panel-3">
+<h3 class="N"><a href="https://github.com/krayin/laravel-crm">krayin/laravel-crm</a> at commit d8f5615</h3>
+<p class="O"><em>Krayin is an app where sales teams keep their customers, deals and emails.</em></p>
+<h4 class="Z">The app says &#34;Email sent&#34; when it was not</h4>
+<div class="db">
+<section class="l T">
+<h4 class="i">Before</h4>
+<p class="m">You send a client your final price from the email screen in the app on Friday, and the mail service is down for a minute. You see the green &#34;Email sent successfully&#34; message and wait for an answer. The client never got your offer and buys from someone else.</p>
+<p class="k"><a href="https://github.com/krayin/laravel-crm/blob/d8f56150214a/packages/Webkul/Admin/src/Http/Controllers/Mail/EmailController.php#L186">EmailController.php, line 186</a></p>
+<pre class="j"><code>} catch (Exception $e) {
+}
+</code></pre>
+</section>
+<section class="l U">
+<h4 class="i">After</h4>
+<p class="m">The mail service is down for the same minute, and you see a red message that the email was not sent. You send the final price again, and the client gets your offer.</p>
+<p class="eb"><strong>The fix:</strong> Report the exception and answer with a &#34;sending failed&#34; message (status 500 for AJAX requests) instead of the success message. The user then sees that the email did not go out.</p>
+<pre class="j"><code>} catch (Exception $e) {
+<mark>    report($e);</mark>
+<mark></mark>
+<mark>    Event::dispatch(&#39;email.create.after&#39;, $email);</mark>
+<mark></mark>
+<mark>    $message = trans(&#39;admin::app.mail.create-failed&#39;);</mark>
+<mark></mark>
+<mark>    return request()-&#62;ajax()</mark>
+<mark>        ? response()-&#62;json([&#39;message&#39; =&#62; $message], 500)</mark>
+<mark>        : redirect()-&#62;back()-&#62;with(&#39;error&#39;, $message);</mark>
+}
+</code></pre>
+</section>
+</div>
+<p class="ab"><strong>What sloptopop found:</strong> <code>EmailController::store()</code> is the code that runs when you send an email from the app. It calls <code>Mail::send()</code> inside a <code>try</code> whose <code>catch (Exception $e)</code> is empty, and <code>update()</code> does the same. The mail is sent right there, not queued, so when the mail server fails, the error is swallowed and nothing is logged. The controller then always answers with &#34;Email sent successfully&#34;, and the unsent email stays in the outbox, which nothing retries.</p>
+<p class="fb">MIT licence</p> </div>
+<div class="J Y" id="panel-4">
+<h3 class="N"><a href="https://github.com/microsoft/markitdown">microsoft/markitdown</a> at commit 06dd724</h3>
+<p class="O"><em>MarkItDown turns Word, PDF and other files into plain text that an AI can read.</em></p>
+<h4 class="Z">One unusual formula can remove all the others</h4>
+<div class="db">
+<section class="l T">
+<h4 class="i">Before</h4>
+<p class="m">You give a maths paper from Word to an AI to check. One formula has a curly bracket with a note under it, which MarkItDown cannot convert. The AI gets the paper without a single formula.</p>
+<p class="k"><a href="https://github.com/microsoft/markitdown/blob/06dd724d5ea9/packages/markitdown/src/markitdown/converter_utils/docx/pre_process.py#L53">pre_process.py, line 53</a></p>
+<pre class="j"><code><mark>latex = oMath2Latex(math_element).latex</mark>
+<mark>return latex</mark>
+</code></pre>
+</section>
+<section class="l U">
+<h4 class="i">After</h4>
+<p class="m">The formula with the curly bracket is marked as unreadable. The AI gets your paper with all the other formulas in it.</p>
+<p class="eb"><strong>The fix:</strong> Wrap the <code>oMath2Latex()</code> call in <code>_convert_omath_to_latex()</code> in a <code>try</code>, so a formula that cannot be converted becomes <code>\text{unreadable formula}</code> and all the others are still converted.</p>
+<pre class="j"><code><mark>try:</mark>
+<mark>    return oMath2Latex(math_element).latex</mark>
+<mark>except Exception:</mark>
+<mark>    return r&#34;\text{unreadable formula}&#34;</mark>
+</code></pre>
+</section>
+</div>
+<p class="ab"><strong>What sloptopop found:</strong> When MarkItDown converts a Word file, <code>_pre_process_math()</code> turns all formulas in <code>word/document.xml</code> (the file inside a Word document that holds the text) into LaTeX, a text format for formulas, in one pass. <code>oMath2Latex()</code> raises <code>NotImplementedError</code> for some formulas, for example a brace with text under it, and nothing in that step catches it. The caller drops the error and keeps the file unconverted, and the Word reader used after it skips formula elements, so every formula is missing from the output without any message.</p>
+<p class="fb">MIT licence</p> </div>
+<div class="J Y" id="panel-5">
+<h3 class="N"><a href="https://github.com/coollabsio/coolify">coollabsio/coolify</a> at commit c0e7dd7</h3>
+<p class="O"><em>Coolify is an app people use to put their own websites and apps online.</em></p>
+<h4 class="Z">All your websites can go offline without a warning</h4>
+<div class="db">
+<section class="l T">
+<h4 class="i">Before</h4>
+<p class="m">Coolify runs a small gatekeeper program on your server, the proxy, that sends every visitor to the right website. On Saturday morning the proxy stops. Coolify tries to start it again, but the package it is installed from cannot be downloaded, so the restart fails. Nobody is told. Your shop, your blog and your booking page stop opening, and you hear about it from an angry customer.</p>
+<p class="k"><a href="https://github.com/coollabsio/coolify/blob/c0e7dd7cf6a0/app/Jobs/PushServerUpdateJob.php#L843">PushServerUpdateJob.php, line 843</a></p>
+<pre class="j"><code>} catch (\Throwable $e) {
+}
+</code></pre>
+</section>
+<section class="l U">
+<h4 class="i">After</h4>
+<p class="m">The proxy stops on Saturday morning and cannot be started again. Coolify sends the reason to your team chat right away, so you hear it before your customers do.</p>
+<p class="eb"><strong>The fix:</strong> In that <code>catch</code>, notify the server&#39;s team with the reason the restart failed, at most once a day per server.</p>
+<pre class="j"><code>} catch (\Throwable $e) {
+<mark>    if (NotificationThrottle::claim($this-&#62;server, &#39;proxy-start-failed&#39;, now()-&#62;subDay())) {</mark>
+<mark>        $this-&#62;server-&#62;team?-&#62;notify(new GeneralNotification(&#34;The proxy on {$this-&#62;server-&#62;name} could not be started: {$e-&#62;getMessage()}&#34;, success: false));</mark>
+<mark>    }</mark>
+}
+</code></pre>
+</section>
+</div>
+<p class="ab"><strong>What sloptopop found:</strong> When the <code>coolify-proxy</code> container (the proxy that routes visitors to each site) is missing, <code>PushServerUpdateJob::updateProxyStatus</code> (<code>app/Jobs/PushServerUpdateJob.php</code>) and <code>ServerCheckJob</code> run <code>StartProxy</code> to bring it back. <code>StartProxy</code> throws when <code>docker compose pull</code> or <code>up</code> fails. The <code>catch (\Throwable $e)</code> around it is empty, so the error disappears. The only notification, <code>ContainerRestarted</code>, is sent after a successful start, so a failed restart is reported to nobody.</p>
+<p class="fb">Apache-2.0 licence</p> </div>
+</div>
+</div>
+</div>
+</div>
+<p class="Bb"><a href="/results">See every project we scanned</a></p>
+</section>
+<section class="E" id="trust" aria-labelledby="trust-title">
+<div class="q">
+<p class="W">Trust and security</p>
+<h2 id="trust-title">Safe with your code by design</h2>
+</div>
+<ul class="Xb">
+<li class="R">
+<h3>Read-only</h3>
+<p>The GitHub App can read the contents and metadata of the repositories you choose. It has no write access of any kind.</p>
+</li>
+<li class="R">
+<h3>Never run</h3>
+<p>A run reads your files. It never builds, installs or executes anything from your repository, and it has no network access.</p>
+</li>
+<li class="R">
+<h3>Only what we need</h3>
+<p>We keep your account, the repositories you connect and their findings. You can export all of it, or delete it, at any time.</p>
+</li>
+</ul>
+<p class="Cb"><a href="/security">How sloptopop handles your code, in detail</a></p>
+</section>
+<section class="mb" id="compliance" aria-labelledby="cover-home-title">
+<div class="q">
+<p class="W">Compliance</p>
+<h2 id="cover-home-title">Every point about software.</h2>
+<p>sloptopop reads each law and standard and keeps the points that can be seen in code: 6,305 points in 115 of them. Each point shows its plan: Free and Detect find problems today.</p>
+</div>
+<ul class="Gb">
+<li class="n"><a href="/compliance/eu-gdpr"><span class="A">GDPR</span><span class="B">26 points</span><svg class="r" viewBox="0 0 1000 14" preserveAspectRatio="none" role="img" aria-label="Free covers 0, Detect 0, Transform (beta, invite only) 6, Enterprise (beta, invite only) 26, of 26 points"><rect class="s" x="0" width="0" height="14"></rect><rect class="t" x="0" width="0" height="14"></rect><rect class="u" x="0" width="231" height="14"></rect><rect class="v" x="231" width="769" height="14"></rect></svg><span class="C"><span class="a w"><strong>0</strong> Free</span> <span class="a x"><strong>0</strong> Detect</span> <span class="a y"><strong>6</strong> Transform (beta, invite only)</span> <span class="a z"><strong>26</strong> Enterprise (beta, invite only)</span></span></a></li>
+<li class="n"><a href="/compliance/eu-nis2"><span class="A">NIS2</span><span class="B">10 points</span><svg class="r" viewBox="0 0 1000 14" preserveAspectRatio="none" role="img" aria-label="Free covers 0, Detect 0, Transform (beta, invite only) 3, Enterprise (beta, invite only) 10, of 10 points"><rect class="s" x="0" width="0" height="14"></rect><rect class="t" x="0" width="0" height="14"></rect><rect class="u" x="0" width="300" height="14"></rect><rect class="v" x="300" width="700" height="14"></rect></svg><span class="C"><span class="a w"><strong>0</strong> Free</span> <span class="a x"><strong>0</strong> Detect</span> <span class="a y"><strong>3</strong> Transform (beta, invite only)</span> <span class="a z"><strong>10</strong> Enterprise (beta, invite only)</span></span></a></li>
+<li class="n"><a href="/compliance/eu-dora"><span class="A">DORA</span><span class="B">12 points</span><svg class="r" viewBox="0 0 1000 14" preserveAspectRatio="none" role="img" aria-label="Free covers 1, Detect 1, Transform (beta, invite only) 6, Enterprise (beta, invite only) 12, of 12 points"><rect class="s" x="0" width="83" height="14"></rect><rect class="t" x="83" width="0" height="14"></rect><rect class="u" x="83" width="417" height="14"></rect><rect class="v" x="500" width="500" height="14"></rect></svg><span class="C"><span class="a w"><strong>1</strong> Free</span> <span class="a x"><strong>1</strong> Detect</span> <span class="a y"><strong>6</strong> Transform (beta, invite only)</span> <span class="a z"><strong>12</strong> Enterprise (beta, invite only)</span></span></a></li>
+<li class="n"><a href="/compliance/eu-cra"><span class="A">CRA</span><span class="B">17 points</span><svg class="r" viewBox="0 0 1000 14" preserveAspectRatio="none" role="img" aria-label="Free covers 5, Detect 5, Transform (beta, invite only) 11, Enterprise (beta, invite only) 17, of 17 points"><rect class="s" x="0" width="294" height="14"></rect><rect class="t" x="294" width="0" height="14"></rect><rect class="u" x="294" width="353" height="14"></rect><rect class="v" x="647" width="353" height="14"></rect></svg><span class="C"><span class="a w"><strong>5</strong> Free</span> <span class="a x"><strong>5</strong> Detect</span> <span class="a y"><strong>11</strong> Transform (beta, invite only)</span> <span class="a z"><strong>17</strong> Enterprise (beta, invite only)</span></span></a></li>
+<li class="n"><a href="/compliance/eu-ai-act"><span class="A">AI Act</span><span class="B">24 points</span><svg class="r" viewBox="0 0 1000 14" preserveAspectRatio="none" role="img" aria-label="Free covers 0, Detect 0, Transform (beta, invite only) 1, Enterprise (beta, invite only) 24, of 24 points"><rect class="s" x="0" width="0" height="14"></rect><rect class="t" x="0" width="0" height="14"></rect><rect class="u" x="0" width="42" height="14"></rect><rect class="v" x="42" width="958" height="14"></rect></svg><span class="C"><span class="a w"><strong>0</strong> Free</span> <span class="a x"><strong>0</strong> Detect</span> <span class="a y"><strong>1</strong> Transform (beta, invite only)</span> <span class="a z"><strong>24</strong> Enterprise (beta, invite only)</span></span></a></li>
+<li class="n"><a href="/compliance/us-hipaa-security"><span class="A">HIPAA Security</span><span class="B">11 points</span><svg class="r" viewBox="0 0 1000 14" preserveAspectRatio="none" role="img" aria-label="Free covers 3, Detect 3, Transform (beta, invite only) 8, Enterprise (beta, invite only) 11, of 11 points"><rect class="s" x="0" width="273" height="14"></rect><rect class="t" x="273" width="0" height="14"></rect><rect class="u" x="273" width="455" height="14"></rect><rect class="v" x="728" width="272" height="14"></rect></svg><span class="C"><span class="a w"><strong>3</strong> Free</span> <span class="a x"><strong>3</strong> Detect</span> <span class="a y"><strong>8</strong> Transform (beta, invite only)</span> <span class="a z"><strong>11</strong> Enterprise (beta, invite only)</span></span></a></li>
+<li class="n"><a href="/compliance/us-nist-800-53"><span class="A">SP 800-53r5</span><span class="B">173 points</span><svg class="r" viewBox="0 0 1000 14" preserveAspectRatio="none" role="img" aria-label="Free covers 12, Detect 16, Transform (beta, invite only) 31, Enterprise (beta, invite only) 173, of 173 points"><rect class="s" x="0" width="69" height="14"></rect><rect class="t" x="69" width="23" height="14"></rect><rect class="u" x="92" width="87" height="14"></rect><rect class="v" x="179" width="821" height="14"></rect></svg><span class="C"><span class="a w"><strong>12</strong> Free</span> <span class="a x"><strong>16</strong> Detect</span> <span class="a y"><strong>31</strong> Transform (beta, invite only)</span> <span class="a z"><strong>173</strong> Enterprise (beta, invite only)</span></span></a></li>
+<li class="n"><a href="/compliance/intl-owasp-top10"><span class="A">OWASP Top 10</span><span class="B">10 points</span><svg class="r" viewBox="0 0 1000 14" preserveAspectRatio="none" role="img" aria-label="Free covers 6, Detect 7, Transform (beta, invite only) 9, Enterprise (beta, invite only) 10, of 10 points"><rect class="s" x="0" width="600" height="14"></rect><rect class="t" x="600" width="100" height="14"></rect><rect class="u" x="700" width="200" height="14"></rect><rect class="v" x="900" width="100" height="14"></rect></svg><span class="C"><span class="a w"><strong>6</strong> Free</span> <span class="a x"><strong>7</strong> Detect</span> <span class="a y"><strong>9</strong> Transform (beta, invite only)</span> <span class="a z"><strong>10</strong> Enterprise (beta, invite only)</span></span></a></li>
+</ul>
+<p class="Hb"><a class="d V" href="/compliance">See every framework, point by point</a></p>
+</section>
+<section class="E" id="faq" aria-labelledby="faq-title">
+<div class="q">
+<p class="W">Questions</p>
+<h2 id="faq-title">Before you connect</h2>
+</div>
+<div class="Yb">
+<details class="o">
+<summary>Do I need to install anything?</summary>
+<p>No. Free and Detect run on our servers and start from the GitHub App. There is no CLI, and nothing changes in your CI.</p>
+</details>
+<details class="o">
+<summary>What can sloptopop see?</summary>
+<p>Read access to the contents and metadata of the repositories you select when you install the App. You can change that selection or uninstall the App in your GitHub settings at any time.</p>
+</details>
+<details class="o">
+<summary>Which branch is checked?</summary>
+<p>main, or master if there is no main; if a repository has both, its default branch. If it has neither, you pick the branch. sloptopop always checks the latest commit.</p>
+</details>
+<details class="o">
+<summary>Does sloptopop run my code?</summary>
+<p>No. A run reads your files as text. It never builds, installs or executes anything from your repository, and it runs without network access. Checks that would need a build are listed in the report as not run, never counted as clean.</p>
+</details>
+<details class="o">
+<summary>What is an active contributor?</summary>
+<p>Anyone who committed to a connected private repository in the last 90 days. Contributors to public repositories are free. Detect includes up to 2 active contributors; each extra one costs 5 USD a month, or 50 USD a year.</p>
+</details>
+<details class="o">
+<summary>Can I take my data out, or delete it?</summary>
+<p>Yes. You can export everything we hold about you, or delete your account and its data, from the dashboard.</p>
+</details>
+</div>
+</section>
+<section class="S" id="start" aria-labelledby="start-title"><div class="D" aria-hidden="true"><s><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></s><s><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></s><s><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></s><s><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></s><s><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></s><s><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></s></div>
+<h2 id="start-title">See what is in your repository</h2>
+<p></p>
+<p><a class="d V" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
+</section>
+</main>
+<footer class="p">
+<div class="Kb">
+<div class="ob">
+<p class="Lb"><strong>sloptopop</strong></p>
+<p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
+<p><a class="d V yb" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
+</div>
+<nav class="P" aria-label="Product">
+<h2 class="pb">Product</h2>
+<ul>
+<li><a href="/#how">How it works</a></li>
+<li><a href="/pricing">Pricing</a></li>
+<li><a href="/security">Security</a></li>
+<li><a href="/security/disclosure">Vulnerability disclosure</a></li>
+<li><a href="/docs">Docs</a></li>
+<li><a href="/results">Results</a></li>
+<li><a href="/transforms">Transforms</a></li>
+<li><a href="/transformations">Transformations, A to Z</a></li>
+</ul>
+</nav>
+<nav class="P" aria-label="Compliance">
+<h2 class="pb">Compliance</h2>
+<ul>
+<li><a href="/compliance">Every framework, point by point</a></li>
+<li><a href="/coverage">What each check evidences</a></li>
+</ul>
+</nav>
+<nav class="P" aria-label="Legal">
+<h2 class="pb">Legal</h2>
+<ul>
+<li><a href="/terms">Terms of Service</a></li>
+<li><a href="/privacy">Privacy Policy</a></li>
+<li><a href="/dpa">Data Processing Addendum</a></li>
+<li><a href="/subprocessors">Sub-processors</a></li>
+<li><a href="/refunds">Refunds and cancellation</a></li>
+<li><a href="/imprint">Company information</a></li>
+<li><a href="/accessibility">Accessibility</a></li>
+</ul>
+</nav>
+</div>
+<p class="wb">This site sets no cookies and runs no analytics or third-party scripts. Its only script is a small one of its own, which sends the register-interest form. sloptopop is a service of Kotto LLC.</p>
+</footer>
+</body>
+</html>

@@ -15,7 +15,7 @@
 // Source: pages/index.html (readable, links style.css). Output: public/index.html.
 // Usage: node tools/home_critical.mjs [--check]
 //   --check: exit 1 if index.html is not up to date (for CI / publish).
-import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync, unlinkSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { brotliCompressSync, brotliDecompressSync, gzipSync, gunzipSync, constants as Z } from 'node:zlib';
 import { createRequire } from 'node:module';
@@ -27,7 +27,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const srcPath = join(root, '..', 'pages', 'index.html'); // readable source
 const htmlPath = join(root, 'index.html'); // built output (served)
 const cssPath = join(root, 'assets', 'style.css');
-const logoPath = join(root, 'assets', 'logo.svg');
+// pages/logo-inline.svg: public/assets/logo.svg optimised (svgo, then xmlns and default
+// gradient coordinates dropped); same pixels, checked at 4x.
+const logoPath = join(root, '..', 'pages', 'logo-inline.svg');
 const hashPath = join(root, 'assets', 'home-style.sha256');
 
 function loadPlaywright() {
@@ -181,7 +183,15 @@ function emit(rules) {
   return out;
 }
 let out = emit(tree);
-for (const [name, kf] of keyframes) if (new RegExp(`animation(-name)?:[^;}]*\\b${name}\\b`).test(out)) out += kf;
+// keyframes an animation names, directly or through a custom property (--mv: name)
+for (const [name, kf] of keyframes) if (new RegExp(`(animation(-name)?|--[\\w-]+):[^;}]*\\b${name}\\b`).test(out)) out += kf;
+// keyframe names with a dash (hero-*) get short names (k0, k1, ...)
+{
+  let n = 0;
+  for (const name of new Set([...out.matchAll(/@keyframes ([\w]+-[\w-]+)/g)].map((m) => m[1]))) {
+    out = out.replace(new RegExp(`(?<=@keyframes |[:,\\s])${name}(?=[\\s,;}{])`, 'g'), 'k' + (n++).toString(36));
+  }
+}
 
 // Custom properties nobody reads any more (repeat: one var can feed another).
 for (;;) {
@@ -250,19 +260,54 @@ next = next.replace(/\sclass="([^"]*)"/g, (_, v) => {
   const kept = v.split(/\s+/).filter((c) => names.has(c)).map((c) => names.get(c));
   return kept.length ? ` class="${kept.join(' ')}"` : '';
 });
-next = next.replace('<style>\u0000</style>', `<style>${out}</style>`);
-const hash = 'sha256-' + createHash('sha256').update(out, 'utf8').digest('base64');
+
+// 3. One page per scene (pages/scenes/scene-N.css, tools/hero_scene.py): the
+// server picks one per request, so every visit gets its own art in the one
+// response. Each variant has its own CSP hash file.
+const sceneDir = join(root, '..', 'pages', 'scenes');
+const scenes = readdirSync(sceneDir).filter((f) => /^scene-\d+\.css$/.test(f)).sort((a, b) => parseInt(a.slice(6)) - parseInt(b.slice(6)));
+if (!scenes.length) throw new Error('no pages/scenes/scene-N.css: run python3 tools/hero_scene.py');
+const sceneCss = scenes.map((f) => stripComments(readFileSync(join(sceneDir, f), 'utf8')).trim());
+// Custom property names: short names too, most used first (they appear only in
+// CSS: no style attributes, no script).
+const VAR = /--[a-zA-Z][\w-]*/g;
+if (/\sstyle="/.test(next)) throw new Error('style attribute on the page: custom property names would need mapping there too');
+const vcount = new Map();
+for (const c of [out, ...sceneCss]) for (const [v] of c.matchAll(VAR)) vcount.set(v, (vcount.get(v) || 0) + 1);
+const vnames = new Map([...vcount].sort((a, b) => b[1] - a[1]).map(([v], i) => [v, '--' + short(i)]));
+const mangleVars = (c) => c.replace(VAR, (v) => vnames.get(v));
+out = mangleVars(out);
+const variants = scenes.map((f, i) => {
+  const scene = mangleVars(mapSelectors(sceneCss[i], (p) => eachClass(p, (c) => {
+    if (!names.has(c)) throw new Error(`${f}: class ${c} is not on the page`);
+    return names.get(c);
+  })));
+  const css = out + scene;
+  const page = next.replace('<style>\u0000</style>', `<style>${css}</style>`);
+  return { n: i + 1, css, page, hash: 'sha256-' + createHash('sha256').update(css, 'utf8').digest('base64') };
+});
+const brotli = (s) => brotliCompressSync(Buffer.from(s), { params: { [Z.BROTLI_PARAM_QUALITY]: 11, [Z.BROTLI_PARAM_LGWIN]: 24, [Z.BROTLI_PARAM_SIZE_HINT]: Buffer.byteLength(s) } });
+// index.html (+ home-style.sha256) = variant 1: the fallback and what tests read.
+const files = [{ html: htmlPath, hashFile: hashPath, v: variants[0] }]
+  .concat(variants.map((v) => ({ html: join(root, `index-${v.n}.html`), hashFile: join(root, 'assets', `home-style-${v.n}.sha256`), v })));
 
 if (args.has('--check')) {
-  const ok = existsSync(htmlPath) && readFileSync(htmlPath, 'utf8') === next && existsSync(htmlPath + '.br') && existsSync(htmlPath + '.gz') &&
-    brotliDecompressSync(readFileSync(htmlPath + '.br')).toString() === next && gunzipSync(readFileSync(htmlPath + '.gz')).toString() === next && existsSync(hashPath) && readFileSync(hashPath, 'utf8').trim() === hash;
-  if (!ok) { console.error('index.html inline CSS is stale: run node tools/home_critical.mjs'); process.exit(1); }
+  const fresh = (f) => existsSync(f.html) && readFileSync(f.html, 'utf8') === f.v.page && existsSync(f.html + '.br') && existsSync(f.html + '.gz') &&
+    brotliDecompressSync(readFileSync(f.html + '.br')).toString() === f.v.page && gunzipSync(readFileSync(f.html + '.gz')).toString() === f.v.page &&
+    existsSync(f.hashFile) && readFileSync(f.hashFile, 'utf8').trim() === f.v.hash;
+  const stale = readdirSync(root).filter((f) => /^index-\d+\.html$/.test(f) && parseInt(f.slice(6)) > variants.length);
+  if (!files.every(fresh) || stale.length) { console.error('home page variants are stale: run node tools/home_critical.mjs'); process.exit(1); }
   process.exit(0);
 }
-writeFileSync(htmlPath, next);
+for (const f of readdirSync(root)) if (/^index-\d+\.html(\.br|\.gz)?$/.test(f)) unlinkSync(join(root, f));
+for (const f of readdirSync(join(root, 'assets'))) if (/^home-style-\d+\.sha256$/.test(f)) unlinkSync(join(root, 'assets', f));
 // Pre-compressed at the highest levels (nginx brotli_static/gzip_static serve
 // these; on-the-fly compression runs at level 5, ~2 KB larger here).
-writeFileSync(htmlPath + '.br', brotliCompressSync(Buffer.from(next), { params: { [Z.BROTLI_PARAM_QUALITY]: 11, [Z.BROTLI_PARAM_LGWIN]: 24, [Z.BROTLI_PARAM_SIZE_HINT]: Buffer.byteLength(next) } }));
-writeFileSync(htmlPath + '.gz', gzipSync(Buffer.from(next), { level: 9 }));
-writeFileSync(hashPath, hash + '\n');
-console.log(`inline css ${out.length} B, ${Object.values(used).filter(Boolean).length}/${selectors.size} selectors kept, ${hash}`);
+for (const f of files) {
+  writeFileSync(f.html, f.v.page);
+  writeFileSync(f.html + '.br', brotli(f.v.page));
+  writeFileSync(f.html + '.gz', gzipSync(Buffer.from(f.v.page), { level: 9 }));
+  writeFileSync(f.hashFile, f.v.hash + '\n');
+}
+const sizes = variants.map((v) => brotli(v.page).length);
+console.log(`inline css ${out.length} B + scene, ${Object.values(used).filter(Boolean).length}/${selectors.size} selectors kept; ${variants.length} variants, brotli ${Math.min(...sizes)}-${Math.max(...sizes)} B`);
