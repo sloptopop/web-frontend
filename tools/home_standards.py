@@ -25,11 +25,9 @@ NAMES = {"free": "Free", "detect": "Detect", "transform": "Transform (beta, invi
 # standards, frameworks, the order the heading cycles through. Owner 2026-12-12:
 # no all-zero cards, so a pick shows only when Free + Detect cover at least one point.
 PICK = [
-    ("eu-cra", "Regulation"), ("us-hipaa-security", "Regulation"), ("eu-nis2-ir-2024-2690", "Regulation"),
-    ("eu-dora", "Regulation"), ("us-fisma", "Regulation"),
+    ("us-hipaa-security", "Regulation"), ("eu-cra", "Regulation"), ("eu-dora", "Regulation"),
     ("intl-owasp-top10", "Standard"), ("intl-owasp-asvs", "Standard"), ("intl-cwe", "Standard"),
-    ("us-nist-ssdf", "Framework"), ("us-nist-800-53", "Framework"), ("intl-cis-controls", "Framework"),
-    ("us-nist-csf", "Framework"),
+    ("us-nist-csf", "Framework"), ("us-nist-800-53", "Framework"),
 ]
 ROW = re.compile(r'<tr><th scope="row"><a href="/compliance/([^"]+)">([^<]+)</a>.*?</th>(.*?)</tr>', re.S)
 
