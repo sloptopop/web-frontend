@@ -7,7 +7,7 @@ overview public/compliance.html, so every number comes from the data
     control frameworks, catalogues) and every point in them;
   * the cards are a mix of the best-known regulations, standards and
     frameworks; a pick that is not in the catalogue, or has no points, is left
-    out, never invented.
+    out, never invented, and so is one with nothing in Free or Detect.
 Card labels are cumulative per plan (each plan includes the ones below), bar
 segments exclusive, as the home cards always were. Run, then
 node tools/home_critical.mjs to rebuild public/index.html.
@@ -22,10 +22,11 @@ PLANS = ["free", "detect", "transform", "enterprise"]
 NAMES = {"free": "Free", "detect": "Detect", "transform": "Transform (beta, invite only)",
          "enterprise": "Enterprise (beta, invite only)"}
 # (catalogue key, kind shown on the card), in display order: regulations,
-# standards, frameworks, the order the heading cycles through.
+# standards, frameworks, the order the heading cycles through. Owner 2026-12-12:
+# no all-zero cards, so a pick shows only when Free + Detect cover at least one point.
 PICK = [
-    ("eu-gdpr", "Regulation"), ("us-hipaa-security", "Regulation"), ("eu-nis2", "Regulation"),
-    ("eu-dora", "Regulation"), ("eu-ai-act", "Regulation"),
+    ("eu-cra", "Regulation"), ("us-hipaa-security", "Regulation"), ("eu-nis2-ir-2024-2690", "Regulation"),
+    ("eu-dora", "Regulation"), ("us-fisma", "Regulation"),
     ("intl-owasp-top10", "Standard"), ("intl-owasp-asvs", "Standard"), ("intl-cwe", "Standard"),
     ("us-nist-ssdf", "Framework"), ("us-nist-800-53", "Framework"), ("intl-cis-controls", "Framework"),
     ("us-nist-csf", "Framework"),
@@ -79,11 +80,11 @@ def card(key, kind, short, nums, unit):
 
 
 def section(rows, frameworks, points):
-    cards = "\n".join(card(k, kind, *rows[k]) for k, kind in PICK if k in rows and rows[k][1][0])
+    cards = "\n".join(card(k, kind, *rows[k]) for k, kind in PICK if k in rows and rows[k][1][1] + rows[k][1][2])
     return f'''<section class="cover-home" id="compliance" aria-labelledby="cover-home-title">
   <div class="section-head">
-    <p class="eyebrow"><span class="cover-badge" aria-hidden="true"></span><span class="visually-hidden">Regulations, standards and frameworks</span></p>
-    <h2 id="cover-home-title"><span class="visually-hidden">Does your code meet the regulations, standards and frameworks?</span><span aria-hidden="true">Does your code meet the <span class="cover-type"></span>?</span></h2>
+    <p class="eyebrow">Compliance</p>
+    <h2 id="cover-home-title"><span class="visually-hidden">Does your code meet the regulations, standards and frameworks?</span><span aria-hidden="true">Does your code meet the <span class="cover-type"></span></span></h2>
     <p>At sloptopop we utilize a large network of experts and partners in technical and security standards across the world to deliver guarantees. We keep up with the latest standards and our detection can be seen in code with {points:,} requirements from {frameworks} regulations, standards and frameworks.</p>
   </div>
   <ul class="fw-grid">
@@ -101,8 +102,8 @@ def main():
     if not old:
         sys.exit("home_standards: no standards section in pages/index.html")
     new = page[:old.start()] + section(rows, frameworks, points) + page[old.end():]
-    missing = [k for k, _ in PICK if k not in rows]
-    print(f"home_standards: {frameworks} frameworks, {points:,} points; cards {len(PICK) - len(missing)}; not in catalogue: {missing or 'none'}", file=sys.stderr)
+    missing = [k for k, _ in PICK if k not in rows or not rows[k][1][1] + rows[k][1][2]]
+    print(f"home_standards: {frameworks} frameworks, {points:,} points; cards {len(PICK) - len(missing)}; left out (not in catalogue or Free+Detect 0): {missing or 'none'}", file=sys.stderr)
     if "--check" in sys.argv[1:]:
         sys.exit(0 if new == page else 1)
     page_path.write_text(new, encoding="utf-8")
