@@ -290,7 +290,8 @@ if (/\sstyle="/.test(next)) throw new Error('style attribute on the page: custom
 }
 
 // 3. The dot art script (pages/hero.js), minified (esbuild) and inlined with
-// its own CSP hash; the favicon inlined as a data: URI (the logo again, so it
+// its own CSP hash; the favicon (pages/favicon-inline.svg: the tab-icon variant,
+// full-bleed yellow square with no outer outline) inlined as a data: URI (it shares the logo's art, so it
 // compresses against the inline logo): the page is one request.
 function loadEsbuild() {
   const require = createRequire(import.meta.url);
@@ -305,7 +306,7 @@ function loadEsbuild() {
 }
 const js = loadEsbuild().transformSync(readFileSync(join(root, '..', 'pages', 'hero.js'), 'utf8'), { minify: true, target: 'es2020' }).code.trim();
 if (/<\/script/i.test(js)) throw new Error('hero.js contains </script');
-const icon = 'data:image/svg+xml,' + readFileSync(logoPath, 'utf8').trim().replace(' aria-hidden="true" focusable="false"', ' xmlns="http://www.w3.org/2000/svg"').replace(/"/g, "'").replace(/#/g, '%23');
+const icon = 'data:image/svg+xml,' + readFileSync(join(root, '..', 'pages', 'favicon-inline.svg'), 'utf8').trim().replace(' aria-hidden="true" focusable="false"', ' xmlns="http://www.w3.org/2000/svg"').replace(/"/g, "'").replace(/#/g, '%23');
 if (!next.includes('<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">')) throw new Error('favicon link not found');
 next = next.replace('<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">', `<link rel="icon" href="${icon}">`);
 if (!next.includes('</body>')) throw new Error('no </body>');
