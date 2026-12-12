@@ -1834,6 +1834,112 @@ const [copied, setCopied] = useState(false);
         </details>
       </li>
     </ol>
+    <h2 class="projects__name">Advanced detections</h2>
+    <ol class="projects">
+      <li class="project in-node">
+        <details>
+          <summary>
+            
+            <span class="project__name"><a href="https://github.com/lissy93/domain-locker" rel="noopener noreferrer">Domain Locker</a></span>
+            <span class="project__facts">2k stars · TypeScript · Business logic inside the database</span>
+            <span class="project__title">Deleting a domain depends on a hand-kept list of 14 tables</span>
+          </summary>
+          <div class="story">
+        <h3 class="story__title"><a href="https://github.com/lissy93/domain-locker" rel="noopener noreferrer">lissy93/domain-locker</a> at commit 9236db7</h3>
+        <p class="story__what"><em>Domain Locker keeps track of a portfolio of domain names: expiry dates, DNS, certificates and costs.</em></p>
+        <h4 class="story__risk">Deleting a domain depends on a hand-kept list of 14 tables</h4>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said for-beginner">You keep 40 domains in Domain Locker and remove one you sold. A later version adds a table for renewal reminders, and someone forgets to add it to the list. Now removing any domain fails with an error, and the sold domain keeps showing up in your expiry alerts.</p>
+            <p class="story__file"><a href="https://github.com/lissy93/domain-locker/blob/9236db70f8928176ecbf8230f4ff4e8901b03f98/db/schema.sql#L59" rel="noopener noreferrer">schema.sql, line 59</a></p>
+            <pre class="turn__code"><code><mark></mark>
+<mark>DELETE FROM notifications WHERE notifications.domain_id = $1;</mark>
+<mark>DELETE FROM notification_preferences WHERE notification_preferences.domain_id = $1;</mark>
+<mark>DELETE FROM ip_addresses WHERE ip_addresses.domain_id = $1;</mark>
+<mark>DELETE FROM domain_tags WHERE domain_tags.domain_id = $1;</mark>
+<mark>DELETE FROM domain_hosts WHERE domain_hosts.domain_id = $1;</mark>
+<mark>DELETE FROM dns_records WHERE dns_records.domain_id = $1;</mark>
+<mark>DELETE FROM ssl_certificates WHERE ssl_certificates.domain_id = $1;</mark>
+<mark>DELETE FROM whois_info WHERE whois_info.domain_id = $1;</mark>
+<mark>DELETE FROM domain_costings WHERE domain_costings.domain_id = $1;</mark>
+<mark>DELETE FROM domain_statuses WHERE domain_statuses.domain_id = $1;</mark>
+<mark>DELETE FROM domain_updates WHERE domain_updates.domain_id = $1;</mark>
+<mark>DELETE FROM domain_links WHERE domain_links.domain_id = $1;</mark>
+<mark>DELETE FROM uptime WHERE uptime.domain_id = $1;</mark>
+<mark>DELETE FROM sub_domains WHERE sub_domains.domain_id = $1;</mark>
+<mark></mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said for-beginner">You remove the sold domain. Everything about it goes with it, and a table added later goes with it too, because the database&#39;s own rules already say so.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Delete only the domain row and let the foreign keys&#39; <code>ON DELETE CASCADE</code> remove what hangs off it; keep the clean-up of orphaned tags, registrars and hosts that follows.</p>
+            <pre class="turn__code"><code><mark>-- every table that references domains does so ON DELETE CASCADE</mark>
+<mark>DELETE FROM domains WHERE domains.id = $1;</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source">MIT licence</p>
+          </div>
+        </details>
+      </li>
+      <li class="project in-node">
+        <details>
+          <summary>
+            
+            <span class="project__name"><a href="https://github.com/marmelab/atomic-crm" rel="noopener noreferrer">Atomic CRM</a></span>
+            <span class="project__facts">1k stars · TypeScript · Business logic inside the database</span>
+            <span class="project__title">A contact cannot be saved when Gravatar cannot be reached</span>
+          </summary>
+          <div class="story">
+        <h3 class="story__title"><a href="https://github.com/marmelab/atomic-crm" rel="noopener noreferrer">marmelab/atomic-crm</a> at commit 19d41ba</h3>
+        <p class="story__what"><em>Atomic CRM is an open-source CRM for contacts, companies and deals, built on React and Supabase.</em></p>
+        <h4 class="story__risk">A contact cannot be saved when Gravatar cannot be reached</h4>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said for-beginner">Your company runs its CRM on a database server that may not reach the internet. A salesperson adds a new customer with an e-mail address and clicks Save. The CRM shows an error and the customer is not saved, again and again, until someone thinks of removing the e-mail.</p>
+            <p class="story__file"><a href="https://github.com/marmelab/atomic-crm/blob/19d41ba1324ed63e874312309b7a68a6c9bb9811/supabase/schemas/02_functions.sql#L233" rel="noopener noreferrer">02_functions.sql, line 233</a></p>
+            <pre class="turn__code"><code><mark>end if;</mark>
+<mark></mark>
+<mark>for item in select jsonb_array_elements(new.email_jsonb)</mark>
+<mark>loop</mark>
+<mark>    select public.get_avatar_for_email(item-&#62;&#62;&#39;email&#39;) into contact_avatar;</mark>
+<mark>    if (contact_avatar is not null) then</mark>
+<mark>        exit;</mark>
+</code></pre>
+            <p class="story__file"><a href="https://github.com/marmelab/atomic-crm/blob/19d41ba1324ed63e874312309b7a68a6c9bb9811/src/components/atomic-crm/providers/supabase/dataProvider.ts#L57" rel="noopener noreferrer">dataProvider.ts, line 57</a></p>
+            <pre class="turn__code"><code>if (avatar?.rawFile instanceof File) {
+  await uploadToBucket(avatar);
+}
+<mark></mark>
+<mark>return params;</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said for-beginner">The salesperson saves the new customer and it is saved at once. When Gravatar cannot be reached the contact simply has no picture yet.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Look the avatar up in the app before saving with the existing <code>getContactAvatar</code> (imported from <code>../commons/getContactAvatar</code>), as the demo data provider already does, and drop the lookup from the database trigger.</p>
+            <pre class="turn__code"><code><mark>-- the app looks the avatar up (getContactAvatar) before it saves</mark>
+</code></pre>
+            <pre class="turn__code"><code>if (avatar?.rawFile instanceof File) {
+  await uploadToBucket(avatar);
+<mark>  return params;</mark>
+}
+<mark>if (avatar?.src || !params.data.email_jsonb?.length) {</mark>
+<mark>  return params;</mark>
+}
+<mark>const src = await getContactAvatar(params.data);</mark>
+<mark>return src ? { ...params, data: { ...params.data, avatar: { src } } } : params;</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source">MIT licence</p>
+          </div>
+        </details>
+      </li>
+    </ol>
   </div>
 </section>
 
