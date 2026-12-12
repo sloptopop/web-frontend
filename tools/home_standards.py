@@ -34,21 +34,25 @@ ROW = re.compile(r'<tr><th scope="row"><a href="/compliance/([^"]+)">([^<]+)</a>
 
 
 def read_catalogue(text):
-    """{key: (short name, [points, free, detect, transform, enterprise], unit)}, frameworks, points."""
+    """{key: (short name, [points, free, detect, transform, enterprise], unit)}, frameworks, points.
+    Every framework row of the overview counts once, however the page groups
+    them (by kind or by region)."""
     rows, frameworks, points = {}, 0, 0
-    groups = re.findall(r'<section class="cover__region" id="group-([a-z]+)".*?</section>', text, re.S)
-    if not groups:
-        sys.exit("home_standards: no catalogue groups in public/compliance.html")
-    for sec in re.findall(r'<section class="cover__region" id="group-[a-z]+".*?</section>', text, re.S):
-        for key, short, cells in ROW.findall(sec):
-            nums = [int(x.replace(",", "")) for x in re.findall(r'<td class="num">([\d,]+)', cells)]
-            unit = re.search(r'cover__unit">([^<]+)', cells)
-            frameworks += 1
-            if len(nums) == 5 and unit:
-                points += nums[0]
-                if sum(nums[1:]) != nums[0]:
-                    sys.exit(f"home_standards: {key}: plans do not add up to its points")
-                rows[key] = (html.unescape(short), nums, unit.group(1))
+    for key, short, cells in ROW.findall(text):
+        if key in rows:
+            continue
+        nums = [int(x.replace(",", "")) for x in re.findall(r'<td class="num">([\d,]+)', cells)]
+        unit = re.search(r'cover__unit">([^<]+)', cells)
+        frameworks += 1
+        if len(nums) == 5 and unit:
+            points += nums[0]
+            if sum(nums[1:]) != nums[0]:
+                sys.exit(f"home_standards: {key}: plans do not add up to its points")
+            rows[key] = (html.unescape(short), nums, unit.group(1))
+    if not rows:
+        # fails closed: an overview without per-plan columns (points, Free,
+        # Detect, Transform, Enterprise and a unit) leaves the page untouched
+        sys.exit("home_standards: no per-plan catalogue rows in public/compliance.html")
     return rows, frameworks, points
 
 
