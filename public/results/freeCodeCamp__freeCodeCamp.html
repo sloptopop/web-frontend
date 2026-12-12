@@ -4083,9 +4083,19 @@ code {
   font-weight: 800;
 }
 
+.project > details > summary,
+.project--quiet {
+  background: var(--white);
+}
+
 .project > details > summary:hover,
-.project > details[open] > summary {
+.project > details[open] > summary,
+.project--quiet:hover {
   background: var(--yellow);
+}
+
+.project__all {
+  white-space: nowrap;
 }
 
 .project__rank {
@@ -4095,7 +4105,9 @@ code {
 
 .project__name {
   font-weight: 800;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
 }
 
 .project__facts {
@@ -4335,6 +4347,15 @@ code {
 
 
 /* ---------- Phones (mobile-friendly pass, 2026-12-09) ---------- */
+
+/* Results rows: the problem title takes the full width of the row on narrow
+   screens, under the name and the facts (owner, 2026-12-12). */
+@media (max-width: 60rem) {
+  .project__facts,
+  .project__title {
+    grid-column: 2 / -1;
+  }
+}
 
 /* Long identifiers, hashes, paths and project names wrap instead of widening
    the page: words break only when they cannot fit on a line of their own. */
@@ -4971,11 +4992,11 @@ body {
     <div class="story">
         <h3 class="story__title"><a href="https://github.com/freeCodeCamp/freeCodeCamp" rel="noopener noreferrer">freeCodeCamp/freeCodeCamp</a> at commit 1c0f04a</h3>
         <p class="story__what"><em>freeCodeCamp is a free website where millions of people learn to code.</em></p>
-        <h4 class="story__risk">Pressing sign out can leave you signed in</h4>
+        <h4 class="story__risk">Signing out can leave the account signed in</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You study on a library computer, press sign out while the WiFi is stuck, and walk away. The sign-out never reaches the server, but the page treats that failure like a success and gives no warning. The next person can find your account still open, with your name and progress.</p>
+            <p class="turn__said for-beginner">A learner signs out on a shared library computer while the network is unstable, and leaves. The sign-out request never reaches the server, but the page treats the failure as success and shows no warning. The next person at that computer finds the account still open, with the learner&#39;s name and progress.</p>
             <p class="story__file"><a href="https://github.com/freeCodeCamp/freeCodeCamp/blob/1c0f04ab502a5eab07e94d0e8d633216aaf31c97/client/src/components/signout-modal/index.tsx#L45" rel="noopener noreferrer">index.tsx, line 45</a></p>
             <pre class="turn__code"><code><mark>closeSignoutModal();</mark>
 callGA({ event: &#39;sign_out&#39;, user_id: undefined });
@@ -4992,7 +5013,7 @@ void fetch(`${apiLocation}/signout`, {
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">You press sign out while the WiFi is stuck, and the question stays on the screen. After ten seconds a message says that something went wrong, so you can try again before you walk away.</p>
+            <p class="turn__said for-beginner">The learner signs out on the same unstable network. After ten seconds the page reports that signing out failed, so it can be retried before leaving.</p>
             <p class="turn__fix"><strong>The fix:</strong> Abort the request after 10 seconds and show an error alert when it fails, instead of redirecting as if it had worked.</p>
             <pre class="turn__code"><code>callGA({ event: &#39;sign_out&#39;, user_id: undefined });
 const redirect = () =&#62; {
@@ -5009,30 +5030,30 @@ void fetch(`${apiLocation}/signout`, {
           </section>
         </div>
         <p class="story__source">BSD-3-Clause licence</p>
-          </div>
+    </div>
   </div>
 
   <h2 class="projects__name" id="noticed">Everything the scan noticed</h2>
   <p>The scan noticed 163 issues of 14 kinds, most serious first. A machine noticed them; we have not read them all, so some may not be real problems. Places marked <span class="badge">check this</span> come from checks that are often wrong: we show them anyway, because a false alarm is better than a miss.</p>
   <h3>Fix now</h3>
-  <p class="fineprint">Someone could steal data, spend money or break the app.</p>
+  <p class="fineprint for-beginner">Someone could steal data, spend money or break the app.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="tls-verification-disabled">
         <h4 class="story__title">The app does not check who it is talking to <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Someone on the network can pretend to be the other side and read or change the data, such as passwords or payments, without anyone noticing.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Someone on the network can pretend to be the other side and read or change the data, such as passwords or payments, without anyone noticing.</p>
         <p><strong>What to do:</strong> Switch the check back on. If it fails, fix the certificate or trust that one certificate.</p>
         <p class="fineprint">We show where only to the project's maintainers.</p>
       </div>
     </li>
   </ol>
   <h3>Fix soon</h3>
-  <p class="fineprint">Could cause wrong results or stop the app in some cases.</p>
+  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="hook-missing">
         <h4 class="story__title">No checks run before you upload code <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Broken code can be uploaded before anyone runs the tests, so others build on top of it. If checks run after the upload, the risk is small.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Broken code can be uploaded before anyone runs the tests, so others build on top of it. If checks run after the upload, the risk is small.</p>
         <p><strong>What to do:</strong> Add a pre-push hook (a small script Git runs) that starts your tests.</p>
         <details>
           <summary>Where: 1 place</summary>
@@ -5045,7 +5066,7 @@ void fetch(`${apiLocation}/signout`, {
     <li class="project">
       <div class="story" id="tests-no-coverage-floor">
         <h4 class="story__title">Nothing stops test coverage from dropping <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> More code can go untested over time without anyone deciding it, so bugs reach users in parts that nobody checks any more.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> More code can go untested over time without anyone deciding it, so bugs reach users in parts that nobody checks any more.</p>
         <p><strong>What to do:</strong> Set a lowest allowed value in your test settings, starting at today&#39;s level.</p>
         <details>
           <summary>Where: 1 place</summary>
@@ -5058,7 +5079,7 @@ void fetch(`${apiLocation}/signout`, {
     <li class="project">
       <div class="story" id="toolchain-unpinned">
         <h4 class="story__title">The programming language version is not fixed <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> It can work on one computer and fail or behave differently on another, so a release can break although nothing in your code changed.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> It can work on one computer and fail or behave differently on another, so a release can break although nothing in your code changed.</p>
         <p><strong>What to do:</strong> Write the exact version in the usual file, such as &#34;.node-version&#34; or &#34;.python-version&#34;.</p>
         <details>
           <summary>Where: 1 place</summary>
@@ -5070,12 +5091,12 @@ void fetch(`${apiLocation}/signout`, {
     </li>
   </ol>
   <h3>Before it grows</h3>
-  <p class="fineprint">Left alone, every later change gets slower, riskier and more costly.</p>
+  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="arch-hub-dependency">
         <h4 class="story__title">One part that everything depends on <span class="pill">10 places</span></h4>
-        <p><strong>Why it matters:</strong> A change here spreads to many parts at once, so one small fix can break pages far away, and every change needs more testing.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A change here spreads to many parts at once, so one small fix can break pages far away, and every change needs more testing.</p>
         <p><strong>What to do:</strong> Split it into smaller parts, or let other code use only the small piece it needs.</p>
         <details>
           <summary>Where: 10 places</summary>
@@ -5097,7 +5118,7 @@ void fetch(`${apiLocation}/signout`, {
     <li class="project">
       <div class="story" id="agent-as10-missing-timeout">
         <h4 class="story__title">A network call without a time limit <span class="pill">9 places</span></h4>
-        <p><strong>Why it matters:</strong> If that service hangs, requests wait without end, and when enough pile up the whole app can stop answering, for example during a busy sale.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> If that service hangs, requests wait without end, and when enough pile up the whole app can stop answering, for example during a busy sale.</p>
         <p><strong>What to do:</strong> Set a time limit, for example 10 seconds, and decide what should happen when it runs out.</p>
         <details>
           <summary>Where: 9 places</summary>
@@ -5118,7 +5139,7 @@ void fetch(`${apiLocation}/signout`, {
     <li class="project">
       <div class="story" id="agent-as07-any-type">
         <h4 class="story__title">Type checking is switched off for a value <span class="pill">6 places</span></h4>
-        <p><strong>Why it matters:</strong> Mistakes such as treating a price as text are no longer caught early, so a customer can see a wrong total or an error page instead.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Mistakes such as treating a price as text are no longer caught early, so a customer can see a wrong total or an error page instead.</p>
         <p><strong>What to do:</strong> Give the value its real type. If you do not know it, use &#34;unknown&#34; and check the value before using it.</p>
         <details>
           <summary>Where: 6 places</summary>
@@ -5136,7 +5157,7 @@ void fetch(`${apiLocation}/signout`, {
     <li class="project">
       <div class="story" id="agent-as07-suppression">
         <h4 class="story__title">A warning is silenced without saying why <span class="pill">6 places</span></h4>
-        <p><strong>Why it matters:</strong> It also hides every new problem on that line, so a real bug can slip in later, and nobody knows whether the silencing is still needed.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> It also hides every new problem on that line, so a real bug can slip in later, and nobody knows whether the silencing is still needed.</p>
         <p><strong>What to do:</strong> Fix the problem that is being hidden. If you must hide it, name the one warning and write the reason.</p>
         <details>
           <summary>Where: 6 places</summary>
@@ -5154,7 +5175,7 @@ void fetch(`${apiLocation}/signout`, {
     <li class="project">
       <div class="story" id="deps-layering">
         <h4 class="story__title">A file depends on the folder that contains it <span class="pill">6 places</span></h4>
-        <p><strong>Why it matters:</strong> It can lead to files that need each other in a circle, so later changes get harder and the app can fail to start. Usually nothing breaks today.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> It can lead to files that need each other in a circle, so later changes get harder and the app can fail to start. Usually nothing breaks today.</p>
         <p><strong>What to do:</strong> Move the shared piece into its own file, and use it from both places.</p>
         <details>
           <summary>Where: 6 places</summary>
@@ -5172,7 +5193,7 @@ void fetch(`${apiLocation}/signout`, {
     <li class="project">
       <div class="story" id="config-hardcoded-host">
         <h4 class="story__title">An address that works only on one computer or network <span class="pill">5 places</span></h4>
-        <p><strong>Why it matters:</strong> On another computer or server it can fail or reach the wrong system, such as a test database. It is fine if it is only a default for your computer.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> On another computer or server it can fail or reach the wrong system, such as a test database. It is fine if it is only a default for your computer.</p>
         <p><strong>What to do:</strong> Read the address from a setting, such as an environment variable, instead of writing it into the code.</p>
         <details>
           <summary>Where: 5 places</summary>
@@ -5189,7 +5210,7 @@ void fetch(`${apiLocation}/signout`, {
     <li class="project">
       <div class="story" id="arch-rules-missing">
         <h4 class="story__title">Nothing enforces how the parts of the project may connect <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks today, but each change can tangle the parts a little more, until a small fix needs changes everywhere and breaks things.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks today, but each change can tangle the parts a little more, until a small fix needs changes everywhere and breaks things.</p>
         <p><strong>What to do:</strong> Write down which parts may use which, as a test that runs on every change.</p>
         <details>
           <summary>Where: 1 place</summary>
@@ -5202,7 +5223,7 @@ void fetch(`${apiLocation}/signout`, {
     <li class="project">
       <div class="story" id="arch-threat-model-missing">
         <h4 class="story__title">There are no notes on how this service could be attacked <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> An obvious weak spot, such as an open admin page, can be missed because nobody looked for it on purpose, until an attacker finds it first.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> An obvious weak spot, such as an open admin page, can be missed because nobody looked for it on purpose, until an attacker finds it first.</p>
         <p><strong>What to do:</strong> Write a short document: who could attack, what they might want, and what stops them. Keep it with the code.</p>
         <details>
           <summary>Where: 1 place</summary>
@@ -5214,12 +5235,12 @@ void fetch(`${apiLocation}/signout`, {
     </li>
   </ol>
   <h3>Good to know</h3>
-  <p class="fineprint">Nothing needs fixing.</p>
+  <p class="fineprint for-beginner">Nothing needs fixing.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="arch-module-internals-access">
         <h4 class="story__title">Code reaches into the private parts of another module <span class="pill">114 places</span></h4>
-        <p><strong>Why it matters:</strong> When that part changes its insides, this code can break without warning, for example a checkout that stops after an unrelated update.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> When that part changes its insides, this code can break without warning, for example a checkout that stops after an unrelated update.</p>
         <p><strong>What to do:</strong> Use what the module offers to other code. If something is missing, add it there.</p>
         <details>
           <summary>Where: 114 places</summary>
@@ -5345,7 +5366,7 @@ void fetch(`${apiLocation}/signout`, {
     <li class="project">
       <div class="story" id="agent-as08-narrating-comment">
         <h4 class="story__title">A comment that only repeats the code <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks, but when the code changes the comment stays, and the next developer or AI can trust the wrong explanation and add a bug.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks, but when the code changes the comment stays, and the next developer or AI can trust the wrong explanation and add a bug.</p>
         <p><strong>What to do:</strong> Delete it, or rewrite it to say why the code does this.</p>
         <details>
           <summary>Where: 1 place</summary>

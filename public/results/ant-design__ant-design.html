@@ -4083,9 +4083,19 @@ code {
   font-weight: 800;
 }
 
+.project > details > summary,
+.project--quiet {
+  background: var(--white);
+}
+
 .project > details > summary:hover,
-.project > details[open] > summary {
+.project > details[open] > summary,
+.project--quiet:hover {
   background: var(--yellow);
+}
+
+.project__all {
+  white-space: nowrap;
 }
 
 .project__rank {
@@ -4095,7 +4105,9 @@ code {
 
 .project__name {
   font-weight: 800;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
 }
 
 .project__facts {
@@ -4335,6 +4347,15 @@ code {
 
 
 /* ---------- Phones (mobile-friendly pass, 2026-12-09) ---------- */
+
+/* Results rows: the problem title takes the full width of the row on narrow
+   screens, under the name and the facts (owner, 2026-12-12). */
+@media (max-width: 60rem) {
+  .project__facts,
+  .project__title {
+    grid-column: 2 / -1;
+  }
+}
 
 /* Long identifiers, hashes, paths and project names wrap instead of widening
    the page: words break only when they cannot fit on a line of their own. */
@@ -4963,51 +4984,40 @@ body {
   <div class="section-head">
     <p class="eyebrow"><a href="/results">Results</a></p>
     <h1 id="project-title">Ant Design</h1>
-    <p>Ant Design gives websites ready-made buttons, forms and tables.</p>
+    <p>Ant Design is a library of ready-made buttons, forms and tables for websites.</p>
   </div>
   <p class="fineprint">100k stars · TypeScript · <a href="https://github.com/ant-design/ant-design" rel="noopener noreferrer">ant-design/ant-design</a> · scanned at commit <a href="https://github.com/ant-design/ant-design/tree/6cb2a4ea26f5bbfa8445cb4320ac0033d7f28598" rel="noopener noreferrer">6cb2a4e</a> on 3 December 2026</p>
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title"><a href="https://github.com/ant-design/ant-design" rel="noopener noreferrer">ant-design/ant-design</a> at commit 6cb2a4e</h3>
+        <h3 class="story__title"><a href="https://github.com/ant-design/ant-design" rel="noopener noreferrer">ant-design/ant-design</a> at commit 36eea5f</h3>
         <p class="story__what"><em>Ant Design is a library of ready-made buttons, forms and tables for websites.</em></p>
-        <h4 class="story__risk">Mouse and finger follow two separate copies of the same rule</h4>
+        <h4 class="story__risk">A copy button can say &#34;Copied&#34; when nothing was copied</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">Ant Design has a splitter: a divider you drag to resize two panels. What happens when you let go of the divider is written twice, once for the mouse and once for a finger. A later version improves it, but only for the mouse. Your app then works well on a laptop, and the divider still acts the old way on a tablet.</p>
-            <p class="story__file"><a href="https://github.com/ant-design/ant-design/blob/6cb2a4ea26f5bbfa8445cb4320ac0033d7f28598/components/splitter/SplitBar.tsx#L204" rel="noopener noreferrer">SplitBar.tsx, line 204</a></p>
-            <pre class="turn__code"><code><mark>const handleTouchEnd = () =&#62; {</mark>
-<mark>  if (lazy) {</mark>
-<mark>    handleLazyEnd();</mark>
-<mark>  } else {</mark>
-<mark>    onOffsetEnd();</mark>
-<mark>  }</mark>
-<mark>  setStartPos(null);</mark>
-<mark>};</mark>
-</code></pre>
+            <p class="turn__said for-beginner">You click the copy icon next to a share link and it turns into a green tick that says &#34;Copied&#34;. You paste the link into a chat, but what appears is whatever you copied earlier, because the browser had quietly refused, for example inside an embedded frame that may not use the clipboard.</p>
+            <p class="story__file"><a href="https://github.com/ant-design/ant-design/blob/36eea5f6c8e4f8ecdbf7954affffc59b29d04bd2/components/typography/hooks/useCopyClick.ts#L32" rel="noopener noreferrer">useCopyClick.ts, line 32</a></p>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">There is one rule for letting go, and the mouse and the finger both use it. The improvement works on the laptop and on the tablet.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Define <code>handleTouchEnd</code> as <code>onMouseUp</code>, so mouse and touch share one function and every later change applies to both.</p>
-            <pre class="turn__code"><code><mark>const handleTouchEnd = onMouseUp;</mark>
-</code></pre>
+            <p class="turn__said for-beginner">The icon tells you the copy failed, so you copy the link by hand instead of sending the wrong one.</p>
+            <p class="turn__fix"><strong>The fix:</strong> In <code>useCopyClick.ts</code>, keep the <code>boolean</code> that <code>copy()</code> returns and show &#34;Copied&#34; and call <code>onCopy</code> only when it is <code>true</code>; otherwise show that the copy failed.</p>
           </section>
         </div>
         <p class="story__source">MIT licence</p>
-          </div>
+    </div>
   </div>
 
   <h2 class="projects__name" id="noticed">Everything the scan noticed</h2>
   <p>The scan noticed 3,770 issues of 87 kinds, most serious first. A machine noticed them; we have not read them all, so some may not be real problems. Places marked <span class="badge">check this</span> come from checks that are often wrong: we show them anyway, because a false alarm is better than a miss.</p>
   <h3>Fix now</h3>
-  <p class="fineprint">Someone could steal data, spend money or break the app.</p>
+  <p class="fineprint for-beginner">Someone could steal data, spend money or break the app.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="secrets-committed">
         <h4 class="story__title">A password or key is saved in your code <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Anyone who can see the project can use it to reach your accounts or data. Deleting the line does not help, because old versions still hold it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Anyone who can see the project can use it to reach your accounts or data. Deleting the line does not help, because old versions still hold it.</p>
         <p><strong>What to do:</strong> Create a new key at the provider and switch off the old one. Then read the key from a setting outside the code.</p>
         <p class="fineprint">We show where only to the project's maintainers.</p>
       </div>
@@ -5015,19 +5025,19 @@ body {
     <li class="project">
       <div class="story" id="security-exec-used">
         <h4 class="story__title">Text is run as code, so attackers could run theirs <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
         <p><strong>What to do:</strong> Open each place and use a safer form of the code there.</p>
         <p class="fineprint">We show where only to the project's maintainers.</p>
       </div>
     </li>
   </ol>
   <h3>Fix soon</h3>
-  <p class="fineprint">Could cause wrong results or stop the app in some cases.</p>
+  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="security-telnetlib">
         <h4 class="story__title">Data is sent over a connection anyone can read <span class="pill">64 places</span></h4>
-        <p><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
         <p><strong>What to do:</strong> Open each place and use a safer form of the code there.</p>
         <p class="fineprint">We show where only to the project's maintainers.</p>
       </div>
@@ -5035,7 +5045,7 @@ body {
     <li class="project">
       <div class="story" id="performance-slow-regex">
         <h4 class="story__title">One crafted text can freeze your app <span class="pill">36 places</span></h4>
-        <p><strong>Why it matters:</strong> The app could feel slow with a lot of data. With little data you may never notice.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The app could feel slow with a lot of data. With little data you may never notice.</p>
         <p><strong>What to do:</strong> Open each place and start with code that runs often.</p>
         <p class="fineprint">We show where only to the project's maintainers.</p>
       </div>
@@ -5043,7 +5053,7 @@ body {
     <li class="project">
       <div class="story" id="quality-pseudo-random">
         <h4 class="story__title">A secret value is made in a way that could be guessed <span class="pill">17 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="fineprint">We show where only to the project's maintainers.</p>
       </div>
@@ -5051,7 +5061,7 @@ body {
     <li class="project">
       <div class="story" id="security-paramiko-calls">
         <h4 class="story__title">Text from outside could run commands on your server <span class="pill">3 places</span></h4>
-        <p><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
         <p><strong>What to do:</strong> Open each place and use a safer form of the code there.</p>
         <p class="fineprint">We show where only to the project's maintainers.</p>
       </div>
@@ -5059,7 +5069,7 @@ body {
     <li class="project">
       <div class="story" id="security-start-process-with-partial-path">
         <h4 class="story__title">The app may start a fake program <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
         <p><strong>What to do:</strong> Open each place and use a safer form of the code there.</p>
         <p class="fineprint">We show where only to the project's maintainers.</p>
       </div>
@@ -5067,7 +5077,7 @@ body {
     <li class="project">
       <div class="story" id="quality-no-unsafe-unzip">
         <h4 class="story__title">A small zip file can fill up your server <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="fineprint">We show where only to the project's maintainers.</p>
       </div>
@@ -5075,7 +5085,7 @@ body {
     <li class="project">
       <div class="story" id="security-md5">
         <h4 class="story__title">A weak method is used to protect data <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
         <p><strong>What to do:</strong> Open each place and use a safer form of the code there.</p>
         <p class="fineprint">We show where only to the project's maintainers.</p>
       </div>
@@ -5083,7 +5093,7 @@ body {
     <li class="project">
       <div class="story" id="quality-rules-of-hooks">
         <h4 class="story__title">A screen feature is used where it breaks <span class="pill">4 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-rules-of-hooks">See the 4 places</a></p>
       </div>
@@ -5091,7 +5101,7 @@ body {
     <li class="project">
       <div class="story" id="deps-unpinned">
         <h4 class="story__title">A package version is not fixed <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> A new release can break your app overnight, and a hijacked one can add harmful code that reads your data. A list of exact versions lowers this.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A new release can break your app overnight, and a hijacked one can add harmful code that reads your data. A list of exact versions lowers this.</p>
         <p><strong>What to do:</strong> Write the exact version, and save the lockfile with your code.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/deps-unpinned">See the 2 places</a></p>
       </div>
@@ -5099,7 +5109,7 @@ body {
     <li class="project">
       <div class="story" id="ci-nonblocking-checks">
         <h4 class="story__title">A failing check does not stop a bad change <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Checks find errors that are then ignored, so broken code can go live, and the failures pile up until nobody reads them any more.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Checks find errors that are then ignored, so broken code can go live, and the failures pile up until nobody reads them any more.</p>
         <p><strong>What to do:</strong> Remove the setting that ignores failures, such as &#34;continue-on-error&#34; or &#34;|| true&#34;, and fix what then fails.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/ci-nonblocking-checks">See the 1 place</a></p>
       </div>
@@ -5107,7 +5117,7 @@ body {
     <li class="project">
       <div class="story" id="lockfile-missing">
         <h4 class="story__title">Nothing records the exact package versions you use <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Each install can get different versions, so the app breaks at random on a new server, or pulls in a harmful release that reads your data.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Each install can get different versions, so the app breaks at random on a new server, or pulls in a harmful release that reads your data.</p>
         <p><strong>What to do:</strong> Let your package manager create the lockfile (for example &#34;npm install&#34;) and save it with your code.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/lockfile-missing">See the 1 place</a></p>
       </div>
@@ -5115,19 +5125,19 @@ body {
     <li class="project">
       <div class="story" id="toolchain-unpinned">
         <h4 class="story__title">The programming language version is not fixed <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> It can work on one computer and fail or behave differently on another, so a release can break although nothing in your code changed.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> It can work on one computer and fail or behave differently on another, so a release can break although nothing in your code changed.</p>
         <p><strong>What to do:</strong> Write the exact version in the usual file, such as &#34;.node-version&#34; or &#34;.python-version&#34;.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/toolchain-unpinned">See the 1 place</a></p>
       </div>
     </li>
   </ol>
   <h3>Before it grows</h3>
-  <p class="fineprint">Left alone, every later change gets slower, riskier and more costly.</p>
+  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="style-use-export-type">
         <h4 class="story__title">A type is written in a confusing way <span class="pill">1,200 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks.</p>
         <p><strong>What to do:</strong> Let your formatter fix it, or leave it if you do not mind.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/style-use-export-type">See the 1,200 places</a></p>
       </div>
@@ -5135,7 +5145,7 @@ body {
     <li class="project">
       <div class="story" id="agent-as07-any-type">
         <h4 class="story__title">Type checking is switched off for a value <span class="pill">854 places</span></h4>
-        <p><strong>Why it matters:</strong> Mistakes such as treating a price as text are no longer caught early, so a customer can see a wrong total or an error page instead.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Mistakes such as treating a price as text are no longer caught early, so a customer can see a wrong total or an error page instead.</p>
         <p><strong>What to do:</strong> Give the value its real type. If you do not know it, use &#34;unknown&#34; and check the value before using it.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/agent-as07-any-type">See the 854 places</a></p>
       </div>
@@ -5143,7 +5153,7 @@ body {
     <li class="project">
       <div class="story" id="testing-no-empty-test-file">
         <h4 class="story__title">A test file has no tests in it <span class="pill">347 places</span></h4>
-        <p><strong>Why it matters:</strong> A test could pass although the code is wrong. Your live app is not affected directly.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A test could pass although the code is wrong. Your live app is not affected directly.</p>
         <p><strong>What to do:</strong> Open each place and make the test check a real result.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/testing-no-empty-test-file">See the 347 places</a></p>
       </div>
@@ -5151,7 +5161,7 @@ body {
     <li class="project">
       <div class="story" id="other">
         <h4 class="story__title">Other things the scan noticed <span class="pill">302 places</span></h4>
-        <p><strong>Why it matters:</strong> Smaller notes from our checks that we have not yet described in plain words.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Smaller notes from our checks that we have not yet described in plain words.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it needs a change.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/other">See the 302 places</a></p>
       </div>
@@ -5159,7 +5169,7 @@ body {
     <li class="project">
       <div class="story" id="accessibility-use-valid-anchor">
         <h4 class="story__title">A link does not lead to a page <span class="pill">120 places</span></h4>
-        <p><strong>Why it matters:</strong> Some visitors could be unable to read or use this part.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Some visitors could be unable to read or use this part.</p>
         <p><strong>What to do:</strong> Open each place and add what is missing, such as a label or a text description.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/accessibility-use-valid-anchor">See the 120 places</a></p>
       </div>
@@ -5167,7 +5177,7 @@ body {
     <li class="project">
       <div class="story" id="accessibility-use-key-with-mouse-events">
         <h4 class="story__title">Something works by mouse only, not by keyboard <span class="pill">81 places</span></h4>
-        <p><strong>Why it matters:</strong> Some visitors could be unable to read or use this part.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Some visitors could be unable to read or use this part.</p>
         <p><strong>What to do:</strong> Open each place and add what is missing, such as a label or a text description.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/accessibility-use-key-with-mouse-events">See the 81 places</a></p>
       </div>
@@ -5175,7 +5185,7 @@ body {
     <li class="project">
       <div class="story" id="complexity-no-unstable-nested-components">
         <h4 class="story__title">A part of the screen forgets what was typed <span class="pill">76 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
         <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/complexity-no-unstable-nested-components">See the 76 places</a></p>
       </div>
@@ -5183,7 +5193,7 @@ body {
     <li class="project">
       <div class="story" id="style-no-non-null-assertion">
         <h4 class="story__title">The code assumes a value is there <span class="pill">44 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks.</p>
         <p><strong>What to do:</strong> Let your formatter fix it, or leave it if you do not mind.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/style-no-non-null-assertion">See the 44 places</a></p>
       </div>
@@ -5191,7 +5201,7 @@ body {
     <li class="project">
       <div class="story" id="correctness-no-ts-ignore">
         <h4 class="story__title">A warning about wrong values is silenced <span class="pill">33 places</span></h4>
-        <p><strong>Why it matters:</strong> The app could give a wrong result or an error.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The app could give a wrong result or an error.</p>
         <p><strong>What to do:</strong> Open each place and check that the line does what you want.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/correctness-no-ts-ignore">See the 33 places</a></p>
       </div>
@@ -5199,7 +5209,7 @@ body {
     <li class="project">
       <div class="story" id="quality-jsx-key">
         <h4 class="story__title">List items on screen can mix up after a change <span class="pill">30 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-jsx-key">See the 30 places</a></p>
       </div>
@@ -5207,7 +5217,7 @@ body {
     <li class="project">
       <div class="story" id="arch-hub-dependency">
         <h4 class="story__title">One part that everything depends on <span class="pill">26 places</span></h4>
-        <p><strong>Why it matters:</strong> A change here spreads to many parts at once, so one small fix can break pages far away, and every change needs more testing.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A change here spreads to many parts at once, so one small fix can break pages far away, and every change needs more testing.</p>
         <p><strong>What to do:</strong> Split it into smaller parts, or let other code use only the small piece it needs.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/arch-hub-dependency">See the 26 places</a></p>
       </div>
@@ -5215,7 +5225,7 @@ body {
     <li class="project">
       <div class="story" id="correctness-no-unused-function-parameters">
         <h4 class="story__title">Something is defined but never used <span class="pill">22 places</span></h4>
-        <p><strong>Why it matters:</strong> The app could give a wrong result or an error.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The app could give a wrong result or an error.</p>
         <p><strong>What to do:</strong> Open each place and check that the line does what you want.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/correctness-no-unused-function-parameters">See the 22 places</a></p>
       </div>
@@ -5223,7 +5233,7 @@ body {
     <li class="project">
       <div class="story" id="accessibility-no-ambiguous-anchor-text">
         <h4 class="story__title">A link has no text that says where it goes <span class="pill">14 places</span></h4>
-        <p><strong>Why it matters:</strong> Some visitors could be unable to read or use this part.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Some visitors could be unable to read or use this part.</p>
         <p><strong>What to do:</strong> Open each place and add what is missing, such as a label or a text description.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/accessibility-no-ambiguous-anchor-text">See the 14 places</a></p>
       </div>
@@ -5231,7 +5241,7 @@ body {
     <li class="project">
       <div class="story" id="agent-as10-missing-timeout">
         <h4 class="story__title">A network call without a time limit <span class="pill">11 places</span></h4>
-        <p><strong>Why it matters:</strong> If that service hangs, requests wait without end, and when enough pile up the whole app can stop answering, for example during a busy sale.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> If that service hangs, requests wait without end, and when enough pile up the whole app can stop answering, for example during a busy sale.</p>
         <p><strong>What to do:</strong> Set a time limit, for example 10 seconds, and decide what should happen when it runs out.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/agent-as10-missing-timeout">See the 11 places</a></p>
       </div>
@@ -5239,7 +5249,7 @@ body {
     <li class="project">
       <div class="story" id="quality-no-empty-function-java-script-2">
         <h4 class="story__title">A function is empty and does nothing <span class="pill">11 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-no-empty-function-java-script-2">See the 11 places</a></p>
       </div>
@@ -5247,7 +5257,7 @@ body {
     <li class="project">
       <div class="story" id="agent-as07-suppression">
         <h4 class="story__title">A warning is silenced without saying why <span class="pill">10 places</span></h4>
-        <p><strong>Why it matters:</strong> It also hides every new problem on that line, so a real bug can slip in later, and nobody knows whether the silencing is still needed.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> It also hides every new problem on that line, so a real bug can slip in later, and nobody knows whether the silencing is still needed.</p>
         <p><strong>What to do:</strong> Fix the problem that is being hidden. If you must hide it, name the one warning and write the reason.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/agent-as07-suppression">See the 10 places</a></p>
       </div>
@@ -5255,7 +5265,7 @@ body {
     <li class="project">
       <div class="story" id="deps-layering">
         <h4 class="story__title">A file depends on the folder that contains it <span class="pill">9 places</span></h4>
-        <p><strong>Why it matters:</strong> It can lead to files that need each other in a circle, so later changes get harder and the app can fail to start. Usually nothing breaks today.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> It can lead to files that need each other in a circle, so later changes get harder and the app can fail to start. Usually nothing breaks today.</p>
         <p><strong>What to do:</strong> Move the shared piece into its own file, and use it from both places.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/deps-layering">See the 9 places</a></p>
       </div>
@@ -5263,7 +5273,7 @@ body {
     <li class="project">
       <div class="story" id="quality-fixme-tag">
         <h4 class="story__title">A note says something here still has to be fixed <span class="pill">9 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-fixme-tag">See the 9 places</a></p>
       </div>
@@ -5271,7 +5281,7 @@ body {
     <li class="project">
       <div class="story" id="arch-module-internals-access">
         <h4 class="story__title">Code reaches into the private parts of another module <span class="pill">7 places</span></h4>
-        <p><strong>Why it matters:</strong> When that part changes its insides, this code can break without warning, for example a checkout that stops after an unrelated update.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> When that part changes its insides, this code can break without warning, for example a checkout that stops after an unrelated update.</p>
         <p><strong>What to do:</strong> Use what the module offers to other code. If something is missing, add it there.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/arch-module-internals-access">See the 7 places</a></p>
       </div>
@@ -5279,7 +5289,7 @@ body {
     <li class="project">
       <div class="story" id="errors-swallowed">
         <h4 class="story__title">An error is thrown away <span class="pill">7 places</span></h4>
-        <p><strong>Why it matters:</strong> A failure looks like success, so the app goes on with wrong or missing data, such as an unsent invoice. It can be harmless for an optional step.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A failure looks like success, so the app goes on with wrong or missing data, such as an unsent invoice. It can be harmless for an optional step.</p>
         <p><strong>What to do:</strong> Deal with the error, pass it on, or write it to your app&#39;s log (without personal data).</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/errors-swallowed">See the 7 places</a></p>
       </div>
@@ -5287,7 +5297,7 @@ body {
     <li class="project">
       <div class="story" id="correctness-no-then-property">
         <h4 class="story__title">An object looks like a pending task and is mishandled <span class="pill">6 places</span></h4>
-        <p><strong>Why it matters:</strong> The app could give a wrong result or an error.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The app could give a wrong result or an error.</p>
         <p><strong>What to do:</strong> Open each place and check that the line does what you want.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/correctness-no-then-property">See the 6 places</a></p>
       </div>
@@ -5295,7 +5305,7 @@ body {
     <li class="project">
       <div class="story" id="performance-no-accumulating-spread">
         <h4 class="story__title">A list is copied again and again, slowing the app <span class="pill">5 places</span></h4>
-        <p><strong>Why it matters:</strong> The app could feel slow with a lot of data. With little data you may never notice.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The app could feel slow with a lot of data. With little data you may never notice.</p>
         <p><strong>What to do:</strong> Open each place and start with code that runs often.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/performance-no-accumulating-spread">See the 5 places</a></p>
       </div>
@@ -5303,7 +5313,7 @@ body {
     <li class="project">
       <div class="story" id="quality-no-duplicate-in-composite">
         <h4 class="story__title">A type repeats itself for no reason <span class="pill">5 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-no-duplicate-in-composite">See the 5 places</a></p>
       </div>
@@ -5311,7 +5321,7 @@ body {
     <li class="project">
       <div class="story" id="quality-parse">
         <h4 class="story__title">The code has a writing mistake, so it cannot run <span class="pill">5 places</span> <span class="badge">check this</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-parse">See the 5 places</a></p>
       </div>
@@ -5319,7 +5329,7 @@ body {
     <li class="project">
       <div class="story" id="unused-no-unused-expressions-java-script-2">
         <h4 class="story__title">A line does nothing, so something is probably missing <span class="pill">5 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks, but it is clutter.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks, but it is clutter.</p>
         <p><strong>What to do:</strong> Delete it after checking that nothing uses it.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/unused-no-unused-expressions-java-script-2">See the 5 places</a></p>
       </div>
@@ -5327,7 +5337,7 @@ body {
     <li class="project">
       <div class="story" id="quality-hook-use-state">
         <h4 class="story__title">The parts of a screen&#39;s stored value are named oddly <span class="pill">4 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-hook-use-state">See the 4 places</a></p>
       </div>
@@ -5335,7 +5345,7 @@ body {
     <li class="project">
       <div class="story" id="quality-prefer-string-starts-ends-with-java-script">
         <h4 class="story__title">A check of a text&#39;s start is hard to read <span class="pill">4 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-prefer-string-starts-ends-with-java-script">See the 4 places</a></p>
       </div>
@@ -5343,7 +5353,7 @@ body {
     <li class="project">
       <div class="story" id="config-hardcoded-host">
         <h4 class="story__title">An address that works only on one computer or network <span class="pill">3 places</span></h4>
-        <p><strong>Why it matters:</strong> On another computer or server it can fail or reach the wrong system, such as a test database. It is fine if it is only a default for your computer.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> On another computer or server it can fail or reach the wrong system, such as a test database. It is fine if it is only a default for your computer.</p>
         <p><strong>What to do:</strong> Read the address from a setting, such as an environment variable, instead of writing it into the code.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/config-hardcoded-host">See the 3 places</a></p>
       </div>
@@ -5351,7 +5361,7 @@ body {
     <li class="project">
       <div class="story" id="quality-no-inverted-boolean-check">
         <h4 class="story__title">A condition is written backwards and hard to read <span class="pill">3 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-no-inverted-boolean-check">See the 3 places</a></p>
       </div>
@@ -5359,7 +5369,7 @@ body {
     <li class="project">
       <div class="story" id="quality-no-primitive-wrappers">
         <h4 class="story__title">A simple value is wrapped and comparisons go wrong <span class="pill">3 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-no-primitive-wrappers">See the 3 places</a></p>
       </div>
@@ -5367,7 +5377,7 @@ body {
     <li class="project">
       <div class="story" id="unused-no-dead-store">
         <h4 class="story__title">A value is saved but never used <span class="pill">3 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks, but it is clutter.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks, but it is clutter.</p>
         <p><strong>What to do:</strong> Delete it after checking that nothing uses it.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/unused-no-dead-store">See the 3 places</a></p>
       </div>
@@ -5375,7 +5385,7 @@ body {
     <li class="project">
       <div class="story" id="complexity-max-params-java-script-2">
         <h4 class="story__title">A function needs too many inputs <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
         <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/complexity-max-params-java-script-2">See the 2 places</a></p>
       </div>
@@ -5383,7 +5393,7 @@ body {
     <li class="project">
       <div class="story" id="correctness-no-assign-in-expressions">
         <h4 class="story__title">A value is changed where a comparison was probably meant <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> The app could give a wrong result or an error.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The app could give a wrong result or an error.</p>
         <p><strong>What to do:</strong> Open each place and check that the line does what you want.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/correctness-no-assign-in-expressions">See the 2 places</a></p>
       </div>
@@ -5391,7 +5401,7 @@ body {
     <li class="project">
       <div class="story" id="correctness-no-unknown-property">
         <h4 class="story__title">A screen element has a setting that doesn&#39;t exist <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> The app could give a wrong result or an error.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The app could give a wrong result or an error.</p>
         <p><strong>What to do:</strong> Open each place and check that the line does what you want.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/correctness-no-unknown-property">See the 2 places</a></p>
       </div>
@@ -5399,7 +5409,7 @@ body {
     <li class="project">
       <div class="story" id="quality-no-all-duplicated-branches">
         <h4 class="story__title">Every choice does the same thing <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-no-all-duplicated-branches">See the 2 places</a></p>
       </div>
@@ -5407,7 +5417,7 @@ body {
     <li class="project">
       <div class="story" id="quality-no-collection-size-mischeck">
         <h4 class="story__title">A check on a list&#39;s length always says the same <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-no-collection-size-mischeck">See the 2 places</a></p>
       </div>
@@ -5415,7 +5425,7 @@ body {
     <li class="project">
       <div class="story" id="quality-no-duplicated-branches">
         <h4 class="story__title">Two different choices do exactly the same thing <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-no-duplicated-branches">See the 2 places</a></p>
       </div>
@@ -5423,7 +5433,7 @@ body {
     <li class="project">
       <div class="story" id="quality-no-empty-collection">
         <h4 class="story__title">A list is read or filled but never really used <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-no-empty-collection">See the 2 places</a></p>
       </div>
@@ -5431,7 +5441,7 @@ body {
     <li class="project">
       <div class="story" id="quality-no-parameter-reassignment">
         <h4 class="story__title">A function changes the value it was given <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-no-parameter-reassignment">See the 2 places</a></p>
       </div>
@@ -5439,7 +5449,7 @@ body {
     <li class="project">
       <div class="story" id="quality-triple-slash-reference">
         <h4 class="story__title">Other files are loaded in an old way <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-triple-slash-reference">See the 2 places</a></p>
       </div>
@@ -5447,7 +5457,7 @@ body {
     <li class="project">
       <div class="story" id="quality-updated-loop-counter">
         <h4 class="story__title">A loop&#39;s counter is changed inside, so steps are skipped <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-updated-loop-counter">See the 2 places</a></p>
       </div>
@@ -5455,7 +5465,7 @@ body {
     <li class="project">
       <div class="story" id="ci-gate-incomplete">
         <h4 class="story__title">Only some of your checks run automatically <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Problems the skipped checks would catch get in, such as a broken test or a leaked password, and are found later, when fixing costs more.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Problems the skipped checks would catch get in, such as a broken test or a leaked password, and are found later, when fixing costs more.</p>
         <p><strong>What to do:</strong> Put all checks in one script and run it on every change.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/ci-gate-incomplete">See the 1 place</a></p>
       </div>
@@ -5463,7 +5473,7 @@ body {
     <li class="project">
       <div class="story" id="complexity-no-useless-escape-in-regex">
         <h4 class="story__title">A text has a backslash it does not need <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
         <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/complexity-no-useless-escape-in-regex">See the 1 place</a></p>
       </div>
@@ -5471,7 +5481,7 @@ body {
     <li class="project">
       <div class="story" id="complexity-use-arrow-function">
         <h4 class="story__title">A function is written in a needlessly long way <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
         <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/complexity-use-arrow-function">See the 1 place</a></p>
       </div>
@@ -5479,7 +5489,7 @@ body {
     <li class="project">
       <div class="story" id="correctness-no-prototype-builtins">
         <h4 class="story__title">A property check can crash on some data <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> The app could give a wrong result or an error.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The app could give a wrong result or an error.</p>
         <p><strong>What to do:</strong> Open each place and check that the line does what you want.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/correctness-no-prototype-builtins">See the 1 place</a></p>
       </div>
@@ -5487,7 +5497,7 @@ body {
     <li class="project">
       <div class="story" id="data-script-may-change-files-in-wrong-folder">
         <h4 class="story__title">A script may change files in the wrong folder <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> How much it matters depends on the message and on whether this code runs in your real app.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> How much it matters depends on the message and on whether this code runs in your real app.</p>
         <p><strong>What to do:</strong> Read the exact message for the line shown, then fix it or mark it as &#34;Not a problem&#34;.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/data-script-may-change-files-in-wrong-folder">See the 1 place</a></p>
       </div>
@@ -5495,7 +5505,7 @@ body {
     <li class="project">
       <div class="story" id="hook-gate-incomplete">
         <h4 class="story__title">The check before you upload code is not complete <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Some problems are found only after upload or not at all, so a broken change can reach others before anyone sees it, and fixing it costs more.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Some problems are found only after upload or not at all, so a broken change can reach others before anyone sees it, and fixing it costs more.</p>
         <p><strong>What to do:</strong> Make it run the same full set of checks as your automatic checks.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/hook-gate-incomplete">See the 1 place</a></p>
       </div>
@@ -5503,7 +5513,7 @@ body {
     <li class="project">
       <div class="story" id="mf-i18n-key-missing-in-locale">
         <h4 class="story__title">A text is not translated into one language <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Users of that language see the wrong language, a code name or an error, for example on a checkout page, and can give up or call support.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Users of that language see the wrong language, a code name or an error, for example on a checkout page, and can give up or call support.</p>
         <p><strong>What to do:</strong> Add the text to that language file.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/mf-i18n-key-missing-in-locale">See the 1 place</a></p>
       </div>
@@ -5511,7 +5521,7 @@ body {
     <li class="project">
       <div class="story" id="quality-anchor-precedence">
         <h4 class="story__title">A text pattern has a part that matches anything <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-anchor-precedence">See the 1 place</a></p>
       </div>
@@ -5519,7 +5529,7 @@ body {
     <li class="project">
       <div class="story" id="quality-concise-regex">
         <h4 class="story__title">A text pattern is needlessly complicated <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-concise-regex">See the 1 place</a></p>
       </div>
@@ -5527,7 +5537,7 @@ body {
     <li class="project">
       <div class="story" id="quality-default-param-last-java-script-2">
         <h4 class="story__title">An optional value comes before a required one <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-default-param-last-java-script-2">See the 1 place</a></p>
       </div>
@@ -5535,7 +5545,7 @@ body {
     <li class="project">
       <div class="story" id="quality-jsx-no-constructed-context-values">
         <h4 class="story__title">A shared value is remade on every redraw <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-jsx-no-constructed-context-values">See the 1 place</a></p>
       </div>
@@ -5543,7 +5553,7 @@ body {
     <li class="project">
       <div class="story" id="quality-no-hook-setter-in-body">
         <h4 class="story__title">The screen redraws itself over and over <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-no-hook-setter-in-body">See the 1 place</a></p>
       </div>
@@ -5551,7 +5561,7 @@ body {
     <li class="project">
       <div class="story" id="quality-no-internal-api-use">
         <h4 class="story__title">Private parts of a package are used <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-no-internal-api-use">See the 1 place</a></p>
       </div>
@@ -5559,7 +5569,7 @@ body {
     <li class="project">
       <div class="story" id="quality-no-invariant-returns">
         <h4 class="story__title">A function always gives the same answer <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-no-invariant-returns">See the 1 place</a></p>
       </div>
@@ -5567,7 +5577,7 @@ body {
     <li class="project">
       <div class="story" id="quality-public-static-readonly">
         <h4 class="story__title">A shared value can be changed from anywhere <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-public-static-readonly">See the 1 place</a></p>
       </div>
@@ -5575,19 +5585,19 @@ body {
     <li class="project">
       <div class="story" id="quality-reduce-initial-value">
         <h4 class="story__title">Adding up an empty list crashes the app <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-reduce-initial-value">See the 1 place</a></p>
       </div>
     </li>
   </ol>
   <h3>Good to know</h3>
-  <p class="fineprint">Nothing needs fixing.</p>
+  <p class="fineprint for-beginner">Nothing needs fixing.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="complexity-no-nested-functions">
         <h4 class="story__title">Functions are nested too deeply to follow <span class="pill">159 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
         <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/complexity-no-nested-functions">See the 159 places</a></p>
       </div>
@@ -5595,7 +5605,7 @@ body {
     <li class="project">
       <div class="story" id="quality-todo-tag">
         <h4 class="story__title">A note says something here is not finished <span class="pill">42 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-todo-tag">See the 42 places</a></p>
       </div>
@@ -5603,7 +5613,7 @@ body {
     <li class="project">
       <div class="story" id="complexity-cognitive-complexity">
         <h4 class="story__title">A function is too complicated to follow <span class="pill">32 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
         <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/complexity-cognitive-complexity">See the 32 places</a></p>
       </div>
@@ -5611,7 +5621,7 @@ body {
     <li class="project">
       <div class="story" id="complexity-no-nested-conditional">
         <h4 class="story__title">A choice hides inside another choice on one line <span class="pill">29 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
         <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/complexity-no-nested-conditional">See the 29 places</a></p>
       </div>
@@ -5619,7 +5629,7 @@ body {
     <li class="project">
       <div class="story" id="quality-prefer-for-of-java-script">
         <h4 class="story__title">A loop is written in a needlessly long way <span class="pill">20 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-prefer-for-of-java-script">See the 20 places</a></p>
       </div>
@@ -5627,7 +5637,7 @@ body {
     <li class="project">
       <div class="story" id="quality-no-identical-functions">
         <h4 class="story__title">The same function is written twice <span class="pill">16 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-no-identical-functions">See the 16 places</a></p>
       </div>
@@ -5635,7 +5645,7 @@ body {
     <li class="project">
       <div class="story" id="complexity-no-useless-fragments">
         <h4 class="story__title">A wrapper on the screen has no purpose <span class="pill">13 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
         <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/complexity-no-useless-fragments">See the 13 places</a></p>
       </div>
@@ -5643,7 +5653,7 @@ body {
     <li class="project">
       <div class="story" id="complexity-no-useless-string-raw">
         <h4 class="story__title">A text is put together in a hard-to-read way <span class="pill">10 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
         <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/complexity-no-useless-string-raw">See the 10 places</a></p>
       </div>
@@ -5651,7 +5661,7 @@ body {
     <li class="project">
       <div class="story" id="agent-as08-narrating-comment">
         <h4 class="story__title">A comment that only repeats the code <span class="pill">8 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks, but when the code changes the comment stays, and the next developer or AI can trust the wrong explanation and add a bug.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks, but when the code changes the comment stays, and the next developer or AI can trust the wrong explanation and add a bug.</p>
         <p><strong>What to do:</strong> Delete it, or rewrite it to say why the code does this.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/agent-as08-narrating-comment">See the 8 places</a></p>
       </div>
@@ -5659,7 +5669,7 @@ body {
     <li class="project">
       <div class="story" id="complexity-no-useless-ternary">
         <h4 class="story__title">A yes-or-no answer is worked out in a long way <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
         <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/complexity-no-useless-ternary">See the 2 places</a></p>
       </div>
@@ -5667,7 +5677,7 @@ body {
     <li class="project">
       <div class="story" id="naming-class-name">
         <h4 class="story__title">A name doesn&#39;t follow the usual naming style <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks, but the code is harder to read.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks, but the code is harder to read.</p>
         <p><strong>What to do:</strong> Rename it everywhere it is used.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/naming-class-name">See the 2 places</a></p>
       </div>
@@ -5675,7 +5685,7 @@ body {
     <li class="project">
       <div class="story" id="quality-void-use">
         <h4 class="story__title">An odd command turns a result into nothing <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-void-use">See the 2 places</a></p>
       </div>
@@ -5683,7 +5693,7 @@ body {
     <li class="project">
       <div class="story" id="smell-long-function">
         <h4 class="story__title">A function that is too long or complicated <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Mistakes hide more easily in it and it is hard to test, so a bug fix can break another path. Nothing is broken by that alone.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Mistakes hide more easily in it and it is hard to test, so a bug fix can break another path. Nothing is broken by that alone.</p>
         <p><strong>What to do:</strong> Move parts of it into smaller functions with clear names.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/smell-long-function">See the 2 places</a></p>
       </div>
@@ -5691,7 +5701,7 @@ body {
     <li class="project">
       <div class="story" id="quality-no-small-switch">
         <h4 class="story__title">A choice between two things is written too long <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/quality-no-small-switch">See the 1 place</a></p>
       </div>
@@ -5699,7 +5709,7 @@ body {
     <li class="project">
       <div class="story" id="smell-long-parameter-list">
         <h4 class="story__title">A function that needs too many inputs <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Two values can be swapped by mistake without an error, such as width and height or two dates, and the wrong numbers are then saved.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Two values can be swapped by mistake without an error, such as width and height or two dates, and the wrong numbers are then saved.</p>
         <p><strong>What to do:</strong> Group values that belong together into one object.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/smell-long-parameter-list">See the 1 place</a></p>
       </div>
@@ -5707,7 +5717,7 @@ body {
     <li class="project">
       <div class="story" id="style-use-const">
         <h4 class="story__title">A value that never changes isn&#39;t marked as fixed <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks.</p>
         <p><strong>What to do:</strong> Let your formatter fix it, or leave it if you do not mind.</p>
         <p class="story__file"><a href="/results/ant-design__ant-design/style-use-const">See the 1 place</a></p>
       </div>

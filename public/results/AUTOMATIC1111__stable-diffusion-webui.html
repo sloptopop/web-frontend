@@ -4083,9 +4083,19 @@ code {
   font-weight: 800;
 }
 
+.project > details > summary,
+.project--quiet {
+  background: var(--white);
+}
+
 .project > details > summary:hover,
-.project > details[open] > summary {
+.project > details[open] > summary,
+.project--quiet:hover {
   background: var(--yellow);
+}
+
+.project__all {
+  white-space: nowrap;
 }
 
 .project__rank {
@@ -4095,7 +4105,9 @@ code {
 
 .project__name {
   font-weight: 800;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
 }
 
 .project__facts {
@@ -4335,6 +4347,15 @@ code {
 
 
 /* ---------- Phones (mobile-friendly pass, 2026-12-09) ---------- */
+
+/* Results rows: the problem title takes the full width of the row on narrow
+   screens, under the name and the facts (owner, 2026-12-12). */
+@media (max-width: 60rem) {
+  .project__facts,
+  .project__title {
+    grid-column: 2 / -1;
+  }
+}
 
 /* Long identifiers, hashes, paths and project names wrap instead of widening
    the page: words break only when they cannot fit on a line of their own. */
@@ -4963,7 +4984,7 @@ body {
   <div class="section-head">
     <p class="eyebrow"><a href="/results">Results</a></p>
     <h1 id="project-title">Stable Diffusion web UI</h1>
-    <p>Stable Diffusion web UI makes pictures with AI on your own computer.</p>
+    <p>Stable Diffusion web UI is a browser app that makes pictures with AI on your own computer.</p>
   </div>
   <p class="fineprint">165k stars · Python · <a href="https://github.com/AUTOMATIC1111/stable-diffusion-webui" rel="noopener noreferrer">AUTOMATIC1111/stable-diffusion-webui</a> · scanned at commit <a href="https://github.com/AUTOMATIC1111/stable-diffusion-webui/tree/82a973c04367123ae98bd9abdf80d9eda9b910e2" rel="noopener noreferrer">82a973c</a> on 3 December 2026</p>
   <h2 class="projects__name">What we checked by hand</h2>
@@ -4975,33 +4996,33 @@ body {
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You want to turn photos of your living room into new designs with a depth model, which works out how far away each part of a photo is. The app downloads a helper file for it the first time, and the Wi-Fi drops during that download. The model then fails every time, also after a restart, until you find and delete the half file.</p>
+            <p class="turn__said for-beginner">You want to turn photos of your living room into new designs with a depth model, which works out how far away each part of a photo is. The app downloads a helper file for it the first time, and the Wi-Fi drops during that download. The model then fails every time, also after a restart, until you find and delete the half file.</p>
             <p class="story__file"><a href="https://github.com/AUTOMATIC1111/stable-diffusion-webui/blob/82a973c04367123ae98bd9abdf80d9eda9b910e2/modules/sd_models.py#L577" rel="noopener noreferrer">sd_models.py, line 577</a></p>
             <pre class="turn__code"><code><mark>request.urlretrieve(midas_urls[model_type], path)</mark>
 </code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The Wi-Fi drops during the same download. The half file is not used, so the next try downloads it again and you get your new designs.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Download to <code>path + &#34;.part&#34;</code> and move it to the final path with <code>os.replace</code> only once the download has finished. A broken download then leaves only the <code>.part</code> file, so the next start finds nothing at the final path and downloads again.</p>
+            <p class="turn__said for-beginner">The Wi-Fi drops during the same download. The half file is not used, so the next try downloads it again and you get your new designs.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Download to <code>path + &#34;.part&#34;</code> and move it to the final path with <code>os.replace</code> only once the download has finished.</p>
             <pre class="turn__code"><code><mark>request.urlretrieve(midas_urls[model_type], path + &#34;.part&#34;)</mark>
 <mark>os.replace(path + &#34;.part&#34;, path)</mark>
 </code></pre>
           </section>
         </div>
         <p class="story__source">AGPL-3.0 licence</p>
-          </div>
+    </div>
   </div>
 
   <h2 class="projects__name" id="noticed">Everything the scan noticed</h2>
   <p>The scan noticed 74 issues of 13 kinds, most serious first. A machine noticed them; we have not read them all, so some may not be real problems. Places marked <span class="badge">check this</span> come from checks that are often wrong: we show them anyway, because a false alarm is better than a miss.</p>
   <h3>Fix soon</h3>
-  <p class="fineprint">Could cause wrong results or stop the app in some cases.</p>
+  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="deps-unpinned">
         <h4 class="story__title">A package version is not fixed <span class="pill">34 places</span></h4>
-        <p><strong>Why it matters:</strong> A new release can break your app overnight, and a hijacked one can add harmful code that reads your data. A list of exact versions lowers this.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A new release can break your app overnight, and a hijacked one can add harmful code that reads your data. A list of exact versions lowers this.</p>
         <p><strong>What to do:</strong> Write the exact version, and save the lockfile with your code.</p>
         <details>
           <summary>Where: 34 places</summary>
@@ -5047,7 +5068,7 @@ body {
     <li class="project">
       <div class="story" id="deps-circular">
         <h4 class="story__title">Files depend on each other in a circle <span class="pill">4 places</span></h4>
-        <p><strong>Why it matters:</strong> Each change is harder and the files cannot be split. In Python, JavaScript, TypeScript, Ruby and PHP the app can also fail as it starts. Often it works for now.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Each change is harder and the files cannot be split. In Python, JavaScript, TypeScript, Ruby and PHP the app can also fail as it starts. Often it works for now.</p>
         <p><strong>What to do:</strong> Move the part that both need into a new file, and let both use that file.</p>
         <details>
           <summary>Where: 4 places</summary>
@@ -5063,7 +5084,7 @@ body {
     <li class="project">
       <div class="story" id="lockfile-missing">
         <h4 class="story__title">Nothing records the exact package versions you use <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Each install can get different versions, so the app breaks at random on a new server, or pulls in a harmful release that reads your data.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Each install can get different versions, so the app breaks at random on a new server, or pulls in a harmful release that reads your data.</p>
         <p><strong>What to do:</strong> Let your package manager create the lockfile (for example &#34;npm install&#34;) and save it with your code.</p>
         <details>
           <summary>Where: 2 places</summary>
@@ -5077,7 +5098,7 @@ body {
     <li class="project">
       <div class="story" id="tests-no-coverage-floor">
         <h4 class="story__title">Nothing stops test coverage from dropping <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> More code can go untested over time without anyone deciding it, so bugs reach users in parts that nobody checks any more.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> More code can go untested over time without anyone deciding it, so bugs reach users in parts that nobody checks any more.</p>
         <p><strong>What to do:</strong> Set a lowest allowed value in your test settings, starting at today&#39;s level.</p>
         <details>
           <summary>Where: 2 places</summary>
@@ -5091,7 +5112,7 @@ body {
     <li class="project">
       <div class="story" id="toolchain-unpinned">
         <h4 class="story__title">The programming language version is not fixed <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> It can work on one computer and fail or behave differently on another, so a release can break although nothing in your code changed.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> It can work on one computer and fail or behave differently on another, so a release can break although nothing in your code changed.</p>
         <p><strong>What to do:</strong> Write the exact version in the usual file, such as &#34;.node-version&#34; or &#34;.python-version&#34;.</p>
         <details>
           <summary>Where: 2 places</summary>
@@ -5105,7 +5126,7 @@ body {
     <li class="project">
       <div class="story" id="hook-missing">
         <h4 class="story__title">No checks run before you upload code <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Broken code can be uploaded before anyone runs the tests, so others build on top of it. If checks run after the upload, the risk is small.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Broken code can be uploaded before anyone runs the tests, so others build on top of it. If checks run after the upload, the risk is small.</p>
         <p><strong>What to do:</strong> Add a pre-push hook (a small script Git runs) that starts your tests.</p>
         <details>
           <summary>Where: 1 place</summary>
@@ -5117,12 +5138,12 @@ body {
     </li>
   </ol>
   <h3>Before it grows</h3>
-  <p class="fineprint">Left alone, every later change gets slower, riskier and more costly.</p>
+  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="errors-swallowed">
         <h4 class="story__title">An error is thrown away <span class="pill">13 places</span></h4>
-        <p><strong>Why it matters:</strong> A failure looks like success, so the app goes on with wrong or missing data, such as an unsent invoice. It can be harmless for an optional step.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A failure looks like success, so the app goes on with wrong or missing data, such as an unsent invoice. It can be harmless for an optional step.</p>
         <p><strong>What to do:</strong> Deal with the error, pass it on, or write it to your app&#39;s log (without personal data).</p>
         <details>
           <summary>Where: 13 places</summary>
@@ -5147,7 +5168,7 @@ body {
     <li class="project">
       <div class="story" id="agent-as10-missing-timeout">
         <h4 class="story__title">A network call without a time limit <span class="pill">4 places</span></h4>
-        <p><strong>Why it matters:</strong> If that service hangs, requests wait without end, and when enough pile up the whole app can stop answering, for example during a busy sale.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> If that service hangs, requests wait without end, and when enough pile up the whole app can stop answering, for example during a busy sale.</p>
         <p><strong>What to do:</strong> Set a time limit, for example 10 seconds, and decide what should happen when it runs out.</p>
         <details>
           <summary>Where: 4 places</summary>
@@ -5163,7 +5184,7 @@ body {
     <li class="project">
       <div class="story" id="agent-as07-suppression">
         <h4 class="story__title">A warning is silenced without saying why <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> It also hides every new problem on that line, so a real bug can slip in later, and nobody knows whether the silencing is still needed.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> It also hides every new problem on that line, so a real bug can slip in later, and nobody knows whether the silencing is still needed.</p>
         <p><strong>What to do:</strong> Fix the problem that is being hidden. If you must hide it, name the one warning and write the reason.</p>
         <details>
           <summary>Where: 2 places</summary>
@@ -5177,7 +5198,7 @@ body {
     <li class="project">
       <div class="story" id="arch-hub-dependency">
         <h4 class="story__title">One part that everything depends on <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> A change here spreads to many parts at once, so one small fix can break pages far away, and every change needs more testing.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A change here spreads to many parts at once, so one small fix can break pages far away, and every change needs more testing.</p>
         <p><strong>What to do:</strong> Split it into smaller parts, or let other code use only the small piece it needs.</p>
         <details>
           <summary>Where: 1 place</summary>
@@ -5190,7 +5211,7 @@ body {
     <li class="project">
       <div class="story" id="ci-gate-incomplete">
         <h4 class="story__title">Only some of your checks run automatically <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Problems the skipped checks would catch get in, such as a broken test or a leaked password, and are found later, when fixing costs more.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Problems the skipped checks would catch get in, such as a broken test or a leaked password, and are found later, when fixing costs more.</p>
         <p><strong>What to do:</strong> Put all checks in one script and run it on every change.</p>
         <details>
           <summary>Where: 1 place</summary>
@@ -5202,12 +5223,12 @@ body {
     </li>
   </ol>
   <h3>Good to know</h3>
-  <p class="fineprint">Nothing needs fixing.</p>
+  <p class="fineprint for-beginner">Nothing needs fixing.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="agent-as08-narrating-comment">
         <h4 class="story__title">A comment that only repeats the code <span class="pill">7 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks, but when the code changes the comment stays, and the next developer or AI can trust the wrong explanation and add a bug.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks, but when the code changes the comment stays, and the next developer or AI can trust the wrong explanation and add a bug.</p>
         <p><strong>What to do:</strong> Delete it, or rewrite it to say why the code does this.</p>
         <details>
           <summary>Where: 7 places</summary>
@@ -5226,7 +5247,7 @@ body {
     <li class="project">
       <div class="story" id="arch-extract-module">
         <h4 class="story__title">This file does more than one job <span class="pill">1 place</span> <span class="badge">check this</span></h4>
-        <p><strong>Why it matters:</strong> To change one job, people must read past the others, so every change takes longer, and a mistake in one job can break another.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> To change one job, people must read past the others, so every change takes longer, and a mistake in one job can break another.</p>
         <p><strong>What to do:</strong> Pick one part the message names. Move its code to a new file, update the imports and build. Ignore this if the parts belong together.</p>
         <details>
           <summary>Where: 1 place</summary>

@@ -4083,9 +4083,19 @@ code {
   font-weight: 800;
 }
 
+.project > details > summary,
+.project--quiet {
+  background: var(--white);
+}
+
 .project > details > summary:hover,
-.project > details[open] > summary {
+.project > details[open] > summary,
+.project--quiet:hover {
   background: var(--yellow);
+}
+
+.project__all {
+  white-space: nowrap;
 }
 
 .project__rank {
@@ -4095,7 +4105,9 @@ code {
 
 .project__name {
   font-weight: 800;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
 }
 
 .project__facts {
@@ -4335,6 +4347,15 @@ code {
 
 
 /* ---------- Phones (mobile-friendly pass, 2026-12-09) ---------- */
+
+/* Results rows: the problem title takes the full width of the row on narrow
+   screens, under the name and the facts (owner, 2026-12-12). */
+@media (max-width: 60rem) {
+  .project__facts,
+  .project__title {
+    grid-column: 2 / -1;
+  }
+}
 
 /* Long identifiers, hashes, paths and project names wrap instead of widening
    the page: words break only when they cannot fit on a line of their own. */
@@ -4969,45 +4990,34 @@ body {
   <h2 class="projects__name">What we checked by hand</h2>
   <div class="projects">
     <div class="story">
-        <h3 class="story__title"><a href="https://github.com/TauricResearch/TradingAgents" rel="noopener noreferrer">TauricResearch/TradingAgents</a> at commit 121265d</h3>
+        <h3 class="story__title"><a href="https://github.com/TauricResearch/TradingAgents" rel="noopener noreferrer">TauricResearch/TradingAgents</a> at commit 1441337</h3>
         <p class="story__what"><em>TradingAgents lets a team of AI helpers study a share and discuss whether to buy it.</em></p>
-        <h4 class="story__risk">The setup can offer AI models your plan does not include</h4>
+        <h4 class="story__risk">The assistant can quietly forget what you told it about yourself</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">During setup, the app asks your ChatGPT plan which AI models you may use and lets you pick one. The connection fails for a moment while you choose, and the app quietly shows a fixed list instead. You pick a model that your plan does not include, and your first question about a share ends with an error.</p>
-            <p class="story__file"><a href="https://github.com/TauricResearch/TradingAgents/blob/121265d18d467ac717f7af99cb0d669c15d2e73c/src/cli/setup/setup-flows.ts#L199" rel="noopener noreferrer">setup-flows.ts, line 199</a></p>
-            <pre class="turn__code"><code><mark>const plan = await actions.planModels().catch(() =&#62; undefined);</mark>
-<mark>if (!plan?.length) return catalog;</mark>
-</code></pre>
+            <p class="turn__said for-beginner">You tell the assistant that you already hold 200 Apple shares and retire in two years, and it says it saved that. Later the notes file gets a broken line. From then on every answer ignores your holdings, the assistant still says &#34;Saved.&#34; to new notes, and nothing tells you your notes are no longer read.</p>
+            <p class="story__file"><a href="https://github.com/TauricResearch/TradingAgents/blob/1441337941cfca71085719daa1997cb3a4335694/src/engine/engine.ts#L355" rel="noopener noreferrer">engine.ts, line 355</a></p>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The list says that these models were not checked with your plan. If your first question fails, you know why and choose another one.</p>
-            <p class="turn__fix"><strong>The fix:</strong> When <code>planModels()</code> throws, return the catalog with each model marked &#34;not checked with your plan&#34;, so the user can tell it apart from the real list.</p>
-            <pre class="turn__code"><code><mark>let plan: Awaited&#60;ReturnType&#60;SetupActions[&#34;planModels&#34;]&#62;&#62;;</mark>
-<mark>try {</mark>
-<mark>  plan = await actions.planModels();</mark>
-<mark>} catch {</mark>
-<mark>  return catalog.map((entry) =&#62; ({ ...entry, name: message(&#34;setup.unchecked&#34;, { name: entry.name }) }));</mark>
-<mark>}</mark>
-<mark>if (!plan.length) return catalog;</mark>
-</code></pre>
+            <p class="turn__said for-beginner">The answer says your notes could not be read, so you know to repair the file before trusting the advice.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Report a failed notes read the way a failed save is reported: catch the error at <code>engine.ts:355</code>, add a <code>NOTICE.memoryFailed</code> notice, and only then answer without notes.</p>
           </section>
         </div>
         <p class="story__source">Apache-2.0 licence</p>
-          </div>
+    </div>
   </div>
 
   <h2 class="projects__name" id="noticed">Everything the scan noticed</h2>
   <p>The scan noticed 444 issues of 31 kinds, most serious first. A machine noticed them; we have not read them all, so some may not be real problems. Places marked <span class="badge">check this</span> come from checks that are often wrong: we show them anyway, because a false alarm is better than a miss.</p>
   <h3>Fix soon</h3>
-  <p class="fineprint">Could cause wrong results or stop the app in some cases.</p>
+  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="performance-slow-regex">
         <h4 class="story__title">One crafted text can freeze your app <span class="pill">16 places</span></h4>
-        <p><strong>Why it matters:</strong> The app could feel slow with a lot of data. With little data you may never notice.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The app could feel slow with a lot of data. With little data you may never notice.</p>
         <p><strong>What to do:</strong> Open each place and start with code that runs often.</p>
         <p class="fineprint">We show where only to the project's maintainers.</p>
       </div>
@@ -5015,7 +5025,7 @@ body {
     <li class="project">
       <div class="story" id="security-set-bad-file-permissions">
         <h4 class="story__title">Other people on the server may change your files <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
         <p><strong>What to do:</strong> Open each place and use a safer form of the code there.</p>
         <p class="fineprint">We show where only to the project's maintainers.</p>
       </div>
@@ -5023,7 +5033,7 @@ body {
     <li class="project">
       <div class="story" id="security-start-process-with-partial-path">
         <h4 class="story__title">The app may start a fake program <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
         <p><strong>What to do:</strong> Open each place and use a safer form of the code there.</p>
         <p class="fineprint">We show where only to the project's maintainers.</p>
       </div>
@@ -5031,7 +5041,7 @@ body {
     <li class="project">
       <div class="story" id="hook-missing">
         <h4 class="story__title">No checks run before you upload code <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Broken code can be uploaded before anyone runs the tests, so others build on top of it. If checks run after the upload, the risk is small.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Broken code can be uploaded before anyone runs the tests, so others build on top of it. If checks run after the upload, the risk is small.</p>
         <p><strong>What to do:</strong> Add a pre-push hook (a small script Git runs) that starts your tests.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/hook-missing">See the 1 place</a></p>
       </div>
@@ -5039,7 +5049,7 @@ body {
     <li class="project">
       <div class="story" id="tests-no-coverage-floor">
         <h4 class="story__title">Nothing stops test coverage from dropping <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> More code can go untested over time without anyone deciding it, so bugs reach users in parts that nobody checks any more.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> More code can go untested over time without anyone deciding it, so bugs reach users in parts that nobody checks any more.</p>
         <p><strong>What to do:</strong> Set a lowest allowed value in your test settings, starting at today&#39;s level.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/tests-no-coverage-floor">See the 1 place</a></p>
       </div>
@@ -5047,19 +5057,19 @@ body {
     <li class="project">
       <div class="story" id="toolchain-unpinned">
         <h4 class="story__title">The programming language version is not fixed <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> It can work on one computer and fail or behave differently on another, so a release can break although nothing in your code changed.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> It can work on one computer and fail or behave differently on another, so a release can break although nothing in your code changed.</p>
         <p><strong>What to do:</strong> Write the exact version in the usual file, such as &#34;.node-version&#34; or &#34;.python-version&#34;.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/toolchain-unpinned">See the 1 place</a></p>
       </div>
     </li>
   </ol>
   <h3>Before it grows</h3>
-  <p class="fineprint">Left alone, every later change gets slower, riskier and more costly.</p>
+  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="errors-swallowed">
         <h4 class="story__title">An error is thrown away <span class="pill">26 places</span></h4>
-        <p><strong>Why it matters:</strong> A failure looks like success, so the app goes on with wrong or missing data, such as an unsent invoice. It can be harmless for an optional step.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A failure looks like success, so the app goes on with wrong or missing data, such as an unsent invoice. It can be harmless for an optional step.</p>
         <p><strong>What to do:</strong> Deal with the error, pass it on, or write it to your app&#39;s log (without personal data).</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/errors-swallowed">See the 26 places</a></p>
       </div>
@@ -5067,7 +5077,7 @@ body {
     <li class="project">
       <div class="story" id="correctness-no-unused-function-parameters">
         <h4 class="story__title">Something is defined but never used <span class="pill">23 places</span></h4>
-        <p><strong>Why it matters:</strong> The app could give a wrong result or an error.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The app could give a wrong result or an error.</p>
         <p><strong>What to do:</strong> Open each place and check that the line does what you want.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/correctness-no-unused-function-parameters">See the 23 places</a></p>
       </div>
@@ -5075,7 +5085,7 @@ body {
     <li class="project">
       <div class="story" id="quality-jsx-key">
         <h4 class="story__title">List items on screen can mix up after a change <span class="pill">16 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/quality-jsx-key">See the 16 places</a></p>
       </div>
@@ -5083,7 +5093,7 @@ body {
     <li class="project">
       <div class="story" id="quality-new-cap-java-script">
         <h4 class="story__title">Capital letters in a name suggest the wrong use <span class="pill">9 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/quality-new-cap-java-script">See the 9 places</a></p>
       </div>
@@ -5091,7 +5101,7 @@ body {
     <li class="project">
       <div class="story" id="other">
         <h4 class="story__title">Other things the scan noticed <span class="pill">7 places</span></h4>
-        <p><strong>Why it matters:</strong> Smaller notes from our checks that we have not yet described in plain words.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Smaller notes from our checks that we have not yet described in plain words.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it needs a change.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/other">See the 7 places</a></p>
       </div>
@@ -5099,7 +5109,7 @@ body {
     <li class="project">
       <div class="story" id="quality-concise-regex">
         <h4 class="story__title">A text pattern is needlessly complicated <span class="pill">5 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/quality-concise-regex">See the 5 places</a></p>
       </div>
@@ -5107,7 +5117,7 @@ body {
     <li class="project">
       <div class="story" id="quality-no-empty-function-java-script-2">
         <h4 class="story__title">A function is empty and does nothing <span class="pill">4 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/quality-no-empty-function-java-script-2">See the 4 places</a></p>
       </div>
@@ -5115,7 +5125,7 @@ body {
     <li class="project">
       <div class="story" id="quality-no-new-array">
         <h4 class="story__title">A list made from one number has the wrong content <span class="pill">4 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/quality-no-new-array">See the 4 places</a></p>
       </div>
@@ -5123,7 +5133,7 @@ body {
     <li class="project">
       <div class="story" id="unused-no-dead-store">
         <h4 class="story__title">A value is saved but never used <span class="pill">4 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks, but it is clutter.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks, but it is clutter.</p>
         <p><strong>What to do:</strong> Delete it after checking that nothing uses it.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/unused-no-dead-store">See the 4 places</a></p>
       </div>
@@ -5131,7 +5141,7 @@ body {
     <li class="project">
       <div class="story" id="performance-no-accumulating-spread">
         <h4 class="story__title">A list is copied again and again, slowing the app <span class="pill">3 places</span></h4>
-        <p><strong>Why it matters:</strong> The app could feel slow with a lot of data. With little data you may never notice.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The app could feel slow with a lot of data. With little data you may never notice.</p>
         <p><strong>What to do:</strong> Open each place and start with code that runs often.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/performance-no-accumulating-spread">See the 3 places</a></p>
       </div>
@@ -5139,7 +5149,7 @@ body {
     <li class="project">
       <div class="story" id="config-hardcoded-host">
         <h4 class="story__title">An address that works only on one computer or network <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> On another computer or server it can fail or reach the wrong system, such as a test database. It is fine if it is only a default for your computer.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> On another computer or server it can fail or reach the wrong system, such as a test database. It is fine if it is only a default for your computer.</p>
         <p><strong>What to do:</strong> Read the address from a setting, such as an environment variable, instead of writing it into the code.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/config-hardcoded-host">See the 2 places</a></p>
       </div>
@@ -5147,7 +5157,7 @@ body {
     <li class="project">
       <div class="story" id="quality-no-inverted-boolean-check">
         <h4 class="story__title">A condition is written backwards and hard to read <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/quality-no-inverted-boolean-check">See the 2 places</a></p>
       </div>
@@ -5155,7 +5165,7 @@ body {
     <li class="project">
       <div class="story" id="quality-updated-loop-counter">
         <h4 class="story__title">A loop&#39;s counter is changed inside, so steps are skipped <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/quality-updated-loop-counter">See the 2 places</a></p>
       </div>
@@ -5163,7 +5173,7 @@ body {
     <li class="project">
       <div class="story" id="ci-gate-incomplete">
         <h4 class="story__title">Only some of your checks run automatically <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Problems the skipped checks would catch get in, such as a broken test or a leaked password, and are found later, when fixing costs more.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Problems the skipped checks would catch get in, such as a broken test or a leaked password, and are found later, when fixing costs more.</p>
         <p><strong>What to do:</strong> Put all checks in one script and run it on every change.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/ci-gate-incomplete">See the 1 place</a></p>
       </div>
@@ -5171,7 +5181,7 @@ body {
     <li class="project">
       <div class="story" id="complexity-max-params-java-script-2">
         <h4 class="story__title">A function needs too many inputs <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
         <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/complexity-max-params-java-script-2">See the 1 place</a></p>
       </div>
@@ -5179,7 +5189,7 @@ body {
     <li class="project">
       <div class="story" id="quality-anchor-precedence">
         <h4 class="story__title">A text pattern has a part that matches anything <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/quality-anchor-precedence">See the 1 place</a></p>
       </div>
@@ -5187,7 +5197,7 @@ body {
     <li class="project">
       <div class="story" id="quality-no-equals-in-for-termination">
         <h4 class="story__title">A loop may skip its end and run forever <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/quality-no-equals-in-for-termination">See the 1 place</a></p>
       </div>
@@ -5195,7 +5205,7 @@ body {
     <li class="project">
       <div class="story" id="quality-prefer-string-starts-ends-with-java-script">
         <h4 class="story__title">A check of a text&#39;s start is hard to read <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/quality-prefer-string-starts-ends-with-java-script">See the 1 place</a></p>
       </div>
@@ -5203,19 +5213,19 @@ body {
     <li class="project">
       <div class="story" id="quality-reduce-initial-value">
         <h4 class="story__title">Adding up an empty list crashes the app <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/quality-reduce-initial-value">See the 1 place</a></p>
       </div>
     </li>
   </ol>
   <h3>Good to know</h3>
-  <p class="fineprint">Nothing needs fixing.</p>
+  <p class="fineprint for-beginner">Nothing needs fixing.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="complexity-no-nested-conditional">
         <h4 class="story__title">A choice hides inside another choice on one line <span class="pill">121 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
         <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/complexity-no-nested-conditional">See the 121 places</a></p>
       </div>
@@ -5223,7 +5233,7 @@ body {
     <li class="project">
       <div class="story" id="complexity-no-useless-string-raw">
         <h4 class="story__title">A text is put together in a hard-to-read way <span class="pill">112 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
         <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/complexity-no-useless-string-raw">See the 112 places</a></p>
       </div>
@@ -5231,7 +5241,7 @@ body {
     <li class="project">
       <div class="story" id="complexity-cognitive-complexity">
         <h4 class="story__title">A function is too complicated to follow <span class="pill">67 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
         <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/complexity-cognitive-complexity">See the 67 places</a></p>
       </div>
@@ -5239,7 +5249,7 @@ body {
     <li class="project">
       <div class="story" id="complexity-regex-complexity">
         <h4 class="story__title">A text pattern is too complicated to check <span class="pill">4 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
         <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/complexity-regex-complexity">See the 4 places</a></p>
       </div>
@@ -5247,7 +5257,7 @@ body {
     <li class="project">
       <div class="story" id="quality-void-use">
         <h4 class="story__title">An odd command turns a result into nothing <span class="pill">4 places</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/quality-void-use">See the 4 places</a></p>
       </div>
@@ -5255,7 +5265,7 @@ body {
     <li class="project">
       <div class="story" id="complexity-no-nested-functions">
         <h4 class="story__title">Functions are nested too deeply to follow <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
         <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
         <p class="story__file"><a href="/results/TauricResearch__TradingAgents/complexity-no-nested-functions">See the 2 places</a></p>
       </div>

@@ -4083,9 +4083,19 @@ code {
   font-weight: 800;
 }
 
+.project > details > summary,
+.project--quiet {
+  background: var(--white);
+}
+
 .project > details > summary:hover,
-.project > details[open] > summary {
+.project > details[open] > summary,
+.project--quiet:hover {
   background: var(--yellow);
+}
+
+.project__all {
+  white-space: nowrap;
 }
 
 .project__rank {
@@ -4095,7 +4105,9 @@ code {
 
 .project__name {
   font-weight: 800;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
 }
 
 .project__facts {
@@ -4335,6 +4347,15 @@ code {
 
 
 /* ---------- Phones (mobile-friendly pass, 2026-12-09) ---------- */
+
+/* Results rows: the problem title takes the full width of the row on narrow
+   screens, under the name and the facts (owner, 2026-12-12). */
+@media (max-width: 60rem) {
+  .project__facts,
+  .project__title {
+    grid-column: 2 / -1;
+  }
+}
 
 /* Long identifiers, hashes, paths and project names wrap instead of widening
    the page: words break only when they cannot fit on a line of their own. */
@@ -4971,57 +4992,44 @@ body {
     <div class="story">
         <h3 class="story__title"><a href="https://github.com/vuejs/vue" rel="noopener noreferrer">vuejs/vue</a> at commit 9e88707</h3>
         <p class="story__what"><em>Vue is a toolkit that many websites use to build their pages.</em></p>
-        <h4 class="story__risk">A progress bar can get stuck without a warning</h4>
+        <h4 class="story__risk">One long style value can freeze a server-rendered site for seconds</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">Your site, built with Vue, shows an upload with a progress bar, and it reaches 100%. The next upload has no known size yet, but the bar still says 100%, and nothing tells you why.</p>
-            <p class="story__file"><a href="https://github.com/vuejs/vue/blob/9e88707940088cb1f4cd7dd210c9168a50dc347c/src/platforms/web/runtime/modules/dom-props.ts#L75" rel="noopener noreferrer">dom-props.ts, line 75</a></p>
-            <pre class="turn__code"><code>  elm[key] = cur
-<mark>} catch (e: any) {}</mark>
-</code></pre>
+            <p class="turn__said for-beginner">A community site lets members pick a custom look for their profile card, and the page is built on the server. One member saves a very long, odd-looking style value. Every time anyone opens that profile, the whole site stops answering for several seconds.</p>
+            <p class="story__file"><a href="https://github.com/vuejs/vue/blob/9e88707940088cb1f4cd7dd210c9168a50dc347c/src/platforms/web/util/style.ts#L7" rel="noopener noreferrer">style.ts, line 7</a></p>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The next upload has no known size yet and the bar still says 100%. While you build the site, a message now names the progress bar and the wrong value.</p>
-            <p class="turn__fix"><strong>The fix:</strong> In development builds, warn with the property, the element and the refused value instead of ignoring the error.</p>
-            <pre class="turn__code"><code>  elm[key] = cur
-<mark>} catch (e: any) {</mark>
-<mark>  if (__DEV__) {</mark>
-<mark>    warn(</mark>
-<mark>      `Failed setting &#34;${key}&#34; on &#60;${elm.tagName.toLowerCase()}&#62;: value ${cur} is invalid.`,</mark>
-<mark>      vnode.context</mark>
-<mark>    )</mark>
-<mark>  }</mark>
-<mark>}</mark>
-</code></pre>
+            <p class="turn__said for-beginner">The long style value renders as fast as any other, and the site keeps answering everyone.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Split the style text in one pass that counts open brackets instead of the look-ahead regex <code>/;(?![^(]*\))/g</code>, so each character is read once.</p>
           </section>
         </div>
         <p class="story__source">MIT licence</p>
-          </div>
+    </div>
   </div>
 
   <h2 class="projects__name" id="noticed">Everything the scan noticed</h2>
   <p>The scan noticed 801 issues of 14 kinds, most serious first. A machine noticed them; we have not read them all, so some may not be real problems. Places marked <span class="badge">check this</span> come from checks that are often wrong: we show them anyway, because a false alarm is better than a miss.</p>
   <h3>Fix now</h3>
-  <p class="fineprint">Someone could steal data, spend money or break the app.</p>
+  <p class="fineprint for-beginner">Someone could steal data, spend money or break the app.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="secrets-committed">
         <h4 class="story__title">A password or key is saved in your code <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Anyone who can see the project can use it to reach your accounts or data. Deleting the line does not help, because old versions still hold it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Anyone who can see the project can use it to reach your accounts or data. Deleting the line does not help, because old versions still hold it.</p>
         <p><strong>What to do:</strong> Create a new key at the provider and switch off the old one. Then read the key from a setting outside the code.</p>
         <p class="fineprint">We show where only to the project's maintainers.</p>
       </div>
     </li>
   </ol>
   <h3>Fix soon</h3>
-  <p class="fineprint">Could cause wrong results or stop the app in some cases.</p>
+  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="deps-circular">
         <h4 class="story__title">Files depend on each other in a circle <span class="pill">4 places</span></h4>
-        <p><strong>Why it matters:</strong> Each change is harder and the files cannot be split. In Python, JavaScript, TypeScript, Ruby and PHP the app can also fail as it starts. Often it works for now.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Each change is harder and the files cannot be split. In Python, JavaScript, TypeScript, Ruby and PHP the app can also fail as it starts. Often it works for now.</p>
         <p><strong>What to do:</strong> Move the part that both need into a new file, and let both use that file.</p>
         <p class="story__file"><a href="/results/vuejs__vue/deps-circular">See the 4 places</a></p>
       </div>
@@ -5029,7 +5037,7 @@ body {
     <li class="project">
       <div class="story" id="hook-missing">
         <h4 class="story__title">No checks run before you upload code <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Broken code can be uploaded before anyone runs the tests, so others build on top of it. If checks run after the upload, the risk is small.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Broken code can be uploaded before anyone runs the tests, so others build on top of it. If checks run after the upload, the risk is small.</p>
         <p><strong>What to do:</strong> Add a pre-push hook (a small script Git runs) that starts your tests.</p>
         <p class="story__file"><a href="/results/vuejs__vue/hook-missing">See the 1 place</a></p>
       </div>
@@ -5037,7 +5045,7 @@ body {
     <li class="project">
       <div class="story" id="tests-no-coverage-floor">
         <h4 class="story__title">Nothing stops test coverage from dropping <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> More code can go untested over time without anyone deciding it, so bugs reach users in parts that nobody checks any more.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> More code can go untested over time without anyone deciding it, so bugs reach users in parts that nobody checks any more.</p>
         <p><strong>What to do:</strong> Set a lowest allowed value in your test settings, starting at today&#39;s level.</p>
         <p class="story__file"><a href="/results/vuejs__vue/tests-no-coverage-floor">See the 1 place</a></p>
       </div>
@@ -5045,19 +5053,19 @@ body {
     <li class="project">
       <div class="story" id="toolchain-unpinned">
         <h4 class="story__title">The programming language version is not fixed <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> It can work on one computer and fail or behave differently on another, so a release can break although nothing in your code changed.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> It can work on one computer and fail or behave differently on another, so a release can break although nothing in your code changed.</p>
         <p><strong>What to do:</strong> Write the exact version in the usual file, such as &#34;.node-version&#34; or &#34;.python-version&#34;.</p>
         <p class="story__file"><a href="/results/vuejs__vue/toolchain-unpinned">See the 1 place</a></p>
       </div>
     </li>
   </ol>
   <h3>Before it grows</h3>
-  <p class="fineprint">Left alone, every later change gets slower, riskier and more costly.</p>
+  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="agent-as07-any-type">
         <h4 class="story__title">Type checking is switched off for a value <span class="pill">683 places</span></h4>
-        <p><strong>Why it matters:</strong> Mistakes such as treating a price as text are no longer caught early, so a customer can see a wrong total or an error page instead.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Mistakes such as treating a price as text are no longer caught early, so a customer can see a wrong total or an error page instead.</p>
         <p><strong>What to do:</strong> Give the value its real type. If you do not know it, use &#34;unknown&#34; and check the value before using it.</p>
         <p class="story__file"><a href="/results/vuejs__vue/agent-as07-any-type">See the 683 places</a></p>
       </div>
@@ -5065,7 +5073,7 @@ body {
     <li class="project">
       <div class="story" id="agent-as07-suppression">
         <h4 class="story__title">A warning is silenced without saying why <span class="pill">83 places</span></h4>
-        <p><strong>Why it matters:</strong> It also hides every new problem on that line, so a real bug can slip in later, and nobody knows whether the silencing is still needed.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> It also hides every new problem on that line, so a real bug can slip in later, and nobody knows whether the silencing is still needed.</p>
         <p><strong>What to do:</strong> Fix the problem that is being hidden. If you must hide it, name the one warning and write the reason.</p>
         <p class="story__file"><a href="/results/vuejs__vue/agent-as07-suppression">See the 83 places</a></p>
       </div>
@@ -5073,7 +5081,7 @@ body {
     <li class="project">
       <div class="story" id="arch-module-internals-access">
         <h4 class="story__title">Code reaches into the private parts of another module <span class="pill">9 places</span></h4>
-        <p><strong>Why it matters:</strong> When that part changes its insides, this code can break without warning, for example a checkout that stops after an unrelated update.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> When that part changes its insides, this code can break without warning, for example a checkout that stops after an unrelated update.</p>
         <p><strong>What to do:</strong> Use what the module offers to other code. If something is missing, add it there.</p>
         <p class="story__file"><a href="/results/vuejs__vue/arch-module-internals-access">See the 9 places</a></p>
       </div>
@@ -5081,7 +5089,7 @@ body {
     <li class="project">
       <div class="story" id="arch-hub-dependency">
         <h4 class="story__title">One part that everything depends on <span class="pill">6 places</span></h4>
-        <p><strong>Why it matters:</strong> A change here spreads to many parts at once, so one small fix can break pages far away, and every change needs more testing.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A change here spreads to many parts at once, so one small fix can break pages far away, and every change needs more testing.</p>
         <p><strong>What to do:</strong> Split it into smaller parts, or let other code use only the small piece it needs.</p>
         <p class="story__file"><a href="/results/vuejs__vue/arch-hub-dependency">See the 6 places</a></p>
       </div>
@@ -5089,7 +5097,7 @@ body {
     <li class="project">
       <div class="story" id="errors-swallowed">
         <h4 class="story__title">An error is thrown away <span class="pill">5 places</span></h4>
-        <p><strong>Why it matters:</strong> A failure looks like success, so the app goes on with wrong or missing data, such as an unsent invoice. It can be harmless for an optional step.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A failure looks like success, so the app goes on with wrong or missing data, such as an unsent invoice. It can be harmless for an optional step.</p>
         <p><strong>What to do:</strong> Deal with the error, pass it on, or write it to your app&#39;s log (without personal data).</p>
         <p class="story__file"><a href="/results/vuejs__vue/errors-swallowed">See the 5 places</a></p>
       </div>
@@ -5097,7 +5105,7 @@ body {
     <li class="project">
       <div class="story" id="arch-rules-missing">
         <h4 class="story__title">Nothing enforces how the parts of the project may connect <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks today, but each change can tangle the parts a little more, until a small fix needs changes everywhere and breaks things.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks today, but each change can tangle the parts a little more, until a small fix needs changes everywhere and breaks things.</p>
         <p><strong>What to do:</strong> Write down which parts may use which, as a test that runs on every change.</p>
         <p class="story__file"><a href="/results/vuejs__vue/arch-rules-missing">See the 1 place</a></p>
       </div>
@@ -5105,7 +5113,7 @@ body {
     <li class="project">
       <div class="story" id="ci-gate-incomplete">
         <h4 class="story__title">Only some of your checks run automatically <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Problems the skipped checks would catch get in, such as a broken test or a leaked password, and are found later, when fixing costs more.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Problems the skipped checks would catch get in, such as a broken test or a leaked password, and are found later, when fixing costs more.</p>
         <p><strong>What to do:</strong> Put all checks in one script and run it on every change.</p>
         <p class="story__file"><a href="/results/vuejs__vue/ci-gate-incomplete">See the 1 place</a></p>
       </div>
@@ -5113,19 +5121,19 @@ body {
     <li class="project">
       <div class="story" id="deps-layering">
         <h4 class="story__title">A file depends on the folder that contains it <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> It can lead to files that need each other in a circle, so later changes get harder and the app can fail to start. Usually nothing breaks today.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> It can lead to files that need each other in a circle, so later changes get harder and the app can fail to start. Usually nothing breaks today.</p>
         <p><strong>What to do:</strong> Move the shared piece into its own file, and use it from both places.</p>
         <p class="story__file"><a href="/results/vuejs__vue/deps-layering">See the 1 place</a></p>
       </div>
     </li>
   </ol>
   <h3>Good to know</h3>
-  <p class="fineprint">Nothing needs fixing.</p>
+  <p class="fineprint for-beginner">Nothing needs fixing.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="agent-as08-narrating-comment">
         <h4 class="story__title">A comment that only repeats the code <span class="pill">4 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks, but when the code changes the comment stays, and the next developer or AI can trust the wrong explanation and add a bug.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks, but when the code changes the comment stays, and the next developer or AI can trust the wrong explanation and add a bug.</p>
         <p><strong>What to do:</strong> Delete it, or rewrite it to say why the code does this.</p>
         <p class="story__file"><a href="/results/vuejs__vue/agent-as08-narrating-comment">See the 4 places</a></p>
       </div>

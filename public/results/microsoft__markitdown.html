@@ -4083,9 +4083,19 @@ code {
   font-weight: 800;
 }
 
+.project > details > summary,
+.project--quiet {
+  background: var(--white);
+}
+
 .project > details > summary:hover,
-.project > details[open] > summary {
+.project > details[open] > summary,
+.project--quiet:hover {
   background: var(--yellow);
+}
+
+.project__all {
+  white-space: nowrap;
 }
 
 .project__rank {
@@ -4095,7 +4105,9 @@ code {
 
 .project__name {
   font-weight: 800;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
 }
 
 .project__facts {
@@ -4335,6 +4347,15 @@ code {
 
 
 /* ---------- Phones (mobile-friendly pass, 2026-12-09) ---------- */
+
+/* Results rows: the problem title takes the full width of the row on narrow
+   screens, under the name and the facts (owner, 2026-12-12). */
+@media (max-width: 60rem) {
+  .project__facts,
+  .project__title {
+    grid-column: 2 / -1;
+  }
+}
 
 /* Long identifiers, hashes, paths and project names wrap instead of widening
    the page: words break only when they cannot fit on a line of their own. */
@@ -4971,11 +4992,11 @@ body {
     <div class="story">
         <h3 class="story__title"><a href="https://github.com/microsoft/markitdown" rel="noopener noreferrer">microsoft/markitdown</a> at commit 06dd724</h3>
         <p class="story__what"><em>MarkItDown turns Word, PDF and other files into plain text that an AI can read.</em></p>
-        <h4 class="story__risk">One unusual formula can remove all the others</h4>
+        <h4 class="story__risk">One unsupported formula removes every formula from a document</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">You give a maths paper from Word to an AI to check. One formula has a curly bracket with a note under it, which MarkItDown cannot convert. The AI gets the paper without a single formula.</p>
+            <p class="turn__said for-beginner">A team converts a Word report to text for an AI review. One formula uses a construct MarkItDown cannot convert. Instead of skipping that formula, the conversion drops all of them, and the AI reviews a report with no formulas.</p>
             <p class="story__file"><a href="https://github.com/microsoft/markitdown/blob/06dd724d5ea980f03a25de87a02f5d25c68addd3/packages/markitdown/src/markitdown/converter_utils/docx/pre_process.py#L53" rel="noopener noreferrer">pre_process.py, line 53</a></p>
             <pre class="turn__code"><code><mark>latex = oMath2Latex(math_element).latex</mark>
 <mark>return latex</mark>
@@ -4983,7 +5004,7 @@ body {
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The formula with the curly bracket is marked as unreadable. The AI gets your paper with all the other formulas in it.</p>
+            <p class="turn__said for-beginner">The unsupported formula is marked as unreadable. Every other formula reaches the AI intact.</p>
             <p class="turn__fix"><strong>The fix:</strong> Wrap the <code>oMath2Latex()</code> call in <code>_convert_omath_to_latex()</code> in a <code>try</code>, so a formula that cannot be converted becomes <code>\text{unreadable formula}</code> and all the others are still converted.</p>
             <pre class="turn__code"><code><mark>try:</mark>
 <mark>    return oMath2Latex(math_element).latex</mark>
@@ -4993,18 +5014,18 @@ body {
           </section>
         </div>
         <p class="story__source">MIT licence</p>
-          </div>
+    </div>
   </div>
 
   <h2 class="projects__name" id="noticed">Everything the scan noticed</h2>
   <p>The scan noticed 47 issues of 12 kinds, most serious first. A machine noticed them; we have not read them all, so some may not be real problems. Places marked <span class="badge">check this</span> come from checks that are often wrong: we show them anyway, because a false alarm is better than a miss.</p>
   <h3>Fix soon</h3>
-  <p class="fineprint">Could cause wrong results or stop the app in some cases.</p>
+  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="lockfile-missing">
         <h4 class="story__title">Nothing records the exact package versions you use <span class="pill">4 places</span></h4>
-        <p><strong>Why it matters:</strong> Each install can get different versions, so the app breaks at random on a new server, or pulls in a harmful release that reads your data.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Each install can get different versions, so the app breaks at random on a new server, or pulls in a harmful release that reads your data.</p>
         <p><strong>What to do:</strong> Let your package manager create the lockfile (for example &#34;npm install&#34;) and save it with your code.</p>
         <details>
           <summary>Where: 4 places</summary>
@@ -5020,7 +5041,7 @@ body {
     <li class="project">
       <div class="story" id="tests-no-coverage-floor">
         <h4 class="story__title">Nothing stops test coverage from dropping <span class="pill">4 places</span></h4>
-        <p><strong>Why it matters:</strong> More code can go untested over time without anyone deciding it, so bugs reach users in parts that nobody checks any more.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> More code can go untested over time without anyone deciding it, so bugs reach users in parts that nobody checks any more.</p>
         <p><strong>What to do:</strong> Set a lowest allowed value in your test settings, starting at today&#39;s level.</p>
         <details>
           <summary>Where: 4 places</summary>
@@ -5036,7 +5057,7 @@ body {
     <li class="project">
       <div class="story" id="toolchain-unpinned">
         <h4 class="story__title">The programming language version is not fixed <span class="pill">4 places</span></h4>
-        <p><strong>Why it matters:</strong> It can work on one computer and fail or behave differently on another, so a release can break although nothing in your code changed.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> It can work on one computer and fail or behave differently on another, so a release can break although nothing in your code changed.</p>
         <p><strong>What to do:</strong> Write the exact version in the usual file, such as &#34;.node-version&#34; or &#34;.python-version&#34;.</p>
         <details>
           <summary>Where: 4 places</summary>
@@ -5052,7 +5073,7 @@ body {
     <li class="project">
       <div class="story" id="deps-circular">
         <h4 class="story__title">Files depend on each other in a circle <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Each change is harder and the files cannot be split. In Python, JavaScript, TypeScript, Ruby and PHP the app can also fail as it starts. Often it works for now.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Each change is harder and the files cannot be split. In Python, JavaScript, TypeScript, Ruby and PHP the app can also fail as it starts. Often it works for now.</p>
         <p><strong>What to do:</strong> Move the part that both need into a new file, and let both use that file.</p>
         <details>
           <summary>Where: 1 place</summary>
@@ -5065,7 +5086,7 @@ body {
     <li class="project">
       <div class="story" id="hook-missing">
         <h4 class="story__title">No checks run before you upload code <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Broken code can be uploaded before anyone runs the tests, so others build on top of it. If checks run after the upload, the risk is small.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Broken code can be uploaded before anyone runs the tests, so others build on top of it. If checks run after the upload, the risk is small.</p>
         <p><strong>What to do:</strong> Add a pre-push hook (a small script Git runs) that starts your tests.</p>
         <details>
           <summary>Where: 1 place</summary>
@@ -5077,12 +5098,12 @@ body {
     </li>
   </ol>
   <h3>Before it grows</h3>
-  <p class="fineprint">Left alone, every later change gets slower, riskier and more costly.</p>
+  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="agent-as07-suppression">
         <h4 class="story__title">A warning is silenced without saying why <span class="pill">14 places</span></h4>
-        <p><strong>Why it matters:</strong> It also hides every new problem on that line, so a real bug can slip in later, and nobody knows whether the silencing is still needed.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> It also hides every new problem on that line, so a real bug can slip in later, and nobody knows whether the silencing is still needed.</p>
         <p><strong>What to do:</strong> Fix the problem that is being hidden. If you must hide it, name the one warning and write the reason.</p>
         <details>
           <summary>Where: 14 places</summary>
@@ -5108,7 +5129,7 @@ body {
     <li class="project">
       <div class="story" id="errors-swallowed">
         <h4 class="story__title">An error is thrown away <span class="pill">9 places</span></h4>
-        <p><strong>Why it matters:</strong> A failure looks like success, so the app goes on with wrong or missing data, such as an unsent invoice. It can be harmless for an optional step.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A failure looks like success, so the app goes on with wrong or missing data, such as an unsent invoice. It can be harmless for an optional step.</p>
         <p><strong>What to do:</strong> Deal with the error, pass it on, or write it to your app&#39;s log (without personal data).</p>
         <details>
           <summary>Where: 9 places</summary>
@@ -5129,7 +5150,7 @@ body {
     <li class="project">
       <div class="story" id="agent-as10-mutable-default">
         <h4 class="story__title">A default value that is shared between calls <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Data from one call can leak into the next, so one customer&#39;s items can show up in another&#39;s basket. It is harmless if the value never changes.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Data from one call can leak into the next, so one customer&#39;s items can show up in another&#39;s basket. It is harmless if the value never changes.</p>
         <p><strong>What to do:</strong> Use None as the default, and create the list or dictionary inside the function.</p>
         <details>
           <summary>Where: 1 place</summary>
@@ -5142,7 +5163,7 @@ body {
     <li class="project">
       <div class="story" id="arch-rules-missing">
         <h4 class="story__title">Nothing enforces how the parts of the project may connect <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks today, but each change can tangle the parts a little more, until a small fix needs changes everywhere and breaks things.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks today, but each change can tangle the parts a little more, until a small fix needs changes everywhere and breaks things.</p>
         <p><strong>What to do:</strong> Write down which parts may use which, as a test that runs on every change.</p>
         <details>
           <summary>Where: 1 place</summary>
@@ -5155,7 +5176,7 @@ body {
     <li class="project">
       <div class="story" id="ci-gate-incomplete">
         <h4 class="story__title">Only some of your checks run automatically <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Problems the skipped checks would catch get in, such as a broken test or a leaked password, and are found later, when fixing costs more.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Problems the skipped checks would catch get in, such as a broken test or a leaked password, and are found later, when fixing costs more.</p>
         <p><strong>What to do:</strong> Put all checks in one script and run it on every change.</p>
         <details>
           <summary>Where: 1 place</summary>
@@ -5168,7 +5189,7 @@ body {
     <li class="project">
       <div class="story" id="deps-layering">
         <h4 class="story__title">A file depends on the folder that contains it <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> It can lead to files that need each other in a circle, so later changes get harder and the app can fail to start. Usually nothing breaks today.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> It can lead to files that need each other in a circle, so later changes get harder and the app can fail to start. Usually nothing breaks today.</p>
         <p><strong>What to do:</strong> Move the shared piece into its own file, and use it from both places.</p>
         <details>
           <summary>Where: 1 place</summary>
@@ -5180,12 +5201,12 @@ body {
     </li>
   </ol>
   <h3>Good to know</h3>
-  <p class="fineprint">Nothing needs fixing.</p>
+  <p class="fineprint for-beginner">Nothing needs fixing.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="agent-as08-narrating-comment">
         <h4 class="story__title">A comment that only repeats the code <span class="pill">6 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks, but when the code changes the comment stays, and the next developer or AI can trust the wrong explanation and add a bug.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks, but when the code changes the comment stays, and the next developer or AI can trust the wrong explanation and add a bug.</p>
         <p><strong>What to do:</strong> Delete it, or rewrite it to say why the code does this.</p>
         <details>
           <summary>Where: 6 places</summary>

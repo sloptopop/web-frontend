@@ -4083,9 +4083,19 @@ code {
   font-weight: 800;
 }
 
+.project > details > summary,
+.project--quiet {
+  background: var(--white);
+}
+
 .project > details > summary:hover,
-.project > details[open] > summary {
+.project > details[open] > summary,
+.project--quiet:hover {
   background: var(--yellow);
+}
+
+.project__all {
+  white-space: nowrap;
 }
 
 .project__rank {
@@ -4095,7 +4105,9 @@ code {
 
 .project__name {
   font-weight: 800;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
 }
 
 .project__facts {
@@ -4335,6 +4347,15 @@ code {
 
 
 /* ---------- Phones (mobile-friendly pass, 2026-12-09) ---------- */
+
+/* Results rows: the problem title takes the full width of the row on narrow
+   screens, under the name and the facts (owner, 2026-12-12). */
+@media (max-width: 60rem) {
+  .project__facts,
+  .project__title {
+    grid-column: 2 / -1;
+  }
+}
 
 /* Long identifiers, hashes, paths and project names wrap instead of widening
    the page: words break only when they cannot fit on a line of their own. */
@@ -4975,7 +4996,7 @@ body {
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A customer gives you her name, phone number and address on the phone. You press save just as the WiFi drops. The form empties and closes as usual, but she is not in your contacts and her details are lost.</p>
+            <p class="turn__said for-beginner">A customer gives you her name, phone number and address on the phone. You press save just as the WiFi drops. The form empties and closes as usual, but she is not in your contacts and her details are lost.</p>
             <p class="story__file"><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/static/js/settings/integrations/forms/carddav.js#L97" rel="noopener noreferrer">carddav.js, line 97</a></p>
             <pre class="turn__code"><code><mark>try {</mark>
 <mark>  await fetch(&#39;/api/contacts/add&#39;, { method: &#39;POST&#39;, credentials: &#39;same-origin&#39;, headers: { &#39;Content-Type&#39;: &#39;application/json&#39; }, body: JSON.stringify({ name, email, phone, address }) });</mark>
@@ -4984,7 +5005,7 @@ body {
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">You press save while the WiFi drops. The app tells you it did not work and keeps the form open, so you can save her again with everything still in it.</p>
+            <p class="turn__said for-beginner">You press save while the WiFi drops. The app tells you it did not work and keeps the form open, so you can save her again with everything still in it.</p>
             <p class="turn__fix"><strong>The fix:</strong> Check that the response is <code>ok</code> and reports <code>success</code>, and otherwise show an error and keep the form open with its contents.</p>
             <pre class="turn__code"><code><mark>const res = await fetch(&#39;/api/contacts/add&#39;, { method: &#39;POST&#39;, credentials: &#39;same-origin&#39;, headers: { &#39;Content-Type&#39;: &#39;application/json&#39; }, body: JSON.stringify({ name, email, phone, address }) }).catch(() =&#62; null);</mark>
 <mark>if (!res?.ok || !(await res.json()).success) {</mark>
@@ -4995,18 +5016,18 @@ body {
           </section>
         </div>
         <p class="story__source">AGPL-3.0 licence</p>
-          </div>
+    </div>
   </div>
 
   <h2 class="projects__name" id="noticed">Everything the scan noticed</h2>
   <p>The scan noticed 3,413 issues of 24 kinds, most serious first. A machine noticed them; we have not read them all, so some may not be real problems. Places marked <span class="badge">check this</span> come from checks that are often wrong: we show them anyway, because a false alarm is better than a miss.</p>
   <h3>Fix soon</h3>
-  <p class="fineprint">Could cause wrong results or stop the app in some cases.</p>
+  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="deps-unpinned">
         <h4 class="story__title">A package version is not fixed <span class="pill">48 places</span></h4>
-        <p><strong>Why it matters:</strong> A new release can break your app overnight, and a hijacked one can add harmful code that reads your data. A list of exact versions lowers this.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A new release can break your app overnight, and a hijacked one can add harmful code that reads your data. A list of exact versions lowers this.</p>
         <p><strong>What to do:</strong> Write the exact version, and save the lockfile with your code.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/deps-unpinned">See the 48 places</a></p>
       </div>
@@ -5014,7 +5035,7 @@ body {
     <li class="project">
       <div class="story" id="ci-nonblocking-checks">
         <h4 class="story__title">A failing check does not stop a bad change <span class="pill">4 places</span></h4>
-        <p><strong>Why it matters:</strong> Checks find errors that are then ignored, so broken code can go live, and the failures pile up until nobody reads them any more.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Checks find errors that are then ignored, so broken code can go live, and the failures pile up until nobody reads them any more.</p>
         <p><strong>What to do:</strong> Remove the setting that ignores failures, such as &#34;continue-on-error&#34; or &#34;|| true&#34;, and fix what then fails.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/ci-nonblocking-checks">See the 4 places</a></p>
       </div>
@@ -5022,7 +5043,7 @@ body {
     <li class="project">
       <div class="story" id="deps-circular">
         <h4 class="story__title">Files depend on each other in a circle <span class="pill">4 places</span></h4>
-        <p><strong>Why it matters:</strong> Each change is harder and the files cannot be split. In Python, JavaScript, TypeScript, Ruby and PHP the app can also fail as it starts. Often it works for now.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Each change is harder and the files cannot be split. In Python, JavaScript, TypeScript, Ruby and PHP the app can also fail as it starts. Often it works for now.</p>
         <p><strong>What to do:</strong> Move the part that both need into a new file, and let both use that file.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/deps-circular">See the 4 places</a></p>
       </div>
@@ -5030,7 +5051,7 @@ body {
     <li class="project">
       <div class="story" id="tests-no-coverage-floor">
         <h4 class="story__title">Nothing stops test coverage from dropping <span class="pill">3 places</span></h4>
-        <p><strong>Why it matters:</strong> More code can go untested over time without anyone deciding it, so bugs reach users in parts that nobody checks any more.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> More code can go untested over time without anyone deciding it, so bugs reach users in parts that nobody checks any more.</p>
         <p><strong>What to do:</strong> Set a lowest allowed value in your test settings, starting at today&#39;s level.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/tests-no-coverage-floor">See the 3 places</a></p>
       </div>
@@ -5038,7 +5059,7 @@ body {
     <li class="project">
       <div class="story" id="toolchain-unpinned">
         <h4 class="story__title">The programming language version is not fixed <span class="pill">3 places</span></h4>
-        <p><strong>Why it matters:</strong> It can work on one computer and fail or behave differently on another, so a release can break although nothing in your code changed.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> It can work on one computer and fail or behave differently on another, so a release can break although nothing in your code changed.</p>
         <p><strong>What to do:</strong> Write the exact version in the usual file, such as &#34;.node-version&#34; or &#34;.python-version&#34;.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/toolchain-unpinned">See the 3 places</a></p>
       </div>
@@ -5046,7 +5067,7 @@ body {
     <li class="project">
       <div class="story" id="lockfile-missing">
         <h4 class="story__title">Nothing records the exact package versions you use <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Each install can get different versions, so the app breaks at random on a new server, or pulls in a harmful release that reads your data.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Each install can get different versions, so the app breaks at random on a new server, or pulls in a harmful release that reads your data.</p>
         <p><strong>What to do:</strong> Let your package manager create the lockfile (for example &#34;npm install&#34;) and save it with your code.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/lockfile-missing">See the 2 places</a></p>
       </div>
@@ -5054,19 +5075,19 @@ body {
     <li class="project">
       <div class="story" id="hook-missing">
         <h4 class="story__title">No checks run before you upload code <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Broken code can be uploaded before anyone runs the tests, so others build on top of it. If checks run after the upload, the risk is small.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Broken code can be uploaded before anyone runs the tests, so others build on top of it. If checks run after the upload, the risk is small.</p>
         <p><strong>What to do:</strong> Add a pre-push hook (a small script Git runs) that starts your tests.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/hook-missing">See the 1 place</a></p>
       </div>
     </li>
   </ol>
   <h3>Before it grows</h3>
-  <p class="fineprint">Left alone, every later change gets slower, riskier and more costly.</p>
+  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="errors-swallowed">
         <h4 class="story__title">An error is thrown away <span class="pill">1,849 places</span></h4>
-        <p><strong>Why it matters:</strong> A failure looks like success, so the app goes on with wrong or missing data, such as an unsent invoice. It can be harmless for an optional step.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A failure looks like success, so the app goes on with wrong or missing data, such as an unsent invoice. It can be harmless for an optional step.</p>
         <p><strong>What to do:</strong> Deal with the error, pass it on, or write it to your app&#39;s log (without personal data).</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/errors-swallowed">See the 1,849 places</a></p>
       </div>
@@ -5074,7 +5095,7 @@ body {
     <li class="project">
       <div class="story" id="agent-as10-missing-timeout">
         <h4 class="story__title">A network call without a time limit <span class="pill">860 places</span></h4>
-        <p><strong>Why it matters:</strong> If that service hangs, requests wait without end, and when enough pile up the whole app can stop answering, for example during a busy sale.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> If that service hangs, requests wait without end, and when enough pile up the whole app can stop answering, for example during a busy sale.</p>
         <p><strong>What to do:</strong> Set a time limit, for example 10 seconds, and decide what should happen when it runs out.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/agent-as10-missing-timeout">See the 860 places</a></p>
       </div>
@@ -5082,7 +5103,7 @@ body {
     <li class="project">
       <div class="story" id="arch-module-internals-access">
         <h4 class="story__title">Code reaches into the private parts of another module <span class="pill">377 places</span></h4>
-        <p><strong>Why it matters:</strong> When that part changes its insides, this code can break without warning, for example a checkout that stops after an unrelated update.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> When that part changes its insides, this code can break without warning, for example a checkout that stops after an unrelated update.</p>
         <p><strong>What to do:</strong> Use what the module offers to other code. If something is missing, add it there.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/arch-module-internals-access">See the 377 places</a></p>
       </div>
@@ -5090,7 +5111,7 @@ body {
     <li class="project">
       <div class="story" id="arch-duplicate-across-units">
         <h4 class="story__title">The same file is copied into several apps <span class="pill">132 places</span></h4>
-        <p><strong>Why it matters:</strong> A fix can reach one copy and miss the others, so the same customer gets a different answer from each app, and the copies drift further apart.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A fix can reach one copy and miss the others, so the same customer gets a different answer from each app, and the copies drift further apart.</p>
         <p><strong>What to do:</strong> Move the file to one shared place that all of them use.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/arch-duplicate-across-units">See the 132 places</a></p>
       </div>
@@ -5098,7 +5119,7 @@ body {
     <li class="project">
       <div class="story" id="config-hardcoded-host">
         <h4 class="story__title">An address that works only on one computer or network <span class="pill">60 places</span></h4>
-        <p><strong>Why it matters:</strong> On another computer or server it can fail or reach the wrong system, such as a test database. It is fine if it is only a default for your computer.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> On another computer or server it can fail or reach the wrong system, such as a test database. It is fine if it is only a default for your computer.</p>
         <p><strong>What to do:</strong> Read the address from a setting, such as an environment variable, instead of writing it into the code.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/config-hardcoded-host">See the 60 places</a></p>
       </div>
@@ -5106,7 +5127,7 @@ body {
     <li class="project">
       <div class="story" id="arch-hub-dependency">
         <h4 class="story__title">One part that everything depends on <span class="pill">15 places</span></h4>
-        <p><strong>Why it matters:</strong> A change here spreads to many parts at once, so one small fix can break pages far away, and every change needs more testing.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A change here spreads to many parts at once, so one small fix can break pages far away, and every change needs more testing.</p>
         <p><strong>What to do:</strong> Split it into smaller parts, or let other code use only the small piece it needs.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/arch-hub-dependency">See the 15 places</a></p>
       </div>
@@ -5114,7 +5135,7 @@ body {
     <li class="project">
       <div class="story" id="deps-layering">
         <h4 class="story__title">A file depends on the folder that contains it <span class="pill">7 places</span></h4>
-        <p><strong>Why it matters:</strong> It can lead to files that need each other in a circle, so later changes get harder and the app can fail to start. Usually nothing breaks today.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> It can lead to files that need each other in a circle, so later changes get harder and the app can fail to start. Usually nothing breaks today.</p>
         <p><strong>What to do:</strong> Move the shared piece into its own file, and use it from both places.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/deps-layering">See the 7 places</a></p>
       </div>
@@ -5122,7 +5143,7 @@ body {
     <li class="project">
       <div class="story" id="agent-as07-suppression">
         <h4 class="story__title">A warning is silenced without saying why <span class="pill">6 places</span></h4>
-        <p><strong>Why it matters:</strong> It also hides every new problem on that line, so a real bug can slip in later, and nobody knows whether the silencing is still needed.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> It also hides every new problem on that line, so a real bug can slip in later, and nobody knows whether the silencing is still needed.</p>
         <p><strong>What to do:</strong> Fix the problem that is being hidden. If you must hide it, name the one warning and write the reason.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/agent-as07-suppression">See the 6 places</a></p>
       </div>
@@ -5130,7 +5151,7 @@ body {
     <li class="project">
       <div class="story" id="agent-as07-any-type">
         <h4 class="story__title">Type checking is switched off for a value <span class="pill">5 places</span></h4>
-        <p><strong>Why it matters:</strong> Mistakes such as treating a price as text are no longer caught early, so a customer can see a wrong total or an error page instead.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Mistakes such as treating a price as text are no longer caught early, so a customer can see a wrong total or an error page instead.</p>
         <p><strong>What to do:</strong> Give the value its real type. If you do not know it, use &#34;unknown&#34; and check the value before using it.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/agent-as07-any-type">See the 5 places</a></p>
       </div>
@@ -5138,7 +5159,7 @@ body {
     <li class="project">
       <div class="story" id="arch-god-component">
         <h4 class="story__title">One part of the project has grown too big <span class="pill">4 places</span></h4>
-        <p><strong>Why it matters:</strong> Every change here takes longer and can break something that looks unrelated, and as it grows, a new developer or AI can easily break it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Every change here takes longer and can break something that looks unrelated, and as it grows, a new developer or AI can easily break it.</p>
         <p><strong>What to do:</strong> Split it into smaller parts, one job each. Start with the piece that is easiest to separate.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/arch-god-component">See the 4 places</a></p>
       </div>
@@ -5146,7 +5167,7 @@ body {
     <li class="project">
       <div class="story" id="arch-healthcheck-missing">
         <h4 class="story__title">Nothing checks whether this service is really working <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> If the app hangs, users are still sent to it and see errors until someone notices and restarts it by hand. This matters less on your own computer.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> If the app hangs, users are still sent to it and see errors until someone notices and restarts it by hand. This matters less on your own computer.</p>
         <p><strong>What to do:</strong> Add a health check that asks the app a simple question, such as opening a small status page.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/arch-healthcheck-missing">See the 1 place</a></p>
       </div>
@@ -5154,7 +5175,7 @@ body {
     <li class="project">
       <div class="story" id="arch-rules-missing">
         <h4 class="story__title">Nothing enforces how the parts of the project may connect <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks today, but each change can tangle the parts a little more, until a small fix needs changes everywhere and breaks things.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks today, but each change can tangle the parts a little more, until a small fix needs changes everywhere and breaks things.</p>
         <p><strong>What to do:</strong> Write down which parts may use which, as a test that runs on every change.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/arch-rules-missing">See the 1 place</a></p>
       </div>
@@ -5162,19 +5183,19 @@ body {
     <li class="project">
       <div class="story" id="layout-python-test-naming">
         <h4 class="story__title">A test file that is skipped because of its name <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> These tests can be skipped, so they protect nothing, and the bugs they should catch can reach users while the test run looks clean.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> These tests can be skipped, so they protect nothing, and the bugs they should catch can reach users while the test run looks clean.</p>
         <p><strong>What to do:</strong> Rename the file so that it starts with &#34;test_&#34;.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/layout-python-test-naming">See the 1 place</a></p>
       </div>
     </li>
   </ol>
   <h3>Good to know</h3>
-  <p class="fineprint">Nothing needs fixing.</p>
+  <p class="fineprint for-beginner">Nothing needs fixing.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="agent-as08-narrating-comment">
         <h4 class="story__title">A comment that only repeats the code <span class="pill">18 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks, but when the code changes the comment stays, and the next developer or AI can trust the wrong explanation and add a bug.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks, but when the code changes the comment stays, and the next developer or AI can trust the wrong explanation and add a bug.</p>
         <p><strong>What to do:</strong> Delete it, or rewrite it to say why the code does this.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/agent-as08-narrating-comment">See the 18 places</a></p>
       </div>
@@ -5182,7 +5203,7 @@ body {
     <li class="project">
       <div class="story" id="arch-extract-module">
         <h4 class="story__title">This file does more than one job <span class="pill">8 places</span> <span class="badge">check this</span></h4>
-        <p><strong>Why it matters:</strong> To change one job, people must read past the others, so every change takes longer, and a mistake in one job can break another.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> To change one job, people must read past the others, so every change takes longer, and a mistake in one job can break another.</p>
         <p><strong>What to do:</strong> Pick one part the message names. Move its code to a new file, update the imports and build. Ignore this if the parts belong together.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/arch-extract-module">See the 8 places</a></p>
       </div>
@@ -5190,7 +5211,7 @@ body {
     <li class="project">
       <div class="story" id="deep-load-risk">
         <h4 class="story__title">This can fail when more people use it or the data grows <span class="pill">3 places</span> <span class="badge">check this</span></h4>
-        <p><strong>Why it matters:</strong> It works with little data, then slows down or stops as customers and orders grow, often on your busiest day, when fixing is hardest.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> It works with little data, then slows down or stops as customers and orders grow, often on your busiest day, when fixing is hardest.</p>
         <p><strong>What to do:</strong> Measure it with realistic data. If it grows, set a limit, or do the work in groups.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/deep-load-risk">See the 3 places</a></p>
       </div>
@@ -5198,7 +5219,7 @@ body {
     <li class="project">
       <div class="story" id="arch-split-layer">
         <h4 class="story__title">Request code and database or network work are mixed <span class="pill">1 place</span> <span class="badge">check this</span></h4>
-        <p><strong>Why it matters:</strong> It can work fine now, but the code is harder to test and reuse, and a change to how data is saved can break how pages answer.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> It can work fine now, but the code is harder to test and reuse, and a change to how data is saved can break how pages answer.</p>
         <p><strong>What to do:</strong> Move the database or network work to a function in its own file, and call it from the request code. Ignore this if the file is small.</p>
         <p class="story__file"><a href="/results/odysseus-dev__odysseus/arch-split-layer">See the 1 place</a></p>
       </div>

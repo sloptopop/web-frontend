@@ -4083,9 +4083,19 @@ code {
   font-weight: 800;
 }
 
+.project > details > summary,
+.project--quiet {
+  background: var(--white);
+}
+
 .project > details > summary:hover,
-.project > details[open] > summary {
+.project > details[open] > summary,
+.project--quiet:hover {
   background: var(--yellow);
+}
+
+.project__all {
+  white-space: nowrap;
 }
 
 .project__rank {
@@ -4095,7 +4105,9 @@ code {
 
 .project__name {
   font-weight: 800;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
 }
 
 .project__facts {
@@ -4335,6 +4347,15 @@ code {
 
 
 /* ---------- Phones (mobile-friendly pass, 2026-12-09) ---------- */
+
+/* Results rows: the problem title takes the full width of the row on narrow
+   screens, under the name and the facts (owner, 2026-12-12). */
+@media (max-width: 60rem) {
+  .project__facts,
+  .project__title {
+    grid-column: 2 / -1;
+  }
+}
 
 /* Long identifiers, hashes, paths and project names wrap instead of widening
    the page: words break only when they cannot fit on a line of their own. */
@@ -4971,44 +4992,32 @@ body {
     <div class="story">
         <h3 class="story__title"><a href="https://github.com/nvbn/thefuck" rel="noopener noreferrer">nvbn/thefuck</a> at commit c7e7e1d</h3>
         <p class="story__what"><em>The Fuck corrects mistyped commands.</em></p>
-        <h4 class="story__risk">A fix for one folder rule can miss the other</h4>
+        <h4 class="story__risk">Fixing an SSH warning can delete the wrong server&#39;s saved key</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">The app has one rule that corrects a typo in a folder name and another that offers to create a missing folder, and both look for the same &#34;folder not found&#34; message. A new system words that message differently, and someone updates only the rule that creates folders. You mistype &#34;Documents&#34;, and the app only offers to create a folder with the wrong name instead of correcting the typo.</p>
-            <p class="story__file"><a href="https://github.com/nvbn/thefuck/blob/c7e7e1d884d3bb241ea6448f72a989434c2a35ec/thefuck/rules/cd_correction.py#L21" rel="noopener noreferrer">cd_correction.py, line 21</a></p>
-            <pre class="turn__code"><code>def match(command):
-<mark>    &#34;&#34;&#34;Match function copied from cd_mkdir.py&#34;&#34;&#34;</mark>
-<mark>    return (</mark>
-<mark>        command.script.startswith(&#39;cd &#39;) and any((</mark>
-<mark>            &#39;no such file or directory&#39; in command.output.lower(),</mark>
-<mark>            &#39;cd: can\&#39;t cd to&#39; in command.output.lower(),</mark>
-<mark>            &#39;does not exist&#39; in command.output.lower()</mark>
-<mark>        )))</mark>
-</code></pre>
+            <p class="turn__said for-beginner">Your saved-servers list has an old entry for a server&#39;s address on line 3 and its name on line 7. SSH warns that they do not match, you let the tool clean it up, and it deletes line 3 and then line 8: the saved identity of a different server. The entry it meant to remove is still there.</p>
+            <p class="story__file"><a href="https://github.com/nvbn/thefuck/blob/c7e7e1d884d3bb241ea6448f72a989434c2a35ec/thefuck/rules/ssh_known_hosts.py#L31" rel="noopener noreferrer">ssh_known_hosts.py, line 31</a></p>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">Both rules use the same check, so one update is enough. You mistype &#34;Documents&#34;, and the app offers the right folder.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Make <code>cd_correction.match()</code> return <code>cd_mkdir.match(command)</code>, so the check exists only once.</p>
-            <pre class="turn__code"><code>def match(command):
-<mark>    return cd_mkdir.match(command)</mark>
-</code></pre>
+            <p class="turn__said for-beginner">Only the two stale lines are removed, and the other server&#39;s key stays where it was.</p>
+            <p class="turn__fix"><strong>The fix:</strong> In <code>ssh_known_hosts.py</code>, collect all the line numbers first and delete them in one pass from the highest down, so no deletion moves the lines still to be deleted.</p>
           </section>
         </div>
         <p class="story__source">MIT licence</p>
-          </div>
+    </div>
   </div>
 
   <h2 class="projects__name" id="noticed">Everything the scan noticed</h2>
   <p>The scan noticed 949 issues of 46 kinds, most serious first. A machine noticed them; we have not read them all, so some may not be real problems. Places marked <span class="badge">check this</span> come from checks that are often wrong: we show them anyway, because a false alarm is better than a miss.</p>
   <h3>Fix soon</h3>
-  <p class="fineprint">Could cause wrong results or stop the app in some cases.</p>
+  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="agent-as09-insecure-default">
         <h4 class="story__title">A risky shortcut in security-related code <span class="pill">9 places</span> <span class="badge">check this</span></h4>
-        <p><strong>Why it matters:</strong> If outside input reaches it, an attacker can read customer data, crack passwords or run commands. It is harmless if only fixed text gets there.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> If outside input reaches it, an attacker can read customer data, crack passwords or run commands. It is harmless if only fixed text gets there.</p>
         <p><strong>What to do:</strong> Use the safe form: pass values separately from the query, use a strong password hash (a one-way scramble), and list the websites you allow.</p>
         <p class="fineprint">We show where only to the project's maintainers.</p>
       </div>
@@ -5016,7 +5025,7 @@ body {
     <li class="project">
       <div class="story" id="security-hardcoded-tmp-directory">
         <h4 class="story__title">A temporary file sits where others can change it <span class="pill">6 places</span></h4>
-        <p><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
         <p><strong>What to do:</strong> Open each place and use a safer form of the code there.</p>
         <p class="fineprint">We show where only to the project's maintainers.</p>
       </div>
@@ -5024,7 +5033,7 @@ body {
     <li class="project">
       <div class="story" id="security-pickle">
         <h4 class="story__title">Data from outside is turned into live objects, unchecked <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
         <p><strong>What to do:</strong> Open each place and use a safer form of the code there.</p>
         <p class="fineprint">We show where only to the project's maintainers.</p>
       </div>
@@ -5032,7 +5041,7 @@ body {
     <li class="project">
       <div class="story" id="security-paramiko-calls">
         <h4 class="story__title">Text from outside could run commands on your server <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
         <p><strong>What to do:</strong> Open each place and use a safer form of the code there.</p>
         <p class="fineprint">We show where only to the project's maintainers.</p>
       </div>
@@ -5040,7 +5049,7 @@ body {
     <li class="project">
       <div class="story" id="security-tarfile-unsafe-members">
         <h4 class="story__title">An unpacked archive can overwrite files on your server <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
         <p><strong>What to do:</strong> Open each place and use a safer form of the code there.</p>
         <p class="fineprint">We show where only to the project's maintainers.</p>
       </div>
@@ -5048,7 +5057,7 @@ body {
     <li class="project">
       <div class="story" id="vuln-dependency">
         <h4 class="story__title">A package you use has a known security problem <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Attackers can know about the weakness and look for apps that have it. Whether they can use it here depends on how your app uses the package.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Attackers can know about the weakness and look for apps that have it. Whether they can use it here depends on how your app uses the package.</p>
         <p><strong>What to do:</strong> Update the package to a fixed version and run your tests. The exact message names the package.</p>
         <p class="fineprint">We show where only to the project's maintainers.</p>
       </div>
@@ -5056,7 +5065,7 @@ body {
     <li class="project">
       <div class="story" id="deps-unpinned">
         <h4 class="story__title">A package version is not fixed <span class="pill">11 places</span></h4>
-        <p><strong>Why it matters:</strong> A new release can break your app overnight, and a hijacked one can add harmful code that reads your data. A list of exact versions lowers this.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A new release can break your app overnight, and a hijacked one can add harmful code that reads your data. A list of exact versions lowers this.</p>
         <p><strong>What to do:</strong> Write the exact version, and save the lockfile with your code.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/deps-unpinned">See the 11 places</a></p>
       </div>
@@ -5064,7 +5073,7 @@ body {
     <li class="project">
       <div class="story" id="hook-missing">
         <h4 class="story__title">No checks run before you upload code <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Broken code can be uploaded before anyone runs the tests, so others build on top of it. If checks run after the upload, the risk is small.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Broken code can be uploaded before anyone runs the tests, so others build on top of it. If checks run after the upload, the risk is small.</p>
         <p><strong>What to do:</strong> Add a pre-push hook (a small script Git runs) that starts your tests.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/hook-missing">See the 1 place</a></p>
       </div>
@@ -5072,19 +5081,19 @@ body {
     <li class="project">
       <div class="story" id="layout-python-package-name">
         <h4 class="story__title">A Python folder has a name that causes trouble <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Some names cannot be loaded at all and others break on certain computers, so the app can work for you and fail on a server.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Some names cannot be loaded at all and others break on certain computers, so the app can work for you and fail on a server.</p>
         <p><strong>What to do:</strong> Rename the folder and update the lines that import it.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/layout-python-package-name">See the 1 place</a></p>
       </div>
     </li>
   </ol>
   <h3>Before it grows</h3>
-  <p class="fineprint">Left alone, every later change gets slower, riskier and more costly.</p>
+  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="agent-as10-unmanaged-resource">
         <h4 class="story__title">A file is opened without a sure way to close it <span class="pill">17 places</span> <span class="badge">check this</span></h4>
-        <p><strong>Why it matters:</strong> A long running app can run out of open files and stop, or read special letters wrongly on another computer, so names on invoices come out garbled.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A long running app can run out of open files and stop, or read special letters wrongly on another computer, so names on invoices come out garbled.</p>
         <p><strong>What to do:</strong> Open it in a form that closes by itself (in Python: &#34;with open(...)&#34;) and state the encoding, usually UTF-8.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/agent-as10-unmanaged-resource">See the 17 places</a></p>
       </div>
@@ -5092,7 +5101,7 @@ body {
     <li class="project">
       <div class="story" id="testing-pytest-duplicate-parametrize-test-cases">
         <h4 class="story__title">The same test case runs twice <span class="pill">6 places</span></h4>
-        <p><strong>Why it matters:</strong> A test could pass although the code is wrong. Your live app is not affected directly.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A test could pass although the code is wrong. Your live app is not affected directly.</p>
         <p><strong>What to do:</strong> Open each place and make the test check a real result.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/testing-pytest-duplicate-parametrize-test-cases">See the 6 places</a></p>
       </div>
@@ -5100,7 +5109,7 @@ body {
     <li class="project">
       <div class="story" id="modernize-regex-flag-alias">
         <h4 class="story__title">Code is written in a needlessly long way <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
         <p><strong>What to do:</strong> Use the newer form if your tests still pass.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/modernize-regex-flag-alias">See the 2 places</a></p>
       </div>
@@ -5108,7 +5117,7 @@ body {
     <li class="project">
       <div class="story" id="arch-rules-missing">
         <h4 class="story__title">Nothing enforces how the parts of the project may connect <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks today, but each change can tangle the parts a little more, until a small fix needs changes everywhere and breaks things.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks today, but each change can tangle the parts a little more, until a small fix needs changes everywhere and breaks things.</p>
         <p><strong>What to do:</strong> Write down which parts may use which, as a test that runs on every change.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/arch-rules-missing">See the 1 place</a></p>
       </div>
@@ -5116,7 +5125,7 @@ body {
     <li class="project">
       <div class="story" id="ci-gate-incomplete">
         <h4 class="story__title">Only some of your checks run automatically <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Problems the skipped checks would catch get in, such as a broken test or a leaked password, and are found later, when fixing costs more.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Problems the skipped checks would catch get in, such as a broken test or a leaked password, and are found later, when fixing costs more.</p>
         <p><strong>What to do:</strong> Put all checks in one script and run it on every change.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/ci-gate-incomplete">See the 1 place</a></p>
       </div>
@@ -5124,7 +5133,7 @@ body {
     <li class="project">
       <div class="story" id="errors-verbose-raise">
         <h4 class="story__title">An error is passed on in a needlessly long way <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> A failure could go unnoticed, or the app could stop.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A failure could go unnoticed, or the app could stop.</p>
         <p><strong>What to do:</strong> Make sure each error is dealt with, passed on or recorded.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/errors-verbose-raise">See the 1 place</a></p>
       </div>
@@ -5132,7 +5141,7 @@ body {
     <li class="project">
       <div class="story" id="other">
         <h4 class="story__title">Other things the scan noticed <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Smaller notes from our checks that we have not yet described in plain words.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Smaller notes from our checks that we have not yet described in plain words.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it needs a change.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/other">See the 1 place</a></p>
       </div>
@@ -5140,7 +5149,7 @@ body {
     <li class="project">
       <div class="story" id="quality-duplicate-code">
         <h4 class="story__title">The same code exists in several places <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/quality-duplicate-code">See the 1 place</a></p>
       </div>
@@ -5148,7 +5157,7 @@ body {
     <li class="project">
       <div class="story" id="quality-no-loop-func-java-script">
         <h4 class="story__title">Functions made in a loop may share the last value <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/quality-no-loop-func-java-script">See the 1 place</a></p>
       </div>
@@ -5156,19 +5165,19 @@ body {
     <li class="project">
       <div class="story" id="testing-pytest-deprecated-yield-fixture">
         <h4 class="story__title">A test&#39;s setup has no effect <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> A test could pass although the code is wrong. Your live app is not affected directly.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A test could pass although the code is wrong. Your live app is not affected directly.</p>
         <p><strong>What to do:</strong> Open each place and make the test check a real result.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/testing-pytest-deprecated-yield-fixture">See the 1 place</a></p>
       </div>
     </li>
   </ol>
   <h3>Good to know</h3>
-  <p class="fineprint">Nothing needs fixing.</p>
+  <p class="fineprint for-beginner">Nothing needs fixing.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="style-unsorted-imports">
         <h4 class="story__title">A list of names or loaded files is not sorted <span class="pill">334 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks.</p>
         <p><strong>What to do:</strong> Let your formatter fix it, or leave it if you do not mind.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/style-unsorted-imports">See the 334 places</a></p>
       </div>
@@ -5176,7 +5185,7 @@ body {
     <li class="project">
       <div class="story" id="modernize-unnecessary-encode-utf8">
         <h4 class="story__title">A text is marked or converted for no reason <span class="pill">273 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
         <p><strong>What to do:</strong> Use the newer form if your tests still pass.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/modernize-unnecessary-encode-utf8">See the 273 places</a></p>
       </div>
@@ -5184,7 +5193,7 @@ body {
     <li class="project">
       <div class="story" id="modernize-f-string">
         <h4 class="story__title">A text is put together in a hard-to-read way <span class="pill">128 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
         <p><strong>What to do:</strong> Use the newer form if your tests still pass.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/modernize-f-string">See the 128 places</a></p>
       </div>
@@ -5192,7 +5201,7 @@ body {
     <li class="project">
       <div class="story" id="modernize-useless-metaclass-type">
         <h4 class="story__title">A class carries leftovers from old Python <span class="pill">31 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
         <p><strong>What to do:</strong> Use the newer form if your tests still pass.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/modernize-useless-metaclass-type">See the 31 places</a></p>
       </div>
@@ -5200,7 +5209,7 @@ body {
     <li class="project">
       <div class="story" id="modernize-utf8-encoding-declaration">
         <h4 class="story__title">Code supports Python versions nobody uses anymore <span class="pill">31 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
         <p><strong>What to do:</strong> Use the newer form if your tests still pass.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/modernize-utf8-encoding-declaration">See the 31 places</a></p>
       </div>
@@ -5208,7 +5217,7 @@ body {
     <li class="project">
       <div class="story" id="style-invalid-formatter-suppression-comment">
         <h4 class="story__title">A comment that switches off warnings does nothing <span class="pill">27 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks.</p>
         <p><strong>What to do:</strong> Let your formatter fix it, or leave it if you do not mind.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/style-invalid-formatter-suppression-comment">See the 27 places</a></p>
       </div>
@@ -5216,7 +5225,7 @@ body {
     <li class="project">
       <div class="story" id="modernize-deprecated-mock-import">
         <h4 class="story__title">A command has a newer name <span class="pill">10 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
         <p><strong>What to do:</strong> Use the newer form if your tests still pass.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/modernize-deprecated-mock-import">See the 10 places</a></p>
       </div>
@@ -5224,7 +5233,7 @@ body {
     <li class="project">
       <div class="story" id="style-implicit-string-concatenation-in-collection-literal">
         <h4 class="story__title">A missing comma joins two list items into one <span class="pill">10 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks.</p>
         <p><strong>What to do:</strong> Let your formatter fix it, or leave it if you do not mind.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/style-implicit-string-concatenation-in-collection-literal">See the 10 places</a></p>
       </div>
@@ -5232,7 +5241,7 @@ body {
     <li class="project">
       <div class="story" id="smell-long-parameter-list">
         <h4 class="story__title">A function that needs too many inputs <span class="pill">9 places</span></h4>
-        <p><strong>Why it matters:</strong> Two values can be swapped by mistake without an error, such as width and height or two dates, and the wrong numbers are then saved.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Two values can be swapped by mistake without an error, such as width and height or two dates, and the wrong numbers are then saved.</p>
         <p><strong>What to do:</strong> Group values that belong together into one object.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/smell-long-parameter-list">See the 9 places</a></p>
       </div>
@@ -5240,7 +5249,7 @@ body {
     <li class="project">
       <div class="story" id="modernize-lru-cache-without-parameters">
         <h4 class="story__title">The code uses outdated ways of writing <span class="pill">4 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
         <p><strong>What to do:</strong> Use the newer form if your tests still pass.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/modernize-lru-cache-without-parameters">See the 4 places</a></p>
       </div>
@@ -5248,7 +5257,7 @@ body {
     <li class="project">
       <div class="story" id="modernize-printf-string-formatting">
         <h4 class="story__title">A text is put together in a hard-to-read way <span class="pill">3 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
         <p><strong>What to do:</strong> Use the newer form if your tests still pass.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/modernize-printf-string-formatting">See the 3 places</a></p>
       </div>
@@ -5256,7 +5265,7 @@ body {
     <li class="project">
       <div class="story" id="modernize-slice-to-remove-prefix-or-suffix">
         <h4 class="story__title">The start or end of a text is checked twice <span class="pill">3 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
         <p><strong>What to do:</strong> Use the newer form if your tests still pass.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/modernize-slice-to-remove-prefix-or-suffix">See the 3 places</a></p>
       </div>
@@ -5264,7 +5273,7 @@ body {
     <li class="project">
       <div class="story" id="complexity-boolean-chained-comparison">
         <h4 class="story__title">A check is written in a needlessly long way <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
         <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/complexity-boolean-chained-comparison">See the 2 places</a></p>
       </div>
@@ -5272,7 +5281,7 @@ body {
     <li class="project">
       <div class="story" id="complexity-no-useless-string-raw">
         <h4 class="story__title">A text is put together in a hard-to-read way <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
         <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/complexity-no-useless-string-raw">See the 2 places</a></p>
       </div>
@@ -5280,7 +5289,7 @@ body {
     <li class="project">
       <div class="story" id="modernize-os-error-alias">
         <h4 class="story__title">A command has a newer name <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
         <p><strong>What to do:</strong> Use the newer form if your tests still pass.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/modernize-os-error-alias">See the 2 places</a></p>
       </div>
@@ -5288,7 +5297,7 @@ body {
     <li class="project">
       <div class="story" id="simplify-unnecessary-comprehension-in-call">
         <h4 class="story__title">A whole list is built before it is checked <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks.</p>
         <p><strong>What to do:</strong> Use the shorter form if it is just as clear.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/simplify-unnecessary-comprehension-in-call">See the 2 places</a></p>
       </div>
@@ -5296,7 +5305,7 @@ body {
     <li class="project">
       <div class="story" id="style-shebang-not-executable">
         <h4 class="story__title">A script can&#39;t be started because of its first line <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks.</p>
         <p><strong>What to do:</strong> Let your formatter fix it, or leave it if you do not mind.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/style-shebang-not-executable">See the 2 places</a></p>
       </div>
@@ -5304,7 +5313,7 @@ body {
     <li class="project">
       <div class="story" id="unused-unused-unpacked-variable">
         <h4 class="story__title">Values are unpacked but not all are used <span class="pill">2 places</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks, but it is clutter.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks, but it is clutter.</p>
         <p><strong>What to do:</strong> Delete it after checking that nothing uses it.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/unused-unused-unpacked-variable">See the 2 places</a></p>
       </div>
@@ -5312,7 +5321,7 @@ body {
     <li class="project">
       <div class="story" id="complexity-no-useless-ternary">
         <h4 class="story__title">A yes-or-no answer is worked out in a long way <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
         <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/complexity-no-useless-ternary">See the 1 place</a></p>
       </div>
@@ -5320,7 +5329,7 @@ body {
     <li class="project">
       <div class="story" id="correctness-no-unused-imports">
         <h4 class="story__title">Other code is loaded but never used <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> The app could give a wrong result or an error.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> The app could give a wrong result or an error.</p>
         <p><strong>What to do:</strong> Open each place and check that the line does what you want.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/correctness-no-unused-imports">See the 1 place</a></p>
       </div>
@@ -5328,7 +5337,7 @@ body {
     <li class="project">
       <div class="story" id="modernize-deprecated-import">
         <h4 class="story__title">A command has a newer name <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
         <p><strong>What to do:</strong> Use the newer form if your tests still pass.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/modernize-deprecated-import">See the 1 place</a></p>
       </div>
@@ -5336,7 +5345,7 @@ body {
     <li class="project">
       <div class="story" id="modernize-deprecated-unittest-alias">
         <h4 class="story__title">A command has a newer name <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
         <p><strong>What to do:</strong> Use the newer form if your tests still pass.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/modernize-deprecated-unittest-alias">See the 1 place</a></p>
       </div>
@@ -5344,7 +5353,7 @@ body {
     <li class="project">
       <div class="story" id="quality-no-duplicated-branches">
         <h4 class="story__title">Two different choices do exactly the same thing <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/quality-no-duplicated-branches">See the 1 place</a></p>
       </div>
@@ -5352,7 +5361,7 @@ body {
     <li class="project">
       <div class="story" id="quality-reimplemented-container-builtin">
         <h4 class="story__title">A value is looked up in a needlessly long way <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
         <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/quality-reimplemented-container-builtin">See the 1 place</a></p>
       </div>
@@ -5360,7 +5369,7 @@ body {
     <li class="project">
       <div class="story" id="simplify-collapsible-if">
         <h4 class="story__title">Two checks could be one <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks.</p>
         <p><strong>What to do:</strong> Use the shorter form if it is just as clear.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/simplify-collapsible-if">See the 1 place</a></p>
       </div>
@@ -5368,7 +5377,7 @@ body {
     <li class="project">
       <div class="story" id="simplify-split-static-string">
         <h4 class="story__title">A fixed list is built from a text <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks.</p>
         <p><strong>What to do:</strong> Use the shorter form if it is just as clear.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/simplify-split-static-string">See the 1 place</a></p>
       </div>
@@ -5376,7 +5385,7 @@ body {
     <li class="project">
       <div class="story" id="simplify-unnecessary-collection-call">
         <h4 class="story__title">An empty list is created in a needlessly long way <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks.</p>
         <p><strong>What to do:</strong> Use the shorter form if it is just as clear.</p>
         <p class="story__file"><a href="/results/nvbn__thefuck/simplify-unnecessary-collection-call">See the 1 place</a></p>
       </div>

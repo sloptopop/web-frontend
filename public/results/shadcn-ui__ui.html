@@ -4083,9 +4083,19 @@ code {
   font-weight: 800;
 }
 
+.project > details > summary,
+.project--quiet {
+  background: var(--white);
+}
+
 .project > details > summary:hover,
-.project > details[open] > summary {
+.project > details[open] > summary,
+.project--quiet:hover {
   background: var(--yellow);
+}
+
+.project__all {
+  white-space: nowrap;
 }
 
 .project__rank {
@@ -4095,7 +4105,9 @@ code {
 
 .project__name {
   font-weight: 800;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
 }
 
 .project__facts {
@@ -4335,6 +4347,15 @@ code {
 
 
 /* ---------- Phones (mobile-friendly pass, 2026-12-09) ---------- */
+
+/* Results rows: the problem title takes the full width of the row on narrow
+   screens, under the name and the facts (owner, 2026-12-12). */
+@media (max-width: 60rem) {
+  .project__facts,
+  .project__title {
+    grid-column: 2 / -1;
+  }
+}
 
 /* Long identifiers, hashes, paths and project names wrap instead of widening
    the page: words break only when they cannot fit on a line of their own. */
@@ -4971,11 +4992,11 @@ body {
     <div class="story">
         <h3 class="story__title"><a href="https://github.com/shadcn-ui/ui" rel="noopener noreferrer">shadcn-ui/ui</a> at commit 6d83e15</h3>
         <p class="story__what"><em>shadcn/ui gives people ready-made buttons, forms and menus for their websites.</em></p>
-        <h4 class="story__risk">Adding shadcn to your AI editor can delete its other connections</h4>
+        <h4 class="story__risk">Setup can delete every other tool connected to your AI editor</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">Your AI code editor keeps a small settings file that lists the tools it is connected to: say, your calendar and your design files, each with a short note beside it. You run shadcn&#39;s setup command to add shadcn to that list. The setup cannot read a file with notes in it, quietly treats it as empty, and writes a new file that contains only shadcn. It still says &#34;Configuration saved&#34;. Your calendar and design files are no longer connected, and there is no backup.</p>
+            <p class="turn__said for-beginner">An AI code editor lists its connected tools, such as the issue tracker and the design system, in a configuration file with comments. shadcn&#39;s setup command cannot parse comments, treats the file as empty and writes a new one containing only shadcn. It still reports &#34;Configuration saved&#34;. Every other connection is gone, with no backup.</p>
             <p class="story__file"><a href="https://github.com/shadcn-ui/ui/blob/6d83e152aab22f1dd7b39e7be82f2243a94943c2/packages/shadcn/src/commands/mcp.ts#L250" rel="noopener noreferrer">mcp.ts, line 250</a></p>
             <pre class="turn__code"><code><mark>let existingConfig = {}</mark>
 <mark>try {</mark>
@@ -4986,8 +5007,8 @@ body {
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The setup cannot read your settings file, so it stops and tells you why, without changing the file. Your calendar and your design files stay connected.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Read the existing file with <code>fsExtra.readJson()</code> and let its error through, so a file the setup cannot read stops the command before anything is written.</p>
+            <p class="turn__said for-beginner">The setup cannot parse the configuration file, so it stops, explains why, and leaves the file unchanged. All existing connections remain.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Read the existing file with <code>fsExtra.readJson()</code> without swallowing errors, so a file that cannot be parsed stops the command and is left untouched.</p>
             <pre class="turn__code"><code><mark>const existingConfig = (await fsExtra.pathExists(configPath))</mark>
 <mark>  ? await fsExtra.readJson(configPath)</mark>
 <mark>  : {}</mark>
@@ -4995,18 +5016,18 @@ body {
           </section>
         </div>
         <p class="story__source">MIT licence</p>
-          </div>
+    </div>
   </div>
 
   <h2 class="projects__name" id="noticed">Everything the scan noticed</h2>
   <p>The scan noticed 408 issues of 15 kinds, most serious first. A machine noticed them; we have not read them all, so some may not be real problems. Places marked <span class="badge">check this</span> come from checks that are often wrong: we show them anyway, because a false alarm is better than a miss.</p>
   <h3>Fix soon</h3>
-  <p class="fineprint">Could cause wrong results or stop the app in some cases.</p>
+  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="types-disabled">
         <h4 class="story__title">Type checking is switched off <span class="pill">23 places</span></h4>
-        <p><strong>Why it matters:</strong> Simple mistakes, such as text where a number belongs, are not caught early and can show up as errors for your users.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Simple mistakes, such as text where a number belongs, are not caught early and can show up as errors for your users.</p>
         <p><strong>What to do:</strong> Turn strict checking on and fix the errors that appear. Doing it one file at a time is fine.</p>
         <p class="story__file"><a href="/results/shadcn-ui__ui/types-disabled">See the 23 places</a></p>
       </div>
@@ -5014,7 +5035,7 @@ body {
     <li class="project">
       <div class="story" id="deps-unpinned">
         <h4 class="story__title">A package version is not fixed <span class="pill">15 places</span></h4>
-        <p><strong>Why it matters:</strong> A new release can break your app overnight, and a hijacked one can add harmful code that reads your data. A list of exact versions lowers this.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A new release can break your app overnight, and a hijacked one can add harmful code that reads your data. A list of exact versions lowers this.</p>
         <p><strong>What to do:</strong> Write the exact version, and save the lockfile with your code.</p>
         <p class="story__file"><a href="/results/shadcn-ui__ui/deps-unpinned">See the 15 places</a></p>
       </div>
@@ -5022,7 +5043,7 @@ body {
     <li class="project">
       <div class="story" id="arch-module-internals-access">
         <h4 class="story__title">Code reaches into the private parts of another module <span class="pill">4 places</span></h4>
-        <p><strong>Why it matters:</strong> When that part changes its insides, this code can break without warning, for example a checkout that stops after an unrelated update.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> When that part changes its insides, this code can break without warning, for example a checkout that stops after an unrelated update.</p>
         <p><strong>What to do:</strong> Use what the module offers to other code. If something is missing, add it there.</p>
         <p class="story__file"><a href="/results/shadcn-ui__ui/arch-module-internals-access">See the 4 places</a></p>
       </div>
@@ -5030,7 +5051,7 @@ body {
     <li class="project">
       <div class="story" id="hook-missing">
         <h4 class="story__title">No checks run before you upload code <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Broken code can be uploaded before anyone runs the tests, so others build on top of it. If checks run after the upload, the risk is small.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Broken code can be uploaded before anyone runs the tests, so others build on top of it. If checks run after the upload, the risk is small.</p>
         <p><strong>What to do:</strong> Add a pre-push hook (a small script Git runs) that starts your tests.</p>
         <p class="story__file"><a href="/results/shadcn-ui__ui/hook-missing">See the 1 place</a></p>
       </div>
@@ -5038,19 +5059,19 @@ body {
     <li class="project">
       <div class="story" id="tests-no-coverage-floor">
         <h4 class="story__title">Nothing stops test coverage from dropping <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> More code can go untested over time without anyone deciding it, so bugs reach users in parts that nobody checks any more.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> More code can go untested over time without anyone deciding it, so bugs reach users in parts that nobody checks any more.</p>
         <p><strong>What to do:</strong> Set a lowest allowed value in your test settings, starting at today&#39;s level.</p>
         <p class="story__file"><a href="/results/shadcn-ui__ui/tests-no-coverage-floor">See the 1 place</a></p>
       </div>
     </li>
   </ol>
   <h3>Before it grows</h3>
-  <p class="fineprint">Left alone, every later change gets slower, riskier and more costly.</p>
+  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="agent-as07-any-type">
         <h4 class="story__title">Type checking is switched off for a value <span class="pill">335 places</span></h4>
-        <p><strong>Why it matters:</strong> Mistakes such as treating a price as text are no longer caught early, so a customer can see a wrong total or an error page instead.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Mistakes such as treating a price as text are no longer caught early, so a customer can see a wrong total or an error page instead.</p>
         <p><strong>What to do:</strong> Give the value its real type. If you do not know it, use &#34;unknown&#34; and check the value before using it.</p>
         <p class="story__file"><a href="/results/shadcn-ui__ui/agent-as07-any-type">See the 335 places</a></p>
       </div>
@@ -5058,7 +5079,7 @@ body {
     <li class="project">
       <div class="story" id="errors-swallowed">
         <h4 class="story__title">An error is thrown away <span class="pill">12 places</span></h4>
-        <p><strong>Why it matters:</strong> A failure looks like success, so the app goes on with wrong or missing data, such as an unsent invoice. It can be harmless for an optional step.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A failure looks like success, so the app goes on with wrong or missing data, such as an unsent invoice. It can be harmless for an optional step.</p>
         <p><strong>What to do:</strong> Deal with the error, pass it on, or write it to your app&#39;s log (without personal data).</p>
         <p class="story__file"><a href="/results/shadcn-ui__ui/errors-swallowed">See the 12 places</a></p>
       </div>
@@ -5066,7 +5087,7 @@ body {
     <li class="project">
       <div class="story" id="arch-god-component">
         <h4 class="story__title">One part of the project has grown too big <span class="pill">6 places</span></h4>
-        <p><strong>Why it matters:</strong> Every change here takes longer and can break something that looks unrelated, and as it grows, a new developer or AI can easily break it.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Every change here takes longer and can break something that looks unrelated, and as it grows, a new developer or AI can easily break it.</p>
         <p><strong>What to do:</strong> Split it into smaller parts, one job each. Start with the piece that is easiest to separate.</p>
         <p class="story__file"><a href="/results/shadcn-ui__ui/arch-god-component">See the 6 places</a></p>
       </div>
@@ -5074,7 +5095,7 @@ body {
     <li class="project">
       <div class="story" id="agent-as10-missing-timeout">
         <h4 class="story__title">A network call without a time limit <span class="pill">3 places</span></h4>
-        <p><strong>Why it matters:</strong> If that service hangs, requests wait without end, and when enough pile up the whole app can stop answering, for example during a busy sale.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> If that service hangs, requests wait without end, and when enough pile up the whole app can stop answering, for example during a busy sale.</p>
         <p><strong>What to do:</strong> Set a time limit, for example 10 seconds, and decide what should happen when it runs out.</p>
         <p class="story__file"><a href="/results/shadcn-ui__ui/agent-as10-missing-timeout">See the 3 places</a></p>
       </div>
@@ -5082,7 +5103,7 @@ body {
     <li class="project">
       <div class="story" id="arch-duplicate-across-units">
         <h4 class="story__title">The same file is copied into several apps <span class="pill">3 places</span></h4>
-        <p><strong>Why it matters:</strong> A fix can reach one copy and miss the others, so the same customer gets a different answer from each app, and the copies drift further apart.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> A fix can reach one copy and miss the others, so the same customer gets a different answer from each app, and the copies drift further apart.</p>
         <p><strong>What to do:</strong> Move the file to one shared place that all of them use.</p>
         <p class="story__file"><a href="/results/shadcn-ui__ui/arch-duplicate-across-units">See the 3 places</a></p>
       </div>
@@ -5090,7 +5111,7 @@ body {
     <li class="project">
       <div class="story" id="agent-as07-suppression">
         <h4 class="story__title">A warning is silenced without saying why <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> It also hides every new problem on that line, so a real bug can slip in later, and nobody knows whether the silencing is still needed.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> It also hides every new problem on that line, so a real bug can slip in later, and nobody knows whether the silencing is still needed.</p>
         <p><strong>What to do:</strong> Fix the problem that is being hidden. If you must hide it, name the one warning and write the reason.</p>
         <p class="story__file"><a href="/results/shadcn-ui__ui/agent-as07-suppression">See the 1 place</a></p>
       </div>
@@ -5098,7 +5119,7 @@ body {
     <li class="project">
       <div class="story" id="arch-rules-missing">
         <h4 class="story__title">Nothing enforces how the parts of the project may connect <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks today, but each change can tangle the parts a little more, until a small fix needs changes everywhere and breaks things.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks today, but each change can tangle the parts a little more, until a small fix needs changes everywhere and breaks things.</p>
         <p><strong>What to do:</strong> Write down which parts may use which, as a test that runs on every change.</p>
         <p class="story__file"><a href="/results/shadcn-ui__ui/arch-rules-missing">See the 1 place</a></p>
       </div>
@@ -5106,7 +5127,7 @@ body {
     <li class="project">
       <div class="story" id="arch-threat-model-missing">
         <h4 class="story__title">There are no notes on how this service could be attacked <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> An obvious weak spot, such as an open admin page, can be missed because nobody looked for it on purpose, until an attacker finds it first.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> An obvious weak spot, such as an open admin page, can be missed because nobody looked for it on purpose, until an attacker finds it first.</p>
         <p><strong>What to do:</strong> Write a short document: who could attack, what they might want, and what stops them. Keep it with the code.</p>
         <p class="story__file"><a href="/results/shadcn-ui__ui/arch-threat-model-missing">See the 1 place</a></p>
       </div>
@@ -5114,19 +5135,19 @@ body {
     <li class="project">
       <div class="story" id="deps-layering">
         <h4 class="story__title">A file depends on the folder that contains it <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> It can lead to files that need each other in a circle, so later changes get harder and the app can fail to start. Usually nothing breaks today.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> It can lead to files that need each other in a circle, so later changes get harder and the app can fail to start. Usually nothing breaks today.</p>
         <p><strong>What to do:</strong> Move the shared piece into its own file, and use it from both places.</p>
         <p class="story__file"><a href="/results/shadcn-ui__ui/deps-layering">See the 1 place</a></p>
       </div>
     </li>
   </ol>
   <h3>Good to know</h3>
-  <p class="fineprint">Nothing needs fixing.</p>
+  <p class="fineprint for-beginner">Nothing needs fixing.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="agent-as08-narrating-comment">
         <h4 class="story__title">A comment that only repeats the code <span class="pill">1 place</span></h4>
-        <p><strong>Why it matters:</strong> Nothing breaks, but when the code changes the comment stays, and the next developer or AI can trust the wrong explanation and add a bug.</p>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks, but when the code changes the comment stays, and the next developer or AI can trust the wrong explanation and add a bug.</p>
         <p><strong>What to do:</strong> Delete it, or rewrite it to say why the code does this.</p>
         <p class="story__file"><a href="/results/shadcn-ui__ui/agent-as08-narrating-comment">See the 1 place</a></p>
       </div>
