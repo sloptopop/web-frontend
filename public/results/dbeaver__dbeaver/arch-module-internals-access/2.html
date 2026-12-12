@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DBeaver: Code reaches into the private parts of another module · sloptopop</title>
+<meta name="description" content="Where the scan noticed this in DBeaver, with every place linked to its line.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffd400">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=f83fc9493d4a">
+</head>
+<body>
+<div class="scroll-progress" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/">
+    <svg class="brand__logo" width="40" height="40" aria-hidden="true" focusable="false" viewBox="0 0 64 64"><defs><linearGradient id="logo-a" y2="1"><stop offset="0" stop-color="#ff334d"/><stop offset="1" stop-color="#d9002b"/></linearGradient><linearGradient id="logo-b" y2="1"><stop offset="0" stop-color="#ffb52e"/><stop offset="1" stop-color="#ff6900"/></linearGradient></defs><rect width="58" height="58" x="3" y="3" fill="#ffd400" stroke="#111" stroke-width="5" rx="10"/><path fill="none" stroke="#111" stroke-linecap="round" stroke-width="3" d="m10 14 4 2m36-2-3 3M9 48l4-2m38 2-4-2"/><path fill="#a90022" stroke="#111" stroke-linejoin="round" stroke-width="3.5" d="m32 10 5.2 15.2 16-2.8-11 12 10.2 13-15.8-4.1L31 58.5l-5.3-15.2-15.2 5.1 10.2-13-10-12L26 26.2z"/><path fill="url(#logo-a)" stroke="#111" stroke-linejoin="round" stroke-width="3.5" d="m32 8.5 5.2 15.2 16-2.8-11 12 10.2 13-15.8-4.1L31 57l-5.3-15.2-15.2 5.1 10.2-13-10-12L26 24.7z"/><path fill="#ff8490" d="m19 29 7-8 3 1-6 8z" opacity=".9"/><g stroke="#111" stroke-linejoin="round" stroke-width="2.5" transform="rotate(-32 32 32)"><path fill="#111" d="M28 13.2q4-2 8 0l-1.4 24q-2.6 2-5.2 0z"/><path fill="url(#logo-b)" d="M28 12q4-2 8 0l-1.4 24q-2.6 2-5.2 0z"/><path fill="#ffe08a" stroke="none" d="m29.5 15 4-1-.9 16-3 .8z"/><path fill="#111" d="M30 43.2q0-2 2-2h1q2 0 2 2v6q0 2-2 2h-1q-2 0-2-2z"/><path fill="url(#logo-b)" d="M30 42q0-2 2-2h1q2 0 2 2v6q0 2-2 2h-1q-2 0-2-2z"/><circle cx="31.8" cy="44.3" r=".8" fill="#ffe08a" stroke="none"/></g><path fill="#fff4b0" stroke="#111" stroke-linejoin="round" stroke-width="1.3" d="m45 12 1.3 2.6 2.8.7-2.4 1.5-.2 2.8-1.8-2.2-2.8.5 1.5-2.4-.9-2.7L45 14z"/></svg>
+    <span class="brand__name">sloptopop</span>
+  </a>
+  <nav class="site-nav" aria-label="Main">
+    <input class="site-nav__toggle" type="checkbox" id="site-menu" aria-label="Menu" aria-controls="site-menu-links"><label class="site-nav__burger" for="site-menu" aria-hidden="true"><span></span></label><ul class="site-nav__links" id="site-menu-links">
+      <li><a href="/#how">How it works</a></li>
+      <li><a href="/pricing">Pricing</a></li>
+      <li class="site-nav__menu"><details class="standards-menu standards-menu--law" name="site-menu">
+  <summary>Regulations</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-law">All regulations: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">European Union</p>
+          <ul>
+            <li><a href="/compliance/eu-ai-act">AI Act</a></li>
+            <li><a href="/compliance/eu-de-bsig">BSIG 2025</a></li>
+            <li><a href="/compliance/eu-nl-cbw">Cbw</a></li>
+            <li><a href="/compliance/eu-cra">CRA</a></li>
+            <li><a href="/compliance/eu-cybersecurity-act">CSA</a></li>
+            <li><a href="/compliance/eu-data-act">Data Act</a></li>
+            <li><a href="/compliance/eu-dora">DORA</a></li>
+            <li><a href="/compliance/eu-dora-rts-2024-1774">DORA RTS 2024/1774</a></li>
+            <li><a href="/compliance/eu-eaa">EAA</a></li>
+            <li><a href="/compliance/eu-eba-gl-2019-04">EBA/GL/2019/04</a></li>
+            <li><a href="/compliance/eu-ehds">EHDS</a></li>
+            <li><a href="/compliance/eu-eidas">eIDAS 2</a></li>
+            <li><a href="/compliance/eu-es-ens">ENS</a></li>
+            <li><a href="/compliance/eu-eprivacy">ePrivacy</a></li>
+            <li><a href="/compliance/eu-gdpr">GDPR</a></li>
+            <li><a href="/compliance/eu-it-nis">IT NIS</a></li>
+            <li><a href="/compliance/eu-ivdr">IVDR</a></li>
+            <li><a href="/compliance/eu-mdr">MDR</a></li>
+            <li><a href="/compliance/eu-mica">MiCA</a></li>
+            <li><a href="/compliance/eu-nis2">NIS2</a></li>
+            <li><a href="/compliance/eu-nis2-ir-2024-2690">NIS2 IR 2024/2690</a></li>
+            <li><a href="/compliance/eu-psd2">PSD2</a></li>
+            <li><a href="/compliance/eu-psd2-rts-sca">PSD2 RTS SCA</a></li>
+            <li><a href="/compliance/eu-red-da-2022-30">RED DA 2022/30</a></li>
+            <li><a href="/compliance/eu-cz-264-2025">ZKB 264/2025</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-ma-201-cmr-17">201 CMR 17</a></li>
+            <li><a href="/compliance/us-ny-23-nycrr-500">23 NYCRR 500</a></li>
+            <li><a href="/compliance/us-ca-ccpa">CCPA/CPRA</a></li>
+            <li><a href="/compliance/us-cmmc">CMMC</a></li>
+            <li><a href="/compliance/us-coppa">COPPA Rule</a></li>
+            <li><a href="/compliance/us-co-cpa">CPA</a></li>
+            <li><a href="/compliance/us-ct-ctdpa">CTDPA</a></li>
+            <li><a href="/compliance/us-dfars-252-204-7012">DFARS 7012</a></li>
+            <li><a href="/compliance/us-de-dpdpa">DPDPA</a></li>
+            <li><a href="/compliance/us-eo-14028">EO 14028</a></li>
+            <li><a href="/compliance/us-fda-524b">FDA 524B</a></li>
+            <li><a href="/compliance/us-ferpa">FERPA</a></li>
+            <li><a href="/compliance/us-fisma">FISMA</a></li>
+            <li><a href="/compliance/us-glba-safeguards">GLBA Safeguards</a></li>
+            <li><a href="/compliance/us-ftc-hbnr">HBNR</a></li>
+            <li><a href="/compliance/us-hipaa-security">HIPAA Security</a></li>
+            <li><a href="/compliance/us-ia-icdpa">ICDPA</a></li>
+            <li><a href="/compliance/us-in-icdpa">ICDPA (IN)</a></li>
+            <li><a href="/compliance/us-mt-mcdpa">MCDPA</a></li>
+            <li><a href="/compliance/us-mn-mcdpa">MCDPA (MN)</a></li>
+            <li><a href="/compliance/us-wa-mhmda">MHMDA</a></li>
+            <li><a href="/compliance/us-md-modpa">MODPA</a></li>
+            <li><a href="/compliance/us-naic-668">NAIC 668</a></li>
+            <li><a href="/compliance/us-nerc-cip">NERC CIP</a></li>
+            <li><a href="/compliance/us-ny-shield">NY SHIELD</a></li>
+            <li><a href="/compliance/us-sec-reg-s-p">Reg S-P</a></li>
+            <li><a href="/compliance/us-sec-reg-sci">Reg SCI</a></li>
+            <li><a href="/compliance/us-section-508">Section 508</a></li>
+            <li><a href="/compliance/us-tx-tdpsa">TDPSA</a></li>
+            <li><a href="/compliance/us-tx-521">Tex. BCC 521</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">Canada</p>
+          <ul>
+            <li><a href="/compliance/ca-ab-hia">AB HIA</a></li>
+            <li><a href="/compliance/ca-ab-pipa">AB PIPA</a></li>
+            <li><a href="/compliance/ca-bc-pipa">BC PIPA</a></li>
+            <li><a href="/compliance/ca-ccspa">CCSPA</a></li>
+            <li><a href="/compliance/ca-osfi-b13">OSFI B-13</a></li>
+            <li><a href="/compliance/ca-on-phipa">PHIPA</a></li>
+            <li><a href="/compliance/ca-pipeda">PIPEDA</a></li>
+            <li><a href="/compliance/ca-privacy-act">Privacy Act (Canada)</a></li>
+            <li><a href="/compliance/ca-qc-law-25">Quebec Law 25</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-cdr-rules">CDR Rules</a></li>
+            <li><a href="/compliance/au-apra-cpg-234">CPG 234</a></li>
+            <li><a href="/compliance/au-apra-cps-234">CPS 234</a></li>
+            <li><a href="/compliance/au-my-health-records">My Health Records</a></li>
+            <li><a href="/compliance/au-privacy-app">Privacy Act 1988 (APP 11)</a></li>
+            <li><a href="/compliance/au-smart-device-rules">Smart Device Rules</a></li>
+            <li><a href="/compliance/au-soci-rmp">SOCI RMP Rules</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+<li class="site-nav__menu"><details class="standards-menu standards-menu--standard" name="site-menu">
+  <summary>Standards</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-standard">All standards: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__type">Technical standards and baselines</p>
+          <p class="standards-menu__region">International</p>
+          <ul>
+            <li><a href="/compliance/intl-owasp-asvs">ASVS</a></li>
+            <li><a href="/compliance/intl-etsi-en-303-645">EN 303 645</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">European Union</p>
+          <ul>
+            <li><a href="/compliance/eu-nl-bio2">BIO2</a></li>
+            <li><a href="/compliance/eu-de-bsi-c5">C5</a></li>
+            <li><a href="/compliance/eu-eucs">EUCS</a></li>
+            <li><a href="/compliance/eu-fr-secnumcloud">SecNumCloud</a></li>
+            <li><a href="/compliance/eu-de-bsi-tr-02102">TR-02102</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-disa-asd-stig">ASD STIG</a></li>
+            <li><a href="/compliance/us-cjis">CJIS</a></li>
+            <li><a href="/compliance/us-fedramp">FedRAMP</a></li>
+            <li><a href="/compliance/us-fips-140-3">FIPS 140-3</a></li>
+            <li><a href="/compliance/us-govramp">GovRAMP</a></li>
+            <li><a href="/compliance/us-irs-pub-1075">IRS Pub 1075</a></li>
+            <li><a href="/compliance/us-omb-m-22-18">M-22-18</a></li>
+            <li><a href="/compliance/us-nist-800-171">SP 800-171 Rev. 3</a></li>
+            <li><a href="/compliance/us-nist-800-172">SP 800-172 Rev. 3</a></li>
+            <li><a href="/compliance/us-nist-800-218a">SP 800-218A</a></li>
+            <li><a href="/compliance/us-nist-800-52">SP 800-52 Rev. 2</a></li>
+            <li><a href="/compliance/us-nist-800-53">SP 800-53 Rev. 5</a></li>
+            <li><a href="/compliance/us-nist-800-63b">SP 800-63B-4</a></li>
+            <li><a href="/compliance/us-nist-ssdf">SSDF</a></li>
+            <li><a href="/compliance/us-tx-ramp">TX-RAMP</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">Canada</p>
+          <ul>
+            <li><a href="/compliance/ca-cccs-baseline">CCCS Baseline</a></li>
+            <li><a href="/compliance/ca-cpcsc">CPCSC</a></li>
+            <li><a href="/compliance/ca-itsg-33">ITSG-33</a></li>
+            <li><a href="/compliance/ca-itsp-10-171">ITSP.10.171</a></li>
+            <li><a href="/compliance/ca-itsp-40-062">ITSP.40.062</a></li>
+            <li><a href="/compliance/ca-itsp-40-111">ITSP.40.111</a></li>
+            <li><a href="/compliance/ca-tbs-dsm">TBS DSM</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-asd-essentials">ASD Essentials</a></li>
+            <li><a href="/compliance/au-irap">IRAP</a></li>
+            <li><a href="/compliance/au-ism">ISM</a></li>
+            <li><a href="/compliance/au-nsw-cyber-policy">NSW CSP</a></li>
+            <li><a href="/compliance/au-pspf">PSPF</a></li>
+            <li><a href="/compliance/au-vic-vpdss">VPDSS</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--catalogue">
+          <p class="standards-menu__type">Weakness and attack catalogues</p>
+          <ul>
+            <li><a href="/compliance/intl-mitre-attack">ATT&#38;CK</a></li>
+            <li><a href="/compliance/intl-cwe">CWE</a></li>
+            <li><a href="/compliance/intl-owasp-top10">OWASP Top 10</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+<li class="site-nav__menu"><details class="standards-menu standards-menu--control" name="site-menu">
+  <summary>Frameworks</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-control">All frameworks: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">International</p>
+          <ul>
+            <li><a href="/compliance/intl-cis-controls">CIS Controls</a></li>
+            <li><a href="/compliance/intl-csa-ccm">CSA CCM</a></li>
+            <li><a href="/compliance/intl-owasp-samm">SAMM</a></li>
+            <li><a href="/compliance/intl-scf">SCF</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-nist-csf">CSF 2.0</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-essential-eight">Essential Eight</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+      <li><a href="/results">Results</a></li>
+      <li><a href="/security">Security</a></li>
+      <li><a href="/docs">Docs</a></li>
+    </ul>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="results" aria-labelledby="kind-title">
+  <div class="section-head">
+    <p class="eyebrow"><a href="/results/dbeaver__dbeaver">DBeaver</a></p>
+    <h1 id="kind-title">Code reaches into the private parts of another module</h1>
+    <p>2,338 places in DBeaver. Before it grows: Left alone, every later change gets slower, riskier and more costly.</p>
+  </div>
+  <p class="fineprint">53k stars · Java · <a href="https://github.com/dbeaver/dbeaver" rel="noopener noreferrer">dbeaver/dbeaver</a> · scanned at commit <a href="https://github.com/dbeaver/dbeaver/tree/97be76de2dc1118a7e98ada91bd16e3445b3a88d" rel="noopener noreferrer">97be76d</a> on 3 December 2026</p>
+  <div class="projects">
+    <div class="story">
+      <p><strong>Why it matters:</strong> When that part changes its insides, this code can break without warning, for example a checkout that stops after an unrelated update.</p>
+      <p><strong>What to do:</strong> Use what the module offers to other code. If something is missing, add it there.</p>
+      <p class="fineprint">Places 201 to 400. Pages: <a href="/results/dbeaver__dbeaver/arch-module-internals-access">1</a> <strong>2</strong> <a href="/results/dbeaver__dbeaver/arch-module-internals-access/3">3</a> <a href="/results/dbeaver__dbeaver/arch-module-internals-access/4">4</a> <a href="/results/dbeaver__dbeaver/arch-module-internals-access/5">5</a> <a href="/results/dbeaver__dbeaver/arch-module-internals-access/6">6</a> <a href="/results/dbeaver__dbeaver/arch-module-internals-access/7">7</a> <a href="/results/dbeaver__dbeaver/arch-module-internals-access/8">8</a> <a href="/results/dbeaver__dbeaver/arch-module-internals-access/9">9</a> <a href="/results/dbeaver__dbeaver/arch-module-internals-access/10">10</a> <a href="/results/dbeaver__dbeaver/arch-module-internals-access/11">11</a> <a href="/results/dbeaver__dbeaver/arch-module-internals-access/12">12</a></p>
+      <ul class="story__file">
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/ClickhouseMetaModel.java#L36">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/ClickhouseMetaModel.java:36</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/ClickhouseMetaModel.java#L37">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/ClickhouseMetaModel.java:37</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/ClickhouseSQLDialect.java#L27">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/ClickhouseSQLDialect.java:27</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/ClickhouseSSLImpl.java#L19">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/ClickhouseSSLImpl.java:19</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/ClickhouseTable.java#L35">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/ClickhouseTable.java:35</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/ClickhouseTable.java#L36">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/ClickhouseTable.java:36</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/ClickhouseTupleTypeAttribute.java#L23">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/ClickhouseTupleTypeAttribute.java:23</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/auth/ClickhouseAuthModelJWTBase.java#L26">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/auth/ClickhouseAuthModelJWTBase.java:26</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/auth/ClickhouseJWTCredentials.java#L19">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/auth/ClickhouseJWTCredentials.java:19</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickHouseDateTimeValueHandler.java#L26">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickHouseDateTimeValueHandler.java:26</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseArrayValueHandler.java#L38">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseArrayValueHandler.java:38</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseArrayValueHandler.java#L39">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseArrayValueHandler.java:39</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseBigNumberValueHandler.java#L25">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseBigNumberValueHandler.java:25</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseBoolValueHandler.java#L23">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseBoolValueHandler.java:23</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseComplexValueSerializer.java#L27">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseComplexValueSerializer.java:27</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseContentJSON.java#L21">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseContentJSON.java:21</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseEnumValueHandler.java#L26">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseEnumValueHandler.java:26</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseGeometryValueHandler.java#L27">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseGeometryValueHandler.java:27</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseJSONValueHandler.java#L25">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseJSONValueHandler.java:25</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseMapValue.java#L29">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseMapValue.java:29</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseStructValueHandler.java#L35">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseStructValueHandler.java:35</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseStructValueHandler.java#L36">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseStructValueHandler.java:36</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseStructValueHandler.java#L37">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseStructValueHandler.java:37</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseStructValueHandler.java#L38">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseStructValueHandler.java:38</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseValueHandlerProvider.java#L27">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseValueHandlerProvider.java:27</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseValueHandlerProvider.java#L28">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClickhouseValueHandlerProvider.java:28</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClikhouseInetTypeValueHandler.java#L22">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/data/ClikhouseInetTypeValueHandler.java:22</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/jdbc/ClickhouseJdbcFactory.java#L22">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/jdbc/ClickhouseJdbcFactory.java:22</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/jdbc/ClickhouseResultSetMetaDataImpl.java#L20">plugins/org.jkiss.dbeaver.ext.clickhouse/src/org/jkiss/dbeaver/ext/clickhouse/model/jdbc/ClickhouseResultSetMetaDataImpl.java:20</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cloudflare.d1/src/org/jkiss/dbeaver/ext/cloudflare/d1/auth/CloudflareD1AuthCredentials.java#L20">plugins/org.jkiss.dbeaver.ext.cloudflare.d1/src/org/jkiss/dbeaver/ext/cloudflare/d1/auth/CloudflareD1AuthCredentials.java:20</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cloudflare.d1/src/org/jkiss/dbeaver/ext/cloudflare/d1/auth/CloudflareD1AuthModel.java#L20">plugins/org.jkiss.dbeaver.ext.cloudflare.d1/src/org/jkiss/dbeaver/ext/cloudflare/d1/auth/CloudflareD1AuthModel.java:20</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cloudflare.d1/src/org/jkiss/dbeaver/ext/cloudflare/d1/model/CloudflareD1Catalog.java#L28">plugins/org.jkiss.dbeaver.ext.cloudflare.d1/src/org/jkiss/dbeaver/ext/cloudflare/d1/model/CloudflareD1Catalog.java:28</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cloudflare.d1/src/org/jkiss/dbeaver/ext/cloudflare/d1/model/CloudflareD1DataSource.java#L35">plugins/org.jkiss.dbeaver.ext.cloudflare.d1/src/org/jkiss/dbeaver/ext/cloudflare/d1/model/CloudflareD1DataSource.java:35</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cloudflare.d1/src/org/jkiss/dbeaver/ext/cloudflare/d1/model/CloudflareD1DataSource.java#L36">plugins/org.jkiss.dbeaver.ext.cloudflare.d1/src/org/jkiss/dbeaver/ext/cloudflare/d1/model/CloudflareD1DataSource.java:36</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cloudflare.d1/src/org/jkiss/dbeaver/ext/cloudflare/d1/model/CloudflareD1ExecutionContext.java#L31">plugins/org.jkiss.dbeaver.ext.cloudflare.d1/src/org/jkiss/dbeaver/ext/cloudflare/d1/model/CloudflareD1ExecutionContext.java:31</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cloudflare.d1/src/org/jkiss/dbeaver/ext/cloudflare/d1/model/CloudflareD1Instance.java#L20">plugins/org.jkiss.dbeaver.ext.cloudflare.d1/src/org/jkiss/dbeaver/ext/cloudflare/d1/model/CloudflareD1Instance.java:20</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cloudflare.d1/src/org/jkiss/dbeaver/ext/cloudflare/d1/model/CloudflareD1Instance.java#L21">plugins/org.jkiss.dbeaver.ext.cloudflare.d1/src/org/jkiss/dbeaver/ext/cloudflare/d1/model/CloudflareD1Instance.java:21</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cloudflare.d1/src/org/jkiss/dbeaver/ext/cloudflare/d1/model/CloudflareD1Table.java#L27">plugins/org.jkiss.dbeaver.ext.cloudflare.d1/src/org/jkiss/dbeaver/ext/cloudflare/d1/model/CloudflareD1Table.java:27</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid.ui/src/org/jkiss/dbeaver/ext/cubrid/ui/config/CubridCommandHandler.java#L26">plugins/org.jkiss.dbeaver.ext.cubrid.ui/src/org/jkiss/dbeaver/ext/cubrid/ui/config/CubridCommandHandler.java:26</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/data/CubridValueHandlerProvider.java#L28">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/data/CubridValueHandlerProvider.java:28</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/data/CubridValueHandlerProvider.java#L29">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/data/CubridValueHandlerProvider.java:29</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridIndexManager.java#L30">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridIndexManager.java:30</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridProcedureManager.java#L31">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridProcedureManager.java:31</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridSequenceManager.java#L33">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridSequenceManager.java:33</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridSequenceManager.java#L34">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridSequenceManager.java:34</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridServerManager.java#L31">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridServerManager.java:31</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridServerManager.java#L32">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridServerManager.java:32</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridShardManager.java#L30">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridShardManager.java:30</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridSynonymManager.java#L35">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridSynonymManager.java:35</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridSynonymManager.java#L36">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridSynonymManager.java:36</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridTableColumnManager.java#L38">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridTableColumnManager.java:38</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridTableColumnManager.java#L39">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridTableColumnManager.java:39</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridTableColumnManager.java#L40">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridTableColumnManager.java:40</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridTableManager.java#L32">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridTableManager.java:32</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridTriggerManager.java#L34">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridTriggerManager.java:34</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridUserManager.java#L32">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridUserManager.java:32</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridUserManager.java#L33">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridUserManager.java:33</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridUserManager.java#L34">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridUserManager.java:34</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridUserManager.java#L35">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridUserManager.java:35</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridViewManager.java#L38">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridViewManager.java:38</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridViewManager.java#L39">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/edit/CubridViewManager.java:39</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/internal/CubridActivator.java#L23">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/internal/CubridActivator.java:23</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridCharset.java#L22">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridCharset.java:22</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridCollation.java#L22">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridCollation.java:22</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridDataSource.java#L38">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridDataSource.java:38</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridDataSource.java#L39">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridDataSource.java:39</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridDataSource.java#L40">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridDataSource.java:40</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridPartition.java#L25">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridPartition.java:25</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridPrivilage.java#L28">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridPrivilage.java:28</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridProcedure.java#L31">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridProcedure.java:31</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridSQLDialect.java#L27">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridSQLDialect.java:27</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridSequence.java#L29">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridSequence.java:29</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridServer.java#L24">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridServer.java:24</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridStructureAssistant.java#L26">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridStructureAssistant.java:26</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridStructureAssistant.java#L27">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridStructureAssistant.java:27</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridStructureAssistant.java#L28">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridStructureAssistant.java:28</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridStructureAssistant.java#L29">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridStructureAssistant.java:29</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridStructureAssistant.java#L30">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridStructureAssistant.java:30</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridStructureAssistant.java#L31">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridStructureAssistant.java:31</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridSynonym.java#L27">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridSynonym.java:27</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridTable.java#L32">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridTable.java:32</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridTable.java#L33">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridTable.java:33</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridTableColumn.java#L27">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridTableColumn.java:27</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridTrigger.java#L29">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridTrigger.java:29</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridUser.java#L29">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridUser.java:29</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridUser.java#L30">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridUser.java:30</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridUser.java#L31">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridUser.java:31</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridView.java#L28">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/CubridView.java:28</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/QueryTransformerLimitCubrid.java#L24">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/QueryTransformerLimitCubrid.java:24</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/meta/CubridMetaModel.java#L40">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/meta/CubridMetaModel.java:40</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/meta/CubridMetaModel.java#L41">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/meta/CubridMetaModel.java:41</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/plan/CubridPlanAnalyser.java#L25">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/plan/CubridPlanAnalyser.java:25</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/plan/CubridPlanNode.java#L22">plugins/org.jkiss.dbeaver.ext.cubrid/src/org/jkiss/dbeaver/ext/cubrid/model/plan/CubridPlanNode.java:22</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/edit/DamengSchemaManager.java#L31">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/edit/DamengSchemaManager.java:31</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/edit/DamengSchemaManager.java#L32">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/edit/DamengSchemaManager.java:32</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/edit/DamengSequenceManager.java#L31">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/edit/DamengSequenceManager.java:31</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/edit/DamengSequenceManager.java#L32">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/edit/DamengSequenceManager.java:32</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/edit/DamengTableColumnManager.java#L33">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/edit/DamengTableColumnManager.java:33</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/edit/DamengTableColumnManager.java#L34">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/edit/DamengTableColumnManager.java:34</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/edit/DamengTableManager.java#L31">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/edit/DamengTableManager.java:31</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/edit/DamengTableManager.java#L32">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/edit/DamengTableManager.java:32</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengDataFile.java#L23">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengDataFile.java:23</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengDataSource.java#L33">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengDataSource.java:33</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengDataSource.java#L34">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengDataSource.java:34</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengDataSource.java#L35">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengDataSource.java:35</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengDataSource.java#L36">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengDataSource.java:36</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengDataTypeCache.java#L25">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengDataTypeCache.java:25</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengDataTypeCache.java#L26">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengDataTypeCache.java:26</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengExecutionContext.java#L26">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengExecutionContext.java:26</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengExecutionContext.java#L27">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengExecutionContext.java:27</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengExecutionContext.java#L28">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengExecutionContext.java:28</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengMetaModel.java#L36">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengMetaModel.java:36</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengMetaModel.java#L37">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengMetaModel.java:37</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengMetaModel.java#L38">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengMetaModel.java:38</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengPrivObject.java#L23">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengPrivObject.java:23</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengPrivSystem.java#L24">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengPrivSystem.java:24</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengPrivUser.java#L26">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengPrivUser.java:26</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengRole.java#L32">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengRole.java:32</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengRole.java#L33">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengRole.java:33</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengSQLDialect.java#L24">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengSQLDialect.java:24</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengSequence.java#L28">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengSequence.java:28</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengTable.java#L28">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengTable.java:28</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengTableColumn.java#L23">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengTableColumn.java:23</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengTableConstraint.java#L27">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengTableConstraint.java:27</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengTablespace.java#L31">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengTablespace.java:31</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengTablespace.java#L32">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengTablespace.java:32</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengUser.java#L28">plugins/org.jkiss.dbeaver.ext.dameng/src/org/jkiss/dbeaver/ext/dameng/model/DamengUser.java:28</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.databend/src/org/jkiss/dbeaver/ext/databend/model/DatabendDataSource.java#L26">plugins/org.jkiss.dbeaver.ext.databend/src/org/jkiss/dbeaver/ext/databend/model/DatabendDataSource.java:26</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.databend/src/org/jkiss/dbeaver/ext/databend/model/DatabendMetaModel.java#L37">plugins/org.jkiss.dbeaver.ext.databend/src/org/jkiss/dbeaver/ext/databend/model/DatabendMetaModel.java:37</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.databend/src/org/jkiss/dbeaver/ext/databend/model/DatabendSQLDialect.java#L19">plugins/org.jkiss.dbeaver.ext.databend/src/org/jkiss/dbeaver/ext/databend/model/DatabendSQLDialect.java:19</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/DatabricksDataSource.java#L35">plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/DatabricksDataSource.java:35</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/DatabricksDataSource.java#L36">plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/DatabricksDataSource.java:36</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/DatabricksExecutionContext.java#L32">plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/DatabricksExecutionContext.java:32</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/DatabricksSQLDialect.java#L26">plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/DatabricksSQLDialect.java:26</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/model/DatabricksMetaModel.java#L40">plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/model/DatabricksMetaModel.java:40</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/model/DatabricksMetaModel.java#L41">plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/model/DatabricksMetaModel.java:41</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/model/DatabricksMetaModel.java#L42">plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/model/DatabricksMetaModel.java:42</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/model/DatabricksMetaModel.java#L43">plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/model/DatabricksMetaModel.java:43</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/model/DatabricksSchema.java#L34">plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/model/DatabricksSchema.java:34</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/model/DatabricksTable.java#L32">plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/model/DatabricksTable.java:32</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/model/DatabricksView.java#L32">plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/model/DatabricksView.java:32</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/model/types/DatabricksDataTypeAttribute.java#L23">plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/model/types/DatabricksDataTypeAttribute.java:23</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/model/types/DatabricksMapValueHandler.java#L26">plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/model/types/DatabricksMapValueHandler.java:26</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/model/types/DatabricksMapValueHandler.java#L27">plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/model/types/DatabricksMapValueHandler.java:27</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2.i/src/org/jkiss/dbeaver/ext/db2/i/edit/DB2IConstraintManager.java#L28">plugins/org.jkiss.dbeaver.ext.db2.i/src/org/jkiss/dbeaver/ext/db2/i/edit/DB2IConstraintManager.java:28</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2.i/src/org/jkiss/dbeaver/ext/db2/i/edit/DB2ITableManager.java#L30">plugins/org.jkiss.dbeaver.ext.db2.i/src/org/jkiss/dbeaver/ext/db2/i/edit/DB2ITableManager.java:30</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2.i/src/org/jkiss/dbeaver/ext/db2/i/model/DB2IDataSource.java#L29">plugins/org.jkiss.dbeaver.ext.db2.i/src/org/jkiss/dbeaver/ext/db2/i/model/DB2IDataSource.java:29</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2.i/src/org/jkiss/dbeaver/ext/db2/i/model/DB2IDataSource.java#L30">plugins/org.jkiss.dbeaver.ext.db2.i/src/org/jkiss/dbeaver/ext/db2/i/model/DB2IDataSource.java:30</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2.i/src/org/jkiss/dbeaver/ext/db2/i/model/DB2IMetaModel.java#L33">plugins/org.jkiss.dbeaver.ext.db2.i/src/org/jkiss/dbeaver/ext/db2/i/model/DB2IMetaModel.java:33</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2.i/src/org/jkiss/dbeaver/ext/db2/i/model/DB2ISQLDialect.java#L23">plugins/org.jkiss.dbeaver.ext.db2.i/src/org/jkiss/dbeaver/ext/db2/i/model/DB2ISQLDialect.java:23</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2.ui/src/org/jkiss/dbeaver/ext/db2/ui/config/DB2ForeignKeyConfigurator.java#L28">plugins/org.jkiss.dbeaver.ext.db2.ui/src/org/jkiss/dbeaver/ext/db2/ui/config/DB2ForeignKeyConfigurator.java:28</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2.ui/src/org/jkiss/dbeaver/ext/db2/ui/config/DB2IndexConfigurator.java#L30">plugins/org.jkiss.dbeaver.ext.db2.ui/src/org/jkiss/dbeaver/ext/db2/ui/config/DB2IndexConfigurator.java:30</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2.ui/src/org/jkiss/dbeaver/ext/db2/ui/tools/maintenance/DB2BaseTableToolDialog.java#L31">plugins/org.jkiss.dbeaver.ext.db2.ui/src/org/jkiss/dbeaver/ext/db2/ui/tools/maintenance/DB2BaseTableToolDialog.java:31</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2.ui/src/org/jkiss/dbeaver/ext/db2/ui/views/DB2ConnectionPage.java#L39">plugins/org.jkiss.dbeaver.ext.db2.ui/src/org/jkiss/dbeaver/ext/db2/ui/views/DB2ConnectionPage.java:39</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2.zos/src/org/jkiss/dbeaver/ext/db2/zos/model/DB2ZOSDataSource.java#L29">plugins/org.jkiss.dbeaver.ext.db2.zos/src/org/jkiss/dbeaver/ext/db2/zos/model/DB2ZOSDataSource.java:29</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2.zos/src/org/jkiss/dbeaver/ext/db2/zos/model/DB2ZOSSQLDialect.java#L22">plugins/org.jkiss.dbeaver.ext.db2.zos/src/org/jkiss/dbeaver/ext/db2/zos/model/DB2ZOSSQLDialect.java:22</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/DB2DataSourceProvider.java#L26">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/DB2DataSourceProvider.java:26</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/DB2SQLDialect.java#L34">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/DB2SQLDialect.java:34</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/DB2SQLDialect.java#L35">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/DB2SQLDialect.java:35</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/DB2Utils.java#L38">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/DB2Utils.java:38</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/data/DB2BinaryFormatter.java#L20">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/data/DB2BinaryFormatter.java:20</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/data/DB2DecFloatValueHandler.java#L27">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/data/DB2DecFloatValueHandler.java:27</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/data/DB2NumericValueHandler.java#L20">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/data/DB2NumericValueHandler.java:20</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/data/DB2TimestampValueHandler.java#L21">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/data/DB2TimestampValueHandler.java:21</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/editors/DB2StructureAssistant.java#L33">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/editors/DB2StructureAssistant.java:33</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/editors/DB2StructureAssistant.java#L34">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/editors/DB2StructureAssistant.java:34</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/editors/DB2StructureAssistant.java#L35">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/editors/DB2StructureAssistant.java:35</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/info/DB2Parameter.java#L24">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/info/DB2Parameter.java:24</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/info/DB2XMLString.java#L24">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/info/DB2XMLString.java:24</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2AbstractDropOnlyManager.java#L26">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2AbstractDropOnlyManager.java:26</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2AbstractDropOnlyManager.java#L27">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2AbstractDropOnlyManager.java:27</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2ForeignKeyManager.java#L27">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2ForeignKeyManager.java:27</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2IndexManager.java#L25">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2IndexManager.java:25</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2SchemaManager.java#L28">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2SchemaManager.java:28</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2SchemaManager.java#L29">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2SchemaManager.java:29</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2SequenceManager.java#L29">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2SequenceManager.java:29</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2SequenceManager.java#L30">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2SequenceManager.java:30</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2TableColumnManager.java#L31">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2TableColumnManager.java:31</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2TableColumnManager.java#L32">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2TableColumnManager.java:32</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2TableManager.java#L29">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2TableManager.java:29</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2TableManager.java#L30">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2TableManager.java:30</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2UniqueKeyManager.java#L25">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/manager/DB2UniqueKeyManager.java:25</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2Alias.java#L23">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2Alias.java:23</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2Bufferpool.java#L21">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2Bufferpool.java:21</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2ColumnMask.java#L25">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2ColumnMask.java:25</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2DataSource.java#L55">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2DataSource.java:55</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2DataSource.java#L56">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2DataSource.java:56</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2DataSourceInfo.java#L22">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2DataSourceInfo.java:22</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2DataType.java#L33">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2DataType.java:33</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2DataType.java#L34">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2DataType.java:34</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2ExecutionContext.java#L26">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2ExecutionContext.java:26</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2ExecutionContext.java#L27">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2ExecutionContext.java:27</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2ExecutionContext.java#L28">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2ExecutionContext.java:28</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2Index.java#L30">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2Index.java:30</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2Index.java#L31">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2Index.java:31</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2Index.java#L32">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2Index.java:32</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2IndexColumn.java#L32">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2IndexColumn.java:32</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2IndexColumn.java#L33">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2IndexColumn.java:33</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2MaterializedQueryTable.java#L25">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2MaterializedQueryTable.java:25</a></li>
+<li><a href="https://github.com/dbeaver/dbeaver/blob/97be76de2dc1118a7e98ada91bd16e3445b3a88d/plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2MaterializedQueryTable.java#L26">plugins/org.jkiss.dbeaver.ext.db2/src/org/jkiss/dbeaver/ext/db2/model/DB2MaterializedQueryTable.java:26</a></li>
+      </ul>
+      <p><a href="/results/dbeaver__dbeaver#arch-module-internals-access">Back to everything the scan noticed in DBeaver</a></p>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="site-footer__cols">
+    <div class="site-footer__about">
+      <p class="site-footer__brand"><strong>sloptopop</strong></p>
+      <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
+    </div>
+    <nav class="site-footer__nav" aria-label="Product">
+      <h2 class="site-footer__heading">Product</h2>
+      <ul>
+        <li><a href="/#how">How it works</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/security">Security</a></li>
+        <li><a href="/security/disclosure">Vulnerability disclosure</a></li>
+        <li><a href="/docs">Docs</a></li>
+        <li><a href="/results">Results</a></li>
+        <li><a href="/transforms">Transforms</a></li>
+        <li><a href="/transformations">Transformations, A to Z</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Compliance">
+      <h2 class="site-footer__heading">Compliance</h2>
+      <ul>
+        <li><a href="/compliance">Every law and standard, checked in code</a></li>
+        <li><a href="/coverage">What each check evidences</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Legal">
+      <h2 class="site-footer__heading">Legal</h2>
+      <ul>
+        <li><a href="/terms">Terms of Service</a></li>
+        <li><a href="/privacy">Privacy Policy</a></li>
+        <li><a href="/dpa">Data Processing Addendum</a></li>
+        <li><a href="/subprocessors">Sub-processors</a></li>
+        <li><a href="/refunds">Refunds and cancellation</a></li>
+        <li><a href="/imprint">Company information</a></li>
+        <li><a href="/accessibility">Accessibility</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="site-footer__small">This site sets no cookies and runs no analytics or third-party scripts. Its only script is a small one of its own, which sends the register-interest form. sloptopop is a service of sloptopop LLC.</p>
+</footer>
+</body>
+</html>

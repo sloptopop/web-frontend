@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vLLM: A function that needs too many inputs · sloptopop</title>
+<meta name="description" content="Where the scan noticed this in vLLM, with every place linked to its line.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffd400">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=f83fc9493d4a">
+</head>
+<body>
+<div class="scroll-progress" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/">
+    <svg class="brand__logo" width="40" height="40" aria-hidden="true" focusable="false" viewBox="0 0 64 64"><defs><linearGradient id="logo-a" y2="1"><stop offset="0" stop-color="#ff334d"/><stop offset="1" stop-color="#d9002b"/></linearGradient><linearGradient id="logo-b" y2="1"><stop offset="0" stop-color="#ffb52e"/><stop offset="1" stop-color="#ff6900"/></linearGradient></defs><rect width="58" height="58" x="3" y="3" fill="#ffd400" stroke="#111" stroke-width="5" rx="10"/><path fill="none" stroke="#111" stroke-linecap="round" stroke-width="3" d="m10 14 4 2m36-2-3 3M9 48l4-2m38 2-4-2"/><path fill="#a90022" stroke="#111" stroke-linejoin="round" stroke-width="3.5" d="m32 10 5.2 15.2 16-2.8-11 12 10.2 13-15.8-4.1L31 58.5l-5.3-15.2-15.2 5.1 10.2-13-10-12L26 26.2z"/><path fill="url(#logo-a)" stroke="#111" stroke-linejoin="round" stroke-width="3.5" d="m32 8.5 5.2 15.2 16-2.8-11 12 10.2 13-15.8-4.1L31 57l-5.3-15.2-15.2 5.1 10.2-13-10-12L26 24.7z"/><path fill="#ff8490" d="m19 29 7-8 3 1-6 8z" opacity=".9"/><g stroke="#111" stroke-linejoin="round" stroke-width="2.5" transform="rotate(-32 32 32)"><path fill="#111" d="M28 13.2q4-2 8 0l-1.4 24q-2.6 2-5.2 0z"/><path fill="url(#logo-b)" d="M28 12q4-2 8 0l-1.4 24q-2.6 2-5.2 0z"/><path fill="#ffe08a" stroke="none" d="m29.5 15 4-1-.9 16-3 .8z"/><path fill="#111" d="M30 43.2q0-2 2-2h1q2 0 2 2v6q0 2-2 2h-1q-2 0-2-2z"/><path fill="url(#logo-b)" d="M30 42q0-2 2-2h1q2 0 2 2v6q0 2-2 2h-1q-2 0-2-2z"/><circle cx="31.8" cy="44.3" r=".8" fill="#ffe08a" stroke="none"/></g><path fill="#fff4b0" stroke="#111" stroke-linejoin="round" stroke-width="1.3" d="m45 12 1.3 2.6 2.8.7-2.4 1.5-.2 2.8-1.8-2.2-2.8.5 1.5-2.4-.9-2.7L45 14z"/></svg>
+    <span class="brand__name">sloptopop</span>
+  </a>
+  <nav class="site-nav" aria-label="Main">
+    <input class="site-nav__toggle" type="checkbox" id="site-menu" aria-label="Menu" aria-controls="site-menu-links"><label class="site-nav__burger" for="site-menu" aria-hidden="true"><span></span></label><ul class="site-nav__links" id="site-menu-links">
+      <li><a href="/#how">How it works</a></li>
+      <li><a href="/pricing">Pricing</a></li>
+      <li class="site-nav__menu"><details class="standards-menu standards-menu--law" name="site-menu">
+  <summary>Regulations</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-law">All regulations: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">European Union</p>
+          <ul>
+            <li><a href="/compliance/eu-ai-act">AI Act</a></li>
+            <li><a href="/compliance/eu-de-bsig">BSIG 2025</a></li>
+            <li><a href="/compliance/eu-nl-cbw">Cbw</a></li>
+            <li><a href="/compliance/eu-cra">CRA</a></li>
+            <li><a href="/compliance/eu-cybersecurity-act">CSA</a></li>
+            <li><a href="/compliance/eu-data-act">Data Act</a></li>
+            <li><a href="/compliance/eu-dora">DORA</a></li>
+            <li><a href="/compliance/eu-dora-rts-2024-1774">DORA RTS 2024/1774</a></li>
+            <li><a href="/compliance/eu-eaa">EAA</a></li>
+            <li><a href="/compliance/eu-eba-gl-2019-04">EBA/GL/2019/04</a></li>
+            <li><a href="/compliance/eu-ehds">EHDS</a></li>
+            <li><a href="/compliance/eu-eidas">eIDAS 2</a></li>
+            <li><a href="/compliance/eu-es-ens">ENS</a></li>
+            <li><a href="/compliance/eu-eprivacy">ePrivacy</a></li>
+            <li><a href="/compliance/eu-gdpr">GDPR</a></li>
+            <li><a href="/compliance/eu-it-nis">IT NIS</a></li>
+            <li><a href="/compliance/eu-ivdr">IVDR</a></li>
+            <li><a href="/compliance/eu-mdr">MDR</a></li>
+            <li><a href="/compliance/eu-mica">MiCA</a></li>
+            <li><a href="/compliance/eu-nis2">NIS2</a></li>
+            <li><a href="/compliance/eu-nis2-ir-2024-2690">NIS2 IR 2024/2690</a></li>
+            <li><a href="/compliance/eu-psd2">PSD2</a></li>
+            <li><a href="/compliance/eu-psd2-rts-sca">PSD2 RTS SCA</a></li>
+            <li><a href="/compliance/eu-red-da-2022-30">RED DA 2022/30</a></li>
+            <li><a href="/compliance/eu-cz-264-2025">ZKB 264/2025</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-ma-201-cmr-17">201 CMR 17</a></li>
+            <li><a href="/compliance/us-ny-23-nycrr-500">23 NYCRR 500</a></li>
+            <li><a href="/compliance/us-ca-ccpa">CCPA/CPRA</a></li>
+            <li><a href="/compliance/us-cmmc">CMMC</a></li>
+            <li><a href="/compliance/us-coppa">COPPA Rule</a></li>
+            <li><a href="/compliance/us-co-cpa">CPA</a></li>
+            <li><a href="/compliance/us-ct-ctdpa">CTDPA</a></li>
+            <li><a href="/compliance/us-dfars-252-204-7012">DFARS 7012</a></li>
+            <li><a href="/compliance/us-de-dpdpa">DPDPA</a></li>
+            <li><a href="/compliance/us-eo-14028">EO 14028</a></li>
+            <li><a href="/compliance/us-fda-524b">FDA 524B</a></li>
+            <li><a href="/compliance/us-ferpa">FERPA</a></li>
+            <li><a href="/compliance/us-fisma">FISMA</a></li>
+            <li><a href="/compliance/us-glba-safeguards">GLBA Safeguards</a></li>
+            <li><a href="/compliance/us-ftc-hbnr">HBNR</a></li>
+            <li><a href="/compliance/us-hipaa-security">HIPAA Security</a></li>
+            <li><a href="/compliance/us-ia-icdpa">ICDPA</a></li>
+            <li><a href="/compliance/us-in-icdpa">ICDPA (IN)</a></li>
+            <li><a href="/compliance/us-mt-mcdpa">MCDPA</a></li>
+            <li><a href="/compliance/us-mn-mcdpa">MCDPA (MN)</a></li>
+            <li><a href="/compliance/us-wa-mhmda">MHMDA</a></li>
+            <li><a href="/compliance/us-md-modpa">MODPA</a></li>
+            <li><a href="/compliance/us-naic-668">NAIC 668</a></li>
+            <li><a href="/compliance/us-nerc-cip">NERC CIP</a></li>
+            <li><a href="/compliance/us-ny-shield">NY SHIELD</a></li>
+            <li><a href="/compliance/us-sec-reg-s-p">Reg S-P</a></li>
+            <li><a href="/compliance/us-sec-reg-sci">Reg SCI</a></li>
+            <li><a href="/compliance/us-section-508">Section 508</a></li>
+            <li><a href="/compliance/us-tx-tdpsa">TDPSA</a></li>
+            <li><a href="/compliance/us-tx-521">Tex. BCC 521</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">Canada</p>
+          <ul>
+            <li><a href="/compliance/ca-ab-hia">AB HIA</a></li>
+            <li><a href="/compliance/ca-ab-pipa">AB PIPA</a></li>
+            <li><a href="/compliance/ca-bc-pipa">BC PIPA</a></li>
+            <li><a href="/compliance/ca-ccspa">CCSPA</a></li>
+            <li><a href="/compliance/ca-osfi-b13">OSFI B-13</a></li>
+            <li><a href="/compliance/ca-on-phipa">PHIPA</a></li>
+            <li><a href="/compliance/ca-pipeda">PIPEDA</a></li>
+            <li><a href="/compliance/ca-privacy-act">Privacy Act (Canada)</a></li>
+            <li><a href="/compliance/ca-qc-law-25">Quebec Law 25</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-cdr-rules">CDR Rules</a></li>
+            <li><a href="/compliance/au-apra-cpg-234">CPG 234</a></li>
+            <li><a href="/compliance/au-apra-cps-234">CPS 234</a></li>
+            <li><a href="/compliance/au-my-health-records">My Health Records</a></li>
+            <li><a href="/compliance/au-privacy-app">Privacy Act 1988 (APP 11)</a></li>
+            <li><a href="/compliance/au-smart-device-rules">Smart Device Rules</a></li>
+            <li><a href="/compliance/au-soci-rmp">SOCI RMP Rules</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+<li class="site-nav__menu"><details class="standards-menu standards-menu--standard" name="site-menu">
+  <summary>Standards</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-standard">All standards: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__type">Technical standards and baselines</p>
+          <p class="standards-menu__region">International</p>
+          <ul>
+            <li><a href="/compliance/intl-owasp-asvs">ASVS</a></li>
+            <li><a href="/compliance/intl-etsi-en-303-645">EN 303 645</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">European Union</p>
+          <ul>
+            <li><a href="/compliance/eu-nl-bio2">BIO2</a></li>
+            <li><a href="/compliance/eu-de-bsi-c5">C5</a></li>
+            <li><a href="/compliance/eu-eucs">EUCS</a></li>
+            <li><a href="/compliance/eu-fr-secnumcloud">SecNumCloud</a></li>
+            <li><a href="/compliance/eu-de-bsi-tr-02102">TR-02102</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-disa-asd-stig">ASD STIG</a></li>
+            <li><a href="/compliance/us-cjis">CJIS</a></li>
+            <li><a href="/compliance/us-fedramp">FedRAMP</a></li>
+            <li><a href="/compliance/us-fips-140-3">FIPS 140-3</a></li>
+            <li><a href="/compliance/us-govramp">GovRAMP</a></li>
+            <li><a href="/compliance/us-irs-pub-1075">IRS Pub 1075</a></li>
+            <li><a href="/compliance/us-omb-m-22-18">M-22-18</a></li>
+            <li><a href="/compliance/us-nist-800-171">SP 800-171 Rev. 3</a></li>
+            <li><a href="/compliance/us-nist-800-172">SP 800-172 Rev. 3</a></li>
+            <li><a href="/compliance/us-nist-800-218a">SP 800-218A</a></li>
+            <li><a href="/compliance/us-nist-800-52">SP 800-52 Rev. 2</a></li>
+            <li><a href="/compliance/us-nist-800-53">SP 800-53 Rev. 5</a></li>
+            <li><a href="/compliance/us-nist-800-63b">SP 800-63B-4</a></li>
+            <li><a href="/compliance/us-nist-ssdf">SSDF</a></li>
+            <li><a href="/compliance/us-tx-ramp">TX-RAMP</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">Canada</p>
+          <ul>
+            <li><a href="/compliance/ca-cccs-baseline">CCCS Baseline</a></li>
+            <li><a href="/compliance/ca-cpcsc">CPCSC</a></li>
+            <li><a href="/compliance/ca-itsg-33">ITSG-33</a></li>
+            <li><a href="/compliance/ca-itsp-10-171">ITSP.10.171</a></li>
+            <li><a href="/compliance/ca-itsp-40-062">ITSP.40.062</a></li>
+            <li><a href="/compliance/ca-itsp-40-111">ITSP.40.111</a></li>
+            <li><a href="/compliance/ca-tbs-dsm">TBS DSM</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-asd-essentials">ASD Essentials</a></li>
+            <li><a href="/compliance/au-irap">IRAP</a></li>
+            <li><a href="/compliance/au-ism">ISM</a></li>
+            <li><a href="/compliance/au-nsw-cyber-policy">NSW CSP</a></li>
+            <li><a href="/compliance/au-pspf">PSPF</a></li>
+            <li><a href="/compliance/au-vic-vpdss">VPDSS</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--catalogue">
+          <p class="standards-menu__type">Weakness and attack catalogues</p>
+          <ul>
+            <li><a href="/compliance/intl-mitre-attack">ATT&#38;CK</a></li>
+            <li><a href="/compliance/intl-cwe">CWE</a></li>
+            <li><a href="/compliance/intl-owasp-top10">OWASP Top 10</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+<li class="site-nav__menu"><details class="standards-menu standards-menu--control" name="site-menu">
+  <summary>Frameworks</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-control">All frameworks: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">International</p>
+          <ul>
+            <li><a href="/compliance/intl-cis-controls">CIS Controls</a></li>
+            <li><a href="/compliance/intl-csa-ccm">CSA CCM</a></li>
+            <li><a href="/compliance/intl-owasp-samm">SAMM</a></li>
+            <li><a href="/compliance/intl-scf">SCF</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-nist-csf">CSF 2.0</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-essential-eight">Essential Eight</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+      <li><a href="/results">Results</a></li>
+      <li><a href="/security">Security</a></li>
+      <li><a href="/docs">Docs</a></li>
+    </ul>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="results" aria-labelledby="kind-title">
+  <div class="section-head">
+    <p class="eyebrow"><a href="/results/vllm-project__vllm">vLLM</a></p>
+    <h1 id="kind-title">A function that needs too many inputs</h1>
+    <p>7,746 places in vLLM. Good to know: Nothing needs fixing.</p>
+  </div>
+  <p class="fineprint">98k stars · Python · <a href="https://github.com/vllm-project/vllm" rel="noopener noreferrer">vllm-project/vllm</a> · scanned at commit <a href="https://github.com/vllm-project/vllm/tree/302831b2da7af6f19be971557988c84b92e9f65b" rel="noopener noreferrer">302831b</a> on 3 December 2026</p>
+  <div class="projects">
+    <div class="story">
+      <p><strong>Why it matters:</strong> Two values can be swapped by mistake without an error, such as width and height or two dates, and the wrong numbers are then saved.</p>
+      <p><strong>What to do:</strong> Group values that belong together into one object.</p>
+      <p class="fineprint">Places 4,105 to 4,332. Pages: <a href="/results/vllm-project__vllm/smell-long-parameter-list">1</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/2">2</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/3">3</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/4">4</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/5">5</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/6">6</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/7">7</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/8">8</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/9">9</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/10">10</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/11">11</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/12">12</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/13">13</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/14">14</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/15">15</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/16">16</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/17">17</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/18">18</a> <strong>19</strong> <a href="/results/vllm-project__vllm/smell-long-parameter-list/20">20</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/21">21</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/22">22</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/23">23</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/24">24</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/25">25</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/26">26</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/27">27</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/28">28</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/29">29</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/30">30</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/31">31</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/32">32</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/33">33</a> <a href="/results/vllm-project__vllm/smell-long-parameter-list/34">34</a></p>
+      <ul class="story__file">
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/amd/rocm.py#L1619">vllm/models/deepseek_v4/amd/rocm.py:1619</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/amd/rocm.py#L1707">vllm/models/deepseek_v4/amd/rocm.py:1707</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/amd/rocm.py#L1852">vllm/models/deepseek_v4/amd/rocm.py:1852</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/amd/rocm.py#L1913">vllm/models/deepseek_v4/amd/rocm.py:1913</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/amd/rocm.py#L1999">vllm/models/deepseek_v4/amd/rocm.py:1999</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/amd/silu_and_mul_mxfp8.py#L22">vllm/models/deepseek_v4/amd/silu_and_mul_mxfp8.py:22</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/attention.py#L542">vllm/models/deepseek_v4/attention.py:542</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/attention.py#L700">vllm/models/deepseek_v4/attention.py:700</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/attention.py#L908">vllm/models/deepseek_v4/attention.py:908</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/attention.py#L1069">vllm/models/deepseek_v4/attention.py:1069</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/grouped_wo_a.py#L28">vllm/models/deepseek_v4/common/grouped_wo_a.py:28</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/grouped_wo_a.py#L52">vllm/models/deepseek_v4/common/grouped_wo_a.py:52</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/mm_preprocess.py#L144">vllm/models/deepseek_v4/common/mm_preprocess.py:144</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/mm_preprocess.py#L160">vllm/models/deepseek_v4/common/mm_preprocess.py:160</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/cache_utils.py#L44">vllm/models/deepseek_v4/common/ops/cache_utils.py:44</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/cache_utils.py#L168">vllm/models/deepseek_v4/common/ops/cache_utils.py:168</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/cache_utils.py#L249">vllm/models/deepseek_v4/common/ops/cache_utils.py:249</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/cache_utils.py#L469">vllm/models/deepseek_v4/common/ops/cache_utils.py:469</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/cache_utils.py#L499">vllm/models/deepseek_v4/common/ops/cache_utils.py:499</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/cache_utils.py#L594">vllm/models/deepseek_v4/common/ops/cache_utils.py:594</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/cache_utils.py#L720">vllm/models/deepseek_v4/common/ops/cache_utils.py:720</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/cache_utils.py#L752">vllm/models/deepseek_v4/common/ops/cache_utils.py:752</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/cache_utils.py#L832">vllm/models/deepseek_v4/common/ops/cache_utils.py:832</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/cache_utils.py#L919">vllm/models/deepseek_v4/common/ops/cache_utils.py:919</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/cache_utils.py#L1032">vllm/models/deepseek_v4/common/ops/cache_utils.py:1032</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/cache_utils.py#L1069">vllm/models/deepseek_v4/common/ops/cache_utils.py:1069</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/cache_utils.py#L1275">vllm/models/deepseek_v4/common/ops/cache_utils.py:1275</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/cache_utils.py#L1523">vllm/models/deepseek_v4/common/ops/cache_utils.py:1523</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/cache_utils.py#L1674">vllm/models/deepseek_v4/common/ops/cache_utils.py:1674</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_compress_quant_cache.py#L62">vllm/models/deepseek_v4/common/ops/fused_compress_quant_cache.py:62</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_compress_quant_cache.py#L170">vllm/models/deepseek_v4/common/ops/fused_compress_quant_cache.py:170</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_compress_quant_cache.py#L385">vllm/models/deepseek_v4/common/ops/fused_compress_quant_cache.py:385</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_compress_quant_cache.py#L448">vllm/models/deepseek_v4/common/ops/fused_compress_quant_cache.py:448</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_compress_quant_cache.py#L513">vllm/models/deepseek_v4/common/ops/fused_compress_quant_cache.py:513</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_compress_quant_cache.py#L641">vllm/models/deepseek_v4/common/ops/fused_compress_quant_cache.py:641</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_compress_quant_cache.py#L715">vllm/models/deepseek_v4/common/ops/fused_compress_quant_cache.py:715</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_compress_quant_cache.py#L814">vllm/models/deepseek_v4/common/ops/fused_compress_quant_cache.py:814</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_compress_quant_cache.py#L1003">vllm/models/deepseek_v4/common/ops/fused_compress_quant_cache.py:1003</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_compress_quant_cache.py#L1219">vllm/models/deepseek_v4/common/ops/fused_compress_quant_cache.py:1219</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_compress_quant_cache.py#L1368">vllm/models/deepseek_v4/common/ops/fused_compress_quant_cache.py:1368</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_indexer_q.py#L94">vllm/models/deepseek_v4/common/ops/fused_indexer_q.py:94</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_indexer_q.py#L277">vllm/models/deepseek_v4/common/ops/fused_indexer_q.py:277</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_indexer_q.py#L336">vllm/models/deepseek_v4/common/ops/fused_indexer_q.py:336</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_indexer_q.py#L514">vllm/models/deepseek_v4/common/ops/fused_indexer_q.py:514</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_indexer_q.py#L549">vllm/models/deepseek_v4/common/ops/fused_indexer_q.py:549</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_inv_rope_fp8_quant.py#L56">vllm/models/deepseek_v4/common/ops/fused_inv_rope_fp8_quant.py:56</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_inv_rope_fp8_quant.py#L223">vllm/models/deepseek_v4/common/ops/fused_inv_rope_fp8_quant.py:223</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_inv_rope_fp8_quant.py#L340">vllm/models/deepseek_v4/common/ops/fused_inv_rope_fp8_quant.py:340</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_inv_rope_fp8_quant.py#L385">vllm/models/deepseek_v4/common/ops/fused_inv_rope_fp8_quant.py:385</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_inv_rope_fp8_quant.py#L469">vllm/models/deepseek_v4/common/ops/fused_inv_rope_fp8_quant.py:469</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_inv_rope_fp8_quant.py#L534">vllm/models/deepseek_v4/common/ops/fused_inv_rope_fp8_quant.py:534</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_mtp_input_rmsnorm.py#L36">vllm/models/deepseek_v4/common/ops/fused_mtp_input_rmsnorm.py:36</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_mtp_input_rmsnorm.py#L66">vllm/models/deepseek_v4/common/ops/fused_mtp_input_rmsnorm.py:66</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_mtp_input_rmsnorm.py#L183">vllm/models/deepseek_v4/common/ops/fused_mtp_input_rmsnorm.py:183</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/fused_mtp_input_rmsnorm.py#L246">vllm/models/deepseek_v4/common/ops/fused_mtp_input_rmsnorm.py:246</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/save_partial_states.py#L37">vllm/models/deepseek_v4/common/ops/save_partial_states.py:37</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/save_partial_states.py#L159">vllm/models/deepseek_v4/common/ops/save_partial_states.py:159</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/vision.py#L18">vllm/models/deepseek_v4/common/ops/vision.py:18</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/vision.py#L79">vllm/models/deepseek_v4/common/ops/vision.py:79</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/common/ops/vision.py#L143">vllm/models/deepseek_v4/common/ops/vision.py:143</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/compressor.py#L273">vllm/models/deepseek_v4/compressor.py:273</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/compressor.py#L498">vllm/models/deepseek_v4/compressor.py:498</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/cpu/cpu_mla.py#L86">vllm/models/deepseek_v4/cpu/cpu_mla.py:86</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/cpu/cpu_sparse.py#L44">vllm/models/deepseek_v4/cpu/cpu_sparse.py:44</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/cpu/cpu_sparse.py#L84">vllm/models/deepseek_v4/cpu/cpu_sparse.py:84</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/cpu/cpu_sparse.py#L145">vllm/models/deepseek_v4/cpu/cpu_sparse.py:145</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/cpu/cpu_sparse.py#L193">vllm/models/deepseek_v4/cpu/cpu_sparse.py:193</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/cpu/cpu_sparse.py#L444">vllm/models/deepseek_v4/cpu/cpu_sparse.py:444</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/cpu/cpu_sparse.py#L495">vllm/models/deepseek_v4/cpu/cpu_sparse.py:495</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/cpu/model.py#L65">vllm/models/deepseek_v4/cpu/model.py:65</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/cpu/model.py#L344">vllm/models/deepseek_v4/cpu/model.py:344</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/cpu/model.py#L396">vllm/models/deepseek_v4/cpu/model.py:396</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/cpu/model.py#L424">vllm/models/deepseek_v4/cpu/model.py:424</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/flashinfer_sparse.py#L143">vllm/models/deepseek_v4/nvidia/flashinfer_sparse.py:143</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/flashinfer_sparse.py#L343">vllm/models/deepseek_v4/nvidia/flashinfer_sparse.py:343</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/flashinfer_sparse.py#L490">vllm/models/deepseek_v4/nvidia/flashinfer_sparse.py:490</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/flashinfer_sparse.py#L698">vllm/models/deepseek_v4/nvidia/flashinfer_sparse.py:698</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/flashinfer_sparse.py#L796">vllm/models/deepseek_v4/nvidia/flashinfer_sparse.py:796</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/flashinfer_sparse.py#L866">vllm/models/deepseek_v4/nvidia/flashinfer_sparse.py:866</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/flashmla.py#L170">vllm/models/deepseek_v4/nvidia/flashmla.py:170</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/flashmla.py#L262">vllm/models/deepseek_v4/nvidia/flashmla.py:262</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/model.py#L134">vllm/models/deepseek_v4/nvidia/model.py:134</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/model.py#L213">vllm/models/deepseek_v4/nvidia/model.py:213</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/model.py#L742">vllm/models/deepseek_v4/nvidia/model.py:742</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/mtp.py#L316">vllm/models/deepseek_v4/nvidia/mtp.py:316</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/dequant_gather_k_cutedsl.py#L63">vllm/models/deepseek_v4/nvidia/ops/dequant_gather_k_cutedsl.py:63</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/dequant_gather_k_cutedsl.py#L108">vllm/models/deepseek_v4/nvidia/ops/dequant_gather_k_cutedsl.py:108</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/dequant_gather_k_cutedsl.py#L274">vllm/models/deepseek_v4/nvidia/ops/dequant_gather_k_cutedsl.py:274</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/dequant_gather_k_cutedsl.py#L395">vllm/models/deepseek_v4/nvidia/ops/dequant_gather_k_cutedsl.py:395</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/fused_indexer_q_cutedsl.py#L34">vllm/models/deepseek_v4/nvidia/ops/fused_indexer_q_cutedsl.py:34</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/fused_indexer_q_cutedsl.py#L191">vllm/models/deepseek_v4/nvidia/ops/fused_indexer_q_cutedsl.py:191</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/fused_indexer_q_cutedsl.py#L295">vllm/models/deepseek_v4/nvidia/ops/fused_indexer_q_cutedsl.py:295</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/fused_indexer_q_cutedsl.py#L409">vllm/models/deepseek_v4/nvidia/ops/fused_indexer_q_cutedsl.py:409</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/fused_indexer_q_cutedsl.py#L481">vllm/models/deepseek_v4/nvidia/ops/fused_indexer_q_cutedsl.py:481</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/fused_indexer_q_cutedsl.py#L583">vllm/models/deepseek_v4/nvidia/ops/fused_indexer_q_cutedsl.py:583</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/fused_indexer_q_cutedsl.py#L675">vllm/models/deepseek_v4/nvidia/ops/fused_indexer_q_cutedsl.py:675</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/o_proj.py#L39">vllm/models/deepseek_v4/nvidia/ops/o_proj.py:39</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py#L124">vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py:124</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py#L373">vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py:373</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py#L545">vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py:545</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py#L626">vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py:626</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py#L866">vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py:866</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py#L1037">vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py:1037</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py#L1126">vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py:1126</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py#L1338">vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py:1338</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py#L1421">vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py:1421</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py#L1486">vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py:1486</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py#L1629">vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py:1629</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py#L1654">vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py:1654</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py#L1793">vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py:1793</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py#L1857">vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py:1857</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py#L1979">vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py:1979</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py#L2108">vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py:2108</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py#L2149">vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py:2149</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py#L2242">vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py:2242</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py#L2357">vllm/models/deepseek_v4/nvidia/ops/sparse_attn_compress_cutedsl.py:2357</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/sparse_mla.py#L302">vllm/models/deepseek_v4/sparse_mla.py:302</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/sparse_mla.py#L383">vllm/models/deepseek_v4/sparse_mla.py:383</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/sparse_mla.py#L499">vllm/models/deepseek_v4/sparse_mla.py:499</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/xpu/model.py#L71">vllm/models/deepseek_v4/xpu/model.py:71</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/xpu/model.py#L122">vllm/models/deepseek_v4/xpu/model.py:122</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/xpu/model.py#L224">vllm/models/deepseek_v4/xpu/model.py:224</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/xpu/model.py#L304">vllm/models/deepseek_v4/xpu/model.py:304</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/xpu/model.py#L389">vllm/models/deepseek_v4/xpu/model.py:389</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/xpu/model.py#L521">vllm/models/deepseek_v4/xpu/model.py:521</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/xpu/model.py#L559">vllm/models/deepseek_v4/xpu/model.py:559</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/xpu/model.py#L904">vllm/models/deepseek_v4/xpu/model.py:904</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/xpu/mtp.py#L274">vllm/models/deepseek_v4/xpu/mtp.py:274</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/xpu/xpu_qnorm_rope_kv_fp8_insert.py#L20">vllm/models/deepseek_v4/xpu/xpu_qnorm_rope_kv_fp8_insert.py:20</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/xpu/xpu_qnorm_rope_kv_fp8_insert.py#L115">vllm/models/deepseek_v4/xpu/xpu_qnorm_rope_kv_fp8_insert.py:115</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/xpu/xpu_sparse.py#L227">vllm/models/deepseek_v4/xpu/xpu_sparse.py:227</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/xpu/xpu_sparse.py#L283">vllm/models/deepseek_v4/xpu/xpu_sparse.py:283</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/xpu/xpu_sparse_decode_fp8.py#L27">vllm/models/deepseek_v4/xpu/xpu_sparse_decode_fp8.py:27</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v4/xpu/xpu_sparse_decode_fp8.py#L144">vllm/models/deepseek_v4/xpu/xpu_sparse_decode_fp8.py:144</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/engram.py#L28">vllm/models/deepseek_v41/amd/engram.py:28</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/engram.py#L99">vllm/models/deepseek_v41/amd/engram.py:99</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mhc.py#L84">vllm/models/deepseek_v41/amd/mhc.py:84</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mhc.py#L178">vllm/models/deepseek_v41/amd/mhc.py:178</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mhc.py#L282">vllm/models/deepseek_v41/amd/mhc.py:282</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/model.py#L235">vllm/models/deepseek_v41/amd/model.py:235</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/model.py#L408">vllm/models/deepseek_v41/amd/model.py:408</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/model.py#L593">vllm/models/deepseek_v41/amd/model.py:593</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/model.py#L1022">vllm/models/deepseek_v41/amd/model.py:1022</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/model.py#L1085">vllm/models/deepseek_v41/amd/model.py:1085</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/attention/back.py#L652">vllm/models/deepseek_v41/amd/mono/attention/back.py:652</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/attention/back.py#L709">vllm/models/deepseek_v41/amd/mono/attention/back.py:709</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/attention/back.py#L785">vllm/models/deepseek_v41/amd/mono/attention/back.py:785</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/attention/device.py#L353">vllm/models/deepseek_v41/amd/mono/attention/device.py:353</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/attention/front.py#L290">vllm/models/deepseek_v41/amd/mono/attention/front.py:290</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/attention/front.py#L502">vllm/models/deepseek_v41/amd/mono/attention/front.py:502</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/attention/front.py#L557">vllm/models/deepseek_v41/amd/mono/attention/front.py:557</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/attention/front.py#L589">vllm/models/deepseek_v41/amd/mono/attention/front.py:589</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/attention/gemv.py#L56">vllm/models/deepseek_v41/amd/mono/attention/gemv.py:56</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/attention/gemv.py#L75">vllm/models/deepseek_v41/amd/mono/attention/gemv.py:75</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/attention/gemv.py#L93">vllm/models/deepseek_v41/amd/mono/attention/gemv.py:93</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/attention/gemv.py#L122">vllm/models/deepseek_v41/amd/mono/attention/gemv.py:122</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/attention/gemv.py#L161">vllm/models/deepseek_v41/amd/mono/attention/gemv.py:161</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/attention/gemv.py#L193">vllm/models/deepseek_v41/amd/mono/attention/gemv.py:193</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/attention/gemv.py#L226">vllm/models/deepseek_v41/amd/mono/attention/gemv.py:226</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/attention/gemv.py#L286">vllm/models/deepseek_v41/amd/mono/attention/gemv.py:286</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/common/mx.py#L92">vllm/models/deepseek_v41/amd/mono/common/mx.py:92</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/common/mx.py#L108">vllm/models/deepseek_v41/amd/mono/common/mx.py:108</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/keylist.py#L31">vllm/models/deepseek_v41/amd/mono/keylist.py:31</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/keylist.py#L80">vllm/models/deepseek_v41/amd/mono/keylist.py:80</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/layer.py#L181">vllm/models/deepseek_v41/amd/mono/layer.py:181</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/layer.py#L229">vllm/models/deepseek_v41/amd/mono/layer.py:229</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/layer.py#L332">vllm/models/deepseek_v41/amd/mono/layer.py:332</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/layer.py#L471">vllm/models/deepseek_v41/amd/mono/layer.py:471</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/layer.py#L565">vllm/models/deepseek_v41/amd/mono/layer.py:565</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/layer.py#L659">vllm/models/deepseek_v41/amd/mono/layer.py:659</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/layer.py#L697">vllm/models/deepseek_v41/amd/mono/layer.py:697</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/layer.py#L1046">vllm/models/deepseek_v41/amd/mono/layer.py:1046</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/layer.py#L1163">vllm/models/deepseek_v41/amd/mono/layer.py:1163</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/layer.py#L1306">vllm/models/deepseek_v41/amd/mono/layer.py:1306</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/layer.py#L1378">vllm/models/deepseek_v41/amd/mono/layer.py:1378</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/layer.py#L1559">vllm/models/deepseek_v41/amd/mono/layer.py:1559</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/layer.py#L1697">vllm/models/deepseek_v41/amd/mono/layer.py:1697</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/runner.py#L193">vllm/models/deepseek_v41/amd/mono/runner.py:193</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/runner.py#L431">vllm/models/deepseek_v41/amd/mono/runner.py:431</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/runner.py#L658">vllm/models/deepseek_v41/amd/mono/runner.py:658</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/gemv.py#L100">vllm/models/deepseek_v41/amd/mono/stages/gemv.py:100</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/gemv.py#L155">vllm/models/deepseek_v41/amd/mono/stages/gemv.py:155</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/gemv.py#L177">vllm/models/deepseek_v41/amd/mono/stages/gemv.py:177</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/gemv.py#L229">vllm/models/deepseek_v41/amd/mono/stages/gemv.py:229</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/gemv.py#L306">vllm/models/deepseek_v41/amd/mono/stages/gemv.py:306</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/gemv.py#L330">vllm/models/deepseek_v41/amd/mono/stages/gemv.py:330</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L298">vllm/models/deepseek_v41/amd/mono/stages/moe.py:298</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L346">vllm/models/deepseek_v41/amd/mono/stages/moe.py:346</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L656">vllm/models/deepseek_v41/amd/mono/stages/moe.py:656</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L720">vllm/models/deepseek_v41/amd/mono/stages/moe.py:720</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L795">vllm/models/deepseek_v41/amd/mono/stages/moe.py:795</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L857">vllm/models/deepseek_v41/amd/mono/stages/moe.py:857</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L895">vllm/models/deepseek_v41/amd/mono/stages/moe.py:895</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L919">vllm/models/deepseek_v41/amd/mono/stages/moe.py:919</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L1083">vllm/models/deepseek_v41/amd/mono/stages/moe.py:1083</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L1142">vllm/models/deepseek_v41/amd/mono/stages/moe.py:1142</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L1179">vllm/models/deepseek_v41/amd/mono/stages/moe.py:1179</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L1273">vllm/models/deepseek_v41/amd/mono/stages/moe.py:1273</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L1350">vllm/models/deepseek_v41/amd/mono/stages/moe.py:1350</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L1392">vllm/models/deepseek_v41/amd/mono/stages/moe.py:1392</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L1420">vllm/models/deepseek_v41/amd/mono/stages/moe.py:1420</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L1451">vllm/models/deepseek_v41/amd/mono/stages/moe.py:1451</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L1583">vllm/models/deepseek_v41/amd/mono/stages/moe.py:1583</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L1765">vllm/models/deepseek_v41/amd/mono/stages/moe.py:1765</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L1783">vllm/models/deepseek_v41/amd/mono/stages/moe.py:1783</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L1801">vllm/models/deepseek_v41/amd/mono/stages/moe.py:1801</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L1877">vllm/models/deepseek_v41/amd/mono/stages/moe.py:1877</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L1888">vllm/models/deepseek_v41/amd/mono/stages/moe.py:1888</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L2199">vllm/models/deepseek_v41/amd/mono/stages/moe.py:2199</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L2287">vllm/models/deepseek_v41/amd/mono/stages/moe.py:2287</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/moe.py#L2454">vllm/models/deepseek_v41/amd/mono/stages/moe.py:2454</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/router.py#L41">vllm/models/deepseek_v41/amd/mono/stages/router.py:41</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/router.py#L60">vllm/models/deepseek_v41/amd/mono/stages/router.py:60</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono/stages/seam.py#L321">vllm/models/deepseek_v41/amd/mono/stages/seam.py:321</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono_decode.py#L738">vllm/models/deepseek_v41/amd/mono_decode.py:738</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/mono_decode.py#L826">vllm/models/deepseek_v41/amd/mono_decode.py:826</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/ops/cand_logits.py#L62">vllm/models/deepseek_v41/amd/ops/cand_logits.py:62</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/ops/cand_logits.py#L230">vllm/models/deepseek_v41/amd/ops/cand_logits.py:230</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/ops/fused_markov.py#L58">vllm/models/deepseek_v41/amd/ops/fused_markov.py:58</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/ops/fused_markov.py#L161">vllm/models/deepseek_v41/amd/ops/fused_markov.py:161</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/ops/sparse_indexer.py#L78">vllm/models/deepseek_v41/amd/ops/sparse_indexer.py:78</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/ops/sparse_indexer.py#L153">vllm/models/deepseek_v41/amd/ops/sparse_indexer.py:153</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/ops/sparse_indexer.py#L321">vllm/models/deepseek_v41/amd/ops/sparse_indexer.py:321</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/ops/swa_decode_meta.py#L45">vllm/models/deepseek_v41/amd/ops/swa_decode_meta.py:45</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/ops/swa_decode_meta.py#L134">vllm/models/deepseek_v41/amd/ops/swa_decode_meta.py:134</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/ops/swa_decode_meta.py#L182">vllm/models/deepseek_v41/amd/ops/swa_decode_meta.py:182</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/ops/topk.py#L111">vllm/models/deepseek_v41/amd/ops/topk.py:111</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/302831b2da7af6f19be971557988c84b92e9f65b/vllm/models/deepseek_v41/amd/ops/topk.py#L140">vllm/models/deepseek_v41/amd/ops/topk.py:140</a></li>
+      </ul>
+      <p><a href="/results/vllm-project__vllm#smell-long-parameter-list">Back to everything the scan noticed in vLLM</a></p>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="site-footer__cols">
+    <div class="site-footer__about">
+      <p class="site-footer__brand"><strong>sloptopop</strong></p>
+      <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
+    </div>
+    <nav class="site-footer__nav" aria-label="Product">
+      <h2 class="site-footer__heading">Product</h2>
+      <ul>
+        <li><a href="/#how">How it works</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/security">Security</a></li>
+        <li><a href="/security/disclosure">Vulnerability disclosure</a></li>
+        <li><a href="/docs">Docs</a></li>
+        <li><a href="/results">Results</a></li>
+        <li><a href="/transforms">Transforms</a></li>
+        <li><a href="/transformations">Transformations, A to Z</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Compliance">
+      <h2 class="site-footer__heading">Compliance</h2>
+      <ul>
+        <li><a href="/compliance">Every law and standard, checked in code</a></li>
+        <li><a href="/coverage">What each check evidences</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Legal">
+      <h2 class="site-footer__heading">Legal</h2>
+      <ul>
+        <li><a href="/terms">Terms of Service</a></li>
+        <li><a href="/privacy">Privacy Policy</a></li>
+        <li><a href="/dpa">Data Processing Addendum</a></li>
+        <li><a href="/subprocessors">Sub-processors</a></li>
+        <li><a href="/refunds">Refunds and cancellation</a></li>
+        <li><a href="/imprint">Company information</a></li>
+        <li><a href="/accessibility">Accessibility</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="site-footer__small">This site sets no cookies and runs no analytics or third-party scripts. Its only script is a small one of its own, which sends the register-interest form. sloptopop is a service of sloptopop LLC.</p>
+</footer>
+</body>
+</html>

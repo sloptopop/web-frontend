@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal: A long chain of calls through other objects · sloptopop</title>
+<meta name="description" content="Where the scan noticed this in Signal, with every place linked to its line.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffd400">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=f83fc9493d4a">
+</head>
+<body>
+<div class="scroll-progress" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/">
+    <svg class="brand__logo" width="40" height="40" aria-hidden="true" focusable="false" viewBox="0 0 64 64"><defs><linearGradient id="logo-a" y2="1"><stop offset="0" stop-color="#ff334d"/><stop offset="1" stop-color="#d9002b"/></linearGradient><linearGradient id="logo-b" y2="1"><stop offset="0" stop-color="#ffb52e"/><stop offset="1" stop-color="#ff6900"/></linearGradient></defs><rect width="58" height="58" x="3" y="3" fill="#ffd400" stroke="#111" stroke-width="5" rx="10"/><path fill="none" stroke="#111" stroke-linecap="round" stroke-width="3" d="m10 14 4 2m36-2-3 3M9 48l4-2m38 2-4-2"/><path fill="#a90022" stroke="#111" stroke-linejoin="round" stroke-width="3.5" d="m32 10 5.2 15.2 16-2.8-11 12 10.2 13-15.8-4.1L31 58.5l-5.3-15.2-15.2 5.1 10.2-13-10-12L26 26.2z"/><path fill="url(#logo-a)" stroke="#111" stroke-linejoin="round" stroke-width="3.5" d="m32 8.5 5.2 15.2 16-2.8-11 12 10.2 13-15.8-4.1L31 57l-5.3-15.2-15.2 5.1 10.2-13-10-12L26 24.7z"/><path fill="#ff8490" d="m19 29 7-8 3 1-6 8z" opacity=".9"/><g stroke="#111" stroke-linejoin="round" stroke-width="2.5" transform="rotate(-32 32 32)"><path fill="#111" d="M28 13.2q4-2 8 0l-1.4 24q-2.6 2-5.2 0z"/><path fill="url(#logo-b)" d="M28 12q4-2 8 0l-1.4 24q-2.6 2-5.2 0z"/><path fill="#ffe08a" stroke="none" d="m29.5 15 4-1-.9 16-3 .8z"/><path fill="#111" d="M30 43.2q0-2 2-2h1q2 0 2 2v6q0 2-2 2h-1q-2 0-2-2z"/><path fill="url(#logo-b)" d="M30 42q0-2 2-2h1q2 0 2 2v6q0 2-2 2h-1q-2 0-2-2z"/><circle cx="31.8" cy="44.3" r=".8" fill="#ffe08a" stroke="none"/></g><path fill="#fff4b0" stroke="#111" stroke-linejoin="round" stroke-width="1.3" d="m45 12 1.3 2.6 2.8.7-2.4 1.5-.2 2.8-1.8-2.2-2.8.5 1.5-2.4-.9-2.7L45 14z"/></svg>
+    <span class="brand__name">sloptopop</span>
+  </a>
+  <nav class="site-nav" aria-label="Main">
+    <input class="site-nav__toggle" type="checkbox" id="site-menu" aria-label="Menu" aria-controls="site-menu-links"><label class="site-nav__burger" for="site-menu" aria-hidden="true"><span></span></label><ul class="site-nav__links" id="site-menu-links">
+      <li><a href="/#how">How it works</a></li>
+      <li><a href="/pricing">Pricing</a></li>
+      <li class="site-nav__menu"><details class="standards-menu standards-menu--law" name="site-menu">
+  <summary>Regulations</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-law">All regulations: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">European Union</p>
+          <ul>
+            <li><a href="/compliance/eu-ai-act">AI Act</a></li>
+            <li><a href="/compliance/eu-de-bsig">BSIG 2025</a></li>
+            <li><a href="/compliance/eu-nl-cbw">Cbw</a></li>
+            <li><a href="/compliance/eu-cra">CRA</a></li>
+            <li><a href="/compliance/eu-cybersecurity-act">CSA</a></li>
+            <li><a href="/compliance/eu-data-act">Data Act</a></li>
+            <li><a href="/compliance/eu-dora">DORA</a></li>
+            <li><a href="/compliance/eu-dora-rts-2024-1774">DORA RTS 2024/1774</a></li>
+            <li><a href="/compliance/eu-eaa">EAA</a></li>
+            <li><a href="/compliance/eu-eba-gl-2019-04">EBA/GL/2019/04</a></li>
+            <li><a href="/compliance/eu-ehds">EHDS</a></li>
+            <li><a href="/compliance/eu-eidas">eIDAS 2</a></li>
+            <li><a href="/compliance/eu-es-ens">ENS</a></li>
+            <li><a href="/compliance/eu-eprivacy">ePrivacy</a></li>
+            <li><a href="/compliance/eu-gdpr">GDPR</a></li>
+            <li><a href="/compliance/eu-it-nis">IT NIS</a></li>
+            <li><a href="/compliance/eu-ivdr">IVDR</a></li>
+            <li><a href="/compliance/eu-mdr">MDR</a></li>
+            <li><a href="/compliance/eu-mica">MiCA</a></li>
+            <li><a href="/compliance/eu-nis2">NIS2</a></li>
+            <li><a href="/compliance/eu-nis2-ir-2024-2690">NIS2 IR 2024/2690</a></li>
+            <li><a href="/compliance/eu-psd2">PSD2</a></li>
+            <li><a href="/compliance/eu-psd2-rts-sca">PSD2 RTS SCA</a></li>
+            <li><a href="/compliance/eu-red-da-2022-30">RED DA 2022/30</a></li>
+            <li><a href="/compliance/eu-cz-264-2025">ZKB 264/2025</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-ma-201-cmr-17">201 CMR 17</a></li>
+            <li><a href="/compliance/us-ny-23-nycrr-500">23 NYCRR 500</a></li>
+            <li><a href="/compliance/us-ca-ccpa">CCPA/CPRA</a></li>
+            <li><a href="/compliance/us-cmmc">CMMC</a></li>
+            <li><a href="/compliance/us-coppa">COPPA Rule</a></li>
+            <li><a href="/compliance/us-co-cpa">CPA</a></li>
+            <li><a href="/compliance/us-ct-ctdpa">CTDPA</a></li>
+            <li><a href="/compliance/us-dfars-252-204-7012">DFARS 7012</a></li>
+            <li><a href="/compliance/us-de-dpdpa">DPDPA</a></li>
+            <li><a href="/compliance/us-eo-14028">EO 14028</a></li>
+            <li><a href="/compliance/us-fda-524b">FDA 524B</a></li>
+            <li><a href="/compliance/us-ferpa">FERPA</a></li>
+            <li><a href="/compliance/us-fisma">FISMA</a></li>
+            <li><a href="/compliance/us-glba-safeguards">GLBA Safeguards</a></li>
+            <li><a href="/compliance/us-ftc-hbnr">HBNR</a></li>
+            <li><a href="/compliance/us-hipaa-security">HIPAA Security</a></li>
+            <li><a href="/compliance/us-ia-icdpa">ICDPA</a></li>
+            <li><a href="/compliance/us-in-icdpa">ICDPA (IN)</a></li>
+            <li><a href="/compliance/us-mt-mcdpa">MCDPA</a></li>
+            <li><a href="/compliance/us-mn-mcdpa">MCDPA (MN)</a></li>
+            <li><a href="/compliance/us-wa-mhmda">MHMDA</a></li>
+            <li><a href="/compliance/us-md-modpa">MODPA</a></li>
+            <li><a href="/compliance/us-naic-668">NAIC 668</a></li>
+            <li><a href="/compliance/us-nerc-cip">NERC CIP</a></li>
+            <li><a href="/compliance/us-ny-shield">NY SHIELD</a></li>
+            <li><a href="/compliance/us-sec-reg-s-p">Reg S-P</a></li>
+            <li><a href="/compliance/us-sec-reg-sci">Reg SCI</a></li>
+            <li><a href="/compliance/us-section-508">Section 508</a></li>
+            <li><a href="/compliance/us-tx-tdpsa">TDPSA</a></li>
+            <li><a href="/compliance/us-tx-521">Tex. BCC 521</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">Canada</p>
+          <ul>
+            <li><a href="/compliance/ca-ab-hia">AB HIA</a></li>
+            <li><a href="/compliance/ca-ab-pipa">AB PIPA</a></li>
+            <li><a href="/compliance/ca-bc-pipa">BC PIPA</a></li>
+            <li><a href="/compliance/ca-ccspa">CCSPA</a></li>
+            <li><a href="/compliance/ca-osfi-b13">OSFI B-13</a></li>
+            <li><a href="/compliance/ca-on-phipa">PHIPA</a></li>
+            <li><a href="/compliance/ca-pipeda">PIPEDA</a></li>
+            <li><a href="/compliance/ca-privacy-act">Privacy Act (Canada)</a></li>
+            <li><a href="/compliance/ca-qc-law-25">Quebec Law 25</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-cdr-rules">CDR Rules</a></li>
+            <li><a href="/compliance/au-apra-cpg-234">CPG 234</a></li>
+            <li><a href="/compliance/au-apra-cps-234">CPS 234</a></li>
+            <li><a href="/compliance/au-my-health-records">My Health Records</a></li>
+            <li><a href="/compliance/au-privacy-app">Privacy Act 1988 (APP 11)</a></li>
+            <li><a href="/compliance/au-smart-device-rules">Smart Device Rules</a></li>
+            <li><a href="/compliance/au-soci-rmp">SOCI RMP Rules</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+<li class="site-nav__menu"><details class="standards-menu standards-menu--standard" name="site-menu">
+  <summary>Standards</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-standard">All standards: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__type">Technical standards and baselines</p>
+          <p class="standards-menu__region">International</p>
+          <ul>
+            <li><a href="/compliance/intl-owasp-asvs">ASVS</a></li>
+            <li><a href="/compliance/intl-etsi-en-303-645">EN 303 645</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">European Union</p>
+          <ul>
+            <li><a href="/compliance/eu-nl-bio2">BIO2</a></li>
+            <li><a href="/compliance/eu-de-bsi-c5">C5</a></li>
+            <li><a href="/compliance/eu-eucs">EUCS</a></li>
+            <li><a href="/compliance/eu-fr-secnumcloud">SecNumCloud</a></li>
+            <li><a href="/compliance/eu-de-bsi-tr-02102">TR-02102</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-disa-asd-stig">ASD STIG</a></li>
+            <li><a href="/compliance/us-cjis">CJIS</a></li>
+            <li><a href="/compliance/us-fedramp">FedRAMP</a></li>
+            <li><a href="/compliance/us-fips-140-3">FIPS 140-3</a></li>
+            <li><a href="/compliance/us-govramp">GovRAMP</a></li>
+            <li><a href="/compliance/us-irs-pub-1075">IRS Pub 1075</a></li>
+            <li><a href="/compliance/us-omb-m-22-18">M-22-18</a></li>
+            <li><a href="/compliance/us-nist-800-171">SP 800-171 Rev. 3</a></li>
+            <li><a href="/compliance/us-nist-800-172">SP 800-172 Rev. 3</a></li>
+            <li><a href="/compliance/us-nist-800-218a">SP 800-218A</a></li>
+            <li><a href="/compliance/us-nist-800-52">SP 800-52 Rev. 2</a></li>
+            <li><a href="/compliance/us-nist-800-53">SP 800-53 Rev. 5</a></li>
+            <li><a href="/compliance/us-nist-800-63b">SP 800-63B-4</a></li>
+            <li><a href="/compliance/us-nist-ssdf">SSDF</a></li>
+            <li><a href="/compliance/us-tx-ramp">TX-RAMP</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">Canada</p>
+          <ul>
+            <li><a href="/compliance/ca-cccs-baseline">CCCS Baseline</a></li>
+            <li><a href="/compliance/ca-cpcsc">CPCSC</a></li>
+            <li><a href="/compliance/ca-itsg-33">ITSG-33</a></li>
+            <li><a href="/compliance/ca-itsp-10-171">ITSP.10.171</a></li>
+            <li><a href="/compliance/ca-itsp-40-062">ITSP.40.062</a></li>
+            <li><a href="/compliance/ca-itsp-40-111">ITSP.40.111</a></li>
+            <li><a href="/compliance/ca-tbs-dsm">TBS DSM</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-asd-essentials">ASD Essentials</a></li>
+            <li><a href="/compliance/au-irap">IRAP</a></li>
+            <li><a href="/compliance/au-ism">ISM</a></li>
+            <li><a href="/compliance/au-nsw-cyber-policy">NSW CSP</a></li>
+            <li><a href="/compliance/au-pspf">PSPF</a></li>
+            <li><a href="/compliance/au-vic-vpdss">VPDSS</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--catalogue">
+          <p class="standards-menu__type">Weakness and attack catalogues</p>
+          <ul>
+            <li><a href="/compliance/intl-mitre-attack">ATT&#38;CK</a></li>
+            <li><a href="/compliance/intl-cwe">CWE</a></li>
+            <li><a href="/compliance/intl-owasp-top10">OWASP Top 10</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+<li class="site-nav__menu"><details class="standards-menu standards-menu--control" name="site-menu">
+  <summary>Frameworks</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-control">All frameworks: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">International</p>
+          <ul>
+            <li><a href="/compliance/intl-cis-controls">CIS Controls</a></li>
+            <li><a href="/compliance/intl-csa-ccm">CSA CCM</a></li>
+            <li><a href="/compliance/intl-owasp-samm">SAMM</a></li>
+            <li><a href="/compliance/intl-scf">SCF</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-nist-csf">CSF 2.0</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-essential-eight">Essential Eight</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+      <li><a href="/results">Results</a></li>
+      <li><a href="/security">Security</a></li>
+      <li><a href="/docs">Docs</a></li>
+    </ul>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="results" aria-labelledby="kind-title">
+  <div class="section-head">
+    <p class="eyebrow"><a href="/results/signalapp__Signal-Android">Signal</a></p>
+    <h1 id="kind-title">A long chain of calls through other objects</h1>
+    <p>2,089 places in Signal. Good to know: Nothing needs fixing.</p>
+  </div>
+  <p class="fineprint">30k stars · Kotlin · <a href="https://github.com/signalapp/Signal-Android" rel="noopener noreferrer">signalapp/Signal-Android</a> · scanned at commit <a href="https://github.com/signalapp/Signal-Android/tree/309a6c54cc25b55c744bd758c8ca749f76348a81" rel="noopener noreferrer">309a6c5</a> on 3 December 2026</p>
+  <div class="projects">
+    <div class="story">
+      <p><strong>Why it matters:</strong> If any object on the way changes, this line can break, so an update far away can stop a page that seems unrelated.</p>
+      <p><strong>What to do:</strong> Ask the first object for the result, and let it do the rest.</p>
+      <p class="fineprint">Places 1,681 to 1,890. Pages: <a href="/results/signalapp__Signal-Android/smell-message-chains">1</a> <a href="/results/signalapp__Signal-Android/smell-message-chains/2">2</a> <a href="/results/signalapp__Signal-Android/smell-message-chains/3">3</a> <a href="/results/signalapp__Signal-Android/smell-message-chains/4">4</a> <a href="/results/signalapp__Signal-Android/smell-message-chains/5">5</a> <a href="/results/signalapp__Signal-Android/smell-message-chains/6">6</a> <a href="/results/signalapp__Signal-Android/smell-message-chains/7">7</a> <a href="/results/signalapp__Signal-Android/smell-message-chains/8">8</a> <strong>9</strong> <a href="/results/signalapp__Signal-Android/smell-message-chains/10">10</a></p>
+      <ul class="story__file">
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java#L112">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java:112</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java#L130">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java:130</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java#L283">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java:283</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java#L354">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java:354</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java#L355">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java:355</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java#L476">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java:476</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java#L482">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java:482</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java#L487">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java:487</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java#L494">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java:494</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java#L505">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java:505</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java#L508">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java:508</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java#L514">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java:514</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java#L517">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java:517</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java#L526">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java:526</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java#L535">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java:535</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java#L541">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java:541</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java#L597">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/DecryptedGroupUtil.java:597</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java#L36">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java:36</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java#L40">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java:40</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java#L44">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java:44</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java#L48">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java:48</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java#L56">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java:56</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java#L58">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java:58</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java#L62">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java:62</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java#L64">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java:64</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java#L125">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java:125</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java#L132">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java:132</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java#L136">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java:136</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java#L148">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java:148</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java#L150">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java:150</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java#L154">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java:154</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java#L156">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java:156</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java#L171">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java:171</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java#L189">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeReconstruct.java:189</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L32">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:32</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L33">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:33</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L34">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:34</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L35">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:35</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L36">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:36</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L37">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:37</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L38">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:38</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L45">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:45</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L46">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:46</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L47">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:47</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L51">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:51</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L52">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:52</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L53">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:53</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L54">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:54</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L117">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:117</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L118">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:118</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L119">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:119</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L120">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:120</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L122">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:122</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L123">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:123</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L126">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:126</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L127">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:127</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L130">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:130</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L131">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:131</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L134">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:134</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L135">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:135</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L165">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:165</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L168">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:168</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L179">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:179</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L191">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:191</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L194">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:194</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L197">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:197</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L204">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:204</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L207">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:207</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L217">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:217</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L220">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:220</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L229">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:229</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L232">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:232</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L241">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:241</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L244">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:244</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L253">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:253</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L259">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:259</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L265">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:265</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L271">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:271</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L277">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:277</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L283">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:283</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L289">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:289</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L292">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:292</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L306">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:306</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L321">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:321</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L324">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:324</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L333">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:333</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L339">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:339</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L345">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:345</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L348">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:348</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L357">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:357</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L360">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:360</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L369">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:369</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L372">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:372</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L386">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:386</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L389">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:389</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L404">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:404</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java#L413">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupChangeUtil.java:413</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Api.java#L111">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Api.java:111</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Api.java#L125">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Api.java:125</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Api.java#L136">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Api.java:136</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Api.java#L139">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Api.java:139</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Api.java#L146">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Api.java:146</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L215">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:215</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L224">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:224</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L245">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:245</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L311">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:311</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L397">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:397</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L405">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:405</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L420">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:420</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L461">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:461</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L462">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:462</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L463">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:463</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L467">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:467</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L485">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:485</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L492">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:492</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L516">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:516</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L525">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:525</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L557">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:557</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L558">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:558</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L568">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:568</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L569">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:569</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L575">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:575</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L576">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:576</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L584">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:584</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L585">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:585</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L612">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:612</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L613">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:613</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L630">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:630</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L631">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:631</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L643">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:643</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L644">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:644</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L672">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:672</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L677">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:677</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L682">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:682</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L688">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:688</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L693">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:693</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L698">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:698</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L702">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:702</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L703">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:703</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L709">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:709</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L710">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:710</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L716">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:716</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L717">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:717</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L724">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:724</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L729">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:729</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L734">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:734</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L738">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:738</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L739">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:739</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L745">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:745</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L746">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:746</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L752">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:752</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L753">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:753</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L774">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:774</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L775">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:775</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L788">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:788</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L797">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:797</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L798">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:798</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L799">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:799</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L801">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:801</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L808">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:808</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L835">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:835</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L846">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:846</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L869">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:869</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L873">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:873</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L891">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:891</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L902">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:902</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L1024">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:1024</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L1113">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:1113</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L1117">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:1117</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L1173">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:1173</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L1174">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:1174</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L1176">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:1176</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java#L1207">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/groupsv2/GroupsV2Operations.java:1207</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/SignalServiceGroupV2.java#L24">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/SignalServiceGroupV2.java:24</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/SignalServiceGroupV2.java#L26">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/SignalServiceGroupV2.java:26</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/SignalServiceGroupV2.java#L27">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/SignalServiceGroupV2.java:27</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/SignalServiceGroupV2.java#L38">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/SignalServiceGroupV2.java:38</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/SignalServiceGroupV2.java#L45">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/SignalServiceGroupV2.java:45</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/SignalServiceGroupV2.java#L46">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/SignalServiceGroupV2.java:46</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/calls/HangupMessage.java#L65">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/calls/HangupMessage.java:65</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/calls/OfferMessage.java#L51">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/calls/OfferMessage.java:51</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/calls/SignalServiceCallMessage.java#L188">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/calls/SignalServiceCallMessage.java:188</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/multidevice/RequestMessage.java#L28">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/multidevice/RequestMessage.java:28</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/multidevice/RequestMessage.java#L32">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/multidevice/RequestMessage.java:32</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/multidevice/RequestMessage.java#L36">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/multidevice/RequestMessage.java:36</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/multidevice/RequestMessage.java#L40">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/messages/multidevice/RequestMessage.java:40</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/payments/Formatter.java#L39">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/payments/Formatter.java:39</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/payments/Formatter.java#L43">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/payments/Formatter.java:43</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/payments/Formatter.java#L73">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/payments/Formatter.java:73</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/payments/Formatter.java#L78">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/payments/Formatter.java:78</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/payments/Formatter.java#L84">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/payments/Formatter.java:84</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/payments/Formatter.java#L88">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/payments/Formatter.java:88</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/payments/FormatterOptions.java#L15">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/payments/FormatterOptions.java:15</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java#L18">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java:18</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java#L22">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java:22</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java#L26">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java:26</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java#L30">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java:30</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java#L34">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java:34</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java#L38">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java:38</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java#L42">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java:42</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java#L46">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java:46</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java#L50">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java:50</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java#L54">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java:54</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java#L58">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java:58</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java#L91">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/storage/StorageId.java:91</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/util/AttachmentPointerUtil.java#L31">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/util/AttachmentPointerUtil.java:31</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/util/AttachmentPointerUtil.java#L33">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/util/AttachmentPointerUtil.java:33</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/util/AttachmentPointerUtil.java#L34">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/util/AttachmentPointerUtil.java:34</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/util/AttachmentPointerUtil.java#L35">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/util/AttachmentPointerUtil.java:35</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/util/AttachmentPointerUtil.java#L36">lib/libsignal-service/src/main/java/org/whispersystems/signalservice/api/util/AttachmentPointerUtil.java:36</a></li>
+      </ul>
+      <p><a href="/results/signalapp__Signal-Android#smell-message-chains">Back to everything the scan noticed in Signal</a></p>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="site-footer__cols">
+    <div class="site-footer__about">
+      <p class="site-footer__brand"><strong>sloptopop</strong></p>
+      <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
+    </div>
+    <nav class="site-footer__nav" aria-label="Product">
+      <h2 class="site-footer__heading">Product</h2>
+      <ul>
+        <li><a href="/#how">How it works</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/security">Security</a></li>
+        <li><a href="/security/disclosure">Vulnerability disclosure</a></li>
+        <li><a href="/docs">Docs</a></li>
+        <li><a href="/results">Results</a></li>
+        <li><a href="/transforms">Transforms</a></li>
+        <li><a href="/transformations">Transformations, A to Z</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Compliance">
+      <h2 class="site-footer__heading">Compliance</h2>
+      <ul>
+        <li><a href="/compliance">Every law and standard, checked in code</a></li>
+        <li><a href="/coverage">What each check evidences</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Legal">
+      <h2 class="site-footer__heading">Legal</h2>
+      <ul>
+        <li><a href="/terms">Terms of Service</a></li>
+        <li><a href="/privacy">Privacy Policy</a></li>
+        <li><a href="/dpa">Data Processing Addendum</a></li>
+        <li><a href="/subprocessors">Sub-processors</a></li>
+        <li><a href="/refunds">Refunds and cancellation</a></li>
+        <li><a href="/imprint">Company information</a></li>
+        <li><a href="/accessibility">Accessibility</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="site-footer__small">This site sets no cookies and runs no analytics or third-party scripts. Its only script is a small one of its own, which sends the register-interest form. sloptopop is a service of sloptopop LLC.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghidra: A warning is silenced without saying why · sloptopop</title>
+<meta name="description" content="Where the scan noticed this in Ghidra, with every place linked to its line.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffd400">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=f83fc9493d4a">
+</head>
+<body>
+<div class="scroll-progress" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/">
+    <svg class="brand__logo" width="40" height="40" aria-hidden="true" focusable="false" viewBox="0 0 64 64"><defs><linearGradient id="logo-a" y2="1"><stop offset="0" stop-color="#ff334d"/><stop offset="1" stop-color="#d9002b"/></linearGradient><linearGradient id="logo-b" y2="1"><stop offset="0" stop-color="#ffb52e"/><stop offset="1" stop-color="#ff6900"/></linearGradient></defs><rect width="58" height="58" x="3" y="3" fill="#ffd400" stroke="#111" stroke-width="5" rx="10"/><path fill="none" stroke="#111" stroke-linecap="round" stroke-width="3" d="m10 14 4 2m36-2-3 3M9 48l4-2m38 2-4-2"/><path fill="#a90022" stroke="#111" stroke-linejoin="round" stroke-width="3.5" d="m32 10 5.2 15.2 16-2.8-11 12 10.2 13-15.8-4.1L31 58.5l-5.3-15.2-15.2 5.1 10.2-13-10-12L26 26.2z"/><path fill="url(#logo-a)" stroke="#111" stroke-linejoin="round" stroke-width="3.5" d="m32 8.5 5.2 15.2 16-2.8-11 12 10.2 13-15.8-4.1L31 57l-5.3-15.2-15.2 5.1 10.2-13-10-12L26 24.7z"/><path fill="#ff8490" d="m19 29 7-8 3 1-6 8z" opacity=".9"/><g stroke="#111" stroke-linejoin="round" stroke-width="2.5" transform="rotate(-32 32 32)"><path fill="#111" d="M28 13.2q4-2 8 0l-1.4 24q-2.6 2-5.2 0z"/><path fill="url(#logo-b)" d="M28 12q4-2 8 0l-1.4 24q-2.6 2-5.2 0z"/><path fill="#ffe08a" stroke="none" d="m29.5 15 4-1-.9 16-3 .8z"/><path fill="#111" d="M30 43.2q0-2 2-2h1q2 0 2 2v6q0 2-2 2h-1q-2 0-2-2z"/><path fill="url(#logo-b)" d="M30 42q0-2 2-2h1q2 0 2 2v6q0 2-2 2h-1q-2 0-2-2z"/><circle cx="31.8" cy="44.3" r=".8" fill="#ffe08a" stroke="none"/></g><path fill="#fff4b0" stroke="#111" stroke-linejoin="round" stroke-width="1.3" d="m45 12 1.3 2.6 2.8.7-2.4 1.5-.2 2.8-1.8-2.2-2.8.5 1.5-2.4-.9-2.7L45 14z"/></svg>
+    <span class="brand__name">sloptopop</span>
+  </a>
+  <nav class="site-nav" aria-label="Main">
+    <input class="site-nav__toggle" type="checkbox" id="site-menu" aria-label="Menu" aria-controls="site-menu-links"><label class="site-nav__burger" for="site-menu" aria-hidden="true"><span></span></label><ul class="site-nav__links" id="site-menu-links">
+      <li><a href="/#how">How it works</a></li>
+      <li><a href="/pricing">Pricing</a></li>
+      <li class="site-nav__menu"><details class="standards-menu standards-menu--law" name="site-menu">
+  <summary>Regulations</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-law">All regulations: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">European Union</p>
+          <ul>
+            <li><a href="/compliance/eu-ai-act">AI Act</a></li>
+            <li><a href="/compliance/eu-de-bsig">BSIG 2025</a></li>
+            <li><a href="/compliance/eu-nl-cbw">Cbw</a></li>
+            <li><a href="/compliance/eu-cra">CRA</a></li>
+            <li><a href="/compliance/eu-cybersecurity-act">CSA</a></li>
+            <li><a href="/compliance/eu-data-act">Data Act</a></li>
+            <li><a href="/compliance/eu-dora">DORA</a></li>
+            <li><a href="/compliance/eu-dora-rts-2024-1774">DORA RTS 2024/1774</a></li>
+            <li><a href="/compliance/eu-eaa">EAA</a></li>
+            <li><a href="/compliance/eu-eba-gl-2019-04">EBA/GL/2019/04</a></li>
+            <li><a href="/compliance/eu-ehds">EHDS</a></li>
+            <li><a href="/compliance/eu-eidas">eIDAS 2</a></li>
+            <li><a href="/compliance/eu-es-ens">ENS</a></li>
+            <li><a href="/compliance/eu-eprivacy">ePrivacy</a></li>
+            <li><a href="/compliance/eu-gdpr">GDPR</a></li>
+            <li><a href="/compliance/eu-it-nis">IT NIS</a></li>
+            <li><a href="/compliance/eu-ivdr">IVDR</a></li>
+            <li><a href="/compliance/eu-mdr">MDR</a></li>
+            <li><a href="/compliance/eu-mica">MiCA</a></li>
+            <li><a href="/compliance/eu-nis2">NIS2</a></li>
+            <li><a href="/compliance/eu-nis2-ir-2024-2690">NIS2 IR 2024/2690</a></li>
+            <li><a href="/compliance/eu-psd2">PSD2</a></li>
+            <li><a href="/compliance/eu-psd2-rts-sca">PSD2 RTS SCA</a></li>
+            <li><a href="/compliance/eu-red-da-2022-30">RED DA 2022/30</a></li>
+            <li><a href="/compliance/eu-cz-264-2025">ZKB 264/2025</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-ma-201-cmr-17">201 CMR 17</a></li>
+            <li><a href="/compliance/us-ny-23-nycrr-500">23 NYCRR 500</a></li>
+            <li><a href="/compliance/us-ca-ccpa">CCPA/CPRA</a></li>
+            <li><a href="/compliance/us-cmmc">CMMC</a></li>
+            <li><a href="/compliance/us-coppa">COPPA Rule</a></li>
+            <li><a href="/compliance/us-co-cpa">CPA</a></li>
+            <li><a href="/compliance/us-ct-ctdpa">CTDPA</a></li>
+            <li><a href="/compliance/us-dfars-252-204-7012">DFARS 7012</a></li>
+            <li><a href="/compliance/us-de-dpdpa">DPDPA</a></li>
+            <li><a href="/compliance/us-eo-14028">EO 14028</a></li>
+            <li><a href="/compliance/us-fda-524b">FDA 524B</a></li>
+            <li><a href="/compliance/us-ferpa">FERPA</a></li>
+            <li><a href="/compliance/us-fisma">FISMA</a></li>
+            <li><a href="/compliance/us-glba-safeguards">GLBA Safeguards</a></li>
+            <li><a href="/compliance/us-ftc-hbnr">HBNR</a></li>
+            <li><a href="/compliance/us-hipaa-security">HIPAA Security</a></li>
+            <li><a href="/compliance/us-ia-icdpa">ICDPA</a></li>
+            <li><a href="/compliance/us-in-icdpa">ICDPA (IN)</a></li>
+            <li><a href="/compliance/us-mt-mcdpa">MCDPA</a></li>
+            <li><a href="/compliance/us-mn-mcdpa">MCDPA (MN)</a></li>
+            <li><a href="/compliance/us-wa-mhmda">MHMDA</a></li>
+            <li><a href="/compliance/us-md-modpa">MODPA</a></li>
+            <li><a href="/compliance/us-naic-668">NAIC 668</a></li>
+            <li><a href="/compliance/us-nerc-cip">NERC CIP</a></li>
+            <li><a href="/compliance/us-ny-shield">NY SHIELD</a></li>
+            <li><a href="/compliance/us-sec-reg-s-p">Reg S-P</a></li>
+            <li><a href="/compliance/us-sec-reg-sci">Reg SCI</a></li>
+            <li><a href="/compliance/us-section-508">Section 508</a></li>
+            <li><a href="/compliance/us-tx-tdpsa">TDPSA</a></li>
+            <li><a href="/compliance/us-tx-521">Tex. BCC 521</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">Canada</p>
+          <ul>
+            <li><a href="/compliance/ca-ab-hia">AB HIA</a></li>
+            <li><a href="/compliance/ca-ab-pipa">AB PIPA</a></li>
+            <li><a href="/compliance/ca-bc-pipa">BC PIPA</a></li>
+            <li><a href="/compliance/ca-ccspa">CCSPA</a></li>
+            <li><a href="/compliance/ca-osfi-b13">OSFI B-13</a></li>
+            <li><a href="/compliance/ca-on-phipa">PHIPA</a></li>
+            <li><a href="/compliance/ca-pipeda">PIPEDA</a></li>
+            <li><a href="/compliance/ca-privacy-act">Privacy Act (Canada)</a></li>
+            <li><a href="/compliance/ca-qc-law-25">Quebec Law 25</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-cdr-rules">CDR Rules</a></li>
+            <li><a href="/compliance/au-apra-cpg-234">CPG 234</a></li>
+            <li><a href="/compliance/au-apra-cps-234">CPS 234</a></li>
+            <li><a href="/compliance/au-my-health-records">My Health Records</a></li>
+            <li><a href="/compliance/au-privacy-app">Privacy Act 1988 (APP 11)</a></li>
+            <li><a href="/compliance/au-smart-device-rules">Smart Device Rules</a></li>
+            <li><a href="/compliance/au-soci-rmp">SOCI RMP Rules</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+<li class="site-nav__menu"><details class="standards-menu standards-menu--standard" name="site-menu">
+  <summary>Standards</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-standard">All standards: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__type">Technical standards and baselines</p>
+          <p class="standards-menu__region">International</p>
+          <ul>
+            <li><a href="/compliance/intl-owasp-asvs">ASVS</a></li>
+            <li><a href="/compliance/intl-etsi-en-303-645">EN 303 645</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">European Union</p>
+          <ul>
+            <li><a href="/compliance/eu-nl-bio2">BIO2</a></li>
+            <li><a href="/compliance/eu-de-bsi-c5">C5</a></li>
+            <li><a href="/compliance/eu-eucs">EUCS</a></li>
+            <li><a href="/compliance/eu-fr-secnumcloud">SecNumCloud</a></li>
+            <li><a href="/compliance/eu-de-bsi-tr-02102">TR-02102</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-disa-asd-stig">ASD STIG</a></li>
+            <li><a href="/compliance/us-cjis">CJIS</a></li>
+            <li><a href="/compliance/us-fedramp">FedRAMP</a></li>
+            <li><a href="/compliance/us-fips-140-3">FIPS 140-3</a></li>
+            <li><a href="/compliance/us-govramp">GovRAMP</a></li>
+            <li><a href="/compliance/us-irs-pub-1075">IRS Pub 1075</a></li>
+            <li><a href="/compliance/us-omb-m-22-18">M-22-18</a></li>
+            <li><a href="/compliance/us-nist-800-171">SP 800-171 Rev. 3</a></li>
+            <li><a href="/compliance/us-nist-800-172">SP 800-172 Rev. 3</a></li>
+            <li><a href="/compliance/us-nist-800-218a">SP 800-218A</a></li>
+            <li><a href="/compliance/us-nist-800-52">SP 800-52 Rev. 2</a></li>
+            <li><a href="/compliance/us-nist-800-53">SP 800-53 Rev. 5</a></li>
+            <li><a href="/compliance/us-nist-800-63b">SP 800-63B-4</a></li>
+            <li><a href="/compliance/us-nist-ssdf">SSDF</a></li>
+            <li><a href="/compliance/us-tx-ramp">TX-RAMP</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">Canada</p>
+          <ul>
+            <li><a href="/compliance/ca-cccs-baseline">CCCS Baseline</a></li>
+            <li><a href="/compliance/ca-cpcsc">CPCSC</a></li>
+            <li><a href="/compliance/ca-itsg-33">ITSG-33</a></li>
+            <li><a href="/compliance/ca-itsp-10-171">ITSP.10.171</a></li>
+            <li><a href="/compliance/ca-itsp-40-062">ITSP.40.062</a></li>
+            <li><a href="/compliance/ca-itsp-40-111">ITSP.40.111</a></li>
+            <li><a href="/compliance/ca-tbs-dsm">TBS DSM</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-asd-essentials">ASD Essentials</a></li>
+            <li><a href="/compliance/au-irap">IRAP</a></li>
+            <li><a href="/compliance/au-ism">ISM</a></li>
+            <li><a href="/compliance/au-nsw-cyber-policy">NSW CSP</a></li>
+            <li><a href="/compliance/au-pspf">PSPF</a></li>
+            <li><a href="/compliance/au-vic-vpdss">VPDSS</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--catalogue">
+          <p class="standards-menu__type">Weakness and attack catalogues</p>
+          <ul>
+            <li><a href="/compliance/intl-mitre-attack">ATT&#38;CK</a></li>
+            <li><a href="/compliance/intl-cwe">CWE</a></li>
+            <li><a href="/compliance/intl-owasp-top10">OWASP Top 10</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+<li class="site-nav__menu"><details class="standards-menu standards-menu--control" name="site-menu">
+  <summary>Frameworks</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-control">All frameworks: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">International</p>
+          <ul>
+            <li><a href="/compliance/intl-cis-controls">CIS Controls</a></li>
+            <li><a href="/compliance/intl-csa-ccm">CSA CCM</a></li>
+            <li><a href="/compliance/intl-owasp-samm">SAMM</a></li>
+            <li><a href="/compliance/intl-scf">SCF</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-nist-csf">CSF 2.0</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-essential-eight">Essential Eight</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+      <li><a href="/results">Results</a></li>
+      <li><a href="/security">Security</a></li>
+      <li><a href="/docs">Docs</a></li>
+    </ul>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="results" aria-labelledby="kind-title">
+  <div class="section-head">
+    <p class="eyebrow"><a href="/results/NationalSecurityAgency__ghidra">Ghidra</a></p>
+    <h1 id="kind-title">A warning is silenced without saying why</h1>
+    <p>942 places in Ghidra. Before it grows: Left alone, every later change gets slower, riskier and more costly.</p>
+  </div>
+  <p class="fineprint">102k stars · Java · <a href="https://github.com/NationalSecurityAgency/ghidra" rel="noopener noreferrer">NationalSecurityAgency/ghidra</a> · scanned at commit <a href="https://github.com/NationalSecurityAgency/ghidra/tree/30daeb956564273a7bc860c83258ba74d9ffd904" rel="noopener noreferrer">30daeb9</a> on 3 December 2026</p>
+  <div class="projects">
+    <div class="story">
+      <p><strong>Why it matters:</strong> It also hides every new problem on that line, so a real bug can slip in later, and nobody knows whether the silencing is still needed.</p>
+      <p><strong>What to do:</strong> Fix the problem that is being hidden. If you must hide it, name the one warning and write the reason.</p>
+      <p class="fineprint">Places 405 to 606. Pages: <a href="/results/NationalSecurityAgency__ghidra/agent-as07-suppression">1</a> <a href="/results/NationalSecurityAgency__ghidra/agent-as07-suppression/2">2</a> <strong>3</strong> <a href="/results/NationalSecurityAgency__ghidra/agent-as07-suppression/4">4</a> <a href="/results/NationalSecurityAgency__ghidra/agent-as07-suppression/5">5</a></p>
+      <ul class="story__file">
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/DataGraph/src/main/java/datagraph/graph/explore/EgGraphLayout.java#L81">Ghidra/Features/DataGraph/src/main/java/datagraph/graph/explore/EgGraphLayout.java:81</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Decompiler/ghidra_scripts/ExampleBentoScript.java#L70">Ghidra/Features/Decompiler/ghidra_scripts/ExampleBentoScript.java:70</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Decompiler/ghidra_scripts/ShowConstantUse.java#L66">Ghidra/Features/Decompiler/ghidra_scripts/ShowConstantUse.java:66</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Decompiler/ghidra_scripts/ShowConstantUse.java#L301">Ghidra/Features/Decompiler/ghidra_scripts/ShowConstantUse.java:301</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Decompiler/ghidra_scripts/StringParameterPropagator.java#L217">Ghidra/Features/Decompiler/ghidra_scripts/StringParameterPropagator.java:217</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Decompiler/ghidra_scripts/StringParameterPropagator.java#L242">Ghidra/Features/Decompiler/ghidra_scripts/StringParameterPropagator.java:242</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Decompiler/ghidra_scripts/StringParameterPropagator.java#L334">Ghidra/Features/Decompiler/ghidra_scripts/StringParameterPropagator.java:334</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Decompiler/ghidra_scripts/StringParameterPropagator.java#L392">Ghidra/Features/Decompiler/ghidra_scripts/StringParameterPropagator.java:392</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Decompiler/ghidra_scripts/StringParameterPropagator.java#L459">Ghidra/Features/Decompiler/ghidra_scripts/StringParameterPropagator.java:459</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Decompiler/ghidra_scripts/WindowsResourceReference.java#L316">Ghidra/Features/Decompiler/ghidra_scripts/WindowsResourceReference.java:316</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Decompiler/ghidra_scripts/WindowsResourceReference.java#L737">Ghidra/Features/Decompiler/ghidra_scripts/WindowsResourceReference.java:737</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Decompiler/src/main/java/ghidra/app/decompiler/component/ClangLayoutController.java#L254">Ghidra/Features/Decompiler/src/main/java/ghidra/app/decompiler/component/ClangLayoutController.java:254</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/DecompilerDependent/ghidra_scripts/ExportPCodeForCTADL.java#L509">Ghidra/Features/DecompilerDependent/ghidra_scripts/ExportPCodeForCTADL.java:509</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/DecompilerDependent/ghidra_scripts/ExportPCodeForCTADL.java#L514">Ghidra/Features/DecompilerDependent/ghidra_scripts/ExportPCodeForCTADL.java:514</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/DecompilerDependent/src/main/java/ghidra/app/plugin/core/decompiler/taint/TaintDecompilerMarginProvider.java#L36">Ghidra/Features/DecompilerDependent/src/main/java/ghidra/app/plugin/core/decompiler/taint/TaintDecompilerMarginProvider.java:36</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/FileFormats/src/main/java/ghidra/file/formats/cart/CartV1File.java#L40">Ghidra/Features/FileFormats/src/main/java/ghidra/file/formats/cart/CartV1File.java:40</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/FileFormats/src/main/java/ghidra/file/formats/cart/CartV1File.java#L646">Ghidra/Features/FileFormats/src/main/java/ghidra/file/formats/cart/CartV1File.java:646</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/FileFormats/src/main/java/ghidra/file/formats/cart/CartV1File.java#L677">Ghidra/Features/FileFormats/src/main/java/ghidra/file/formats/cart/CartV1File.java:677</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/FileFormats/src/main/java/ghidra/file/formats/cart/CartV1StreamProcessor.java#L29">Ghidra/Features/FileFormats/src/main/java/ghidra/file/formats/cart/CartV1StreamProcessor.java:29</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/FunctionGraph/src/main/java/ghidra/app/plugin/core/functiongraph/FGProvider.java#L376">Ghidra/Features/FunctionGraph/src/main/java/ghidra/app/plugin/core/functiongraph/FGProvider.java:376</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/FunctionGraph/src/main/java/ghidra/app/plugin/core/functiongraph/IndependentColorProvider.java#L105">Ghidra/Features/FunctionGraph/src/main/java/ghidra/app/plugin/core/functiongraph/IndependentColorProvider.java:105</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/FunctionGraph/src/main/java/ghidra/app/plugin/core/functiongraph/graph/FGEdge.java#L64">Ghidra/Features/FunctionGraph/src/main/java/ghidra/app/plugin/core/functiongraph/graph/FGEdge.java:64</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/FunctionGraph/src/main/java/ghidra/app/plugin/core/functiongraph/graph/FGEdgeImpl.java#L146">Ghidra/Features/FunctionGraph/src/main/java/ghidra/app/plugin/core/functiongraph/graph/FGEdgeImpl.java:146</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/FunctionGraph/src/main/java/ghidra/app/plugin/core/functiongraph/graph/layout/flowchart/AbstractFlowChartLayout.java#L196">Ghidra/Features/FunctionGraph/src/main/java/ghidra/app/plugin/core/functiongraph/graph/layout/flowchart/AbstractFlowChartLayout.java:196</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/FunctionGraph/src/main/java/ghidra/app/plugin/core/functiongraph/graph/layout/jungrapht/JgtLayoutFactory.java#L82">Ghidra/Features/FunctionGraph/src/main/java/ghidra/app/plugin/core/functiongraph/graph/layout/jungrapht/JgtLayoutFactory.java:82</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/FunctionGraph/src/main/java/ghidra/app/plugin/core/functiongraph/graph/layout/jungrapht/JgtNamedLayout.java#L180">Ghidra/Features/FunctionGraph/src/main/java/ghidra/app/plugin/core/functiongraph/graph/layout/jungrapht/JgtNamedLayout.java:180</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/FunctionGraph/src/main/java/ghidra/app/plugin/core/functiongraph/graph/vertex/GroupHistoryInfo.java#L68">Ghidra/Features/FunctionGraph/src/main/java/ghidra/app/plugin/core/functiongraph/graph/vertex/GroupHistoryInfo.java:68</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/FunctionGraph/src/main/java/ghidra/app/plugin/core/functiongraph/graph/vertex/GroupVertexSerializer.java#L68">Ghidra/Features/FunctionGraph/src/main/java/ghidra/app/plugin/core/functiongraph/graph/vertex/GroupVertexSerializer.java:68</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/FunctionGraph/src/main/java/ghidra/app/plugin/core/functiongraph/graph/vertex/GroupVertexSerializer.java#L93">Ghidra/Features/FunctionGraph/src/main/java/ghidra/app/plugin/core/functiongraph/graph/vertex/GroupVertexSerializer.java:93</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/FunctionGraph/src/main/java/ghidra/app/plugin/core/functiongraph/graph/vertex/GroupedVertexInfo.java#L66">Ghidra/Features/FunctionGraph/src/main/java/ghidra/app/plugin/core/functiongraph/graph/vertex/GroupedVertexInfo.java:66</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/FunctionGraphDecompilerExtension/src/main/java/ghidra/app/plugin/core/functiongraph/graph/layout/DNLEdgeLabelRenderer.java#L156">Ghidra/Features/FunctionGraphDecompilerExtension/src/main/java/ghidra/app/plugin/core/functiongraph/graph/layout/DNLEdgeLabelRenderer.java:156</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/FunctionID/src/screen/java/help/screenshot/FunctionIDScreenShots.java#L110">Ghidra/Features/FunctionID/src/screen/java/help/screenshot/FunctionIDScreenShots.java:110</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GhidraServer/src/main/java/ghidra/server/CommandProcessor.java#L371">Ghidra/Features/GhidraServer/src/main/java/ghidra/server/CommandProcessor.java:371</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GhidraServer/src/main/java/ghidra/server/CommandProcessor.java#L403">Ghidra/Features/GhidraServer/src/main/java/ghidra/server/CommandProcessor.java:403</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GhidraServer/src/main/java/ghidra/server/CommandWatcher.java#L80">Ghidra/Features/GhidraServer/src/main/java/ghidra/server/CommandWatcher.java:80</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GhidraServer/src/main/java/ghidra/server/security/loginmodule/ExternalProgramLoginModule.java#L106">Ghidra/Features/GhidraServer/src/main/java/ghidra/server/security/loginmodule/ExternalProgramLoginModule.java:106</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GhidraServer/src/main/java/ghidra/server/stream/RemoteInputBlockStreamHandle.java#L36">Ghidra/Features/GhidraServer/src/main/java/ghidra/server/stream/RemoteInputBlockStreamHandle.java:36</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GhidraServer/src/main/java/ghidra/server/stream/RemoteOutputBlockStreamHandle.java#L35">Ghidra/Features/GhidraServer/src/main/java/ghidra/server/stream/RemoteOutputBlockStreamHandle.java:35</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GnuDemangler/src/main/java/ghidra/app/util/demangler/gnu/GnuDemanglerNativeProcess.java#L216">Ghidra/Features/GnuDemangler/src/main/java/ghidra/app/util/demangler/gnu/GnuDemanglerNativeProcess.java:216</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GnuDemangler/src/main/java/ghidra/app/util/demangler/gnu/GnuDemanglerParser.java#L2342">Ghidra/Features/GnuDemangler/src/main/java/ghidra/app/util/demangler/gnu/GnuDemanglerParser.java:2342</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GnuDemangler/src/main/java/ghidra/app/util/demangler/gnu/GnuDemanglerParser.java#L2441">Ghidra/Features/GnuDemangler/src/main/java/ghidra/app/util/demangler/gnu/GnuDemanglerParser.java:2441</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GraphFunctionCalls/src/main/java/functioncalls/graph/FcgEdge.java#L29">Ghidra/Features/GraphFunctionCalls/src/main/java/functioncalls/graph/FcgEdge.java:29</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GraphFunctionCalls/src/main/java/functioncalls/plugin/FcgProvider.java#L590">Ghidra/Features/GraphFunctionCalls/src/main/java/functioncalls/plugin/FcgProvider.java:590</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GraphFunctionCalls/src/main/java/functioncalls/plugin/FcgProvider.java#L1029">Ghidra/Features/GraphFunctionCalls/src/main/java/functioncalls/plugin/FcgProvider.java:1029</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GraphFunctionCalls/src/screen/java/help/screenshot/FunctionCallGraphPluginScreenShots.java#L176">Ghidra/Features/GraphFunctionCalls/src/screen/java/help/screenshot/FunctionCallGraphPluginScreenShots.java:176</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GraphServices/src/main/java/ghidra/graph/visualization/DefaultGraphDisplay.java#L1014">Ghidra/Features/GraphServices/src/main/java/ghidra/graph/visualization/DefaultGraphDisplay.java:1014</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GraphServices/src/main/java/ghidra/graph/visualization/DefaultGraphDisplay.java#L1032">Ghidra/Features/GraphServices/src/main/java/ghidra/graph/visualization/DefaultGraphDisplay.java:1032</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GraphServices/src/main/java/ghidra/graph/visualization/LayoutTransitionManager.java#L83">Ghidra/Features/GraphServices/src/main/java/ghidra/graph/visualization/LayoutTransitionManager.java:83</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GraphServices/src/main/java/ghidra/graph/visualization/LayoutTransitionManager.java#L136">Ghidra/Features/GraphServices/src/main/java/ghidra/graph/visualization/LayoutTransitionManager.java:136</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GraphServices/src/main/java/ghidra/graph/visualization/layout/JgtTidierTreeLayoutAlgorithm.java#L34">Ghidra/Features/GraphServices/src/main/java/ghidra/graph/visualization/layout/JgtTidierTreeLayoutAlgorithm.java:34</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GraphServices/src/main/java/ghidra/graph/visualization/layout/JgtTidierTreeLayoutAlgorithm.java#L62">Ghidra/Features/GraphServices/src/main/java/ghidra/graph/visualization/layout/JgtTidierTreeLayoutAlgorithm.java:62</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GraphServices/src/main/java/ghidra/graph/visualization/mouse/AbstractJgtGraphMousePlugin.java#L59">Ghidra/Features/GraphServices/src/main/java/ghidra/graph/visualization/mouse/AbstractJgtGraphMousePlugin.java:59</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GraphServices/src/main/java/ghidra/graph/visualization/mouse/AbstractJgtGraphMousePlugin.java#L78">Ghidra/Features/GraphServices/src/main/java/ghidra/graph/visualization/mouse/AbstractJgtGraphMousePlugin.java:78</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GraphServices/src/main/java/ghidra/graph/visualization/mouse/JgtCursorRestoringPlugin.java#L46">Ghidra/Features/GraphServices/src/main/java/ghidra/graph/visualization/mouse/JgtCursorRestoringPlugin.java:46</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/GraphServices/src/main/java/ghidra/graph/visualization/mouse/JgtGraphMouse.java#L42">Ghidra/Features/GraphServices/src/main/java/ghidra/graph/visualization/mouse/JgtGraphMouse.java:42</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/MicrosoftCodeAnalyzer/src/main/java/ghidra/app/cmd/data/exceptionhandling/EHFunctionInfoModel.java#L46">Ghidra/Features/MicrosoftCodeAnalyzer/src/main/java/ghidra/app/cmd/data/exceptionhandling/EHFunctionInfoModel.java:46</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/bin/format/pdb2/pdbreader/Module.java#L256">Ghidra/Features/PDB/src/main/java/ghidra/app/util/bin/format/pdb2/pdbreader/Module.java:256</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/bin/format/pdb2/pdbreader/PdbDebugInfo.java#L367">Ghidra/Features/PDB/src/main/java/ghidra/app/util/bin/format/pdb2/pdbreader/PdbDebugInfo.java:367</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/bin/format/pdb2/pdbreader/PdbNewDebugInfo.java#L258">Ghidra/Features/PDB/src/main/java/ghidra/app/util/bin/format/pdb2/pdbreader/PdbNewDebugInfo.java:258</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/bin/format/pdb2/pdbreader/PdbNewDebugInfo.java#L278">Ghidra/Features/PDB/src/main/java/ghidra/app/util/bin/format/pdb2/pdbreader/PdbNewDebugInfo.java:278</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/bin/format/pdb2/pdbreader/TypeProgramInterface.java#L368">Ghidra/Features/PDB/src/main/java/ghidra/app/util/bin/format/pdb2/pdbreader/TypeProgramInterface.java:368</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/bin/format/pdb2/pdbreader/TypeProgramInterface.java#L457">Ghidra/Features/PDB/src/main/java/ghidra/app/util/bin/format/pdb2/pdbreader/TypeProgramInterface.java:457</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/bin/format/pdb2/pdbreader/TypeProgramInterface.java#L462">Ghidra/Features/PDB/src/main/java/ghidra/app/util/bin/format/pdb2/pdbreader/TypeProgramInterface.java:462</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/bin/format/pdb2/pdbreader/TypeProgramInterface.java#L585">Ghidra/Features/PDB/src/main/java/ghidra/app/util/bin/format/pdb2/pdbreader/TypeProgramInterface.java:585</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/bin/format/pdb2/pdbreader/type/MsProperty.java#L32">Ghidra/Features/PDB/src/main/java/ghidra/app/util/bin/format/pdb2/pdbreader/type/MsProperty.java:32</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/bin/format/pdb2/pdbreader/type/MsProperty.java#L62">Ghidra/Features/PDB/src/main/java/ghidra/app/util/bin/format/pdb2/pdbreader/type/MsProperty.java:62</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/classtype/MsVxtManager.java#L928">Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/classtype/MsVxtManager.java:928</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/classtype/MsVxtManager.java#L933">Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/classtype/MsVxtManager.java:933</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/pdbapplicator/DefaultPdbApplicator.java#L1617">Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/pdbapplicator/DefaultPdbApplicator.java:1617</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/pdbapplicator/DefaultPdbApplicator.java#L1631">Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/pdbapplicator/DefaultPdbApplicator.java:1631</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/pdbapplicator/DefaultPdbApplicator.java#L1984">Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/pdbapplicator/DefaultPdbApplicator.java:1984</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/pdbapplicator/DefaultPdbApplicator.java#L2048">Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/pdbapplicator/DefaultPdbApplicator.java:2048</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/pdbapplicator/DefaultPdbApplicator.java#L2340">Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/pdbapplicator/DefaultPdbApplicator.java:2340</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/pdbapplicator/DefaultPdbApplicator.java#L2353">Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/pdbapplicator/DefaultPdbApplicator.java:2353</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/pdbapplicator/FunctionSymbolApplier.java#L176">Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/pdbapplicator/FunctionSymbolApplier.java:176</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/pdbapplicator/PdbAddressManager.java#L534">Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/pdbapplicator/PdbAddressManager.java:534</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/pdbapplicator/PdbSourceLinesApplicator.java#L116">Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/pdbapplicator/PdbSourceLinesApplicator.java:116</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/pdbapplicator/PdbSourceLinesApplicator.java#L138">Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/pdbapplicator/PdbSourceLinesApplicator.java:138</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/pdbapplicator/PdbSourceLinesApplicator.java#L299">Ghidra/Features/PDB/src/main/java/ghidra/app/util/pdb/pdbapplicator/PdbSourceLinesApplicator.java:299</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/ProgramDiff/src/test.slow/java/ghidra/app/plugin/core/diff/DiffApplyTestAdapter.java#L251">Ghidra/Features/ProgramDiff/src/test.slow/java/ghidra/app/plugin/core/diff/DiffApplyTestAdapter.java:251</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/java/ghidra/pyghidra/PythonFieldExposer.java#L63">Ghidra/Features/PyGhidra/src/main/java/ghidra/pyghidra/PythonFieldExposer.java:63</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/api.py#L37">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/api.py:37</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/api.py#L96">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/api.py:96</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/api.py#L128">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/api.py:128</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/api.py#L227">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/api.py:227</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/api.py#L228">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/api.py:228</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/core.py#L65">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/core.py:65</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/core.py#L66">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/core.py:66</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/core.py#L81">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/core.py:81</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/core.py#L141">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/core.py:141</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/core.py#L142">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/core.py:142</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/ghidra_launch.py#L34">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/ghidra_launch.py:34</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/ghidradoc.py#L24">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/ghidradoc.py:24</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/ghidradoc.py#L25">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/ghidradoc.py:25</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/internal/plugin/completions.py#L25">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/internal/plugin/completions.py:25</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/internal/plugin/plugin.py#L33">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/internal/plugin/plugin.py:33</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/internal/plugin/plugin.py#L34">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/internal/plugin/plugin.py:34</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/internal/plugin/plugin.py#L35">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/internal/plugin/plugin.py:35</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/internal/plugin/plugin.py#L36">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/internal/plugin/plugin.py:36</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/internal/plugin/plugin.py#L37">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/internal/plugin/plugin.py:37</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/internal/plugin/plugin.py#L38">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/internal/plugin/plugin.py:38</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/javac.py#L32">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/javac.py:32</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/javac.py#L33">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/javac.py:33</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/javac.py#L49">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/javac.py:49</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/javac.py#L54">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/javac.py:54</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/javac.py#L74">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/javac.py:74</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/javac.py#L75">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/javac.py:75</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/javac.py#L76">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/javac.py:76</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/javac.py#L77">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/javac.py:77</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/launcher.py#L47">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/launcher.py:47</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/launcher.py#L48">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/launcher.py:48</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/launcher.py#L155">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/launcher.py:155</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/launcher.py#L531">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/launcher.py:531</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/launcher.py#L756">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/launcher.py:756</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/launcher.py#L764">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/launcher.py:764</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/script.py#L237">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/script.py:237</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/script.py#L310">Ghidra/Features/PyGhidra/src/main/py/src/pyghidra/script.py:310</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Rust/src/main/java/ghidra/app/plugin/core/analysis/rust/demangler/RustDemanglerParser.java#L122">Ghidra/Features/Rust/src/main/java/ghidra/app/plugin/core/analysis/rust/demangler/RustDemanglerParser.java:122</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/SarifController.java#L236">Ghidra/Features/Sarif/src/main/java/sarif/SarifController.java:236</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/SarifUtils.java#L120">Ghidra/Features/Sarif/src/main/java/sarif/SarifUtils.java:120</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/export/props/ExtProperty.java#L81">Ghidra/Features/Sarif/src/main/java/sarif/export/props/ExtProperty.java:81</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/DataTypesSarifMgr.java#L207">Ghidra/Features/Sarif/src/main/java/sarif/managers/DataTypesSarifMgr.java:207</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/DataTypesSarifMgr.java#L235">Ghidra/Features/Sarif/src/main/java/sarif/managers/DataTypesSarifMgr.java:235</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/DataTypesSarifMgr.java#L298">Ghidra/Features/Sarif/src/main/java/sarif/managers/DataTypesSarifMgr.java:298</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/DataTypesSarifMgr.java#L343">Ghidra/Features/Sarif/src/main/java/sarif/managers/DataTypesSarifMgr.java:343</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/DataTypesSarifMgr.java#L384">Ghidra/Features/Sarif/src/main/java/sarif/managers/DataTypesSarifMgr.java:384</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/DataTypesSarifMgr.java#L441">Ghidra/Features/Sarif/src/main/java/sarif/managers/DataTypesSarifMgr.java:441</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/DataTypesSarifMgr.java#L495">Ghidra/Features/Sarif/src/main/java/sarif/managers/DataTypesSarifMgr.java:495</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/DataTypesSarifMgr.java#L528">Ghidra/Features/Sarif/src/main/java/sarif/managers/DataTypesSarifMgr.java:528</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/DataTypesSarifMgr.java#L552">Ghidra/Features/Sarif/src/main/java/sarif/managers/DataTypesSarifMgr.java:552</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/DataTypesSarifMgr.java#L564">Ghidra/Features/Sarif/src/main/java/sarif/managers/DataTypesSarifMgr.java:564</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/DefinedDataSarifMgr.java#L50">Ghidra/Features/Sarif/src/main/java/sarif/managers/DefinedDataSarifMgr.java:50</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/DefinedDataSarifMgr.java#L113">Ghidra/Features/Sarif/src/main/java/sarif/managers/DefinedDataSarifMgr.java:113</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/DefinedDataSarifMgr.java#L133">Ghidra/Features/Sarif/src/main/java/sarif/managers/DefinedDataSarifMgr.java:133</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/FunctionsSarifMgr.java#L110">Ghidra/Features/Sarif/src/main/java/sarif/managers/FunctionsSarifMgr.java:110</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/FunctionsSarifMgr.java#L415">Ghidra/Features/Sarif/src/main/java/sarif/managers/FunctionsSarifMgr.java:415</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/FunctionsSarifMgr.java#L445">Ghidra/Features/Sarif/src/main/java/sarif/managers/FunctionsSarifMgr.java:445</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/FunctionsSarifMgr.java#L489">Ghidra/Features/Sarif/src/main/java/sarif/managers/FunctionsSarifMgr.java:489</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/FunctionsSarifMgr.java#L536">Ghidra/Features/Sarif/src/main/java/sarif/managers/FunctionsSarifMgr.java:536</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/FunctionsSarifMgr.java#L584">Ghidra/Features/Sarif/src/main/java/sarif/managers/FunctionsSarifMgr.java:584</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/ProgramTreeSarifMgr.java#L69">Ghidra/Features/Sarif/src/main/java/sarif/managers/ProgramTreeSarifMgr.java:69</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/ProgramTreeSarifMgr.java#L137">Ghidra/Features/Sarif/src/main/java/sarif/managers/ProgramTreeSarifMgr.java:137</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/ProgramTreeSarifMgr.java#L189">Ghidra/Features/Sarif/src/main/java/sarif/managers/ProgramTreeSarifMgr.java:189</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/ProgramTreeSarifMgr.java#L213">Ghidra/Features/Sarif/src/main/java/sarif/managers/ProgramTreeSarifMgr.java:213</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/PropertiesSarifMgr.java#L87">Ghidra/Features/Sarif/src/main/java/sarif/managers/PropertiesSarifMgr.java:87</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/PropertiesSarifMgr.java#L195">Ghidra/Features/Sarif/src/main/java/sarif/managers/PropertiesSarifMgr.java:195</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/managers/PropertiesSarifMgr.java#L250">Ghidra/Features/Sarif/src/main/java/sarif/managers/PropertiesSarifMgr.java:250</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/model/SarifResultsTableModelFactory.java#L55">Ghidra/Features/Sarif/src/main/java/sarif/model/SarifResultsTableModelFactory.java:55</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/Sarif/src/main/java/sarif/model/SarifResultsTableModelFactory.java#L120">Ghidra/Features/Sarif/src/main/java/sarif/model/SarifResultsTableModelFactory.java:120</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/SystemEmulation/developer_scripts/EmulateAndTraceScript.java#L299">Ghidra/Features/SystemEmulation/developer_scripts/EmulateAndTraceScript.java:299</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/SystemEmulation/ghidra_scripts/EmuDeskCheckScript.java#L272">Ghidra/Features/SystemEmulation/ghidra_scripts/EmuDeskCheckScript.java:272</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/SystemEmulation/ghidra_scripts/EmuDeskCheckScript.java#L280">Ghidra/Features/SystemEmulation/ghidra_scripts/EmuDeskCheckScript.java:280</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/SystemEmulation/ghidra_scripts/EmuDeskCheckScript.java#L419">Ghidra/Features/SystemEmulation/ghidra_scripts/EmuDeskCheckScript.java:419</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/SystemEmulation/ghidra_scripts/EmuDeskCheckScript.java#L442">Ghidra/Features/SystemEmulation/ghidra_scripts/EmuDeskCheckScript.java:442</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/SystemEmulation/src/main/java/ghidra/pcode/emu/linux/LinuxUserspaceEmulatorFactory.java#L186">Ghidra/Features/SystemEmulation/src/main/java/ghidra/pcode/emu/linux/LinuxUserspaceEmulatorFactory.java:186</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/SystemEmulation/src/main/java/ghidra/pcode/struct/StructuredSleigh.java#L1658">Ghidra/Features/SystemEmulation/src/main/java/ghidra/pcode/struct/StructuredSleigh.java:1658</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/VersionTracking/ghidra_scripts/OverrideFunctionPrototypesOnAcceptedMatchesScript.java#L124">Ghidra/Features/VersionTracking/ghidra_scripts/OverrideFunctionPrototypesOnAcceptedMatchesScript.java:124</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/api/correlator/program/LSHMultiHash.java#L32">Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/api/correlator/program/LSHMultiHash.java:32</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/api/db/VTSessionDB.java#L366">Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/api/db/VTSessionDB.java:366</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/duallisting/VTDualListingHighlightProvider.java#L320">Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/duallisting/VTDualListingHighlightProvider.java:320</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/duallisting/VTDualListingHighlightProvider.java#L548">Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/duallisting/VTDualListingHighlightProvider.java:548</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/editors/MatchTagCellEditor.java#L43">Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/editors/MatchTagCellEditor.java:43</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/filters/AbstractAddressRangeFilter.java#L421">Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/filters/AbstractAddressRangeFilter.java:421</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/filters/AncillaryFilter.java#L39">Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/filters/AncillaryFilter.java:39</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/filters/Filter.java#L146">Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/filters/Filter.java:146</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/filters/TagFilter.java#L211">Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/filters/TagFilter.java:211</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/plugin/AddressCorrelatorManager.java#L124">Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/plugin/AddressCorrelatorManager.java:124</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/provider/impliedmatches/VTImpliedMatchesTableProvider.java#L309">Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/provider/impliedmatches/VTImpliedMatchesTableProvider.java:309</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/provider/impliedmatches/VTImpliedMatchesTableProvider.java#L334">Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/provider/impliedmatches/VTImpliedMatchesTableProvider.java:334</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/provider/impliedmatches/VTImpliedMatchesTableProvider.java#L351">Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/provider/impliedmatches/VTImpliedMatchesTableProvider.java:351</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/provider/markuptable/VTMarkupItemsTableProvider.java#L245">Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/provider/markuptable/VTMarkupItemsTableProvider.java:245</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/provider/matchtable/VTMatchTableProvider.java#L324">Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/provider/matchtable/VTMatchTableProvider.java:324</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/provider/matchtable/VTMatchTableProvider.java#L957">Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/provider/matchtable/VTMatchTableProvider.java:957</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/provider/onetomany/VTMatchOneToManyTableProvider.java#L230">Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/provider/onetomany/VTMatchOneToManyTableProvider.java:230</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/provider/relatedMatches/VTRelatedMatchesTableProvider.java#L89">Ghidra/Features/VersionTracking/src/main/java/ghidra/feature/vt/gui/provider/relatedMatches/VTRelatedMatchesTableProvider.java:89</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/VersionTracking/src/screen/java/help/screenshot/VersionTrackingPluginScreenShots.java#L208">Ghidra/Features/VersionTracking/src/screen/java/help/screenshot/VersionTrackingPluginScreenShots.java:208</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/VersionTracking/src/screen/java/help/screenshot/VersionTrackingPluginScreenShots.java#L691">Ghidra/Features/VersionTracking/src/screen/java/help/screenshot/VersionTrackingPluginScreenShots.java:691</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Features/VersionTrackingBSim/src/main/java/ghidra/feature/vt/api/BinningSystem.java#L41">Ghidra/Features/VersionTrackingBSim/src/main/java/ghidra/feature/vt/api/BinningSystem.java:41</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/DB/src/main/java/db/FixedField10.java#L47">Ghidra/Framework/DB/src/main/java/db/FixedField10.java:47</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/DB/src/main/java/db/Transaction.java#L60">Ghidra/Framework/DB/src/main/java/db/Transaction.java:60</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/Docking/src/main/java/docking/DialogComponentProvider.java#L495">Ghidra/Framework/Docking/src/main/java/docking/DialogComponentProvider.java:495</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/Docking/src/main/java/docking/DockingUtils.java#L275">Ghidra/Framework/Docking/src/main/java/docking/DockingUtils.java:275</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/Docking/src/main/java/docking/HiddenDockingFrame.java#L36">Ghidra/Framework/Docking/src/main/java/docking/HiddenDockingFrame.java:36</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/Docking/src/main/java/docking/action/builder/AbstractActionBuilder.java#L745">Ghidra/Framework/Docking/src/main/java/docking/action/builder/AbstractActionBuilder.java:745</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/Docking/src/main/java/docking/action/builder/AbstractActionBuilder.java#L828">Ghidra/Framework/Docking/src/main/java/docking/action/builder/AbstractActionBuilder.java:828</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/Docking/src/main/java/docking/actions/KeyBindingUtils.java#L572">Ghidra/Framework/Docking/src/main/java/docking/actions/KeyBindingUtils.java:572</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/Docking/src/main/java/docking/actions/KeyBindingUtils.java#L714">Ghidra/Framework/Docking/src/main/java/docking/actions/KeyBindingUtils.java:714</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/Docking/src/main/java/docking/actions/KeyBindingUtils.java#L721">Ghidra/Framework/Docking/src/main/java/docking/actions/KeyBindingUtils.java:721</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/Docking/src/main/java/docking/actions/KeyBindingUtils.java#L728">Ghidra/Framework/Docking/src/main/java/docking/actions/KeyBindingUtils.java:728</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/Docking/src/main/java/docking/actions/KeyBindingUtils.java#L736">Ghidra/Framework/Docking/src/main/java/docking/actions/KeyBindingUtils.java:736</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/Docking/src/main/java/docking/options/editor/GhidraColorChooser.java#L162">Ghidra/Framework/Docking/src/main/java/docking/options/editor/GhidraColorChooser.java:162</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/Docking/src/main/java/docking/theme/gui/ThemeValueEditor.java#L122">Ghidra/Framework/Docking/src/main/java/docking/theme/gui/ThemeValueEditor.java:122</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/Docking/src/main/java/docking/widgets/DefaultDropDownSelectionDataModel.java#L178">Ghidra/Framework/Docking/src/main/java/docking/widgets/DefaultDropDownSelectionDataModel.java:178</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/Docking/src/main/java/docking/widgets/DropDownTextField.java#L797">Ghidra/Framework/Docking/src/main/java/docking/widgets/DropDownTextField.java:797</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/Docking/src/main/java/docking/widgets/DropDownTextField.java#L823">Ghidra/Framework/Docking/src/main/java/docking/widgets/DropDownTextField.java:823</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/Docking/src/main/java/docking/widgets/PopupWindow.java#L425">Ghidra/Framework/Docking/src/main/java/docking/widgets/PopupWindow.java:425</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/Docking/src/main/java/docking/widgets/PopupWindow.java#L429">Ghidra/Framework/Docking/src/main/java/docking/widgets/PopupWindow.java:429</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/Docking/src/main/java/docking/widgets/ScrollableTextArea.java#L327">Ghidra/Framework/Docking/src/main/java/docking/widgets/ScrollableTextArea.java:327</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/Docking/src/main/java/docking/widgets/SelectFromListDialog.java#L109">Ghidra/Framework/Docking/src/main/java/docking/widgets/SelectFromListDialog.java:109</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/Docking/src/main/java/docking/widgets/autocomplete/TextComponentAutocompleter.java#L640">Ghidra/Framework/Docking/src/main/java/docking/widgets/autocomplete/TextComponentAutocompleter.java:640</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/Docking/src/main/java/docking/widgets/autocomplete/TextComponentAutocompleter.java#L651">Ghidra/Framework/Docking/src/main/java/docking/widgets/autocomplete/TextComponentAutocompleter.java:651</a></li>
+<li><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564273a7bc860c83258ba74d9ffd904/Ghidra/Framework/Docking/src/main/java/docking/widgets/combobox/GhidraComboBox.java#L134">Ghidra/Framework/Docking/src/main/java/docking/widgets/combobox/GhidraComboBox.java:134</a></li>
+      </ul>
+      <p><a href="/results/NationalSecurityAgency__ghidra#agent-as07-suppression">Back to everything the scan noticed in Ghidra</a></p>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="site-footer__cols">
+    <div class="site-footer__about">
+      <p class="site-footer__brand"><strong>sloptopop</strong></p>
+      <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
+    </div>
+    <nav class="site-footer__nav" aria-label="Product">
+      <h2 class="site-footer__heading">Product</h2>
+      <ul>
+        <li><a href="/#how">How it works</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/security">Security</a></li>
+        <li><a href="/security/disclosure">Vulnerability disclosure</a></li>
+        <li><a href="/docs">Docs</a></li>
+        <li><a href="/results">Results</a></li>
+        <li><a href="/transforms">Transforms</a></li>
+        <li><a href="/transformations">Transformations, A to Z</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Compliance">
+      <h2 class="site-footer__heading">Compliance</h2>
+      <ul>
+        <li><a href="/compliance">Every law and standard, checked in code</a></li>
+        <li><a href="/coverage">What each check evidences</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Legal">
+      <h2 class="site-footer__heading">Legal</h2>
+      <ul>
+        <li><a href="/terms">Terms of Service</a></li>
+        <li><a href="/privacy">Privacy Policy</a></li>
+        <li><a href="/dpa">Data Processing Addendum</a></li>
+        <li><a href="/subprocessors">Sub-processors</a></li>
+        <li><a href="/refunds">Refunds and cancellation</a></li>
+        <li><a href="/imprint">Company information</a></li>
+        <li><a href="/accessibility">Accessibility</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="site-footer__small">This site sets no cookies and runs no analytics or third-party scripts. Its only script is a small one of its own, which sends the register-interest form. sloptopop is a service of sloptopop LLC.</p>
+</footer>
+</body>
+</html>

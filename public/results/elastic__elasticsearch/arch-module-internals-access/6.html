@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elasticsearch: Code reaches into the private parts of another module · sloptopop</title>
+<meta name="description" content="Where the scan noticed this in Elasticsearch, with every place linked to its line.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffd400">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=f83fc9493d4a">
+</head>
+<body>
+<div class="scroll-progress" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/">
+    <svg class="brand__logo" width="40" height="40" aria-hidden="true" focusable="false" viewBox="0 0 64 64"><defs><linearGradient id="logo-a" y2="1"><stop offset="0" stop-color="#ff334d"/><stop offset="1" stop-color="#d9002b"/></linearGradient><linearGradient id="logo-b" y2="1"><stop offset="0" stop-color="#ffb52e"/><stop offset="1" stop-color="#ff6900"/></linearGradient></defs><rect width="58" height="58" x="3" y="3" fill="#ffd400" stroke="#111" stroke-width="5" rx="10"/><path fill="none" stroke="#111" stroke-linecap="round" stroke-width="3" d="m10 14 4 2m36-2-3 3M9 48l4-2m38 2-4-2"/><path fill="#a90022" stroke="#111" stroke-linejoin="round" stroke-width="3.5" d="m32 10 5.2 15.2 16-2.8-11 12 10.2 13-15.8-4.1L31 58.5l-5.3-15.2-15.2 5.1 10.2-13-10-12L26 26.2z"/><path fill="url(#logo-a)" stroke="#111" stroke-linejoin="round" stroke-width="3.5" d="m32 8.5 5.2 15.2 16-2.8-11 12 10.2 13-15.8-4.1L31 57l-5.3-15.2-15.2 5.1 10.2-13-10-12L26 24.7z"/><path fill="#ff8490" d="m19 29 7-8 3 1-6 8z" opacity=".9"/><g stroke="#111" stroke-linejoin="round" stroke-width="2.5" transform="rotate(-32 32 32)"><path fill="#111" d="M28 13.2q4-2 8 0l-1.4 24q-2.6 2-5.2 0z"/><path fill="url(#logo-b)" d="M28 12q4-2 8 0l-1.4 24q-2.6 2-5.2 0z"/><path fill="#ffe08a" stroke="none" d="m29.5 15 4-1-.9 16-3 .8z"/><path fill="#111" d="M30 43.2q0-2 2-2h1q2 0 2 2v6q0 2-2 2h-1q-2 0-2-2z"/><path fill="url(#logo-b)" d="M30 42q0-2 2-2h1q2 0 2 2v6q0 2-2 2h-1q-2 0-2-2z"/><circle cx="31.8" cy="44.3" r=".8" fill="#ffe08a" stroke="none"/></g><path fill="#fff4b0" stroke="#111" stroke-linejoin="round" stroke-width="1.3" d="m45 12 1.3 2.6 2.8.7-2.4 1.5-.2 2.8-1.8-2.2-2.8.5 1.5-2.4-.9-2.7L45 14z"/></svg>
+    <span class="brand__name">sloptopop</span>
+  </a>
+  <nav class="site-nav" aria-label="Main">
+    <input class="site-nav__toggle" type="checkbox" id="site-menu" aria-label="Menu" aria-controls="site-menu-links"><label class="site-nav__burger" for="site-menu" aria-hidden="true"><span></span></label><ul class="site-nav__links" id="site-menu-links">
+      <li><a href="/#how">How it works</a></li>
+      <li><a href="/pricing">Pricing</a></li>
+      <li class="site-nav__menu"><details class="standards-menu standards-menu--law" name="site-menu">
+  <summary>Regulations</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-law">All regulations: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">European Union</p>
+          <ul>
+            <li><a href="/compliance/eu-ai-act">AI Act</a></li>
+            <li><a href="/compliance/eu-de-bsig">BSIG 2025</a></li>
+            <li><a href="/compliance/eu-nl-cbw">Cbw</a></li>
+            <li><a href="/compliance/eu-cra">CRA</a></li>
+            <li><a href="/compliance/eu-cybersecurity-act">CSA</a></li>
+            <li><a href="/compliance/eu-data-act">Data Act</a></li>
+            <li><a href="/compliance/eu-dora">DORA</a></li>
+            <li><a href="/compliance/eu-dora-rts-2024-1774">DORA RTS 2024/1774</a></li>
+            <li><a href="/compliance/eu-eaa">EAA</a></li>
+            <li><a href="/compliance/eu-eba-gl-2019-04">EBA/GL/2019/04</a></li>
+            <li><a href="/compliance/eu-ehds">EHDS</a></li>
+            <li><a href="/compliance/eu-eidas">eIDAS 2</a></li>
+            <li><a href="/compliance/eu-es-ens">ENS</a></li>
+            <li><a href="/compliance/eu-eprivacy">ePrivacy</a></li>
+            <li><a href="/compliance/eu-gdpr">GDPR</a></li>
+            <li><a href="/compliance/eu-it-nis">IT NIS</a></li>
+            <li><a href="/compliance/eu-ivdr">IVDR</a></li>
+            <li><a href="/compliance/eu-mdr">MDR</a></li>
+            <li><a href="/compliance/eu-mica">MiCA</a></li>
+            <li><a href="/compliance/eu-nis2">NIS2</a></li>
+            <li><a href="/compliance/eu-nis2-ir-2024-2690">NIS2 IR 2024/2690</a></li>
+            <li><a href="/compliance/eu-psd2">PSD2</a></li>
+            <li><a href="/compliance/eu-psd2-rts-sca">PSD2 RTS SCA</a></li>
+            <li><a href="/compliance/eu-red-da-2022-30">RED DA 2022/30</a></li>
+            <li><a href="/compliance/eu-cz-264-2025">ZKB 264/2025</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-ma-201-cmr-17">201 CMR 17</a></li>
+            <li><a href="/compliance/us-ny-23-nycrr-500">23 NYCRR 500</a></li>
+            <li><a href="/compliance/us-ca-ccpa">CCPA/CPRA</a></li>
+            <li><a href="/compliance/us-cmmc">CMMC</a></li>
+            <li><a href="/compliance/us-coppa">COPPA Rule</a></li>
+            <li><a href="/compliance/us-co-cpa">CPA</a></li>
+            <li><a href="/compliance/us-ct-ctdpa">CTDPA</a></li>
+            <li><a href="/compliance/us-dfars-252-204-7012">DFARS 7012</a></li>
+            <li><a href="/compliance/us-de-dpdpa">DPDPA</a></li>
+            <li><a href="/compliance/us-eo-14028">EO 14028</a></li>
+            <li><a href="/compliance/us-fda-524b">FDA 524B</a></li>
+            <li><a href="/compliance/us-ferpa">FERPA</a></li>
+            <li><a href="/compliance/us-fisma">FISMA</a></li>
+            <li><a href="/compliance/us-glba-safeguards">GLBA Safeguards</a></li>
+            <li><a href="/compliance/us-ftc-hbnr">HBNR</a></li>
+            <li><a href="/compliance/us-hipaa-security">HIPAA Security</a></li>
+            <li><a href="/compliance/us-ia-icdpa">ICDPA</a></li>
+            <li><a href="/compliance/us-in-icdpa">ICDPA (IN)</a></li>
+            <li><a href="/compliance/us-mt-mcdpa">MCDPA</a></li>
+            <li><a href="/compliance/us-mn-mcdpa">MCDPA (MN)</a></li>
+            <li><a href="/compliance/us-wa-mhmda">MHMDA</a></li>
+            <li><a href="/compliance/us-md-modpa">MODPA</a></li>
+            <li><a href="/compliance/us-naic-668">NAIC 668</a></li>
+            <li><a href="/compliance/us-nerc-cip">NERC CIP</a></li>
+            <li><a href="/compliance/us-ny-shield">NY SHIELD</a></li>
+            <li><a href="/compliance/us-sec-reg-s-p">Reg S-P</a></li>
+            <li><a href="/compliance/us-sec-reg-sci">Reg SCI</a></li>
+            <li><a href="/compliance/us-section-508">Section 508</a></li>
+            <li><a href="/compliance/us-tx-tdpsa">TDPSA</a></li>
+            <li><a href="/compliance/us-tx-521">Tex. BCC 521</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">Canada</p>
+          <ul>
+            <li><a href="/compliance/ca-ab-hia">AB HIA</a></li>
+            <li><a href="/compliance/ca-ab-pipa">AB PIPA</a></li>
+            <li><a href="/compliance/ca-bc-pipa">BC PIPA</a></li>
+            <li><a href="/compliance/ca-ccspa">CCSPA</a></li>
+            <li><a href="/compliance/ca-osfi-b13">OSFI B-13</a></li>
+            <li><a href="/compliance/ca-on-phipa">PHIPA</a></li>
+            <li><a href="/compliance/ca-pipeda">PIPEDA</a></li>
+            <li><a href="/compliance/ca-privacy-act">Privacy Act (Canada)</a></li>
+            <li><a href="/compliance/ca-qc-law-25">Quebec Law 25</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-cdr-rules">CDR Rules</a></li>
+            <li><a href="/compliance/au-apra-cpg-234">CPG 234</a></li>
+            <li><a href="/compliance/au-apra-cps-234">CPS 234</a></li>
+            <li><a href="/compliance/au-my-health-records">My Health Records</a></li>
+            <li><a href="/compliance/au-privacy-app">Privacy Act 1988 (APP 11)</a></li>
+            <li><a href="/compliance/au-smart-device-rules">Smart Device Rules</a></li>
+            <li><a href="/compliance/au-soci-rmp">SOCI RMP Rules</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+<li class="site-nav__menu"><details class="standards-menu standards-menu--standard" name="site-menu">
+  <summary>Standards</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-standard">All standards: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__type">Technical standards and baselines</p>
+          <p class="standards-menu__region">International</p>
+          <ul>
+            <li><a href="/compliance/intl-owasp-asvs">ASVS</a></li>
+            <li><a href="/compliance/intl-etsi-en-303-645">EN 303 645</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">European Union</p>
+          <ul>
+            <li><a href="/compliance/eu-nl-bio2">BIO2</a></li>
+            <li><a href="/compliance/eu-de-bsi-c5">C5</a></li>
+            <li><a href="/compliance/eu-eucs">EUCS</a></li>
+            <li><a href="/compliance/eu-fr-secnumcloud">SecNumCloud</a></li>
+            <li><a href="/compliance/eu-de-bsi-tr-02102">TR-02102</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-disa-asd-stig">ASD STIG</a></li>
+            <li><a href="/compliance/us-cjis">CJIS</a></li>
+            <li><a href="/compliance/us-fedramp">FedRAMP</a></li>
+            <li><a href="/compliance/us-fips-140-3">FIPS 140-3</a></li>
+            <li><a href="/compliance/us-govramp">GovRAMP</a></li>
+            <li><a href="/compliance/us-irs-pub-1075">IRS Pub 1075</a></li>
+            <li><a href="/compliance/us-omb-m-22-18">M-22-18</a></li>
+            <li><a href="/compliance/us-nist-800-171">SP 800-171 Rev. 3</a></li>
+            <li><a href="/compliance/us-nist-800-172">SP 800-172 Rev. 3</a></li>
+            <li><a href="/compliance/us-nist-800-218a">SP 800-218A</a></li>
+            <li><a href="/compliance/us-nist-800-52">SP 800-52 Rev. 2</a></li>
+            <li><a href="/compliance/us-nist-800-53">SP 800-53 Rev. 5</a></li>
+            <li><a href="/compliance/us-nist-800-63b">SP 800-63B-4</a></li>
+            <li><a href="/compliance/us-nist-ssdf">SSDF</a></li>
+            <li><a href="/compliance/us-tx-ramp">TX-RAMP</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">Canada</p>
+          <ul>
+            <li><a href="/compliance/ca-cccs-baseline">CCCS Baseline</a></li>
+            <li><a href="/compliance/ca-cpcsc">CPCSC</a></li>
+            <li><a href="/compliance/ca-itsg-33">ITSG-33</a></li>
+            <li><a href="/compliance/ca-itsp-10-171">ITSP.10.171</a></li>
+            <li><a href="/compliance/ca-itsp-40-062">ITSP.40.062</a></li>
+            <li><a href="/compliance/ca-itsp-40-111">ITSP.40.111</a></li>
+            <li><a href="/compliance/ca-tbs-dsm">TBS DSM</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-asd-essentials">ASD Essentials</a></li>
+            <li><a href="/compliance/au-irap">IRAP</a></li>
+            <li><a href="/compliance/au-ism">ISM</a></li>
+            <li><a href="/compliance/au-nsw-cyber-policy">NSW CSP</a></li>
+            <li><a href="/compliance/au-pspf">PSPF</a></li>
+            <li><a href="/compliance/au-vic-vpdss">VPDSS</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--catalogue">
+          <p class="standards-menu__type">Weakness and attack catalogues</p>
+          <ul>
+            <li><a href="/compliance/intl-mitre-attack">ATT&#38;CK</a></li>
+            <li><a href="/compliance/intl-cwe">CWE</a></li>
+            <li><a href="/compliance/intl-owasp-top10">OWASP Top 10</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+<li class="site-nav__menu"><details class="standards-menu standards-menu--control" name="site-menu">
+  <summary>Frameworks</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-control">All frameworks: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">International</p>
+          <ul>
+            <li><a href="/compliance/intl-cis-controls">CIS Controls</a></li>
+            <li><a href="/compliance/intl-csa-ccm">CSA CCM</a></li>
+            <li><a href="/compliance/intl-owasp-samm">SAMM</a></li>
+            <li><a href="/compliance/intl-scf">SCF</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-nist-csf">CSF 2.0</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-essential-eight">Essential Eight</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+      <li><a href="/results">Results</a></li>
+      <li><a href="/security">Security</a></li>
+      <li><a href="/docs">Docs</a></li>
+    </ul>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="results" aria-labelledby="kind-title">
+  <div class="section-head">
+    <p class="eyebrow"><a href="/results/elastic__elasticsearch">Elasticsearch</a></p>
+    <h1 id="kind-title">Code reaches into the private parts of another module</h1>
+    <p>1,940 places in Elasticsearch. Before it grows: Left alone, every later change gets slower, riskier and more costly.</p>
+  </div>
+  <p class="fineprint">79k stars · Java · <a href="https://github.com/elastic/elasticsearch" rel="noopener noreferrer">elastic/elasticsearch</a> · scanned at commit <a href="https://github.com/elastic/elasticsearch/tree/0e554114666cec502288fee83bcb89e6e568b321" rel="noopener noreferrer">0e55411</a> on 3 December 2026</p>
+  <div class="projects">
+    <div class="story">
+      <p><strong>Why it matters:</strong> When that part changes its insides, this code can break without warning, for example a checkout that stops after an unrelated update.</p>
+      <p><strong>What to do:</strong> Use what the module offers to other code. If something is missing, add it there.</p>
+      <p class="fineprint">Places 971 to 1,164. Pages: <a href="/results/elastic__elasticsearch/arch-module-internals-access">1</a> <a href="/results/elastic__elasticsearch/arch-module-internals-access/2">2</a> <a href="/results/elastic__elasticsearch/arch-module-internals-access/3">3</a> <a href="/results/elastic__elasticsearch/arch-module-internals-access/4">4</a> <a href="/results/elastic__elasticsearch/arch-module-internals-access/5">5</a> <strong>6</strong> <a href="/results/elastic__elasticsearch/arch-module-internals-access/7">7</a> <a href="/results/elastic__elasticsearch/arch-module-internals-access/8">8</a> <a href="/results/elastic__elasticsearch/arch-module-internals-access/9">9</a> <a href="/results/elastic__elasticsearch/arch-module-internals-access/10">10</a></p>
+      <ul class="story__file">
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/enrich/AbstractLookupService.java#L77">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/enrich/AbstractLookupService.java:77</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/enrich/BinaryComparisonQueryList.java#L18">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/enrich/BinaryComparisonQueryList.java:18</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/enrich/EnrichLookupService.java#L43">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/enrich/EnrichLookupService.java:43</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/enrich/ExpressionQueryList.java#L26">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/enrich/ExpressionQueryList.java:26</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/enrich/LookupExecutionPlanner.java#L43">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/enrich/LookupExecutionPlanner.java:43</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/enrich/LookupFromIndexService.java#L47">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/enrich/LookupFromIndexService.java:47</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/eql/EqlSourceOperator.java#L14">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/eql/EqlSourceOperator.java:14</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/FetchBatchPlanner.java#L17">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/FetchBatchPlanner.java:17</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/FetchContextTracker.java#L25">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/FetchContextTracker.java:25</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/FetchOperator.java#L37">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/FetchOperator.java:37</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/FetchRequest.java#L25">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/FetchRequest.java:25</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/FetchService.java#L49">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/FetchService.java:49</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/FetchService.java#L50">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/FetchService.java:50</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/FetchService.java#L51">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/FetchService.java:51</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/FetchService.java#L52">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/FetchService.java:52</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/NodeFetchContexts.java#L24">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/NodeFetchContexts.java:24</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/NodeFetchContexts.java#L25">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/NodeFetchContexts.java:25</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/NodeFetchContexts.java#L26">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/NodeFetchContexts.java:26</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/NodeFetchContexts.java#L27">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/NodeFetchContexts.java:27</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/QueryFetchClient.java#L12">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/QueryFetchClient.java:12</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/QueryFetchClient.java#L17">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/fetch/QueryFetchClient.java:17</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/inference/InferenceService.java#L13">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/inference/InferenceService.java:13</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/into/IntoDestinationAuthorizer.java#L14">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/into/IntoDestinationAuthorizer.java:14</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/into/IntoMergeStatsOperator.java#L20">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/into/IntoMergeStatsOperator.java:20</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/into/IntoPageWriter.java#L23">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/into/IntoPageWriter.java:23</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/io/stream/PlanStreamWrapperQueryBuilder.java#L17">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/io/stream/PlanStreamWrapperQueryBuilder.java:17</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/optimizer/LookupPhysicalOptimizerContext.java#L10">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/optimizer/LookupPhysicalOptimizerContext.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/optimizer/rules/physical/local/LuceneBulkLookup.java#L12">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/optimizer/rules/physical/local/LuceneBulkLookup.java:12</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/planner/EsPhysicalOperationProviders.java#L74">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/planner/EsPhysicalOperationProviders.java:74</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/planner/EsPhysicalOperationProviders.java#L75">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/planner/EsPhysicalOperationProviders.java:75</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/planner/LocalExecutionPlanner.java#L17">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/planner/LocalExecutionPlanner.java:17</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/AcquiredSearchContexts.java#L14">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/AcquiredSearchContexts.java:14</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/ComputeSearchContext.java#L17">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/ComputeSearchContext.java:17</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/ComputeService.java#L21">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/ComputeService.java:21</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/ComputeService.java#L22">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/ComputeService.java:22</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/DataNodeComputeHandler.java#L22">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/DataNodeComputeHandler.java:22</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/DataNodeComputeHandler.java#L65">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/DataNodeComputeHandler.java:65</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/DataNodeComputeHandler.java#L66">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/DataNodeComputeHandler.java:66</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/DataNodeComputeHandler.java#L67">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/DataNodeComputeHandler.java:67</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/DataNodeRequest.java#L29">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/DataNodeRequest.java:29</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/DataNodeRequestSender.java#L38">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/DataNodeRequestSender.java:38</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/ExternalWorkerReadiness.java#L17">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/ExternalWorkerReadiness.java:17</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/QuerySnapshots.java#L17">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/QuerySnapshots.java:17</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/QuerySnapshots.java#L18">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/QuerySnapshots.java:18</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/RestEsqlStatsAction.java#L10">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/RestEsqlStatsAction.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/TransportActionServices.java#L11">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/TransportActionServices.java:11</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/TransportEsqlAsyncGetResultsAction.java#L14">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/TransportEsqlAsyncGetResultsAction.java:14</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/TransportEsqlAsyncStopAction.java#L16">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/TransportEsqlAsyncStopAction.java:16</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/TransportEsqlGetQueryAction.java#L19">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/TransportEsqlGetQueryAction.java:19</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/TransportEsqlListQueriesAction.java#L16">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/TransportEsqlListQueriesAction.java:16</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/TransportEsqlQueryAction.java#L20">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/TransportEsqlQueryAction.java:20</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/TransportEsqlStreamQueryAction.java#L20">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/plugin/TransportEsqlStreamQueryAction.java:20</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/querydsl/query/BestEffortQueryBuilder.java#L20">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/querydsl/query/BestEffortQueryBuilder.java:20</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/querydsl/query/SpatialRelatesQuery.java#L26">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/querydsl/query/SpatialRelatesQuery.java:26</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/session/EsqlSession.java#L24">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/session/EsqlSession.java:24</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/session/IndexResolver.java#L20">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/session/IndexResolver.java:20</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/streaming/EsqlStreamResultsIndexDescriptor.java#L11">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/streaming/EsqlStreamResultsIndexDescriptor.java:11</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/streaming/EsqlStreamResultsIndexDescriptor.java#L12">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/streaming/EsqlStreamResultsIndexDescriptor.java:12</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/streaming/SystemIndexMetadataReader.java#L13">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/streaming/SystemIndexMetadataReader.java:13</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/streaming/SystemIndexStreamWriter.java#L20">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/streaming/SystemIndexStreamWriter.java:20</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/view/RestDeleteViewAction.java#L10">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/view/RestDeleteViewAction.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/view/RestGetViewAction.java#L10">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/view/RestGetViewAction.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/view/RestPutViewAction.java#L13">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/view/RestPutViewAction.java:13</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/view/ViewResolver.java#L15">x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/view/ViewResolver.java:15</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/Fleet.java#L19">x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/Fleet.java:19</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/FleetTemplateRegistry.java#L10">x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/FleetTemplateRegistry.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/action/GetGlobalCheckpointsAction.java#L22">x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/action/GetGlobalCheckpointsAction.java:22</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/action/TransportDeleteSecretAction.java#L15">x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/action/TransportDeleteSecretAction.java:15</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/action/TransportDeleteSecretAction.java#L16">x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/action/TransportDeleteSecretAction.java:16</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/action/TransportGetSecretAction.java#L14">x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/action/TransportGetSecretAction.java:14</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/action/TransportGetSecretAction.java#L15">x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/action/TransportGetSecretAction.java:15</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/action/TransportPostSecretAction.java#L13">x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/action/TransportPostSecretAction.java:13</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/action/TransportPostSecretAction.java#L14">x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/action/TransportPostSecretAction.java:14</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/rest/RestDeleteSecretsAction.java#L10">x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/rest/RestDeleteSecretsAction.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/rest/RestFleetMultiSearchAction.java#L13">x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/rest/RestFleetMultiSearchAction.java:13</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/rest/RestFleetSearchAction.java#L12">x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/rest/RestFleetSearchAction.java:12</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/rest/RestGetGlobalCheckpointsAction.java#L10">x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/rest/RestGetGlobalCheckpointsAction.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/rest/RestGetSecretsAction.java#L10">x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/rest/RestGetSecretsAction.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/rest/RestPostSecretsAction.java#L10">x-pack/plugin/fleet/src/main/java/org/elasticsearch/xpack/fleet/rest/RestPostSecretsAction.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/geoip-enterprise-downloader/src/main/java/org/elasticsearch/xpack/geoip/EnterpriseGeoIpDownloaderLicenseListener.java#L17">x-pack/plugin/geoip-enterprise-downloader/src/main/java/org/elasticsearch/xpack/geoip/EnterpriseGeoIpDownloaderLicenseListener.java:17</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/gpu/src/main/java/org/elasticsearch/xpack/gpu/GPUPlugin.java#L31">x-pack/plugin/gpu/src/main/java/org/elasticsearch/xpack/gpu/GPUPlugin.java:31</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/gpu/src/main/java/org/elasticsearch/xpack/gpu/GpuUsageTransportAction.java#L12">x-pack/plugin/gpu/src/main/java/org/elasticsearch/xpack/gpu/GpuUsageTransportAction.java:12</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/gpu/src/main/java/org/elasticsearch/xpack/gpu/GpuUsageTransportAction.java#L13">x-pack/plugin/gpu/src/main/java/org/elasticsearch/xpack/gpu/GpuUsageTransportAction.java:13</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/graph/src/main/java/org/elasticsearch/xpack/graph/action/TransportGraphExploreAction.java#L21">x-pack/plugin/graph/src/main/java/org/elasticsearch/xpack/graph/action/TransportGraphExploreAction.java:21</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/graph/src/main/java/org/elasticsearch/xpack/graph/rest/action/RestGraphAction.java#L12">x-pack/plugin/graph/src/main/java/org/elasticsearch/xpack/graph/rest/action/RestGraphAction.java:12</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/privileges/ApplicationActionsResolver.java#L28">x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/privileges/ApplicationActionsResolver.java:28</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/privileges/ApplicationActionsResolver.java#L29">x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/privileges/ApplicationActionsResolver.java:29</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/privileges/UserPrivilegeResolver.java#L14">x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/privileges/UserPrivilegeResolver.java:14</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/saml/rest/action/IdpBaseRestHandler.java#L9">x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/saml/rest/action/IdpBaseRestHandler.java:9</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/saml/rest/action/RestDeleteSamlServiceProviderAction.java#L11">x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/saml/rest/action/RestDeleteSamlServiceProviderAction.java:11</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/saml/rest/action/RestPutSamlServiceProviderAction.java#L11">x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/saml/rest/action/RestPutSamlServiceProviderAction.java:11</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/saml/rest/action/RestSamlInitiateSingleSignOnAction.java#L9">x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/saml/rest/action/RestSamlInitiateSingleSignOnAction.java:9</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/saml/rest/action/RestSamlMetadataAction.java#L9">x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/saml/rest/action/RestSamlMetadataAction.java:9</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/saml/rest/action/RestSamlValidateAuthenticationRequestAction.java#L9">x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/saml/rest/action/RestSamlValidateAuthenticationRequestAction.java:9</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/saml/sp/SamlServiceProviderIndex.java#L23">x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/saml/sp/SamlServiceProviderIndex.java:23</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/saml/sp/SamlServiceProviderIndex.java#L24">x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/saml/sp/SamlServiceProviderIndex.java:24</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/saml/sp/SamlServiceProviderIndexTemplateRegistry.java#L10">x-pack/plugin/identity-provider/src/main/java/org/elasticsearch/xpack/idp/saml/sp/SamlServiceProviderIndexTemplateRegistry.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/cluster/metadata/MetadataMigrateToDataTiersRoutingService.java#L12">x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/cluster/metadata/MetadataMigrateToDataTiersRoutingService.java:12</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/IndexLifecycle.java#L11">x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/IndexLifecycle.java:11</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/IndexLifecycleService.java#L12">x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/IndexLifecycleService.java:12</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/IndexLifecycleTransition.java#L14">x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/IndexLifecycleTransition.java:14</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/PolicyStepsRegistry.java#L12">x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/PolicyStepsRegistry.java:12</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/PutLifecycleMetadataService.java#L15">x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/PutLifecycleMetadataService.java:15</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/ReservedLifecycleAction.java#L11">x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/ReservedLifecycleAction.java:11</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/RestDeleteLifecycleAction.java#L10">x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/RestDeleteLifecycleAction.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/RestExplainLifecycleAction.java#L11">x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/RestExplainLifecycleAction.java:11</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/RestGetLifecycleAction.java#L10">x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/RestGetLifecycleAction.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/RestGetStatusAction.java#L11">x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/RestGetStatusAction.java:11</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/RestMigrateToDataTiersAction.java#L10">x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/RestMigrateToDataTiersAction.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/RestMoveToStepAction.java#L11">x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/RestMoveToStepAction.java:11</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/RestPutLifecycleAction.java#L10">x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/RestPutLifecycleAction.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/RestRemoveIndexLifecyclePolicyAction.java#L11">x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/RestRemoveIndexLifecyclePolicyAction.java:11</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/RestRetryAction.java#L12">x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/RestRetryAction.java:12</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/RestStartILMAction.java#L10">x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/RestStartILMAction.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/RestStopAction.java#L10">x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/RestStopAction.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/TransportMigrateToDataTiersAction.java#L17">x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/action/TransportMigrateToDataTiersAction.java:17</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/history/ILMHistoryStore.java#L20">x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/history/ILMHistoryStore.java:20</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/history/ILMHistoryStore.java#L21">x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/history/ILMHistoryStore.java:21</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/history/ILMHistoryTemplateRegistry.java#L10">x-pack/plugin/ilm/src/main/java/org/elasticsearch/xpack/ilm/history/ILMHistoryTemplateRegistry.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/internalClusterTest/java/org/elasticsearch/search/ccs/AbstractSemanticCrossClusterSearchTestCase.java#L21">x-pack/plugin/inference/src/internalClusterTest/java/org/elasticsearch/search/ccs/AbstractSemanticCrossClusterSearchTestCase.java:21</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/internalClusterTest/java/org/elasticsearch/xpack/inference/integration/AuthorizationTaskExecutorIT.java#L14">x-pack/plugin/inference/src/internalClusterTest/java/org/elasticsearch/xpack/inference/integration/AuthorizationTaskExecutorIT.java:14</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/internalClusterTest/java/org/elasticsearch/xpack/inference/integration/GetInferenceFieldsCrossClusterIT.java#L11">x-pack/plugin/inference/src/internalClusterTest/java/org/elasticsearch/xpack/inference/integration/GetInferenceFieldsCrossClusterIT.java:11</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/internalClusterTest/java/org/elasticsearch/xpack/inference/integration/GetInferenceFieldsCrossClusterIT.java#L12">x-pack/plugin/inference/src/internalClusterTest/java/org/elasticsearch/xpack/inference/integration/GetInferenceFieldsCrossClusterIT.java:12</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/internalClusterTest/java/org/elasticsearch/xpack/inference/integration/InferenceIndicesIT.java#L15">x-pack/plugin/inference/src/internalClusterTest/java/org/elasticsearch/xpack/inference/integration/InferenceIndicesIT.java:15</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/internalClusterTest/java/org/elasticsearch/xpack/inference/integration/IntegrationTestUtils.java#L12">x-pack/plugin/inference/src/internalClusterTest/java/org/elasticsearch/xpack/inference/integration/IntegrationTestUtils.java:12</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/internalClusterTest/java/org/elasticsearch/xpack/inference/integration/ModelRegistryIT.java#L21">x-pack/plugin/inference/src/internalClusterTest/java/org/elasticsearch/xpack/inference/integration/ModelRegistryIT.java:21</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/internalClusterTest/java/org/elasticsearch/xpack/inference/rank/textsimilarity/TextSimilarityRankIT.java#L11">x-pack/plugin/inference/src/internalClusterTest/java/org/elasticsearch/xpack/inference/rank/textsimilarity/TextSimilarityRankIT.java:11</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/InferenceIndexMappingManager.java#L17">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/InferenceIndexMappingManager.java:17</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/InferenceIndexMappingManager.java#L18">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/InferenceIndexMappingManager.java:18</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/InferencePlugin.java#L14">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/InferencePlugin.java:14</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/InferencePlugin.java#L58">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/InferencePlugin.java:58</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/InferencePlugin.java#L59">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/InferencePlugin.java:59</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportDeleteRegionPolicyAction.java#L18">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportDeleteRegionPolicyAction.java:18</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportDeleteRegionPolicyAction.java#L19">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportDeleteRegionPolicyAction.java:19</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportGetInferenceFieldsInternalAction.java#L16">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportGetInferenceFieldsInternalAction.java:16</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportGetRegionPolicyAction.java#L16">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportGetRegionPolicyAction.java:16</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportGetRegionPolicyAction.java#L17">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportGetRegionPolicyAction.java:17</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportInferenceActionProxy.java#L17">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportInferenceActionProxy.java:17</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportInferenceUsageAction.java#L12">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportInferenceUsageAction.java:12</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportInferenceUsageAction.java#L13">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportInferenceUsageAction.java:13</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportPutRegionPolicyAction.java#L22">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportPutRegionPolicyAction.java:22</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportPutRegionPolicyAction.java#L23">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportPutRegionPolicyAction.java:23</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportRefreshAuthorizedEndpointsAction.java#L15">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportRefreshAuthorizedEndpointsAction.java:15</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportRefreshAuthorizedEndpointsAction.java#L16">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportRefreshAuthorizedEndpointsAction.java:16</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportUpdateInferenceModelAction.java#L16">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/action/TransportUpdateInferenceModelAction.java:16</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/common/InferencePreferencesCache.java#L14">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/common/InferencePreferencesCache.java:14</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/common/InferencePreferencesCache.java#L15">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/common/InferencePreferencesCache.java:15</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/common/chunks/SemanticChunkScorer.java#L19">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/common/chunks/SemanticChunkScorer.java:19</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/common/oauth2/OAuth2TokenCache.java#L12">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/common/oauth2/OAuth2TokenCache.java:12</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/queries/InferenceQueryUtils.java#L20">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/queries/InferenceQueryUtils.java:20</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/queries/InferenceQueryUtils.java#L21">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/queries/InferenceQueryUtils.java:21</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/queries/InterceptedInferenceKnnVectorQueryBuilder.java#L29">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/queries/InterceptedInferenceKnnVectorQueryBuilder.java:29</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/queries/InterceptedInferenceMatchQueryBuilder.java#L20">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/queries/InterceptedInferenceMatchQueryBuilder.java:20</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/queries/InterceptedInferenceQueryBuilder.java#L25">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/queries/InterceptedInferenceQueryBuilder.java:25</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/queries/InterceptedInferenceSparseVectorQueryBuilder.java#L29">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/queries/InterceptedInferenceSparseVectorQueryBuilder.java:29</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/queries/LegacySemanticQueryRewriteInterceptor.java#L18">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/queries/LegacySemanticQueryRewriteInterceptor.java:18</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/queries/SemanticKnnVectorQueryRewriteInterceptor.java#L13">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/queries/SemanticKnnVectorQueryRewriteInterceptor.java:13</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/queries/SemanticMatchQueryRewriteInterceptor.java#L13">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/queries/SemanticMatchQueryRewriteInterceptor.java:13</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/queries/SemanticSparseVectorQueryRewriteInterceptor.java#L12">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/queries/SemanticSparseVectorQueryRewriteInterceptor.java:12</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rank/random/RandomRankBuilder.java#L13">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rank/random/RandomRankBuilder.java:13</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rank/textsimilarity/TextSimilarityRankBuilder.java#L13">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rank/textsimilarity/TextSimilarityRankBuilder.java:13</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rank/textsimilarity/TextSimilarityRankFeaturePhaseRankCoordinatorContext.java#L11">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rank/textsimilarity/TextSimilarityRankFeaturePhaseRankCoordinatorContext.java:11</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/registry/InferenceEndpointRegistry.java#L12">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/registry/InferenceEndpointRegistry.java:12</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/registry/ModelRegistry.java#L28">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/registry/ModelRegistry.java:28</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/registry/ModelRegistry.java#L29">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/registry/ModelRegistry.java:29</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/BaseInferenceAction.java#L11">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/BaseInferenceAction.java:11</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestDeleteCCMConfigurationAction.java#L10">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestDeleteCCMConfigurationAction.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestDeleteInferenceEndpointAction.java#L10">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestDeleteInferenceEndpointAction.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestDeleteRegionPolicyAction.java#L10">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestDeleteRegionPolicyAction.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestGetCCMConfigurationAction.java#L10">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestGetCCMConfigurationAction.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestGetInferenceDiagnosticsAction.java#L10">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestGetInferenceDiagnosticsAction.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestGetInferenceModelAction.java#L10">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestGetInferenceModelAction.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestGetInferenceServicesAction.java#L10">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestGetInferenceServicesAction.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestGetRegionPolicyAction.java#L10">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestGetRegionPolicyAction.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestPutCCMConfigurationAction.java#L10">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestPutCCMConfigurationAction.java:10</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestPutInferenceModelAction.java#L11">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestPutInferenceModelAction.java:11</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestPutRegionPolicyAction.java#L11">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestPutRegionPolicyAction.java:11</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestUpdateInferenceModelAction.java#L11">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/rest/RestUpdateInferenceModelAction.java:11</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/services/elastic/authorization/AuthorizationPoller.java#L12">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/services/elastic/authorization/AuthorizationPoller.java:12</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/services/elastic/authorization/AuthorizationPoller.java#L13">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/services/elastic/authorization/AuthorizationPoller.java:13</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/services/elastic/ccm/CCMCache.java#L14">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/services/elastic/ccm/CCMCache.java:14</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/services/elastic/ccm/CCMPersistentStorageService.java#L15">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/services/elastic/ccm/CCMPersistentStorageService.java:15</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/services/elastic/ccm/CCMPersistentStorageService.java#L16">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/services/elastic/ccm/CCMPersistentStorageService.java:16</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/services/elastic/ccm/CCMService.java#L12">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/services/elastic/ccm/CCMService.java:12</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/services/elastic/ccm/CCMService.java#L13">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/services/elastic/ccm/CCMService.java:13</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/services/elasticsearch/BaseElasticsearchInternalService.java#L15">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/services/elasticsearch/BaseElasticsearchInternalService.java:15</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/vectors/EmbeddingQueryVectorBuilder.java#L12">x-pack/plugin/inference/src/main/java/org/elasticsearch/xpack/inference/vectors/EmbeddingQueryVectorBuilder.java:12</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/knn-eval/src/main/java/org/elasticsearch/xpack/knneval/RestKnnEvalAction.java#L13">x-pack/plugin/knn-eval/src/main/java/org/elasticsearch/xpack/knneval/RestKnnEvalAction.java:13</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/knn-eval/src/main/java/org/elasticsearch/xpack/knneval/TransportKnnEvalAction.java#L34">x-pack/plugin/knn-eval/src/main/java/org/elasticsearch/xpack/knneval/TransportKnnEvalAction.java:34</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/knn-eval/src/main/java/org/elasticsearch/xpack/knneval/TransportKnnEvalAction.java#L35">x-pack/plugin/knn-eval/src/main/java/org/elasticsearch/xpack/knneval/TransportKnnEvalAction.java:35</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/logsdb/src/main/java/org/elasticsearch/xpack/logsdb/ColumnarUsageTransportAction.java#L11">x-pack/plugin/logsdb/src/main/java/org/elasticsearch/xpack/logsdb/ColumnarUsageTransportAction.java:11</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/logsdb/src/main/java/org/elasticsearch/xpack/logsdb/LogsDBColumnarUsageTransportAction.java#L11">x-pack/plugin/logsdb/src/main/java/org/elasticsearch/xpack/logsdb/LogsDBColumnarUsageTransportAction.java:11</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/logsdb/src/main/java/org/elasticsearch/xpack/logsdb/LogsDBUsageTransportAction.java#L11">x-pack/plugin/logsdb/src/main/java/org/elasticsearch/xpack/logsdb/LogsDBUsageTransportAction.java:11</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/blob/0e554114666cec502288fee83bcb89e6e568b321/x-pack/plugin/logstash/src/main/java/org/elasticsearch/xpack/logstash/action/TransportDeletePipelineAction.java#L16">x-pack/plugin/logstash/src/main/java/org/elasticsearch/xpack/logstash/action/TransportDeletePipelineAction.java:16</a></li>
+      </ul>
+      <p><a href="/results/elastic__elasticsearch#arch-module-internals-access">Back to everything the scan noticed in Elasticsearch</a></p>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="site-footer__cols">
+    <div class="site-footer__about">
+      <p class="site-footer__brand"><strong>sloptopop</strong></p>
+      <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
+    </div>
+    <nav class="site-footer__nav" aria-label="Product">
+      <h2 class="site-footer__heading">Product</h2>
+      <ul>
+        <li><a href="/#how">How it works</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/security">Security</a></li>
+        <li><a href="/security/disclosure">Vulnerability disclosure</a></li>
+        <li><a href="/docs">Docs</a></li>
+        <li><a href="/results">Results</a></li>
+        <li><a href="/transforms">Transforms</a></li>
+        <li><a href="/transformations">Transformations, A to Z</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Compliance">
+      <h2 class="site-footer__heading">Compliance</h2>
+      <ul>
+        <li><a href="/compliance">Every law and standard, checked in code</a></li>
+        <li><a href="/coverage">What each check evidences</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Legal">
+      <h2 class="site-footer__heading">Legal</h2>
+      <ul>
+        <li><a href="/terms">Terms of Service</a></li>
+        <li><a href="/privacy">Privacy Policy</a></li>
+        <li><a href="/dpa">Data Processing Addendum</a></li>
+        <li><a href="/subprocessors">Sub-processors</a></li>
+        <li><a href="/refunds">Refunds and cancellation</a></li>
+        <li><a href="/imprint">Company information</a></li>
+        <li><a href="/accessibility">Accessibility</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="site-footer__small">This site sets no cookies and runs no analytics or third-party scripts. Its only script is a small one of its own, which sends the register-interest form. sloptopop is a service of sloptopop LLC.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nextcloud: Code reaches into the private parts of another module · sloptopop</title>
+<meta name="description" content="Where the scan noticed this in Nextcloud, with every place linked to its line.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffd400">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=f83fc9493d4a">
+</head>
+<body>
+<div class="scroll-progress" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/">
+    <svg class="brand__logo" width="40" height="40" aria-hidden="true" focusable="false" viewBox="0 0 64 64"><defs><linearGradient id="logo-a" y2="1"><stop offset="0" stop-color="#ff334d"/><stop offset="1" stop-color="#d9002b"/></linearGradient><linearGradient id="logo-b" y2="1"><stop offset="0" stop-color="#ffb52e"/><stop offset="1" stop-color="#ff6900"/></linearGradient></defs><rect width="58" height="58" x="3" y="3" fill="#ffd400" stroke="#111" stroke-width="5" rx="10"/><path fill="none" stroke="#111" stroke-linecap="round" stroke-width="3" d="m10 14 4 2m36-2-3 3M9 48l4-2m38 2-4-2"/><path fill="#a90022" stroke="#111" stroke-linejoin="round" stroke-width="3.5" d="m32 10 5.2 15.2 16-2.8-11 12 10.2 13-15.8-4.1L31 58.5l-5.3-15.2-15.2 5.1 10.2-13-10-12L26 26.2z"/><path fill="url(#logo-a)" stroke="#111" stroke-linejoin="round" stroke-width="3.5" d="m32 8.5 5.2 15.2 16-2.8-11 12 10.2 13-15.8-4.1L31 57l-5.3-15.2-15.2 5.1 10.2-13-10-12L26 24.7z"/><path fill="#ff8490" d="m19 29 7-8 3 1-6 8z" opacity=".9"/><g stroke="#111" stroke-linejoin="round" stroke-width="2.5" transform="rotate(-32 32 32)"><path fill="#111" d="M28 13.2q4-2 8 0l-1.4 24q-2.6 2-5.2 0z"/><path fill="url(#logo-b)" d="M28 12q4-2 8 0l-1.4 24q-2.6 2-5.2 0z"/><path fill="#ffe08a" stroke="none" d="m29.5 15 4-1-.9 16-3 .8z"/><path fill="#111" d="M30 43.2q0-2 2-2h1q2 0 2 2v6q0 2-2 2h-1q-2 0-2-2z"/><path fill="url(#logo-b)" d="M30 42q0-2 2-2h1q2 0 2 2v6q0 2-2 2h-1q-2 0-2-2z"/><circle cx="31.8" cy="44.3" r=".8" fill="#ffe08a" stroke="none"/></g><path fill="#fff4b0" stroke="#111" stroke-linejoin="round" stroke-width="1.3" d="m45 12 1.3 2.6 2.8.7-2.4 1.5-.2 2.8-1.8-2.2-2.8.5 1.5-2.4-.9-2.7L45 14z"/></svg>
+    <span class="brand__name">sloptopop</span>
+  </a>
+  <nav class="site-nav" aria-label="Main">
+    <input class="site-nav__toggle" type="checkbox" id="site-menu" aria-label="Menu" aria-controls="site-menu-links"><label class="site-nav__burger" for="site-menu" aria-hidden="true"><span></span></label><ul class="site-nav__links" id="site-menu-links">
+      <li><a href="/#how">How it works</a></li>
+      <li><a href="/pricing">Pricing</a></li>
+      <li class="site-nav__menu"><details class="standards-menu standards-menu--law" name="site-menu">
+  <summary>Regulations</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-law">All regulations: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">European Union</p>
+          <ul>
+            <li><a href="/compliance/eu-ai-act">AI Act</a></li>
+            <li><a href="/compliance/eu-de-bsig">BSIG 2025</a></li>
+            <li><a href="/compliance/eu-nl-cbw">Cbw</a></li>
+            <li><a href="/compliance/eu-cra">CRA</a></li>
+            <li><a href="/compliance/eu-cybersecurity-act">CSA</a></li>
+            <li><a href="/compliance/eu-data-act">Data Act</a></li>
+            <li><a href="/compliance/eu-dora">DORA</a></li>
+            <li><a href="/compliance/eu-dora-rts-2024-1774">DORA RTS 2024/1774</a></li>
+            <li><a href="/compliance/eu-eaa">EAA</a></li>
+            <li><a href="/compliance/eu-eba-gl-2019-04">EBA/GL/2019/04</a></li>
+            <li><a href="/compliance/eu-ehds">EHDS</a></li>
+            <li><a href="/compliance/eu-eidas">eIDAS 2</a></li>
+            <li><a href="/compliance/eu-es-ens">ENS</a></li>
+            <li><a href="/compliance/eu-eprivacy">ePrivacy</a></li>
+            <li><a href="/compliance/eu-gdpr">GDPR</a></li>
+            <li><a href="/compliance/eu-it-nis">IT NIS</a></li>
+            <li><a href="/compliance/eu-ivdr">IVDR</a></li>
+            <li><a href="/compliance/eu-mdr">MDR</a></li>
+            <li><a href="/compliance/eu-mica">MiCA</a></li>
+            <li><a href="/compliance/eu-nis2">NIS2</a></li>
+            <li><a href="/compliance/eu-nis2-ir-2024-2690">NIS2 IR 2024/2690</a></li>
+            <li><a href="/compliance/eu-psd2">PSD2</a></li>
+            <li><a href="/compliance/eu-psd2-rts-sca">PSD2 RTS SCA</a></li>
+            <li><a href="/compliance/eu-red-da-2022-30">RED DA 2022/30</a></li>
+            <li><a href="/compliance/eu-cz-264-2025">ZKB 264/2025</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-ma-201-cmr-17">201 CMR 17</a></li>
+            <li><a href="/compliance/us-ny-23-nycrr-500">23 NYCRR 500</a></li>
+            <li><a href="/compliance/us-ca-ccpa">CCPA/CPRA</a></li>
+            <li><a href="/compliance/us-cmmc">CMMC</a></li>
+            <li><a href="/compliance/us-coppa">COPPA Rule</a></li>
+            <li><a href="/compliance/us-co-cpa">CPA</a></li>
+            <li><a href="/compliance/us-ct-ctdpa">CTDPA</a></li>
+            <li><a href="/compliance/us-dfars-252-204-7012">DFARS 7012</a></li>
+            <li><a href="/compliance/us-de-dpdpa">DPDPA</a></li>
+            <li><a href="/compliance/us-eo-14028">EO 14028</a></li>
+            <li><a href="/compliance/us-fda-524b">FDA 524B</a></li>
+            <li><a href="/compliance/us-ferpa">FERPA</a></li>
+            <li><a href="/compliance/us-fisma">FISMA</a></li>
+            <li><a href="/compliance/us-glba-safeguards">GLBA Safeguards</a></li>
+            <li><a href="/compliance/us-ftc-hbnr">HBNR</a></li>
+            <li><a href="/compliance/us-hipaa-security">HIPAA Security</a></li>
+            <li><a href="/compliance/us-ia-icdpa">ICDPA</a></li>
+            <li><a href="/compliance/us-in-icdpa">ICDPA (IN)</a></li>
+            <li><a href="/compliance/us-mt-mcdpa">MCDPA</a></li>
+            <li><a href="/compliance/us-mn-mcdpa">MCDPA (MN)</a></li>
+            <li><a href="/compliance/us-wa-mhmda">MHMDA</a></li>
+            <li><a href="/compliance/us-md-modpa">MODPA</a></li>
+            <li><a href="/compliance/us-naic-668">NAIC 668</a></li>
+            <li><a href="/compliance/us-nerc-cip">NERC CIP</a></li>
+            <li><a href="/compliance/us-ny-shield">NY SHIELD</a></li>
+            <li><a href="/compliance/us-sec-reg-s-p">Reg S-P</a></li>
+            <li><a href="/compliance/us-sec-reg-sci">Reg SCI</a></li>
+            <li><a href="/compliance/us-section-508">Section 508</a></li>
+            <li><a href="/compliance/us-tx-tdpsa">TDPSA</a></li>
+            <li><a href="/compliance/us-tx-521">Tex. BCC 521</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">Canada</p>
+          <ul>
+            <li><a href="/compliance/ca-ab-hia">AB HIA</a></li>
+            <li><a href="/compliance/ca-ab-pipa">AB PIPA</a></li>
+            <li><a href="/compliance/ca-bc-pipa">BC PIPA</a></li>
+            <li><a href="/compliance/ca-ccspa">CCSPA</a></li>
+            <li><a href="/compliance/ca-osfi-b13">OSFI B-13</a></li>
+            <li><a href="/compliance/ca-on-phipa">PHIPA</a></li>
+            <li><a href="/compliance/ca-pipeda">PIPEDA</a></li>
+            <li><a href="/compliance/ca-privacy-act">Privacy Act (Canada)</a></li>
+            <li><a href="/compliance/ca-qc-law-25">Quebec Law 25</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-cdr-rules">CDR Rules</a></li>
+            <li><a href="/compliance/au-apra-cpg-234">CPG 234</a></li>
+            <li><a href="/compliance/au-apra-cps-234">CPS 234</a></li>
+            <li><a href="/compliance/au-my-health-records">My Health Records</a></li>
+            <li><a href="/compliance/au-privacy-app">Privacy Act 1988 (APP 11)</a></li>
+            <li><a href="/compliance/au-smart-device-rules">Smart Device Rules</a></li>
+            <li><a href="/compliance/au-soci-rmp">SOCI RMP Rules</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+<li class="site-nav__menu"><details class="standards-menu standards-menu--standard" name="site-menu">
+  <summary>Standards</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-standard">All standards: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__type">Technical standards and baselines</p>
+          <p class="standards-menu__region">International</p>
+          <ul>
+            <li><a href="/compliance/intl-owasp-asvs">ASVS</a></li>
+            <li><a href="/compliance/intl-etsi-en-303-645">EN 303 645</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">European Union</p>
+          <ul>
+            <li><a href="/compliance/eu-nl-bio2">BIO2</a></li>
+            <li><a href="/compliance/eu-de-bsi-c5">C5</a></li>
+            <li><a href="/compliance/eu-eucs">EUCS</a></li>
+            <li><a href="/compliance/eu-fr-secnumcloud">SecNumCloud</a></li>
+            <li><a href="/compliance/eu-de-bsi-tr-02102">TR-02102</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-disa-asd-stig">ASD STIG</a></li>
+            <li><a href="/compliance/us-cjis">CJIS</a></li>
+            <li><a href="/compliance/us-fedramp">FedRAMP</a></li>
+            <li><a href="/compliance/us-fips-140-3">FIPS 140-3</a></li>
+            <li><a href="/compliance/us-govramp">GovRAMP</a></li>
+            <li><a href="/compliance/us-irs-pub-1075">IRS Pub 1075</a></li>
+            <li><a href="/compliance/us-omb-m-22-18">M-22-18</a></li>
+            <li><a href="/compliance/us-nist-800-171">SP 800-171 Rev. 3</a></li>
+            <li><a href="/compliance/us-nist-800-172">SP 800-172 Rev. 3</a></li>
+            <li><a href="/compliance/us-nist-800-218a">SP 800-218A</a></li>
+            <li><a href="/compliance/us-nist-800-52">SP 800-52 Rev. 2</a></li>
+            <li><a href="/compliance/us-nist-800-53">SP 800-53 Rev. 5</a></li>
+            <li><a href="/compliance/us-nist-800-63b">SP 800-63B-4</a></li>
+            <li><a href="/compliance/us-nist-ssdf">SSDF</a></li>
+            <li><a href="/compliance/us-tx-ramp">TX-RAMP</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">Canada</p>
+          <ul>
+            <li><a href="/compliance/ca-cccs-baseline">CCCS Baseline</a></li>
+            <li><a href="/compliance/ca-cpcsc">CPCSC</a></li>
+            <li><a href="/compliance/ca-itsg-33">ITSG-33</a></li>
+            <li><a href="/compliance/ca-itsp-10-171">ITSP.10.171</a></li>
+            <li><a href="/compliance/ca-itsp-40-062">ITSP.40.062</a></li>
+            <li><a href="/compliance/ca-itsp-40-111">ITSP.40.111</a></li>
+            <li><a href="/compliance/ca-tbs-dsm">TBS DSM</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-asd-essentials">ASD Essentials</a></li>
+            <li><a href="/compliance/au-irap">IRAP</a></li>
+            <li><a href="/compliance/au-ism">ISM</a></li>
+            <li><a href="/compliance/au-nsw-cyber-policy">NSW CSP</a></li>
+            <li><a href="/compliance/au-pspf">PSPF</a></li>
+            <li><a href="/compliance/au-vic-vpdss">VPDSS</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--catalogue">
+          <p class="standards-menu__type">Weakness and attack catalogues</p>
+          <ul>
+            <li><a href="/compliance/intl-mitre-attack">ATT&#38;CK</a></li>
+            <li><a href="/compliance/intl-cwe">CWE</a></li>
+            <li><a href="/compliance/intl-owasp-top10">OWASP Top 10</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+<li class="site-nav__menu"><details class="standards-menu standards-menu--control" name="site-menu">
+  <summary>Frameworks</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-control">All frameworks: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">International</p>
+          <ul>
+            <li><a href="/compliance/intl-cis-controls">CIS Controls</a></li>
+            <li><a href="/compliance/intl-csa-ccm">CSA CCM</a></li>
+            <li><a href="/compliance/intl-owasp-samm">SAMM</a></li>
+            <li><a href="/compliance/intl-scf">SCF</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-nist-csf">CSF 2.0</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-essential-eight">Essential Eight</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+      <li><a href="/results">Results</a></li>
+      <li><a href="/security">Security</a></li>
+      <li><a href="/docs">Docs</a></li>
+    </ul>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="results" aria-labelledby="kind-title">
+  <div class="section-head">
+    <p class="eyebrow"><a href="/results/nextcloud__server">Nextcloud</a></p>
+    <h1 id="kind-title">Code reaches into the private parts of another module</h1>
+    <p>918 places in Nextcloud. Before it grows: Left alone, every later change gets slower, riskier and more costly.</p>
+  </div>
+  <p class="fineprint">38k stars · PHP · <a href="https://github.com/nextcloud/server" rel="noopener noreferrer">nextcloud/server</a> · scanned at commit <a href="https://github.com/nextcloud/server/tree/b5e983e161ecaa061ff5262240d68036fb20a91b" rel="noopener noreferrer">b5e983e</a> on 3 December 2026</p>
+  <div class="projects">
+    <div class="story">
+      <p><strong>Why it matters:</strong> When that part changes its insides, this code can break without warning, for example a checkout that stops after an unrelated update.</p>
+      <p><strong>What to do:</strong> Use what the module offers to other code. If something is missing, add it there.</p>
+      <p class="fineprint">Places 581 to 870. Pages: <a href="/results/nextcloud__server/arch-module-internals-access">1</a> <a href="/results/nextcloud__server/arch-module-internals-access/2">2</a> <strong>3</strong> <a href="/results/nextcloud__server/arch-module-internals-access/4">4</a></p>
+      <ul class="story__file">
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/apps/webhook_listeners/lib/Service/TokenService.php#L12">apps/webhook_listeners/lib/Service/TokenService.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/apps/workflowengine/lib/Check/FileMimeType.php#L10">apps/workflowengine/lib/Check/FileMimeType.php:10</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/apps/workflowengine/lib/Check/FileName.php#L12">apps/workflowengine/lib/Check/FileName.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/apps/workflowengine/lib/Check/FileSystemTags.php#L10">apps/workflowengine/lib/Check/FileSystemTags.php:10</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/apps/workflowengine/lib/Entity/File.php#L12">apps/workflowengine/lib/Entity/File.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/apps/workflowengine/lib/Manager.php#L10">apps/workflowengine/lib/Manager.php:10</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/apps/workflowengine/lib/Manager.php#L11">apps/workflowengine/lib/Manager.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/apps/workflowengine/lib/Manager.php#L12">apps/workflowengine/lib/Manager.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/apps/workflowengine/lib/Service/RuleMatcher.php#L12">apps/workflowengine/lib/Service/RuleMatcher.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/console.php#L14">console.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/console.php#L16">console.php:16</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/console.php#L32">console.php:32</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/AppInfo/Application.php#L11">core/AppInfo/Application.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/AppInfo/Application.php#L12">core/AppInfo/Application.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/AppInfo/Application.php#L13">core/AppInfo/Application.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/AppInfo/Application.php#L14">core/AppInfo/Application.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/AppInfo/Application.php#L15">core/AppInfo/Application.php:15</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/AppInfo/Application.php#L16">core/AppInfo/Application.php:16</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/AppInfo/Application.php#L17">core/AppInfo/Application.php:17</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/AppInfo/Application.php#L18">core/AppInfo/Application.php:18</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/AppInfo/Application.php#L19">core/AppInfo/Application.php:19</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/AppInfo/Application.php#L20">core/AppInfo/Application.php:20</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/AppInfo/Application.php#L21">core/AppInfo/Application.php:21</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/AppInfo/Application.php#L49">core/AppInfo/Application.php:49</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/AppInfo/Application.php#L50">core/AppInfo/Application.php:50</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/AppInfo/Application.php#L51">core/AppInfo/Application.php:51</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/AppInfo/Application.php#L52">core/AppInfo/Application.php:52</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/BackgroundJobs/CheckCodeIntegrityJob.php#L13">core/BackgroundJobs/CheckCodeIntegrityJob.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/BackgroundJobs/CleanupBackgroundJobsJob.php#L13">core/BackgroundJobs/CleanupBackgroundJobsJob.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/BackgroundJobs/ExpirePreviewsJob.php#L12">core/BackgroundJobs/ExpirePreviewsJob.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/BackgroundJobs/PreviewMigrationJob.php#L12">core/BackgroundJobs/PreviewMigrationJob.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/BackgroundJobs/PreviewMigrationJob.php#L14">core/BackgroundJobs/PreviewMigrationJob.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/App/Enable.php#L12">core/Command/App/Enable.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/App/Install.php#L12">core/Command/App/Install.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/App/Remove.php#L12">core/Command/App/Remove.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/App/Update.php#L12">core/Command/App/Update.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Background/JobWorker.php#L12">core/Command/Background/JobWorker.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Background/JobWorker.php#L13">core/Command/Background/JobWorker.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Background/JobsHistory.php#L12">core/Command/Background/JobsHistory.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Background/RunningJobs.php#L12">core/Command/Background/RunningJobs.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Check.php#L11">core/Command/Check.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Config/App/Base.php#L11">core/Command/Config/App/Base.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Config/App/SetConfig.php#L12">core/Command/Config/App/SetConfig.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Config/ListConfigs.php#L11">core/Command/Config/ListConfigs.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Config/ListConfigs.php#L13">core/Command/Config/ListConfigs.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Config/Preset.php#L12">core/Command/Config/Preset.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Config/System/Base.php#L10">core/Command/Config/System/Base.php:10</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Config/System/DeleteConfig.php#L11">core/Command/Config/System/DeleteConfig.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Config/System/GetConfig.php#L11">core/Command/Config/System/GetConfig.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Config/System/SetConfig.php#L11">core/Command/Config/System/SetConfig.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/AddMissingColumns.php#L12">core/Command/Db/AddMissingColumns.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/AddMissingColumns.php#L13">core/Command/Db/AddMissingColumns.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/AddMissingIndices.php#L12">core/Command/Db/AddMissingIndices.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/AddMissingIndices.php#L13">core/Command/Db/AddMissingIndices.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/AddMissingPrimaryKeys.php#L12">core/Command/Db/AddMissingPrimaryKeys.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/AddMissingPrimaryKeys.php#L13">core/Command/Db/AddMissingPrimaryKeys.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/CheckSchema.php#L12">core/Command/Db/CheckSchema.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/ConvertFilecacheBigInt.php#L10">core/Command/Db/ConvertFilecacheBigInt.php:10</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/ConvertFilecacheBigInt.php#L11">core/Command/Db/ConvertFilecacheBigInt.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/ConvertMysqlToMB4.php#L10">core/Command/Db/ConvertMysqlToMB4.php:10</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/ConvertMysqlToMB4.php#L11">core/Command/Db/ConvertMysqlToMB4.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/ConvertMysqlToMB4.php#L12">core/Command/Db/ConvertMysqlToMB4.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/ConvertType.php#L15">core/Command/Db/ConvertType.php:15</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/ConvertType.php#L16">core/Command/Db/ConvertType.php:16</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/ConvertType.php#L17">core/Command/Db/ConvertType.php:17</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/ConvertType.php#L18">core/Command/Db/ConvertType.php:18</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/DbIndexUsage.php#L14">core/Command/Db/DbIndexUsage.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/DbInfo.php#L16">core/Command/Db/DbInfo.php:16</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/DbLocks.php#L15">core/Command/Db/DbLocks.php:15</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/DbSize.php#L14">core/Command/Db/DbSize.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/ExpectedSchema.php#L13">core/Command/Db/ExpectedSchema.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/ExpectedSchema.php#L14">core/Command/Db/ExpectedSchema.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/ExpectedSchema.php#L15">core/Command/Db/ExpectedSchema.php:15</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/ExpectedSchema.php#L16">core/Command/Db/ExpectedSchema.php:16</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/Migrations/ExecuteCommand.php#L11">core/Command/Db/Migrations/ExecuteCommand.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/Migrations/ExecuteCommand.php#L12">core/Command/Db/Migrations/ExecuteCommand.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/Migrations/ExecuteCommand.php#L13">core/Command/Db/Migrations/ExecuteCommand.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/Migrations/GenerateCommand.php#L11">core/Command/Db/Migrations/GenerateCommand.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/Migrations/GenerateCommand.php#L12">core/Command/Db/Migrations/GenerateCommand.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/Migrations/GenerateCommand.php#L13">core/Command/Db/Migrations/GenerateCommand.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/Migrations/GenerateMetadataCommand.php#L12">core/Command/Db/Migrations/GenerateMetadataCommand.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/Migrations/MigrateCommand.php#L11">core/Command/Db/Migrations/MigrateCommand.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/Migrations/MigrateCommand.php#L12">core/Command/Db/Migrations/MigrateCommand.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/Migrations/MigrateCommand.php#L13">core/Command/Db/Migrations/MigrateCommand.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/Migrations/PreviewCommand.php#L12">core/Command/Db/Migrations/PreviewCommand.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/Migrations/PreviewCommand.php#L13">core/Command/Db/Migrations/PreviewCommand.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/Migrations/StatusCommand.php#L11">core/Command/Db/Migrations/StatusCommand.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/Migrations/StatusCommand.php#L12">core/Command/Db/Migrations/StatusCommand.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Db/Migrations/StatusCommand.php#L13">core/Command/Db/Migrations/StatusCommand.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Encryption/ChangeKeyStorageRoot.php#L11">core/Command/Encryption/ChangeKeyStorageRoot.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Encryption/ChangeKeyStorageRoot.php#L12">core/Command/Encryption/ChangeKeyStorageRoot.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Encryption/ChangeKeyStorageRoot.php#L13">core/Command/Encryption/ChangeKeyStorageRoot.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Encryption/ChangeKeyStorageRoot.php#L14">core/Command/Encryption/ChangeKeyStorageRoot.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Encryption/MigrateKeyStorage.php#L12">core/Command/Encryption/MigrateKeyStorage.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Encryption/MigrateKeyStorage.php#L13">core/Command/Encryption/MigrateKeyStorage.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Encryption/ShowKeyStorageRoot.php#L13">core/Command/Encryption/ShowKeyStorageRoot.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Info/File.php#L11">core/Command/Info/File.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Info/File.php#L12">core/Command/Info/File.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Info/File.php#L13">core/Command/Info/File.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Info/File.php#L14">core/Command/Info/File.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Integrity/CheckApp.php#L12">core/Command/Integrity/CheckApp.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Integrity/CheckApp.php#L13">core/Command/Integrity/CheckApp.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Integrity/CheckCore.php#L14">core/Command/Integrity/CheckCore.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Integrity/SignApp.php#L11">core/Command/Integrity/SignApp.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Integrity/SignApp.php#L12">core/Command/Integrity/SignApp.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Integrity/SignCore.php#L11">core/Command/Integrity/SignCore.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Integrity/SignCore.php#L12">core/Command/Integrity/SignCore.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Maintenance/Install.php#L15">core/Command/Maintenance/Install.php:15</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Maintenance/Install.php#L16">core/Command/Maintenance/Install.php:16</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Maintenance/Install.php#L17">core/Command/Maintenance/Install.php:17</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Maintenance/Install.php#L18">core/Command/Maintenance/Install.php:18</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Maintenance/Repair.php#L12">core/Command/Maintenance/Repair.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Maintenance/Repair.php#L13">core/Command/Maintenance/Repair.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Maintenance/Repair.php#L14">core/Command/Maintenance/Repair.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Maintenance/Repair.php#L15">core/Command/Maintenance/Repair.php:15</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Maintenance/Repair.php#L16">core/Command/Maintenance/Repair.php:16</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Maintenance/Repair.php#L17">core/Command/Maintenance/Repair.php:17</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Maintenance/Repair.php#L18">core/Command/Maintenance/Repair.php:18</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Maintenance/UpdateHtaccess.php#L13">core/Command/Maintenance/UpdateHtaccess.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Memcache/RedisCommand.php#L12">core/Command/Memcache/RedisCommand.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/OCM/ActivateKey.php#L13">core/Command/OCM/ActivateKey.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/OCM/ListKeys.php#L13">core/Command/OCM/ListKeys.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/OCM/RetireKey.php#L13">core/Command/OCM/RetireKey.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/OCM/StageKey.php#L13">core/Command/OCM/StageKey.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Preview/Cleanup.php#L13">core/Command/Preview/Cleanup.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Preview/ResetRenderedTexts.php#L12">core/Command/Preview/ResetRenderedTexts.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Preview/ResetRenderedTexts.php#L13">core/Command/Preview/ResetRenderedTexts.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Router/ListRoutes.php#L13">core/Command/Router/ListRoutes.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Router/MatchRoute.php#L13">core/Command/Router/MatchRoute.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Search/ProvidersCommand.php#L11">core/Command/Search/ProvidersCommand.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Search/QueryCommand.php#L11">core/Command/Search/QueryCommand.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Search/QueryCommand.php#L12">core/Command/Search/QueryCommand.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Search/QueryCommand.php#L13">core/Command/Search/QueryCommand.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Search/QueryCommand.php#L14">core/Command/Search/QueryCommand.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Search/QueryCommand.php#L15">core/Command/Search/QueryCommand.php:15</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Search/QueryCommand.php#L16">core/Command/Search/QueryCommand.php:16</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/SetupChecks.php#L12">core/Command/SetupChecks.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/TaskProcessing/Cleanup.php#L13">core/Command/TaskProcessing/Cleanup.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/TaskProcessing/Cleanup.php#L14">core/Command/TaskProcessing/Cleanup.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/TwoFactorAuth/Disable.php#L11">core/Command/TwoFactorAuth/Disable.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/TwoFactorAuth/Enable.php#L11">core/Command/TwoFactorAuth/Enable.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/TwoFactorAuth/Enforce.php#L12">core/Command/TwoFactorAuth/Enforce.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/TwoFactorAuth/Enforce.php#L13">core/Command/TwoFactorAuth/Enforce.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Upgrade.php#L11">core/Command/Upgrade.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Upgrade.php#L12">core/Command/Upgrade.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Upgrade.php#L13">core/Command/Upgrade.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Upgrade.php#L14">core/Command/Upgrade.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Upgrade.php#L15">core/Command/Upgrade.php:15</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Upgrade.php#L16">core/Command/Upgrade.php:16</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Upgrade.php#L17">core/Command/Upgrade.php:17</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Upgrade.php#L18">core/Command/Upgrade.php:18</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Upgrade.php#L19">core/Command/Upgrade.php:19</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Upgrade.php#L20">core/Command/Upgrade.php:20</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/Upgrade.php#L21">core/Command/Upgrade.php:21</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/User/Add.php#L11">core/Command/User/Add.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/User/AuthTokens/Add.php#L12">core/Command/User/AuthTokens/Add.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/User/AuthTokens/Add.php#L13">core/Command/User/AuthTokens/Add.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/User/AuthTokens/Add.php#L14">core/Command/User/AuthTokens/Add.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/User/AuthTokens/Add.php#L15">core/Command/User/AuthTokens/Add.php:15</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/User/AuthTokens/Delete.php#L11">core/Command/User/AuthTokens/Delete.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/User/AuthTokens/ListCommand.php#L10">core/Command/User/AuthTokens/ListCommand.php:10</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/User/AuthTokens/ListCommand.php#L11">core/Command/User/AuthTokens/ListCommand.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/User/AuthTokens/ListCommand.php#L12">core/Command/User/AuthTokens/ListCommand.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/User/ClearGeneratedAvatarCacheCommand.php#L12">core/Command/User/ClearGeneratedAvatarCacheCommand.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/User/Info.php#L11">core/Command/User/Info.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/User/Keys/Verify.php#L12">core/Command/User/Keys/Verify.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Command/User/Report.php#L13">core/Command/User/Report.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/AppPasswordController.php#L12">core/Controller/AppPasswordController.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/AppPasswordController.php#L13">core/Controller/AppPasswordController.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/AppPasswordController.php#L14">core/Controller/AppPasswordController.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/AppPasswordController.php#L15">core/Controller/AppPasswordController.php:15</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/AppPasswordController.php#L16">core/Controller/AppPasswordController.php:16</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/AutoCompleteController.php#L12">core/Controller/AutoCompleteController.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/AutoCompleteController.php#L13">core/Controller/AutoCompleteController.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/AvatarController.php#L11">core/Controller/AvatarController.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/AvatarController.php#L12">core/Controller/AvatarController.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/CSRFTokenController.php#L12">core/Controller/CSRFTokenController.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/ClientFlowLoginController.php#L10">core/Controller/ClientFlowLoginController.php:10</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/ClientFlowLoginController.php#L11">core/Controller/ClientFlowLoginController.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/ClientFlowLoginController.php#L12">core/Controller/ClientFlowLoginController.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/ClientFlowLoginV2Controller.php#L17">core/Controller/ClientFlowLoginV2Controller.php:17</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/ContactsMenuController.php#L11">core/Controller/ContactsMenuController.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/ContactsMenuController.php#L12">core/Controller/ContactsMenuController.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/CssController.php#L12">core/Controller/CssController.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/HoverCardController.php#L11">core/Controller/HoverCardController.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/HoverCardController.php#L12">core/Controller/HoverCardController.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/JsController.php#L12">core/Controller/JsController.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/LoginController.php#L13">core/Controller/LoginController.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/LoginController.php#L14">core/Controller/LoginController.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/LoginController.php#L15">core/Controller/LoginController.php:15</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/LoginController.php#L16">core/Controller/LoginController.php:16</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/LoginController.php#L17">core/Controller/LoginController.php:17</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/LoginController.php#L18">core/Controller/LoginController.php:18</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/LoginController.php#L19">core/Controller/LoginController.php:19</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/LostController.php#L12">core/Controller/LostController.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/LostController.php#L16">core/Controller/LostController.php:16</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/LostController.php#L17">core/Controller/LostController.php:17</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/LostController.php#L18">core/Controller/LostController.php:18</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/OCJSController.php#L11">core/Controller/OCJSController.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/OCJSController.php#L12">core/Controller/OCJSController.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/OCJSController.php#L13">core/Controller/OCJSController.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/OCJSController.php#L14">core/Controller/OCJSController.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/OCMController.php#L13">core/Controller/OCMController.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/OCSController.php#L10">core/Controller/OCSController.php:10</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/OCSController.php#L11">core/Controller/OCSController.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/OpenMetricsController.php#L12">core/Controller/OpenMetricsController.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/OpenMetricsController.php#L13">core/Controller/OpenMetricsController.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/OpenMetricsController.php#L14">core/Controller/OpenMetricsController.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/PreviewController.php#L12">core/Controller/PreviewController.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/ProfileApiController.php#L12">core/Controller/ProfileApiController.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/ProfileApiController.php#L16">core/Controller/ProfileApiController.php:16</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/SetupController.php#L11">core/Controller/SetupController.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/SetupController.php#L12">core/Controller/SetupController.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/TaskProcessingApiController.php#L13">core/Controller/TaskProcessingApiController.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/TextToImageApiController.php#L13">core/Controller/TextToImageApiController.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/TwoFactorApiController.php#L11">core/Controller/TwoFactorApiController.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/TwoFactorChallengeController.php#L11">core/Controller/TwoFactorChallengeController.php:11</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/TwoFactorChallengeController.php#L12">core/Controller/TwoFactorChallengeController.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/UnifiedSearchController.php#L13">core/Controller/UnifiedSearchController.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/UnifiedSearchController.php#L18">core/Controller/UnifiedSearchController.php:18</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/UnifiedSearchController.php#L19">core/Controller/UnifiedSearchController.php:19</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/UnifiedSearchController.php#L20">core/Controller/UnifiedSearchController.php:20</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/UpdateController.php#L14">core/Controller/UpdateController.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/UpdateController.php#L15">core/Controller/UpdateController.php:15</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/UpdateController.php#L16">core/Controller/UpdateController.php:16</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/UpdateController.php#L17">core/Controller/UpdateController.php:17</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/UpdateController.php#L18">core/Controller/UpdateController.php:18</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/UpdateController.php#L19">core/Controller/UpdateController.php:19</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/UpdateController.php#L20">core/Controller/UpdateController.php:20</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/UpdateController.php#L21">core/Controller/UpdateController.php:21</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/UpdateController.php#L22">core/Controller/UpdateController.php:22</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/WebAuthnController.php#L12">core/Controller/WebAuthnController.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/WebAuthnController.php#L13">core/Controller/WebAuthnController.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/WebAuthnController.php#L14">core/Controller/WebAuthnController.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/WebAuthnController.php#L15">core/Controller/WebAuthnController.php:15</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/WellKnownController.php#L12">core/Controller/WellKnownController.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Controller/WipeController.php#L12">core/Controller/WipeController.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Listener/FeedBackHandler.php#L13">core/Listener/FeedBackHandler.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Listener/FeedBackHandler.php#L14">core/Listener/FeedBackHandler.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Listener/FeedBackHandler.php#L15">core/Listener/FeedBackHandler.php:15</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Listener/FeedBackHandler.php#L16">core/Listener/FeedBackHandler.php:16</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Listener/FeedBackHandler.php#L17">core/Listener/FeedBackHandler.php:17</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Listener/FeedBackHandler.php#L18">core/Listener/FeedBackHandler.php:18</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Listener/FeedBackHandler.php#L19">core/Listener/FeedBackHandler.php:19</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Middleware/TwoFactorMiddleware.php#L14">core/Middleware/TwoFactorMiddleware.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Middleware/TwoFactorMiddleware.php#L15">core/Middleware/TwoFactorMiddleware.php:15</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Middleware/TwoFactorMiddleware.php#L16">core/Middleware/TwoFactorMiddleware.php:16</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Middleware/TwoFactorMiddleware.php#L17">core/Middleware/TwoFactorMiddleware.php:17</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Middleware/TwoFactorMiddleware.php#L20">core/Middleware/TwoFactorMiddleware.php:20</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Resource/Permission/ACorePermission.php#L12">core/Resource/Permission/ACorePermission.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Resource/Permission/ACorePermission.php#L13">core/Resource/Permission/ACorePermission.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Resource/Permission/CreatePermission.php#L12">core/Resource/Permission/CreatePermission.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Resource/Permission/DeletePermission.php#L12">core/Resource/Permission/DeletePermission.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Resource/Permission/DownloadPermission.php#L12">core/Resource/Permission/DownloadPermission.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Resource/Permission/ReadPermission.php#L12">core/Resource/Permission/ReadPermission.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Resource/Permission/SharePermission.php#L12">core/Resource/Permission/SharePermission.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Resource/Permission/UpdatePermission.php#L12">core/Resource/Permission/UpdatePermission.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Service/CronService.php#L14">core/Service/CronService.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Service/CronService.php#L15">core/Service/CronService.php:15</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Service/CronService.php#L16">core/Service/CronService.php:16</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Service/CronService.php#L17">core/Service/CronService.php:17</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Service/CronService.php#L18">core/Service/CronService.php:18</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Service/CronService.php#L19">core/Service/CronService.php:19</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Service/CronService.php#L20">core/Service/CronService.php:20</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Service/CronService.php#L21">core/Service/CronService.php:21</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Service/CronService.php#L22">core/Service/CronService.php:22</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Service/LoginFlowV2Service.php#L12">core/Service/LoginFlowV2Service.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Service/LoginFlowV2Service.php#L13">core/Service/LoginFlowV2Service.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Service/LoginFlowV2Service.php#L14">core/Service/LoginFlowV2Service.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Sharing/Permission/EditSharePermissionPreset.php#L12">core/Sharing/Permission/EditSharePermissionPreset.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Sharing/Permission/ReshareSharePermissionType.php#L12">core/Sharing/Permission/ReshareSharePermissionType.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Sharing/Permission/ViewSharePermissionPreset.php#L12">core/Sharing/Permission/ViewSharePermissionPreset.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Sharing/Property/ExpirationDateSharePropertyType.php#L15">core/Sharing/Property/ExpirationDateSharePropertyType.php:15</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Sharing/Property/ExpirationDateSharePropertyType.php#L16">core/Sharing/Property/ExpirationDateSharePropertyType.php:16</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Sharing/Property/ExpirationDateSharePropertyType.php#L17">core/Sharing/Property/ExpirationDateSharePropertyType.php:17</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Sharing/Property/ExpirationDateSharePropertyType.php#L18">core/Sharing/Property/ExpirationDateSharePropertyType.php:18</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Sharing/Property/LabelSharePropertyType.php#L12">core/Sharing/Property/LabelSharePropertyType.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Sharing/Property/LabelSharePropertyType.php#L13">core/Sharing/Property/LabelSharePropertyType.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Sharing/Property/NoteSharePropertyType.php#L12">core/Sharing/Property/NoteSharePropertyType.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Sharing/Property/NoteSharePropertyType.php#L13">core/Sharing/Property/NoteSharePropertyType.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Sharing/Property/PasswordSharePropertyType.php#L14">core/Sharing/Property/PasswordSharePropertyType.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Sharing/Property/PasswordSharePropertyType.php#L15">core/Sharing/Property/PasswordSharePropertyType.php:15</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Sharing/Property/PasswordSharePropertyType.php#L16">core/Sharing/Property/PasswordSharePropertyType.php:16</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Sharing/Property/PasswordSharePropertyType.php#L17">core/Sharing/Property/PasswordSharePropertyType.php:17</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Sharing/Recipient/EmailShareRecipientType.php#L12">core/Sharing/Recipient/EmailShareRecipientType.php:12</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Sharing/Recipient/EmailShareRecipientType.php#L13">core/Sharing/Recipient/EmailShareRecipientType.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Sharing/Recipient/EmailShareRecipientType.php#L14">core/Sharing/Recipient/EmailShareRecipientType.php:14</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Sharing/Recipient/EmailShareRecipientType.php#L15">core/Sharing/Recipient/EmailShareRecipientType.php:15</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Sharing/Recipient/GroupShareRecipientType.php#L13">core/Sharing/Recipient/GroupShareRecipientType.php:13</a></li>
+<li><a href="https://github.com/nextcloud/server/blob/b5e983e161ecaa061ff5262240d68036fb20a91b/core/Sharing/Recipient/GroupShareRecipientType.php#L14">core/Sharing/Recipient/GroupShareRecipientType.php:14</a></li>
+      </ul>
+      <p><a href="/results/nextcloud__server#arch-module-internals-access">Back to everything the scan noticed in Nextcloud</a></p>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="site-footer__cols">
+    <div class="site-footer__about">
+      <p class="site-footer__brand"><strong>sloptopop</strong></p>
+      <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
+    </div>
+    <nav class="site-footer__nav" aria-label="Product">
+      <h2 class="site-footer__heading">Product</h2>
+      <ul>
+        <li><a href="/#how">How it works</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/security">Security</a></li>
+        <li><a href="/security/disclosure">Vulnerability disclosure</a></li>
+        <li><a href="/docs">Docs</a></li>
+        <li><a href="/results">Results</a></li>
+        <li><a href="/transforms">Transforms</a></li>
+        <li><a href="/transformations">Transformations, A to Z</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Compliance">
+      <h2 class="site-footer__heading">Compliance</h2>
+      <ul>
+        <li><a href="/compliance">Every law and standard, checked in code</a></li>
+        <li><a href="/coverage">What each check evidences</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Legal">
+      <h2 class="site-footer__heading">Legal</h2>
+      <ul>
+        <li><a href="/terms">Terms of Service</a></li>
+        <li><a href="/privacy">Privacy Policy</a></li>
+        <li><a href="/dpa">Data Processing Addendum</a></li>
+        <li><a href="/subprocessors">Sub-processors</a></li>
+        <li><a href="/refunds">Refunds and cancellation</a></li>
+        <li><a href="/imprint">Company information</a></li>
+        <li><a href="/accessibility">Accessibility</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="site-footer__small">This site sets no cookies and runs no analytics or third-party scripts. Its only script is a small one of its own, which sends the register-interest form. sloptopop is a service of sloptopop LLC.</p>
+</footer>
+</body>
+</html>

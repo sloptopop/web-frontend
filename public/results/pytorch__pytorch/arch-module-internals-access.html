@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PyTorch: Code reaches into the private parts of another module · sloptopop</title>
+<meta name="description" content="Where the scan noticed this in PyTorch, with every place linked to its line.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffd400">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=f83fc9493d4a">
+</head>
+<body>
+<div class="scroll-progress" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/">
+    <svg class="brand__logo" width="40" height="40" aria-hidden="true" focusable="false" viewBox="0 0 64 64"><defs><linearGradient id="logo-a" y2="1"><stop offset="0" stop-color="#ff334d"/><stop offset="1" stop-color="#d9002b"/></linearGradient><linearGradient id="logo-b" y2="1"><stop offset="0" stop-color="#ffb52e"/><stop offset="1" stop-color="#ff6900"/></linearGradient></defs><rect width="58" height="58" x="3" y="3" fill="#ffd400" stroke="#111" stroke-width="5" rx="10"/><path fill="none" stroke="#111" stroke-linecap="round" stroke-width="3" d="m10 14 4 2m36-2-3 3M9 48l4-2m38 2-4-2"/><path fill="#a90022" stroke="#111" stroke-linejoin="round" stroke-width="3.5" d="m32 10 5.2 15.2 16-2.8-11 12 10.2 13-15.8-4.1L31 58.5l-5.3-15.2-15.2 5.1 10.2-13-10-12L26 26.2z"/><path fill="url(#logo-a)" stroke="#111" stroke-linejoin="round" stroke-width="3.5" d="m32 8.5 5.2 15.2 16-2.8-11 12 10.2 13-15.8-4.1L31 57l-5.3-15.2-15.2 5.1 10.2-13-10-12L26 24.7z"/><path fill="#ff8490" d="m19 29 7-8 3 1-6 8z" opacity=".9"/><g stroke="#111" stroke-linejoin="round" stroke-width="2.5" transform="rotate(-32 32 32)"><path fill="#111" d="M28 13.2q4-2 8 0l-1.4 24q-2.6 2-5.2 0z"/><path fill="url(#logo-b)" d="M28 12q4-2 8 0l-1.4 24q-2.6 2-5.2 0z"/><path fill="#ffe08a" stroke="none" d="m29.5 15 4-1-.9 16-3 .8z"/><path fill="#111" d="M30 43.2q0-2 2-2h1q2 0 2 2v6q0 2-2 2h-1q-2 0-2-2z"/><path fill="url(#logo-b)" d="M30 42q0-2 2-2h1q2 0 2 2v6q0 2-2 2h-1q-2 0-2-2z"/><circle cx="31.8" cy="44.3" r=".8" fill="#ffe08a" stroke="none"/></g><path fill="#fff4b0" stroke="#111" stroke-linejoin="round" stroke-width="1.3" d="m45 12 1.3 2.6 2.8.7-2.4 1.5-.2 2.8-1.8-2.2-2.8.5 1.5-2.4-.9-2.7L45 14z"/></svg>
+    <span class="brand__name">sloptopop</span>
+  </a>
+  <nav class="site-nav" aria-label="Main">
+    <input class="site-nav__toggle" type="checkbox" id="site-menu" aria-label="Menu" aria-controls="site-menu-links"><label class="site-nav__burger" for="site-menu" aria-hidden="true"><span></span></label><ul class="site-nav__links" id="site-menu-links">
+      <li><a href="/#how">How it works</a></li>
+      <li><a href="/pricing">Pricing</a></li>
+      <li class="site-nav__menu"><details class="standards-menu standards-menu--law" name="site-menu">
+  <summary>Regulations</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-law">All regulations: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">European Union</p>
+          <ul>
+            <li><a href="/compliance/eu-ai-act">AI Act</a></li>
+            <li><a href="/compliance/eu-de-bsig">BSIG 2025</a></li>
+            <li><a href="/compliance/eu-nl-cbw">Cbw</a></li>
+            <li><a href="/compliance/eu-cra">CRA</a></li>
+            <li><a href="/compliance/eu-cybersecurity-act">CSA</a></li>
+            <li><a href="/compliance/eu-data-act">Data Act</a></li>
+            <li><a href="/compliance/eu-dora">DORA</a></li>
+            <li><a href="/compliance/eu-dora-rts-2024-1774">DORA RTS 2024/1774</a></li>
+            <li><a href="/compliance/eu-eaa">EAA</a></li>
+            <li><a href="/compliance/eu-eba-gl-2019-04">EBA/GL/2019/04</a></li>
+            <li><a href="/compliance/eu-ehds">EHDS</a></li>
+            <li><a href="/compliance/eu-eidas">eIDAS 2</a></li>
+            <li><a href="/compliance/eu-es-ens">ENS</a></li>
+            <li><a href="/compliance/eu-eprivacy">ePrivacy</a></li>
+            <li><a href="/compliance/eu-gdpr">GDPR</a></li>
+            <li><a href="/compliance/eu-it-nis">IT NIS</a></li>
+            <li><a href="/compliance/eu-ivdr">IVDR</a></li>
+            <li><a href="/compliance/eu-mdr">MDR</a></li>
+            <li><a href="/compliance/eu-mica">MiCA</a></li>
+            <li><a href="/compliance/eu-nis2">NIS2</a></li>
+            <li><a href="/compliance/eu-nis2-ir-2024-2690">NIS2 IR 2024/2690</a></li>
+            <li><a href="/compliance/eu-psd2">PSD2</a></li>
+            <li><a href="/compliance/eu-psd2-rts-sca">PSD2 RTS SCA</a></li>
+            <li><a href="/compliance/eu-red-da-2022-30">RED DA 2022/30</a></li>
+            <li><a href="/compliance/eu-cz-264-2025">ZKB 264/2025</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-ma-201-cmr-17">201 CMR 17</a></li>
+            <li><a href="/compliance/us-ny-23-nycrr-500">23 NYCRR 500</a></li>
+            <li><a href="/compliance/us-ca-ccpa">CCPA/CPRA</a></li>
+            <li><a href="/compliance/us-cmmc">CMMC</a></li>
+            <li><a href="/compliance/us-coppa">COPPA Rule</a></li>
+            <li><a href="/compliance/us-co-cpa">CPA</a></li>
+            <li><a href="/compliance/us-ct-ctdpa">CTDPA</a></li>
+            <li><a href="/compliance/us-dfars-252-204-7012">DFARS 7012</a></li>
+            <li><a href="/compliance/us-de-dpdpa">DPDPA</a></li>
+            <li><a href="/compliance/us-eo-14028">EO 14028</a></li>
+            <li><a href="/compliance/us-fda-524b">FDA 524B</a></li>
+            <li><a href="/compliance/us-ferpa">FERPA</a></li>
+            <li><a href="/compliance/us-fisma">FISMA</a></li>
+            <li><a href="/compliance/us-glba-safeguards">GLBA Safeguards</a></li>
+            <li><a href="/compliance/us-ftc-hbnr">HBNR</a></li>
+            <li><a href="/compliance/us-hipaa-security">HIPAA Security</a></li>
+            <li><a href="/compliance/us-ia-icdpa">ICDPA</a></li>
+            <li><a href="/compliance/us-in-icdpa">ICDPA (IN)</a></li>
+            <li><a href="/compliance/us-mt-mcdpa">MCDPA</a></li>
+            <li><a href="/compliance/us-mn-mcdpa">MCDPA (MN)</a></li>
+            <li><a href="/compliance/us-wa-mhmda">MHMDA</a></li>
+            <li><a href="/compliance/us-md-modpa">MODPA</a></li>
+            <li><a href="/compliance/us-naic-668">NAIC 668</a></li>
+            <li><a href="/compliance/us-nerc-cip">NERC CIP</a></li>
+            <li><a href="/compliance/us-ny-shield">NY SHIELD</a></li>
+            <li><a href="/compliance/us-sec-reg-s-p">Reg S-P</a></li>
+            <li><a href="/compliance/us-sec-reg-sci">Reg SCI</a></li>
+            <li><a href="/compliance/us-section-508">Section 508</a></li>
+            <li><a href="/compliance/us-tx-tdpsa">TDPSA</a></li>
+            <li><a href="/compliance/us-tx-521">Tex. BCC 521</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">Canada</p>
+          <ul>
+            <li><a href="/compliance/ca-ab-hia">AB HIA</a></li>
+            <li><a href="/compliance/ca-ab-pipa">AB PIPA</a></li>
+            <li><a href="/compliance/ca-bc-pipa">BC PIPA</a></li>
+            <li><a href="/compliance/ca-ccspa">CCSPA</a></li>
+            <li><a href="/compliance/ca-osfi-b13">OSFI B-13</a></li>
+            <li><a href="/compliance/ca-on-phipa">PHIPA</a></li>
+            <li><a href="/compliance/ca-pipeda">PIPEDA</a></li>
+            <li><a href="/compliance/ca-privacy-act">Privacy Act (Canada)</a></li>
+            <li><a href="/compliance/ca-qc-law-25">Quebec Law 25</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-cdr-rules">CDR Rules</a></li>
+            <li><a href="/compliance/au-apra-cpg-234">CPG 234</a></li>
+            <li><a href="/compliance/au-apra-cps-234">CPS 234</a></li>
+            <li><a href="/compliance/au-my-health-records">My Health Records</a></li>
+            <li><a href="/compliance/au-privacy-app">Privacy Act 1988 (APP 11)</a></li>
+            <li><a href="/compliance/au-smart-device-rules">Smart Device Rules</a></li>
+            <li><a href="/compliance/au-soci-rmp">SOCI RMP Rules</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+<li class="site-nav__menu"><details class="standards-menu standards-menu--standard" name="site-menu">
+  <summary>Standards</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-standard">All standards: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__type">Technical standards and baselines</p>
+          <p class="standards-menu__region">International</p>
+          <ul>
+            <li><a href="/compliance/intl-owasp-asvs">ASVS</a></li>
+            <li><a href="/compliance/intl-etsi-en-303-645">EN 303 645</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">European Union</p>
+          <ul>
+            <li><a href="/compliance/eu-nl-bio2">BIO2</a></li>
+            <li><a href="/compliance/eu-de-bsi-c5">C5</a></li>
+            <li><a href="/compliance/eu-eucs">EUCS</a></li>
+            <li><a href="/compliance/eu-fr-secnumcloud">SecNumCloud</a></li>
+            <li><a href="/compliance/eu-de-bsi-tr-02102">TR-02102</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-disa-asd-stig">ASD STIG</a></li>
+            <li><a href="/compliance/us-cjis">CJIS</a></li>
+            <li><a href="/compliance/us-fedramp">FedRAMP</a></li>
+            <li><a href="/compliance/us-fips-140-3">FIPS 140-3</a></li>
+            <li><a href="/compliance/us-govramp">GovRAMP</a></li>
+            <li><a href="/compliance/us-irs-pub-1075">IRS Pub 1075</a></li>
+            <li><a href="/compliance/us-omb-m-22-18">M-22-18</a></li>
+            <li><a href="/compliance/us-nist-800-171">SP 800-171 Rev. 3</a></li>
+            <li><a href="/compliance/us-nist-800-172">SP 800-172 Rev. 3</a></li>
+            <li><a href="/compliance/us-nist-800-218a">SP 800-218A</a></li>
+            <li><a href="/compliance/us-nist-800-52">SP 800-52 Rev. 2</a></li>
+            <li><a href="/compliance/us-nist-800-53">SP 800-53 Rev. 5</a></li>
+            <li><a href="/compliance/us-nist-800-63b">SP 800-63B-4</a></li>
+            <li><a href="/compliance/us-nist-ssdf">SSDF</a></li>
+            <li><a href="/compliance/us-tx-ramp">TX-RAMP</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">Canada</p>
+          <ul>
+            <li><a href="/compliance/ca-cccs-baseline">CCCS Baseline</a></li>
+            <li><a href="/compliance/ca-cpcsc">CPCSC</a></li>
+            <li><a href="/compliance/ca-itsg-33">ITSG-33</a></li>
+            <li><a href="/compliance/ca-itsp-10-171">ITSP.10.171</a></li>
+            <li><a href="/compliance/ca-itsp-40-062">ITSP.40.062</a></li>
+            <li><a href="/compliance/ca-itsp-40-111">ITSP.40.111</a></li>
+            <li><a href="/compliance/ca-tbs-dsm">TBS DSM</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-asd-essentials">ASD Essentials</a></li>
+            <li><a href="/compliance/au-irap">IRAP</a></li>
+            <li><a href="/compliance/au-ism">ISM</a></li>
+            <li><a href="/compliance/au-nsw-cyber-policy">NSW CSP</a></li>
+            <li><a href="/compliance/au-pspf">PSPF</a></li>
+            <li><a href="/compliance/au-vic-vpdss">VPDSS</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--catalogue">
+          <p class="standards-menu__type">Weakness and attack catalogues</p>
+          <ul>
+            <li><a href="/compliance/intl-mitre-attack">ATT&#38;CK</a></li>
+            <li><a href="/compliance/intl-cwe">CWE</a></li>
+            <li><a href="/compliance/intl-owasp-top10">OWASP Top 10</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+<li class="site-nav__menu"><details class="standards-menu standards-menu--control" name="site-menu">
+  <summary>Frameworks</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-control">All frameworks: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">International</p>
+          <ul>
+            <li><a href="/compliance/intl-cis-controls">CIS Controls</a></li>
+            <li><a href="/compliance/intl-csa-ccm">CSA CCM</a></li>
+            <li><a href="/compliance/intl-owasp-samm">SAMM</a></li>
+            <li><a href="/compliance/intl-scf">SCF</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-nist-csf">CSF 2.0</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-essential-eight">Essential Eight</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+      <li><a href="/results">Results</a></li>
+      <li><a href="/security">Security</a></li>
+      <li><a href="/docs">Docs</a></li>
+    </ul>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="results" aria-labelledby="kind-title">
+  <div class="section-head">
+    <p class="eyebrow"><a href="/results/pytorch__pytorch">PyTorch</a></p>
+    <h1 id="kind-title">Code reaches into the private parts of another module</h1>
+    <p>265 places in PyTorch. Before it grows: Left alone, every later change gets slower, riskier and more costly.</p>
+  </div>
+  <p class="fineprint">106k stars · Python · <a href="https://github.com/pytorch/pytorch" rel="noopener noreferrer">pytorch/pytorch</a> · scanned at commit <a href="https://github.com/pytorch/pytorch/tree/448f10fe115b46659bc2fd2ae60b0f90b6ee712a" rel="noopener noreferrer">448f10f</a> on 3 December 2026</p>
+  <div class="projects">
+    <div class="story">
+      <p><strong>Why it matters:</strong> When that part changes its insides, this code can break without warning, for example a checkout that stops after an unrelated update.</p>
+      <p><strong>What to do:</strong> Use what the module offers to other code. If something is missing, add it there.</p>
+      <ul class="story__file">
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/.ci/pytorch/smoke_test/max_autotune.py#L7">.ci/pytorch/smoke_test/max_autotune.py:7</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/.ci/pytorch/smoke_test/max_autotune.py#L9">.ci/pytorch/smoke_test/max_autotune.py:9</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/.ci/pytorch/test_example_code/cnn_smoke.py#L8">.ci/pytorch/test_example_code/cnn_smoke.py:8</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/.ci/pytorch/test_example_code/cnn_smoke_win_arm64.py#L8">.ci/pytorch/test_example_code/cnn_smoke_win_arm64.py:8</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/benchmark_quantize_tensor.py#L9">benchmarks/benchmark_quantize_tensor.py:9</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/benchmark_quantize_tensor.py#L10">benchmarks/benchmark_quantize_tensor.py:10</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/benchmark_quantize_tensor.py#L11">benchmarks/benchmark_quantize_tensor.py:11</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/benchmark_quantize_tensor.py#L12">benchmarks/benchmark_quantize_tensor.py:12</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/data/dataloader_benchmark.py#L27">benchmarks/data/dataloader_benchmark.py:27</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/data/dataloader_benchmark.py#L28">benchmarks/data/dataloader_benchmark.py:28</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/data/samplers_benchmark.py#L9">benchmarks/data/samplers_benchmark.py:9</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/diffusion/compile_benchmark.py#L30">benchmarks/diffusion/compile_benchmark.py:30</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/distributed/bench_all_to_all_nd.py#L36">benchmarks/distributed/bench_all_to_all_nd.py:36</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/distributed/bench_all_to_all_nd.py#L37">benchmarks/distributed/bench_all_to_all_nd.py:37</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/distributed/bench_all_to_all_nd.py#L38">benchmarks/distributed/bench_all_to_all_nd.py:38</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/distributed/bench_all_to_all_nd.py#L43">benchmarks/distributed/bench_all_to_all_nd.py:43</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/distributed/bench_nvshmem_tile_reduce.py#L16">benchmarks/distributed/bench_nvshmem_tile_reduce.py:16</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/distributed/bench_nvshmem_tile_reduce.py#L17">benchmarks/distributed/bench_nvshmem_tile_reduce.py:17</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/distributed/bench_nvshmem_tile_reduce.py#L18">benchmarks/distributed/bench_nvshmem_tile_reduce.py:18</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/distributed/bench_nvshmem_tile_reduce.py#L188">benchmarks/distributed/bench_nvshmem_tile_reduce.py:188</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/cachebench.py#L11">benchmarks/dynamo/cachebench.py:11</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L39">benchmarks/dynamo/common.py:39</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L40">benchmarks/dynamo/common.py:40</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L41">benchmarks/dynamo/common.py:41</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L46">benchmarks/dynamo/common.py:46</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L47">benchmarks/dynamo/common.py:47</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L53">benchmarks/dynamo/common.py:53</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L54">benchmarks/dynamo/common.py:54</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L58">benchmarks/dynamo/common.py:58</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L63">benchmarks/dynamo/common.py:63</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L72">benchmarks/dynamo/common.py:72</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L73">benchmarks/dynamo/common.py:73</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L74">benchmarks/dynamo/common.py:74</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L75">benchmarks/dynamo/common.py:75</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L76">benchmarks/dynamo/common.py:76</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L77">benchmarks/dynamo/common.py:77</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L439">benchmarks/dynamo/common.py:439</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L510">benchmarks/dynamo/common.py:510</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L770">benchmarks/dynamo/common.py:770</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L901">benchmarks/dynamo/common.py:901</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L1048">benchmarks/dynamo/common.py:1048</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L1349">benchmarks/dynamo/common.py:1349</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L1361">benchmarks/dynamo/common.py:1361</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L1362">benchmarks/dynamo/common.py:1362</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L1453">benchmarks/dynamo/common.py:1453</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L1481">benchmarks/dynamo/common.py:1481</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L2100">benchmarks/dynamo/common.py:2100</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L2135">benchmarks/dynamo/common.py:2135</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L2143">benchmarks/dynamo/common.py:2143</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L3226">benchmarks/dynamo/common.py:3226</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L3227">benchmarks/dynamo/common.py:3227</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/common.py#L3907">benchmarks/dynamo/common.py:3907</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/dist_util.py#L9">benchmarks/dynamo/dist_util.py:9</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/dist_util.py#L10">benchmarks/dynamo/dist_util.py:10</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/dist_util.py#L15">benchmarks/dynamo/dist_util.py:15</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/dist_util.py#L16">benchmarks/dynamo/dist_util.py:16</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/distributed.py#L7">benchmarks/dynamo/distributed.py:7</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/distributed.py#L8">benchmarks/dynamo/distributed.py:8</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/distributed.py#L9">benchmarks/dynamo/distributed.py:9</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/distributed.py#L10">benchmarks/dynamo/distributed.py:10</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/genai_layers/kernels.py#L8">benchmarks/dynamo/genai_layers/kernels.py:8</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/genai_layers/utils.py#L12">benchmarks/dynamo/genai_layers/utils.py:12</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/huggingface.py#L32">benchmarks/dynamo/huggingface.py:32</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/huggingface.py#L33">benchmarks/dynamo/huggingface.py:33</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/huggingface.py#L536">benchmarks/dynamo/huggingface.py:536</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/bench_mm_fusion.py#L4">benchmarks/dynamo/microbenchmarks/bench_mm_fusion.py:4</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/bench_mm_fusion.py#L5">benchmarks/dynamo/microbenchmarks/bench_mm_fusion.py:5</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/bench_mm_fusion.py#L6">benchmarks/dynamo/microbenchmarks/bench_mm_fusion.py:6</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/benchmark_helper.py#L1">benchmarks/dynamo/microbenchmarks/benchmark_helper.py:1</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/cache_debug_microbenchmarks.py#L4">benchmarks/dynamo/microbenchmarks/cache_debug_microbenchmarks.py:4</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/cache_hit_microbenchmarks.py#L5">benchmarks/dynamo/microbenchmarks/cache_hit_microbenchmarks.py:5</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/cache_hit_microbenchmarks.py#L6">benchmarks/dynamo/microbenchmarks/cache_hit_microbenchmarks.py:6</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/dynamo_guard_eval.py#L7">benchmarks/dynamo/microbenchmarks/dynamo_guard_eval.py:7</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/dynamo_guard_eval.py#L8">benchmarks/dynamo/microbenchmarks/dynamo_guard_eval.py:8</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/inductor_bmm.py#L4">benchmarks/dynamo/microbenchmarks/inductor_bmm.py:4</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/inductor_bmm.py#L5">benchmarks/dynamo/microbenchmarks/inductor_bmm.py:5</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/inductor_bmm.py#L6">benchmarks/dynamo/microbenchmarks/inductor_bmm.py:6</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/inductor_cpu_atomic.py#L6">benchmarks/dynamo/microbenchmarks/inductor_cpu_atomic.py:6</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/inductor_mm.py#L5">benchmarks/dynamo/microbenchmarks/inductor_mm.py:5</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/inductor_mm.py#L6">benchmarks/dynamo/microbenchmarks/inductor_mm.py:6</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/inductor_mm.py#L7">benchmarks/dynamo/microbenchmarks/inductor_mm.py:7</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/inductor_mm.py#L8">benchmarks/dynamo/microbenchmarks/inductor_mm.py:8</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/matmul_relu.py#L4">benchmarks/dynamo/microbenchmarks/matmul_relu.py:4</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/matmul_relu.py#L5">benchmarks/dynamo/microbenchmarks/matmul_relu.py:5</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/microbench.py#L11">benchmarks/dynamo/microbenchmarks/microbench.py:11</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/microbench.py#L12">benchmarks/dynamo/microbenchmarks/microbench.py:12</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/microbench.py#L13">benchmarks/dynamo/microbenchmarks/microbench.py:13</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/microbench.py#L14">benchmarks/dynamo/microbenchmarks/microbench.py:14</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/microbench.py#L15">benchmarks/dynamo/microbenchmarks/microbench.py:15</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/operator_inp_utils.py#L12">benchmarks/dynamo/microbenchmarks/operator_inp_utils.py:12</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/operator_inp_utils.py#L13">benchmarks/dynamo/microbenchmarks/operator_inp_utils.py:13</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/operator_inp_utils.py#L14">benchmarks/dynamo/microbenchmarks/operator_inp_utils.py:14</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/operatorbench.py#L15">benchmarks/dynamo/microbenchmarks/operatorbench.py:15</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/operatorbench.py#L16">benchmarks/dynamo/microbenchmarks/operatorbench.py:16</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/operatorbench.py#L17">benchmarks/dynamo/microbenchmarks/operatorbench.py:17</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/operatorbench.py#L18">benchmarks/dynamo/microbenchmarks/operatorbench.py:18</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/operatorbench.py#L19">benchmarks/dynamo/microbenchmarks/operatorbench.py:19</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/operatorbench.py#L20">benchmarks/dynamo/microbenchmarks/operatorbench.py:20</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/operatorbench.py#L21">benchmarks/dynamo/microbenchmarks/operatorbench.py:21</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/operatorbench.py#L22">benchmarks/dynamo/microbenchmarks/operatorbench.py:22</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/operatorbench.py#L72">benchmarks/dynamo/microbenchmarks/operatorbench.py:72</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/optree_tree_map.py#L10">benchmarks/dynamo/microbenchmarks/optree_tree_map.py:10</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/optree_tree_map.py#L11">benchmarks/dynamo/microbenchmarks/optree_tree_map.py:11</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/tensor_layout_mini_benchmark.py#L2">benchmarks/dynamo/microbenchmarks/tensor_layout_mini_benchmark.py:2</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/microbenchmarks/tensor_layout_mini_benchmark.py#L3">benchmarks/dynamo/microbenchmarks/tensor_layout_mini_benchmark.py:3</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/pr_time_benchmarks/benchmarks/add_loop.py#L6">benchmarks/dynamo/pr_time_benchmarks/benchmarks/add_loop.py:6</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/pr_time_benchmarks/benchmarks/aotdispatcher.py#L6">benchmarks/dynamo/pr_time_benchmarks/benchmarks/aotdispatcher.py:6</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/pr_time_benchmarks/benchmarks/basic_modules_benchmarks.py#L7">benchmarks/dynamo/pr_time_benchmarks/benchmarks/basic_modules_benchmarks.py:7</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/pr_time_benchmarks/benchmarks/benchmark_base.py#L11">benchmarks/dynamo/pr_time_benchmarks/benchmarks/benchmark_base.py:11</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/pr_time_benchmarks/benchmarks/benchmark_base.py#L12">benchmarks/dynamo/pr_time_benchmarks/benchmarks/benchmark_base.py:12</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/pr_time_benchmarks/benchmarks/diffusion_dit.py#L7">benchmarks/dynamo/pr_time_benchmarks/benchmarks/diffusion_dit.py:7</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/pr_time_benchmarks/benchmarks/diffusion_dit.py#L8">benchmarks/dynamo/pr_time_benchmarks/benchmarks/diffusion_dit.py:8</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/pr_time_benchmarks/benchmarks/dtensor.py#L6">benchmarks/dynamo/pr_time_benchmarks/benchmarks/dtensor.py:6</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/pr_time_benchmarks/benchmarks/dtensor.py#L7">benchmarks/dynamo/pr_time_benchmarks/benchmarks/dtensor.py:7</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/pr_time_benchmarks/benchmarks/dynamo_inline.py#L7">benchmarks/dynamo/pr_time_benchmarks/benchmarks/dynamo_inline.py:7</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/pr_time_benchmarks/benchmarks/float_args.py#L6">benchmarks/dynamo/pr_time_benchmarks/benchmarks/float_args.py:6</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/pr_time_benchmarks/benchmarks/mm_loop.py#L6">benchmarks/dynamo/pr_time_benchmarks/benchmarks/mm_loop.py:6</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/pr_time_benchmarks/benchmarks/nested_module.py#L7">benchmarks/dynamo/pr_time_benchmarks/benchmarks/nested_module.py:7</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/pr_time_benchmarks/benchmarks/nn_module_guard_eval.py#L7">benchmarks/dynamo/pr_time_benchmarks/benchmarks/nn_module_guard_eval.py:7</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/pr_time_benchmarks/benchmarks/runtime_overhead.py#L6">benchmarks/dynamo/pr_time_benchmarks/benchmarks/runtime_overhead.py:6</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/pr_time_benchmarks/benchmarks/sum_floordiv.py#L6">benchmarks/dynamo/pr_time_benchmarks/benchmarks/sum_floordiv.py:6</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/pr_time_benchmarks/benchmarks/unbind_split_flip_cat.py#L7">benchmarks/dynamo/pr_time_benchmarks/benchmarks/unbind_split_flip_cat.py:7</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/pr_time_benchmarks/check_results.py#L7">benchmarks/dynamo/pr_time_benchmarks/check_results.py:7</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/pr_time_benchmarks/log_benchmarking_time.py#L4">benchmarks/dynamo/pr_time_benchmarks/log_benchmarking_time.py:4</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/runner.py#L54">benchmarks/dynamo/runner.py:54</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/timm_models.py#L18">benchmarks/dynamo/timm_models.py:18</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/timm_models.py#L19">benchmarks/dynamo/timm_models.py:19</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/timm_models.py#L382">benchmarks/dynamo/timm_models.py:382</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/torchbench.py#L23">benchmarks/dynamo/torchbench.py:23</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/torchbench.py#L24">benchmarks/dynamo/torchbench.py:24</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/training_loss.py#L12">benchmarks/dynamo/training_loss.py:12</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/dynamo/training_loss.py#L13">benchmarks/dynamo/training_loss.py:13</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/fastrnns/bench.py#L10">benchmarks/fastrnns/bench.py:10</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/functional_autograd_benchmark/functional_autograd_benchmark.py#L9">benchmarks/functional_autograd_benchmark/functional_autograd_benchmark.py:9</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/functional_autograd_benchmark/torchaudio_models.py#L8">benchmarks/functional_autograd_benchmark/torchaudio_models.py:8</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/functional_autograd_benchmark/torchvision_models.py#L7">benchmarks/functional_autograd_benchmark/torchvision_models.py:7</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/functional_autograd_benchmark/torchvision_models.py#L8">benchmarks/functional_autograd_benchmark/torchvision_models.py:8</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/gpt_fast/benchmark.py#L12">benchmarks/gpt_fast/benchmark.py:12</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/gpt_fast/benchmark.py#L13">benchmarks/gpt_fast/benchmark.py:13</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/gpt_fast/generate.py#L16">benchmarks/gpt_fast/generate.py:16</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/gpt_fast/mixtral_moe_model.py#L7">benchmarks/gpt_fast/mixtral_moe_model.py:7</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/gpt_fast/mixtral_moe_quantize.py#L6">benchmarks/gpt_fast/mixtral_moe_quantize.py:6</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/gpt_fast/model.py#L7">benchmarks/gpt_fast/model.py:7</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/gpt_fast/quantize.py#L4">benchmarks/gpt_fast/quantize.py:4</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/inductor_backends/cutlass.py#L21">benchmarks/inductor_backends/cutlass.py:21</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/inductor_backends/cutlass.py#L22">benchmarks/inductor_backends/cutlass.py:22</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/instruction_counts/core/api.py#L21">benchmarks/instruction_counts/core/api.py:21</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/instruction_counts/core/expand.py#L13">benchmarks/instruction_counts/core/expand.py:13</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/instruction_counts/core/utils.py#L10">benchmarks/instruction_counts/core/utils.py:10</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/operator_benchmark/benchmark_core.py#L20">benchmarks/operator_benchmark/benchmark_core.py:20</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/operator_benchmark/benchmark_core.py#L21">benchmarks/operator_benchmark/benchmark_core.py:21</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/operator_benchmark/pt/scaled_mm_common.py#L70">benchmarks/operator_benchmark/pt/scaled_mm_common.py:70</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/operator_benchmark/pt_extension/setup.py#L3">benchmarks/operator_benchmark/pt_extension/setup.py:3</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/profiler_benchmark/profiler_bench.py#L6">benchmarks/profiler_benchmark/profiler_bench.py:6</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/profiler_benchmark/resnet_memory_profiler.py#L4">benchmarks/profiler_benchmark/resnet_memory_profiler.py:4</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/serialization/nested_annotation_str.py#L2">benchmarks/serialization/nested_annotation_str.py:2</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/sparse/dlmc/matmul_bench.py#L15">benchmarks/sparse/dlmc/matmul_bench.py:15</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/sparse/triton_ops.py#L2">benchmarks/sparse/triton_ops.py:2</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/sparse/triton_ops.py#L59">benchmarks/sparse/triton_ops.py:59</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/sparse/triton_ops.py#L70">benchmarks/sparse/triton_ops.py:70</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/sparse/triton_ops.py#L79">benchmarks/sparse/triton_ops.py:79</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/sparse/triton_ops.py#L92">benchmarks/sparse/triton_ops.py:92</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/sparse/triton_ops.py#L105">benchmarks/sparse/triton_ops.py:105</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/sparse/triton_ops.py#L117">benchmarks/sparse/triton_ops.py:117</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/sparse/triton_ops.py#L216">benchmarks/sparse/triton_ops.py:216</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/strict_numerics/sum_reduction.py#L15">benchmarks/strict_numerics/sum_reduction.py:15</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/strict_numerics/sum_reduction.py#L16">benchmarks/strict_numerics/sum_reduction.py:16</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/transformer/attention_bias_benchmarks.py#L12">benchmarks/transformer/attention_bias_benchmarks.py:12</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/transformer/attention_bias_benchmarks.py#L13">benchmarks/transformer/attention_bias_benchmarks.py:13</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/transformer/attention_bias_benchmarks.py#L14">benchmarks/transformer/attention_bias_benchmarks.py:14</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/transformer/attention_bias_benchmarks.py#L15">benchmarks/transformer/attention_bias_benchmarks.py:15</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/transformer/score_mod.py#L21">benchmarks/transformer/score_mod.py:21</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/transformer/score_mod.py#L22">benchmarks/transformer/score_mod.py:22</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/transformer/score_mod.py#L23">benchmarks/transformer/score_mod.py:23</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/transformer/score_mod.py#L37">benchmarks/transformer/score_mod.py:37</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/transformer/sdp.py#L14">benchmarks/transformer/sdp.py:14</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/transformer/sdp.py#L15">benchmarks/transformer/sdp.py:15</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/transformer/sdpa.py#L11">benchmarks/transformer/sdpa.py:11</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/transformer/sdpa.py#L12">benchmarks/transformer/sdpa.py:12</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/transformer/sdpa.py#L13">benchmarks/transformer/sdpa.py:13</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/benchmarks/transformer/sdpa.py#L19">benchmarks/transformer/sdpa.py:19</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/docs/source/scripts/build_lr_scheduler_images.py#L8">docs/source/scripts/build_lr_scheduler_images.py:8</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/docs/source/scripts/build_opsets.py#L6">docs/source/scripts/build_opsets.py:6</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/docs/source/scripts/exportdb/generate_example_rst.py#L7">docs/source/scripts/exportdb/generate_example_rst.py:7</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/docs/source/scripts/exportdb/generate_example_rst.py#L8">docs/source/scripts/exportdb/generate_example_rst.py:8</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/docs/source/scripts/exportdb/generate_example_rst.py#L9">docs/source/scripts/exportdb/generate_example_rst.py:9</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/__init__.py#L7">functorch/__init__.py:7</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/__init__.py#L23">functorch/__init__.py:23</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/__init__.py#L29">functorch/__init__.py:29</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/_src/aot_autograd/__init__.py#L4">functorch/_src/aot_autograd/__init__.py:4</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/_src/eager_transforms/__init__.py#L4">functorch/_src/eager_transforms/__init__.py:4</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/_src/make_functional/__init__.py#L4">functorch/_src/make_functional/__init__.py:4</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/_src/vmap/__init__.py#L4">functorch/_src/vmap/__init__.py:4</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/benchmarks/chrome_trace_parser.py#L8">functorch/benchmarks/chrome_trace_parser.py:8</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/benchmarks/cse.py#L4">functorch/benchmarks/cse.py:4</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/compile/__init__.py#L1">functorch/compile/__init__.py:1</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/compile/__init__.py#L2">functorch/compile/__init__.py:2</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/compile/__init__.py#L14">functorch/compile/__init__.py:14</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/compile/__init__.py#L24">functorch/compile/__init__.py:24</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/compile/__init__.py#L25">functorch/compile/__init__.py:25</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/compile/__init__.py#L30">functorch/compile/__init__.py:30</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/dim/__init__.py#L13">functorch/dim/__init__.py:13</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/dim/_wrap.py#L11">functorch/dim/_wrap.py:11</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/docs/source/tutorials/_src/plot_ensembling.py#L22">functorch/docs/source/tutorials/_src/plot_ensembling.py:22</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/docs/source/tutorials/_src/plot_jacobians_and_hessians.py#L15">functorch/docs/source/tutorials/_src/plot_jacobians_and_hessians.py:15</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/docs/source/tutorials/_src/plot_jacobians_and_hessians.py#L85">functorch/docs/source/tutorials/_src/plot_jacobians_and_hessians.py:85</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/docs/source/tutorials/_src/plot_per_sample_gradients.py#L15">functorch/docs/source/tutorials/_src/plot_per_sample_gradients.py:15</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/einops/__init__.py#L2">functorch/einops/__init__.py:2</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/examples/dp_cifar10/cifar10_opacus.py#L23">functorch/examples/dp_cifar10/cifar10_opacus.py:23</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/examples/dp_cifar10/cifar10_transforms.py#L22">functorch/examples/dp_cifar10/cifar10_transforms.py:22</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/examples/ensembling/parallel_train.py#L6">functorch/examples/ensembling/parallel_train.py:6</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/examples/lennard_jones/lennard_jones.py#L8">functorch/examples/lennard_jones/lennard_jones.py:8</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/examples/maml_omniglot/maml-omniglot-higher.py#L41">functorch/examples/maml_omniglot/maml-omniglot-higher.py:41</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/examples/maml_omniglot/maml-omniglot-ptonly.py#L40">functorch/examples/maml_omniglot/maml-omniglot-ptonly.py:40</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/examples/maml_omniglot/maml-omniglot-transforms.py#L41">functorch/examples/maml_omniglot/maml-omniglot-transforms.py:41</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/examples/maml_omniglot/support/omniglot_loaders.py#L29">functorch/examples/maml_omniglot/support/omniglot_loaders.py:29</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/examples/maml_regression/evjang.py#L12">functorch/examples/maml_regression/evjang.py:12</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/examples/maml_regression/evjang_transforms.py#L13">functorch/examples/maml_regression/evjang_transforms.py:13</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/examples/maml_regression/evjang_transforms_module.py#L14">functorch/examples/maml_regression/evjang_transforms_module.py:14</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/experimental/__init__.py#L2">functorch/experimental/__init__.py:2</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/experimental/__init__.py#L3">functorch/experimental/__init__.py:3</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/experimental/__init__.py#L4">functorch/experimental/__init__.py:4</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/experimental/control_flow.py#L2">functorch/experimental/control_flow.py:2</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/functorch/experimental/ops.py#L1">functorch/experimental/ops.py:1</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/scripts/export/update_schema.py#L6">scripts/export/update_schema.py:6</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/scripts/jit/log_extract.py#L7">scripts/jit/log_extract.py:7</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/tools/dynamo/gb_id_mapping.py#L356">tools/dynamo/gb_id_mapping.py:356</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/tools/dynamo/verify_dynamo.py#L36">tools/dynamo/verify_dynamo.py:36</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/tools/dynamo/verify_dynamo.py#L57">tools/dynamo/verify_dynamo.py:57</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/tools/dynamo/verify_dynamo.py#L103">tools/dynamo/verify_dynamo.py:103</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/tools/dynamo/verify_dynamo.py#L195">tools/dynamo/verify_dynamo.py:195</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/tools/dynamo/verify_dynamo.py#L198">tools/dynamo/verify_dynamo.py:198</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/tools/pyi/gen_pyi.py#L50">tools/pyi/gen_pyi.py:50</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/tools/torchtlx/_probe.py#L83">tools/torchtlx/_probe.py:83</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/tools/torchtlx/sanity.py#L22">tools/torchtlx/sanity.py:22</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torch/_functorch/einops.py#L68">torch/_functorch/einops.py:68</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torch/_higher_order_ops/map.py#L420">torch/_higher_order_ops/map.py:420</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/mm/gen_data_mm.py#L19">torchgen/_autoheuristic/mm/gen_data_mm.py:19</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/mm/train_decision_mm.py#L12">torchgen/_autoheuristic/mm/train_decision_mm.py:12</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/pad_mm/collect_known_mm_shapes.py#L24">torchgen/_autoheuristic/pad_mm/collect_known_mm_shapes.py:24</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/pad_mm/collect_known_mm_shapes.py#L27">torchgen/_autoheuristic/pad_mm/collect_known_mm_shapes.py:27</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/pad_mm/evaluate_pad_mm_heuristics.py#L8">torchgen/_autoheuristic/pad_mm/evaluate_pad_mm_heuristics.py:8</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/pad_mm/evaluate_pad_mm_heuristics.py#L9">torchgen/_autoheuristic/pad_mm/evaluate_pad_mm_heuristics.py:9</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/pad_mm/evaluate_pad_mm_heuristics.py#L13">torchgen/_autoheuristic/pad_mm/evaluate_pad_mm_heuristics.py:13</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/pad_mm/evaluate_pad_mm_heuristics.py#L14">torchgen/_autoheuristic/pad_mm/evaluate_pad_mm_heuristics.py:14</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/pad_mm/evaluate_pad_mm_heuristics.py#L15">torchgen/_autoheuristic/pad_mm/evaluate_pad_mm_heuristics.py:15</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/pad_mm/evaluate_pad_mm_heuristics.py#L29">torchgen/_autoheuristic/pad_mm/evaluate_pad_mm_heuristics.py:29</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/pad_mm/evaluate_pad_mm_heuristics.py#L30">torchgen/_autoheuristic/pad_mm/evaluate_pad_mm_heuristics.py:30</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/pad_mm/evaluate_pad_mm_heuristics.py#L99">torchgen/_autoheuristic/pad_mm/evaluate_pad_mm_heuristics.py:99</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/pad_mm/evaluate_pad_mm_heuristics.py#L158">torchgen/_autoheuristic/pad_mm/evaluate_pad_mm_heuristics.py:158</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/pad_mm/gen_data_pad_mm.py#L24">torchgen/_autoheuristic/pad_mm/gen_data_pad_mm.py:24</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/pad_mm/gen_data_pad_mm.py#L27">torchgen/_autoheuristic/pad_mm/gen_data_pad_mm.py:27</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/pad_mm/train_decision_pad_mm.py#L10">torchgen/_autoheuristic/pad_mm/train_decision_pad_mm.py:10</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/pad_mm/train_pad_mm.py#L10">torchgen/_autoheuristic/pad_mm/train_pad_mm.py:10</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/pad_mm/train_regression_pad_mm.py#L10">torchgen/_autoheuristic/pad_mm/train_regression_pad_mm.py:10</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/train.py#L9">torchgen/_autoheuristic/train.py:9</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/train_decision.py#L550">torchgen/_autoheuristic/train_decision.py:550</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/train_decision.py#L555">torchgen/_autoheuristic/train_decision.py:555</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/train_regression.py#L12">torchgen/_autoheuristic/train_regression.py:12</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/train_regression.py#L449">torchgen/_autoheuristic/train_regression.py:449</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/_autoheuristic/train_regression.py#L450">torchgen/_autoheuristic/train_regression.py:450</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/decompositions/gen_jit_decompositions.py#L5">torchgen/decompositions/gen_jit_decompositions.py:5</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/fuse/gen_patterns.py#L4">torchgen/fuse/gen_patterns.py:4</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/fuse/gen_patterns.py#L5">torchgen/fuse/gen_patterns.py:5</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torchgen/operator_versions/gen_mobile_upgraders.py#L12">torchgen/operator_versions/gen_mobile_upgraders.py:12</a></li>
+      </ul>
+      <p><a href="/results/pytorch__pytorch#arch-module-internals-access">Back to everything the scan noticed in PyTorch</a></p>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="site-footer__cols">
+    <div class="site-footer__about">
+      <p class="site-footer__brand"><strong>sloptopop</strong></p>
+      <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
+    </div>
+    <nav class="site-footer__nav" aria-label="Product">
+      <h2 class="site-footer__heading">Product</h2>
+      <ul>
+        <li><a href="/#how">How it works</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/security">Security</a></li>
+        <li><a href="/security/disclosure">Vulnerability disclosure</a></li>
+        <li><a href="/docs">Docs</a></li>
+        <li><a href="/results">Results</a></li>
+        <li><a href="/transforms">Transforms</a></li>
+        <li><a href="/transformations">Transformations, A to Z</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Compliance">
+      <h2 class="site-footer__heading">Compliance</h2>
+      <ul>
+        <li><a href="/compliance">Every law and standard, checked in code</a></li>
+        <li><a href="/coverage">What each check evidences</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Legal">
+      <h2 class="site-footer__heading">Legal</h2>
+      <ul>
+        <li><a href="/terms">Terms of Service</a></li>
+        <li><a href="/privacy">Privacy Policy</a></li>
+        <li><a href="/dpa">Data Processing Addendum</a></li>
+        <li><a href="/subprocessors">Sub-processors</a></li>
+        <li><a href="/refunds">Refunds and cancellation</a></li>
+        <li><a href="/imprint">Company information</a></li>
+        <li><a href="/accessibility">Accessibility</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="site-footer__small">This site sets no cookies and runs no analytics or third-party scripts. Its only script is a small one of its own, which sends the register-interest form. sloptopop is a service of sloptopop LLC.</p>
+</footer>
+</body>
+</html>

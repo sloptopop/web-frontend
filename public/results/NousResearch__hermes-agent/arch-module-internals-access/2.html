@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hermes Agent: Code reaches into the private parts of another module · sloptopop</title>
+<meta name="description" content="Where the scan noticed this in Hermes Agent, with every place linked to its line.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffd400">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=f83fc9493d4a">
+</head>
+<body>
+<div class="scroll-progress" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/">
+    <svg class="brand__logo" width="40" height="40" aria-hidden="true" focusable="false" viewBox="0 0 64 64"><defs><linearGradient id="logo-a" y2="1"><stop offset="0" stop-color="#ff334d"/><stop offset="1" stop-color="#d9002b"/></linearGradient><linearGradient id="logo-b" y2="1"><stop offset="0" stop-color="#ffb52e"/><stop offset="1" stop-color="#ff6900"/></linearGradient></defs><rect width="58" height="58" x="3" y="3" fill="#ffd400" stroke="#111" stroke-width="5" rx="10"/><path fill="none" stroke="#111" stroke-linecap="round" stroke-width="3" d="m10 14 4 2m36-2-3 3M9 48l4-2m38 2-4-2"/><path fill="#a90022" stroke="#111" stroke-linejoin="round" stroke-width="3.5" d="m32 10 5.2 15.2 16-2.8-11 12 10.2 13-15.8-4.1L31 58.5l-5.3-15.2-15.2 5.1 10.2-13-10-12L26 26.2z"/><path fill="url(#logo-a)" stroke="#111" stroke-linejoin="round" stroke-width="3.5" d="m32 8.5 5.2 15.2 16-2.8-11 12 10.2 13-15.8-4.1L31 57l-5.3-15.2-15.2 5.1 10.2-13-10-12L26 24.7z"/><path fill="#ff8490" d="m19 29 7-8 3 1-6 8z" opacity=".9"/><g stroke="#111" stroke-linejoin="round" stroke-width="2.5" transform="rotate(-32 32 32)"><path fill="#111" d="M28 13.2q4-2 8 0l-1.4 24q-2.6 2-5.2 0z"/><path fill="url(#logo-b)" d="M28 12q4-2 8 0l-1.4 24q-2.6 2-5.2 0z"/><path fill="#ffe08a" stroke="none" d="m29.5 15 4-1-.9 16-3 .8z"/><path fill="#111" d="M30 43.2q0-2 2-2h1q2 0 2 2v6q0 2-2 2h-1q-2 0-2-2z"/><path fill="url(#logo-b)" d="M30 42q0-2 2-2h1q2 0 2 2v6q0 2-2 2h-1q-2 0-2-2z"/><circle cx="31.8" cy="44.3" r=".8" fill="#ffe08a" stroke="none"/></g><path fill="#fff4b0" stroke="#111" stroke-linejoin="round" stroke-width="1.3" d="m45 12 1.3 2.6 2.8.7-2.4 1.5-.2 2.8-1.8-2.2-2.8.5 1.5-2.4-.9-2.7L45 14z"/></svg>
+    <span class="brand__name">sloptopop</span>
+  </a>
+  <nav class="site-nav" aria-label="Main">
+    <input class="site-nav__toggle" type="checkbox" id="site-menu" aria-label="Menu" aria-controls="site-menu-links"><label class="site-nav__burger" for="site-menu" aria-hidden="true"><span></span></label><ul class="site-nav__links" id="site-menu-links">
+      <li><a href="/#how">How it works</a></li>
+      <li><a href="/pricing">Pricing</a></li>
+      <li class="site-nav__menu"><details class="standards-menu standards-menu--law" name="site-menu">
+  <summary>Regulations</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-law">All regulations: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">European Union</p>
+          <ul>
+            <li><a href="/compliance/eu-ai-act">AI Act</a></li>
+            <li><a href="/compliance/eu-de-bsig">BSIG 2025</a></li>
+            <li><a href="/compliance/eu-nl-cbw">Cbw</a></li>
+            <li><a href="/compliance/eu-cra">CRA</a></li>
+            <li><a href="/compliance/eu-cybersecurity-act">CSA</a></li>
+            <li><a href="/compliance/eu-data-act">Data Act</a></li>
+            <li><a href="/compliance/eu-dora">DORA</a></li>
+            <li><a href="/compliance/eu-dora-rts-2024-1774">DORA RTS 2024/1774</a></li>
+            <li><a href="/compliance/eu-eaa">EAA</a></li>
+            <li><a href="/compliance/eu-eba-gl-2019-04">EBA/GL/2019/04</a></li>
+            <li><a href="/compliance/eu-ehds">EHDS</a></li>
+            <li><a href="/compliance/eu-eidas">eIDAS 2</a></li>
+            <li><a href="/compliance/eu-es-ens">ENS</a></li>
+            <li><a href="/compliance/eu-eprivacy">ePrivacy</a></li>
+            <li><a href="/compliance/eu-gdpr">GDPR</a></li>
+            <li><a href="/compliance/eu-it-nis">IT NIS</a></li>
+            <li><a href="/compliance/eu-ivdr">IVDR</a></li>
+            <li><a href="/compliance/eu-mdr">MDR</a></li>
+            <li><a href="/compliance/eu-mica">MiCA</a></li>
+            <li><a href="/compliance/eu-nis2">NIS2</a></li>
+            <li><a href="/compliance/eu-nis2-ir-2024-2690">NIS2 IR 2024/2690</a></li>
+            <li><a href="/compliance/eu-psd2">PSD2</a></li>
+            <li><a href="/compliance/eu-psd2-rts-sca">PSD2 RTS SCA</a></li>
+            <li><a href="/compliance/eu-red-da-2022-30">RED DA 2022/30</a></li>
+            <li><a href="/compliance/eu-cz-264-2025">ZKB 264/2025</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-ma-201-cmr-17">201 CMR 17</a></li>
+            <li><a href="/compliance/us-ny-23-nycrr-500">23 NYCRR 500</a></li>
+            <li><a href="/compliance/us-ca-ccpa">CCPA/CPRA</a></li>
+            <li><a href="/compliance/us-cmmc">CMMC</a></li>
+            <li><a href="/compliance/us-coppa">COPPA Rule</a></li>
+            <li><a href="/compliance/us-co-cpa">CPA</a></li>
+            <li><a href="/compliance/us-ct-ctdpa">CTDPA</a></li>
+            <li><a href="/compliance/us-dfars-252-204-7012">DFARS 7012</a></li>
+            <li><a href="/compliance/us-de-dpdpa">DPDPA</a></li>
+            <li><a href="/compliance/us-eo-14028">EO 14028</a></li>
+            <li><a href="/compliance/us-fda-524b">FDA 524B</a></li>
+            <li><a href="/compliance/us-ferpa">FERPA</a></li>
+            <li><a href="/compliance/us-fisma">FISMA</a></li>
+            <li><a href="/compliance/us-glba-safeguards">GLBA Safeguards</a></li>
+            <li><a href="/compliance/us-ftc-hbnr">HBNR</a></li>
+            <li><a href="/compliance/us-hipaa-security">HIPAA Security</a></li>
+            <li><a href="/compliance/us-ia-icdpa">ICDPA</a></li>
+            <li><a href="/compliance/us-in-icdpa">ICDPA (IN)</a></li>
+            <li><a href="/compliance/us-mt-mcdpa">MCDPA</a></li>
+            <li><a href="/compliance/us-mn-mcdpa">MCDPA (MN)</a></li>
+            <li><a href="/compliance/us-wa-mhmda">MHMDA</a></li>
+            <li><a href="/compliance/us-md-modpa">MODPA</a></li>
+            <li><a href="/compliance/us-naic-668">NAIC 668</a></li>
+            <li><a href="/compliance/us-nerc-cip">NERC CIP</a></li>
+            <li><a href="/compliance/us-ny-shield">NY SHIELD</a></li>
+            <li><a href="/compliance/us-sec-reg-s-p">Reg S-P</a></li>
+            <li><a href="/compliance/us-sec-reg-sci">Reg SCI</a></li>
+            <li><a href="/compliance/us-section-508">Section 508</a></li>
+            <li><a href="/compliance/us-tx-tdpsa">TDPSA</a></li>
+            <li><a href="/compliance/us-tx-521">Tex. BCC 521</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">Canada</p>
+          <ul>
+            <li><a href="/compliance/ca-ab-hia">AB HIA</a></li>
+            <li><a href="/compliance/ca-ab-pipa">AB PIPA</a></li>
+            <li><a href="/compliance/ca-bc-pipa">BC PIPA</a></li>
+            <li><a href="/compliance/ca-ccspa">CCSPA</a></li>
+            <li><a href="/compliance/ca-osfi-b13">OSFI B-13</a></li>
+            <li><a href="/compliance/ca-on-phipa">PHIPA</a></li>
+            <li><a href="/compliance/ca-pipeda">PIPEDA</a></li>
+            <li><a href="/compliance/ca-privacy-act">Privacy Act (Canada)</a></li>
+            <li><a href="/compliance/ca-qc-law-25">Quebec Law 25</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-cdr-rules">CDR Rules</a></li>
+            <li><a href="/compliance/au-apra-cpg-234">CPG 234</a></li>
+            <li><a href="/compliance/au-apra-cps-234">CPS 234</a></li>
+            <li><a href="/compliance/au-my-health-records">My Health Records</a></li>
+            <li><a href="/compliance/au-privacy-app">Privacy Act 1988 (APP 11)</a></li>
+            <li><a href="/compliance/au-smart-device-rules">Smart Device Rules</a></li>
+            <li><a href="/compliance/au-soci-rmp">SOCI RMP Rules</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+<li class="site-nav__menu"><details class="standards-menu standards-menu--standard" name="site-menu">
+  <summary>Standards</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-standard">All standards: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__type">Technical standards and baselines</p>
+          <p class="standards-menu__region">International</p>
+          <ul>
+            <li><a href="/compliance/intl-owasp-asvs">ASVS</a></li>
+            <li><a href="/compliance/intl-etsi-en-303-645">EN 303 645</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">European Union</p>
+          <ul>
+            <li><a href="/compliance/eu-nl-bio2">BIO2</a></li>
+            <li><a href="/compliance/eu-de-bsi-c5">C5</a></li>
+            <li><a href="/compliance/eu-eucs">EUCS</a></li>
+            <li><a href="/compliance/eu-fr-secnumcloud">SecNumCloud</a></li>
+            <li><a href="/compliance/eu-de-bsi-tr-02102">TR-02102</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-disa-asd-stig">ASD STIG</a></li>
+            <li><a href="/compliance/us-cjis">CJIS</a></li>
+            <li><a href="/compliance/us-fedramp">FedRAMP</a></li>
+            <li><a href="/compliance/us-fips-140-3">FIPS 140-3</a></li>
+            <li><a href="/compliance/us-govramp">GovRAMP</a></li>
+            <li><a href="/compliance/us-irs-pub-1075">IRS Pub 1075</a></li>
+            <li><a href="/compliance/us-omb-m-22-18">M-22-18</a></li>
+            <li><a href="/compliance/us-nist-800-171">SP 800-171 Rev. 3</a></li>
+            <li><a href="/compliance/us-nist-800-172">SP 800-172 Rev. 3</a></li>
+            <li><a href="/compliance/us-nist-800-218a">SP 800-218A</a></li>
+            <li><a href="/compliance/us-nist-800-52">SP 800-52 Rev. 2</a></li>
+            <li><a href="/compliance/us-nist-800-53">SP 800-53 Rev. 5</a></li>
+            <li><a href="/compliance/us-nist-800-63b">SP 800-63B-4</a></li>
+            <li><a href="/compliance/us-nist-ssdf">SSDF</a></li>
+            <li><a href="/compliance/us-tx-ramp">TX-RAMP</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">Canada</p>
+          <ul>
+            <li><a href="/compliance/ca-cccs-baseline">CCCS Baseline</a></li>
+            <li><a href="/compliance/ca-cpcsc">CPCSC</a></li>
+            <li><a href="/compliance/ca-itsg-33">ITSG-33</a></li>
+            <li><a href="/compliance/ca-itsp-10-171">ITSP.10.171</a></li>
+            <li><a href="/compliance/ca-itsp-40-062">ITSP.40.062</a></li>
+            <li><a href="/compliance/ca-itsp-40-111">ITSP.40.111</a></li>
+            <li><a href="/compliance/ca-tbs-dsm">TBS DSM</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-asd-essentials">ASD Essentials</a></li>
+            <li><a href="/compliance/au-irap">IRAP</a></li>
+            <li><a href="/compliance/au-ism">ISM</a></li>
+            <li><a href="/compliance/au-nsw-cyber-policy">NSW CSP</a></li>
+            <li><a href="/compliance/au-pspf">PSPF</a></li>
+            <li><a href="/compliance/au-vic-vpdss">VPDSS</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--catalogue">
+          <p class="standards-menu__type">Weakness and attack catalogues</p>
+          <ul>
+            <li><a href="/compliance/intl-mitre-attack">ATT&#38;CK</a></li>
+            <li><a href="/compliance/intl-cwe">CWE</a></li>
+            <li><a href="/compliance/intl-owasp-top10">OWASP Top 10</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+<li class="site-nav__menu"><details class="standards-menu standards-menu--control" name="site-menu">
+  <summary>Frameworks</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-control">All frameworks: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">International</p>
+          <ul>
+            <li><a href="/compliance/intl-cis-controls">CIS Controls</a></li>
+            <li><a href="/compliance/intl-csa-ccm">CSA CCM</a></li>
+            <li><a href="/compliance/intl-owasp-samm">SAMM</a></li>
+            <li><a href="/compliance/intl-scf">SCF</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-nist-csf">CSF 2.0</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-essential-eight">Essential Eight</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+      <li><a href="/results">Results</a></li>
+      <li><a href="/security">Security</a></li>
+      <li><a href="/docs">Docs</a></li>
+    </ul>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="results" aria-labelledby="kind-title">
+  <div class="section-head">
+    <p class="eyebrow"><a href="/results/NousResearch__hermes-agent">Hermes Agent</a></p>
+    <h1 id="kind-title">Code reaches into the private parts of another module</h1>
+    <p>3,448 places in Hermes Agent. Fix soon: Could cause wrong results or stop the app in some cases.</p>
+  </div>
+  <p class="fineprint">268k stars · Python · <a href="https://github.com/NousResearch/hermes-agent" rel="noopener noreferrer">NousResearch/hermes-agent</a> · scanned at commit <a href="https://github.com/NousResearch/hermes-agent/tree/82d59654ddc805afa47f9a05fdb413fd0e07e186" rel="noopener noreferrer">82d5965</a> on 3 December 2026</p>
+  <div class="projects">
+    <div class="story">
+      <p><strong>Why it matters:</strong> When that part changes its insides, this code can break without warning, for example a checkout that stops after an unrelated update.</p>
+      <p><strong>What to do:</strong> Use what the module offers to other code. If something is missing, add it there.</p>
+      <p class="fineprint">Places 310 to 618. Pages: <a href="/results/NousResearch__hermes-agent/arch-module-internals-access">1</a> <strong>2</strong> <a href="/results/NousResearch__hermes-agent/arch-module-internals-access/3">3</a> <a href="/results/NousResearch__hermes-agent/arch-module-internals-access/4">4</a> <a href="/results/NousResearch__hermes-agent/arch-module-internals-access/5">5</a> <a href="/results/NousResearch__hermes-agent/arch-module-internals-access/6">6</a> <a href="/results/NousResearch__hermes-agent/arch-module-internals-access/7">7</a> <a href="/results/NousResearch__hermes-agent/arch-module-internals-access/8">8</a> <a href="/results/NousResearch__hermes-agent/arch-module-internals-access/9">9</a> <a href="/results/NousResearch__hermes-agent/arch-module-internals-access/10">10</a> <a href="/results/NousResearch__hermes-agent/arch-module-internals-access/11">11</a> <a href="/results/NousResearch__hermes-agent/arch-module-internals-access/12">12</a></p>
+      <ul class="story__file">
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/background.py#L149">agent/subagents/background.py:149</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/background.py#L159">agent/subagents/background.py:159</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/background.py#L233">agent/subagents/background.py:233</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/background.py#L270">agent/subagents/background.py:270</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/background.py#L488">agent/subagents/background.py:488</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/background.py#L774">agent/subagents/background.py:774</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/background.py#L1077">agent/subagents/background.py:1077</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/background.py#L1115">agent/subagents/background.py:1115</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/batch.py#L92">agent/subagents/batch.py:92</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/batch.py#L304">agent/subagents/batch.py:304</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/batch.py#L308">agent/subagents/batch.py:308</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/batch.py#L318">agent/subagents/batch.py:318</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/batch.py#L349">agent/subagents/batch.py:349</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/batch.py#L538">agent/subagents/batch.py:538</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/batch.py#L546">agent/subagents/batch.py:546</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/child_run.py#L18">agent/subagents/child_run.py:18</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/child_run.py#L59">agent/subagents/child_run.py:59</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/child_run.py#L489">agent/subagents/child_run.py:489</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/child_run.py#L1222">agent/subagents/child_run.py:1222</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/child_run.py#L1223">agent/subagents/child_run.py:1223</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/child_run.py#L1289">agent/subagents/child_run.py:1289</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/child_run.py#L1318">agent/subagents/child_run.py:1318</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/config.py#L124">agent/subagents/config.py:124</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/continuation.py#L23">agent/subagents/continuation.py:23</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/continuation.py#L84">agent/subagents/continuation.py:84</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/progress.py#L246">agent/subagents/progress.py:246</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/progress.py#L247">agent/subagents/progress.py:247</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/progress.py#L399">agent/subagents/progress.py:399</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/registry.py#L11">agent/subagents/registry.py:11</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/registry.py#L207">agent/subagents/registry.py:207</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/results.py#L184">agent/subagents/results.py:184</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/results.py#L207">agent/subagents/results.py:207</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/results.py#L318">agent/subagents/results.py:318</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/resumable.py#L26">agent/subagents/resumable.py:26</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/resumable.py#L133">agent/subagents/resumable.py:133</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/resumable.py#L140">agent/subagents/resumable.py:140</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/resumable.py#L254">agent/subagents/resumable.py:254</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/resumable.py#L569">agent/subagents/resumable.py:569</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/resumable.py#L639">agent/subagents/resumable.py:639</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/resumable.py#L649">agent/subagents/resumable.py:649</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/routes.py#L135">agent/subagents/routes.py:135</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/routes.py#L138">agent/subagents/routes.py:138</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/spawn.py#L51">agent/subagents/spawn.py:51</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/spawn.py#L61">agent/subagents/spawn.py:61</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/spawn.py#L625">agent/subagents/spawn.py:625</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/toolsets.py#L8">agent/subagents/toolsets.py:8</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/toolsets.py#L33">agent/subagents/toolsets.py:33</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/toolsets.py#L99">agent/subagents/toolsets.py:99</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subagents/worktree.py#L21">agent/subagents/worktree.py:21</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subdirectory_hints.py#L159">agent/subdirectory_hints.py:159</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subdirectory_hints.py#L186">agent/subdirectory_hints.py:186</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/subdirectory_hints.py#L211">agent/subdirectory_hints.py:211</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/system_prompt.py#L321">agent/system_prompt.py:321</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/system_prompt.py#L438">agent/system_prompt.py:438</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/system_prompt.py#L467">agent/system_prompt.py:467</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/terminal_approval_batch.py#L17">agent/terminal_approval_batch.py:17</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/terminal_approval_batch.py#L234">agent/terminal_approval_batch.py:234</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/terminal_approval_batch.py#L243">agent/terminal_approval_batch.py:243</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/terminal_approval_batch.py#L294">agent/terminal_approval_batch.py:294</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/title_generator.py#L709">agent/title_generator.py:709</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/title_generator.py#L730">agent/title_generator.py:730</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/title_generator.py#L888">agent/title_generator.py:888</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_call_batches.py#L9">agent/tool_call_batches.py:9</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_call_batches.py#L10">agent/tool_call_batches.py:10</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_call_batches.py#L11">agent/tool_call_batches.py:11</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_call_batches.py#L12">agent/tool_call_batches.py:12</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_dispatch_helpers.py#L22">agent/tool_dispatch_helpers.py:22</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_dispatch_helpers.py#L23">agent/tool_dispatch_helpers.py:23</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_dispatch_helpers.py#L28">agent/tool_dispatch_helpers.py:28</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_dispatch_helpers.py#L112">agent/tool_dispatch_helpers.py:112</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_dispatch_helpers.py#L130">agent/tool_dispatch_helpers.py:130</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_dispatch_helpers.py#L155">agent/tool_dispatch_helpers.py:155</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_executor.py#L57">agent/tool_executor.py:57</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_executor.py#L58">agent/tool_executor.py:58</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_executor.py#L59">agent/tool_executor.py:59</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_executor.py#L60">agent/tool_executor.py:60</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_executor.py#L65">agent/tool_executor.py:65</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_executor.py#L114">agent/tool_executor.py:114</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_executor.py#L379">agent/tool_executor.py:379</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_executor.py#L380">agent/tool_executor.py:380</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_executor.py#L395">agent/tool_executor.py:395</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_executor.py#L415">agent/tool_executor.py:415</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_executor.py#L616">agent/tool_executor.py:616</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_executor.py#L715">agent/tool_executor.py:715</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_executor.py#L761">agent/tool_executor.py:761</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_executor.py#L762">agent/tool_executor.py:762</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_executor.py#L763">agent/tool_executor.py:763</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_executor.py#L796">agent/tool_executor.py:796</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_executor.py#L1072">agent/tool_executor.py:1072</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_executor.py#L1724">agent/tool_executor.py:1724</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_executor.py#L1725">agent/tool_executor.py:1725</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_executor.py#L1751">agent/tool_executor.py:1751</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_executor_deadline.py#L13">agent/tool_executor_deadline.py:13</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_guardrails.py#L22">agent/tool_guardrails.py:22</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_guardrails.py#L26">agent/tool_guardrails.py:26</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L10">agent/tool_snapshot.py:10</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L51">agent/tool_snapshot.py:51</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L72">agent/tool_snapshot.py:72</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L82">agent/tool_snapshot.py:82</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L152">agent/tool_snapshot.py:152</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L153">agent/tool_snapshot.py:153</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L154">agent/tool_snapshot.py:154</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L202">agent/tool_snapshot.py:202</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L203">agent/tool_snapshot.py:203</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L263">agent/tool_snapshot.py:263</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L279">agent/tool_snapshot.py:279</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L280">agent/tool_snapshot.py:280</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L294">agent/tool_snapshot.py:294</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L307">agent/tool_snapshot.py:307</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L330">agent/tool_snapshot.py:330</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L331">agent/tool_snapshot.py:331</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L332">agent/tool_snapshot.py:332</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L354">agent/tool_snapshot.py:354</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L373">agent/tool_snapshot.py:373</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L381">agent/tool_snapshot.py:381</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L399">agent/tool_snapshot.py:399</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L426">agent/tool_snapshot.py:426</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/tool_snapshot.py#L442">agent/tool_snapshot.py:442</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/transports/anthropic.py#L20">agent/transports/anthropic.py:20</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/transports/codex.py#L41">agent/transports/codex.py:41</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/transports/codex.py#L184">agent/transports/codex.py:184</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/transports/codex.py#L220">agent/transports/codex.py:220</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/transports/codex_app_server.py#L22">agent/transports/codex_app_server.py:22</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/transports/codex_app_server_session.py#L27">agent/transports/codex_app_server_session.py:27</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/transports/hermes_tools_mcp_server.py#L86">agent/transports/hermes_tools_mcp_server.py:86</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/transports/hermes_tools_mcp_server.py#L87">agent/transports/hermes_tools_mcp_server.py:87</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_context.py#L616">agent/turn_context.py:616</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_context.py#L621">agent/turn_context.py:621</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_context.py#L873">agent/turn_context.py:873</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_context.py#L1044">agent/turn_context.py:1044</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_context.py#L1170">agent/turn_context.py:1170</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_context.py#L1251">agent/turn_context.py:1251</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_context.py#L1340">agent/turn_context.py:1340</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_empty_response.py#L183">agent/turn_empty_response.py:183</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_empty_response.py#L196">agent/turn_empty_response.py:196</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_explainers.py#L15">agent/turn_explainers.py:15</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_explainers.py#L65">agent/turn_explainers.py:65</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_explainers.py#L125">agent/turn_explainers.py:125</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_explainers.py#L144">agent/turn_explainers.py:144</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_facade_lease.py#L189">agent/turn_facade_lease.py:189</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_facade_lease.py#L370">agent/turn_facade_lease.py:370</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_facade_lease.py#L416">agent/turn_facade_lease.py:416</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_failure_copy.py#L18">agent/turn_failure_copy.py:18</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_final_response.py#L24">agent/turn_final_response.py:24</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_final_response.py#L71">agent/turn_final_response.py:71</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_recovery.py#L63">agent/turn_recovery.py:63</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_recovery.py#L534">agent/turn_recovery.py:534</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_recovery.py#L1057">agent/turn_recovery.py:1057</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_recovery.py#L1223">agent/turn_recovery.py:1223</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_tool_validation.py#L60">agent/turn_tool_validation.py:60</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/turn_usage.py#L66">agent/turn_usage.py:66</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/vault_backends/unlock.py#L259">agent/vault_backends/unlock.py:259</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/verification_evidence.py#L131">agent/verification_evidence.py:131</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/verification_stop.py#L55">agent/verification_stop.py:55</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/vision_message_prep.py#L18">agent/vision_message_prep.py:18</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/vision_message_prep.py#L112">agent/vision_message_prep.py:112</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/agent/web_search_registry.py#L77">agent/web_search_registry.py:77</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/clarify_gateway.py#L77">approval/clarify_gateway.py:77</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/clarify_gateway.py#L143">approval/clarify_gateway.py:143</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/context.py#L92">approval/context.py:92</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/context.py#L106">approval/context.py:106</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/context.py#L147">approval/context.py:147</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/context.py#L156">approval/context.py:156</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/context.py#L220">approval/context.py:220</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/context.py#L261">approval/context.py:261</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/context.py#L316">approval/context.py:316</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/detection/patterns.py#L935">approval/detection/patterns.py:935</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/floors.py#L83">approval/floors.py:83</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/gate.py#L231">approval/gate.py:231</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/gate.py#L232">approval/gate.py:232</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/gate.py#L330">approval/gate.py:330</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/gate.py#L403">approval/gate.py:403</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/gate.py#L449">approval/gate.py:449</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/gateway_wait.py#L19">approval/gateway_wait.py:19</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/human_input_hooks.py#L40">approval/human_input_hooks.py:40</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/prompt.py#L15">approval/prompt.py:15</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/prompt.py#L365">approval/prompt.py:365</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/smart.py#L159">approval/smart.py:159</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/smart.py#L175">approval/smart.py:175</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/write_approval.py#L150">approval/write_approval.py:150</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/write_approval.py#L177">approval/write_approval.py:177</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/write_approval.py#L236">approval/write_approval.py:236</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/write_approval.py#L284">approval/write_approval.py:284</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/write_approval.py#L363">approval/write_approval.py:363</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/approval/yolo.py#L98">approval/yolo.py:98</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/apps/desktop/scripts/gen-share-codes.ts#L7">apps/desktop/scripts/gen-share-codes.ts:7</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/apps/desktop/scripts/smoke-browser-host-screens.mjs#L3">apps/desktop/scripts/smoke-browser-host-screens.mjs:3</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/apps/desktop/src/lib/portal-boot.ts#L1">apps/desktop/src/lib/portal-boot.ts:1</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/apps/desktop/src/lib/portal-boot.ts#L2">apps/desktop/src/lib/portal-boot.ts:2</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/apps/desktop/src/lib/portal-boot.ts#L3">apps/desktop/src/lib/portal-boot.ts:3</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/apps/desktop/src/lib/portal-boot.ts#L4">apps/desktop/src/lib/portal-boot.ts:4</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/apps/desktop/src/store/translucency.ts#L45">apps/desktop/src/store/translucency.ts:45</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/apps/desktop/src/store/user-bubble-transparency.ts#L12">apps/desktop/src/store/user-bubble-transparency.ts:12</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/batch_runner.py#L34">batch_runner.py:34</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/bots/desktop/placement.py#L47">bots/desktop/placement.py:47</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/bots/desktop/placement.py#L52">bots/desktop/placement.py:52</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/bots/desktop/runtime.py#L785">bots/desktop/runtime.py:785</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/bots/desktop/sandbox_host.py#L29">bots/desktop/sandbox_host.py:29</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/bots/desktop/sandbox_host.py#L60">bots/desktop/sandbox_host.py:60</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/bots/dm_delivery.py#L762">bots/dm_delivery.py:762</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/bots/dm_delivery.py#L763">bots/dm_delivery.py:763</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/bots/live_delivery.py#L23">bots/live_delivery.py:23</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/bots/relay.py#L541">bots/relay.py:541</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/bots/relay.py#L573">bots/relay.py:573</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/bots/roster_probe.py#L367">bots/roster_probe.py:367</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/launcher.py#L415">browser/launcher.py:415</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/launcher.py#L420">browser/launcher.py:420</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/launcher.py#L604">browser/launcher.py:604</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/launcher.py#L785">browser/launcher.py:785</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/launcher.py#L899">browser/launcher.py:899</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/lightpanda.py#L177">browser/lightpanda.py:177</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/lightpanda.py#L185">browser/lightpanda.py:185</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/lightpanda.py#L299">browser/lightpanda.py:299</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/lightpanda.py#L315">browser/lightpanda.py:315</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/lightpanda.py#L376">browser/lightpanda.py:376</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/session.py#L76">browser/session.py:76</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/session_cloud.py#L17">browser/session_cloud.py:17</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/session_cloud.py#L191">browser/session_cloud.py:191</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/session_cloud.py#L266">browser/session_cloud.py:266</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/session_lifecycle.py#L192">browser/session_lifecycle.py:192</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/session_lifecycle.py#L220">browser/session_lifecycle.py:220</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/session_sandbox.py#L60">browser/session_sandbox.py:60</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/session_sandbox.py#L72">browser/session_sandbox.py:72</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/session_sandbox.py#L116">browser/session_sandbox.py:116</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/session_sandbox.py#L156">browser/session_sandbox.py:156</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/session_sandbox.py#L171">browser/session_sandbox.py:171</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/session_sandbox.py#L200">browser/session_sandbox.py:200</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/session_sandbox.py#L210">browser/session_sandbox.py:210</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/browser/session_sandbox.py#L250">browser/session_sandbox.py:250</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cli.py#L396">cli.py:396</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cli.py#L1023">cli.py:1023</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cli.py#L1028">cli.py:1028</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cli.py#L1268">cli.py:1268</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cli.py#L1630">cli.py:1630</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cli.py#L1647">cli.py:1647</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/__init__.py#L37">cron/__init__.py:37</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/__init__.py#L38">cron/__init__.py:38</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/bot_chat_legacy.py#L67">cron/bot_chat_legacy.py:67</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/executions.py#L170">cron/executions.py:170</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/executions.py#L178">cron/executions.py:178</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/executions.py#L190">cron/executions.py:190</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/inbox.py#L69">cron/inbox.py:69</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/inbox.py#L78">cron/inbox.py:78</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/inbox.py#L119">cron/inbox.py:119</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/job_args.py#L63">cron/job_args.py:63</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/job_args.py#L131">cron/job_args.py:131</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/job_args.py#L292">cron/job_args.py:292</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/job_args.py#L466">cron/job_args.py:466</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/monitor.py#L98">cron/monitor.py:98</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/prompt_scan.py#L10">cron/prompt_scan.py:10</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler.py#L170">cron/scheduler.py:170</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler.py#L180">cron/scheduler.py:180</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler.py#L451">cron/scheduler.py:451</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler.py#L494">cron/scheduler.py:494</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler.py#L559">cron/scheduler.py:559</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler.py#L1773">cron/scheduler.py:1773</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler.py#L1795">cron/scheduler.py:1795</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler.py#L2003">cron/scheduler.py:2003</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler.py#L2232">cron/scheduler.py:2232</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler.py#L2278">cron/scheduler.py:2278</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler.py#L2282">cron/scheduler.py:2282</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler.py#L2292">cron/scheduler.py:2292</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler.py#L2303">cron/scheduler.py:2303</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler.py#L2453">cron/scheduler.py:2453</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler.py#L3197">cron/scheduler.py:3197</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler.py#L3362">cron/scheduler.py:3362</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler.py#L3505">cron/scheduler.py:3505</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler.py#L3506">cron/scheduler.py:3506</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler.py#L3767">cron/scheduler.py:3767</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler.py#L4083">cron/scheduler.py:4083</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_authority.py#L56">cron/scheduler_authority.py:56</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_authority.py#L180">cron/scheduler_authority.py:180</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L20">cron/scheduler_delivery.py:20</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L21">cron/scheduler_delivery.py:21</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L230">cron/scheduler_delivery.py:230</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L293">cron/scheduler_delivery.py:293</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L294">cron/scheduler_delivery.py:294</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L295">cron/scheduler_delivery.py:295</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L418">cron/scheduler_delivery.py:418</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L472">cron/scheduler_delivery.py:472</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L566">cron/scheduler_delivery.py:566</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L577">cron/scheduler_delivery.py:577</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L591">cron/scheduler_delivery.py:591</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L701">cron/scheduler_delivery.py:701</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L819">cron/scheduler_delivery.py:819</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L1210">cron/scheduler_delivery.py:1210</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L1225">cron/scheduler_delivery.py:1225</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L1238">cron/scheduler_delivery.py:1238</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L1255">cron/scheduler_delivery.py:1255</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L1278">cron/scheduler_delivery.py:1278</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L1279">cron/scheduler_delivery.py:1279</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L1291">cron/scheduler_delivery.py:1291</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L1292">cron/scheduler_delivery.py:1292</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L1344">cron/scheduler_delivery.py:1344</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L1452">cron/scheduler_delivery.py:1452</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L1628">cron/scheduler_delivery.py:1628</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L1674">cron/scheduler_delivery.py:1674</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L1712">cron/scheduler_delivery.py:1712</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L1852">cron/scheduler_delivery.py:1852</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L1877">cron/scheduler_delivery.py:1877</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L1880">cron/scheduler_delivery.py:1880</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L1927">cron/scheduler_delivery.py:1927</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery.py#L1954">cron/scheduler_delivery.py:1954</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery_media.py#L22">cron/scheduler_delivery_media.py:22</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery_room.py#L77">cron/scheduler_delivery_room.py:77</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery_room.py#L86">cron/scheduler_delivery_room.py:86</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery_room.py#L95">cron/scheduler_delivery_room.py:95</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery_room.py#L96">cron/scheduler_delivery_room.py:96</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/82d59654ddc805afa47f9a05fdb413fd0e07e186/cron/scheduler_delivery_room.py#L105">cron/scheduler_delivery_room.py:105</a></li>
+      </ul>
+      <p><a href="/results/NousResearch__hermes-agent#arch-module-internals-access">Back to everything the scan noticed in Hermes Agent</a></p>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="site-footer__cols">
+    <div class="site-footer__about">
+      <p class="site-footer__brand"><strong>sloptopop</strong></p>
+      <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
+    </div>
+    <nav class="site-footer__nav" aria-label="Product">
+      <h2 class="site-footer__heading">Product</h2>
+      <ul>
+        <li><a href="/#how">How it works</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/security">Security</a></li>
+        <li><a href="/security/disclosure">Vulnerability disclosure</a></li>
+        <li><a href="/docs">Docs</a></li>
+        <li><a href="/results">Results</a></li>
+        <li><a href="/transforms">Transforms</a></li>
+        <li><a href="/transformations">Transformations, A to Z</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Compliance">
+      <h2 class="site-footer__heading">Compliance</h2>
+      <ul>
+        <li><a href="/compliance">Every law and standard, checked in code</a></li>
+        <li><a href="/coverage">What each check evidences</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Legal">
+      <h2 class="site-footer__heading">Legal</h2>
+      <ul>
+        <li><a href="/terms">Terms of Service</a></li>
+        <li><a href="/privacy">Privacy Policy</a></li>
+        <li><a href="/dpa">Data Processing Addendum</a></li>
+        <li><a href="/subprocessors">Sub-processors</a></li>
+        <li><a href="/refunds">Refunds and cancellation</a></li>
+        <li><a href="/imprint">Company information</a></li>
+        <li><a href="/accessibility">Accessibility</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="site-footer__small">This site sets no cookies and runs no analytics or third-party scripts. Its only script is a small one of its own, which sends the register-interest form. sloptopop is a service of sloptopop LLC.</p>
+</footer>
+</body>
+</html>

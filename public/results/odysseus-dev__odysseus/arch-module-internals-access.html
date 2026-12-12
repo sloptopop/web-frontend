@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odysseus: Code reaches into the private parts of another module · sloptopop</title>
+<meta name="description" content="Where the scan noticed this in Odysseus, with every place linked to its line.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffd400">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=f83fc9493d4a">
+</head>
+<body>
+<div class="scroll-progress" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/">
+    <svg class="brand__logo" width="40" height="40" aria-hidden="true" focusable="false" viewBox="0 0 64 64"><defs><linearGradient id="logo-a" y2="1"><stop offset="0" stop-color="#ff334d"/><stop offset="1" stop-color="#d9002b"/></linearGradient><linearGradient id="logo-b" y2="1"><stop offset="0" stop-color="#ffb52e"/><stop offset="1" stop-color="#ff6900"/></linearGradient></defs><rect width="58" height="58" x="3" y="3" fill="#ffd400" stroke="#111" stroke-width="5" rx="10"/><path fill="none" stroke="#111" stroke-linecap="round" stroke-width="3" d="m10 14 4 2m36-2-3 3M9 48l4-2m38 2-4-2"/><path fill="#a90022" stroke="#111" stroke-linejoin="round" stroke-width="3.5" d="m32 10 5.2 15.2 16-2.8-11 12 10.2 13-15.8-4.1L31 58.5l-5.3-15.2-15.2 5.1 10.2-13-10-12L26 26.2z"/><path fill="url(#logo-a)" stroke="#111" stroke-linejoin="round" stroke-width="3.5" d="m32 8.5 5.2 15.2 16-2.8-11 12 10.2 13-15.8-4.1L31 57l-5.3-15.2-15.2 5.1 10.2-13-10-12L26 24.7z"/><path fill="#ff8490" d="m19 29 7-8 3 1-6 8z" opacity=".9"/><g stroke="#111" stroke-linejoin="round" stroke-width="2.5" transform="rotate(-32 32 32)"><path fill="#111" d="M28 13.2q4-2 8 0l-1.4 24q-2.6 2-5.2 0z"/><path fill="url(#logo-b)" d="M28 12q4-2 8 0l-1.4 24q-2.6 2-5.2 0z"/><path fill="#ffe08a" stroke="none" d="m29.5 15 4-1-.9 16-3 .8z"/><path fill="#111" d="M30 43.2q0-2 2-2h1q2 0 2 2v6q0 2-2 2h-1q-2 0-2-2z"/><path fill="url(#logo-b)" d="M30 42q0-2 2-2h1q2 0 2 2v6q0 2-2 2h-1q-2 0-2-2z"/><circle cx="31.8" cy="44.3" r=".8" fill="#ffe08a" stroke="none"/></g><path fill="#fff4b0" stroke="#111" stroke-linejoin="round" stroke-width="1.3" d="m45 12 1.3 2.6 2.8.7-2.4 1.5-.2 2.8-1.8-2.2-2.8.5 1.5-2.4-.9-2.7L45 14z"/></svg>
+    <span class="brand__name">sloptopop</span>
+  </a>
+  <nav class="site-nav" aria-label="Main">
+    <input class="site-nav__toggle" type="checkbox" id="site-menu" aria-label="Menu" aria-controls="site-menu-links"><label class="site-nav__burger" for="site-menu" aria-hidden="true"><span></span></label><ul class="site-nav__links" id="site-menu-links">
+      <li><a href="/#how">How it works</a></li>
+      <li><a href="/pricing">Pricing</a></li>
+      <li class="site-nav__menu"><details class="standards-menu standards-menu--law" name="site-menu">
+  <summary>Regulations</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-law">All regulations: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">European Union</p>
+          <ul>
+            <li><a href="/compliance/eu-ai-act">AI Act</a></li>
+            <li><a href="/compliance/eu-de-bsig">BSIG 2025</a></li>
+            <li><a href="/compliance/eu-nl-cbw">Cbw</a></li>
+            <li><a href="/compliance/eu-cra">CRA</a></li>
+            <li><a href="/compliance/eu-cybersecurity-act">CSA</a></li>
+            <li><a href="/compliance/eu-data-act">Data Act</a></li>
+            <li><a href="/compliance/eu-dora">DORA</a></li>
+            <li><a href="/compliance/eu-dora-rts-2024-1774">DORA RTS 2024/1774</a></li>
+            <li><a href="/compliance/eu-eaa">EAA</a></li>
+            <li><a href="/compliance/eu-eba-gl-2019-04">EBA/GL/2019/04</a></li>
+            <li><a href="/compliance/eu-ehds">EHDS</a></li>
+            <li><a href="/compliance/eu-eidas">eIDAS 2</a></li>
+            <li><a href="/compliance/eu-es-ens">ENS</a></li>
+            <li><a href="/compliance/eu-eprivacy">ePrivacy</a></li>
+            <li><a href="/compliance/eu-gdpr">GDPR</a></li>
+            <li><a href="/compliance/eu-it-nis">IT NIS</a></li>
+            <li><a href="/compliance/eu-ivdr">IVDR</a></li>
+            <li><a href="/compliance/eu-mdr">MDR</a></li>
+            <li><a href="/compliance/eu-mica">MiCA</a></li>
+            <li><a href="/compliance/eu-nis2">NIS2</a></li>
+            <li><a href="/compliance/eu-nis2-ir-2024-2690">NIS2 IR 2024/2690</a></li>
+            <li><a href="/compliance/eu-psd2">PSD2</a></li>
+            <li><a href="/compliance/eu-psd2-rts-sca">PSD2 RTS SCA</a></li>
+            <li><a href="/compliance/eu-red-da-2022-30">RED DA 2022/30</a></li>
+            <li><a href="/compliance/eu-cz-264-2025">ZKB 264/2025</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-ma-201-cmr-17">201 CMR 17</a></li>
+            <li><a href="/compliance/us-ny-23-nycrr-500">23 NYCRR 500</a></li>
+            <li><a href="/compliance/us-ca-ccpa">CCPA/CPRA</a></li>
+            <li><a href="/compliance/us-cmmc">CMMC</a></li>
+            <li><a href="/compliance/us-coppa">COPPA Rule</a></li>
+            <li><a href="/compliance/us-co-cpa">CPA</a></li>
+            <li><a href="/compliance/us-ct-ctdpa">CTDPA</a></li>
+            <li><a href="/compliance/us-dfars-252-204-7012">DFARS 7012</a></li>
+            <li><a href="/compliance/us-de-dpdpa">DPDPA</a></li>
+            <li><a href="/compliance/us-eo-14028">EO 14028</a></li>
+            <li><a href="/compliance/us-fda-524b">FDA 524B</a></li>
+            <li><a href="/compliance/us-ferpa">FERPA</a></li>
+            <li><a href="/compliance/us-fisma">FISMA</a></li>
+            <li><a href="/compliance/us-glba-safeguards">GLBA Safeguards</a></li>
+            <li><a href="/compliance/us-ftc-hbnr">HBNR</a></li>
+            <li><a href="/compliance/us-hipaa-security">HIPAA Security</a></li>
+            <li><a href="/compliance/us-ia-icdpa">ICDPA</a></li>
+            <li><a href="/compliance/us-in-icdpa">ICDPA (IN)</a></li>
+            <li><a href="/compliance/us-mt-mcdpa">MCDPA</a></li>
+            <li><a href="/compliance/us-mn-mcdpa">MCDPA (MN)</a></li>
+            <li><a href="/compliance/us-wa-mhmda">MHMDA</a></li>
+            <li><a href="/compliance/us-md-modpa">MODPA</a></li>
+            <li><a href="/compliance/us-naic-668">NAIC 668</a></li>
+            <li><a href="/compliance/us-nerc-cip">NERC CIP</a></li>
+            <li><a href="/compliance/us-ny-shield">NY SHIELD</a></li>
+            <li><a href="/compliance/us-sec-reg-s-p">Reg S-P</a></li>
+            <li><a href="/compliance/us-sec-reg-sci">Reg SCI</a></li>
+            <li><a href="/compliance/us-section-508">Section 508</a></li>
+            <li><a href="/compliance/us-tx-tdpsa">TDPSA</a></li>
+            <li><a href="/compliance/us-tx-521">Tex. BCC 521</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">Canada</p>
+          <ul>
+            <li><a href="/compliance/ca-ab-hia">AB HIA</a></li>
+            <li><a href="/compliance/ca-ab-pipa">AB PIPA</a></li>
+            <li><a href="/compliance/ca-bc-pipa">BC PIPA</a></li>
+            <li><a href="/compliance/ca-ccspa">CCSPA</a></li>
+            <li><a href="/compliance/ca-osfi-b13">OSFI B-13</a></li>
+            <li><a href="/compliance/ca-on-phipa">PHIPA</a></li>
+            <li><a href="/compliance/ca-pipeda">PIPEDA</a></li>
+            <li><a href="/compliance/ca-privacy-act">Privacy Act (Canada)</a></li>
+            <li><a href="/compliance/ca-qc-law-25">Quebec Law 25</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-cdr-rules">CDR Rules</a></li>
+            <li><a href="/compliance/au-apra-cpg-234">CPG 234</a></li>
+            <li><a href="/compliance/au-apra-cps-234">CPS 234</a></li>
+            <li><a href="/compliance/au-my-health-records">My Health Records</a></li>
+            <li><a href="/compliance/au-privacy-app">Privacy Act 1988 (APP 11)</a></li>
+            <li><a href="/compliance/au-smart-device-rules">Smart Device Rules</a></li>
+            <li><a href="/compliance/au-soci-rmp">SOCI RMP Rules</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+<li class="site-nav__menu"><details class="standards-menu standards-menu--standard" name="site-menu">
+  <summary>Standards</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-standard">All standards: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__type">Technical standards and baselines</p>
+          <p class="standards-menu__region">International</p>
+          <ul>
+            <li><a href="/compliance/intl-owasp-asvs">ASVS</a></li>
+            <li><a href="/compliance/intl-etsi-en-303-645">EN 303 645</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">European Union</p>
+          <ul>
+            <li><a href="/compliance/eu-nl-bio2">BIO2</a></li>
+            <li><a href="/compliance/eu-de-bsi-c5">C5</a></li>
+            <li><a href="/compliance/eu-eucs">EUCS</a></li>
+            <li><a href="/compliance/eu-fr-secnumcloud">SecNumCloud</a></li>
+            <li><a href="/compliance/eu-de-bsi-tr-02102">TR-02102</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-disa-asd-stig">ASD STIG</a></li>
+            <li><a href="/compliance/us-cjis">CJIS</a></li>
+            <li><a href="/compliance/us-fedramp">FedRAMP</a></li>
+            <li><a href="/compliance/us-fips-140-3">FIPS 140-3</a></li>
+            <li><a href="/compliance/us-govramp">GovRAMP</a></li>
+            <li><a href="/compliance/us-irs-pub-1075">IRS Pub 1075</a></li>
+            <li><a href="/compliance/us-omb-m-22-18">M-22-18</a></li>
+            <li><a href="/compliance/us-nist-800-171">SP 800-171 Rev. 3</a></li>
+            <li><a href="/compliance/us-nist-800-172">SP 800-172 Rev. 3</a></li>
+            <li><a href="/compliance/us-nist-800-218a">SP 800-218A</a></li>
+            <li><a href="/compliance/us-nist-800-52">SP 800-52 Rev. 2</a></li>
+            <li><a href="/compliance/us-nist-800-53">SP 800-53 Rev. 5</a></li>
+            <li><a href="/compliance/us-nist-800-63b">SP 800-63B-4</a></li>
+            <li><a href="/compliance/us-nist-ssdf">SSDF</a></li>
+            <li><a href="/compliance/us-tx-ramp">TX-RAMP</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">Canada</p>
+          <ul>
+            <li><a href="/compliance/ca-cccs-baseline">CCCS Baseline</a></li>
+            <li><a href="/compliance/ca-cpcsc">CPCSC</a></li>
+            <li><a href="/compliance/ca-itsg-33">ITSG-33</a></li>
+            <li><a href="/compliance/ca-itsp-10-171">ITSP.10.171</a></li>
+            <li><a href="/compliance/ca-itsp-40-062">ITSP.40.062</a></li>
+            <li><a href="/compliance/ca-itsp-40-111">ITSP.40.111</a></li>
+            <li><a href="/compliance/ca-tbs-dsm">TBS DSM</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-asd-essentials">ASD Essentials</a></li>
+            <li><a href="/compliance/au-irap">IRAP</a></li>
+            <li><a href="/compliance/au-ism">ISM</a></li>
+            <li><a href="/compliance/au-nsw-cyber-policy">NSW CSP</a></li>
+            <li><a href="/compliance/au-pspf">PSPF</a></li>
+            <li><a href="/compliance/au-vic-vpdss">VPDSS</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--catalogue">
+          <p class="standards-menu__type">Weakness and attack catalogues</p>
+          <ul>
+            <li><a href="/compliance/intl-mitre-attack">ATT&#38;CK</a></li>
+            <li><a href="/compliance/intl-cwe">CWE</a></li>
+            <li><a href="/compliance/intl-owasp-top10">OWASP Top 10</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+<li class="site-nav__menu"><details class="standards-menu standards-menu--control" name="site-menu">
+  <summary>Frameworks</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-control">All frameworks: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">International</p>
+          <ul>
+            <li><a href="/compliance/intl-cis-controls">CIS Controls</a></li>
+            <li><a href="/compliance/intl-csa-ccm">CSA CCM</a></li>
+            <li><a href="/compliance/intl-owasp-samm">SAMM</a></li>
+            <li><a href="/compliance/intl-scf">SCF</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-nist-csf">CSF 2.0</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-essential-eight">Essential Eight</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+      <li><a href="/results">Results</a></li>
+      <li><a href="/security">Security</a></li>
+      <li><a href="/docs">Docs</a></li>
+    </ul>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="results" aria-labelledby="kind-title">
+  <div class="section-head">
+    <p class="eyebrow"><a href="/results/odysseus-dev__odysseus">Odysseus</a></p>
+    <h1 id="kind-title">Code reaches into the private parts of another module</h1>
+    <p>377 places in Odysseus. Before it grows: Left alone, every later change gets slower, riskier and more costly.</p>
+  </div>
+  <p class="fineprint">96k stars · Python · <a href="https://github.com/odysseus-dev/odysseus" rel="noopener noreferrer">odysseus-dev/odysseus</a> · scanned at commit <a href="https://github.com/odysseus-dev/odysseus/tree/e3d13f40dadc60c6f717389b26ab9a6de9914919" rel="noopener noreferrer">e3d13f4</a> on 3 December 2026</p>
+  <div class="projects">
+    <div class="story">
+      <p><strong>Why it matters:</strong> When that part changes its insides, this code can break without warning, for example a checkout that stops after an unrelated update.</p>
+      <p><strong>What to do:</strong> Use what the module offers to other code. If something is missing, add it there.</p>
+      <p class="fineprint">Places 1 to 311. Pages: <strong>1</strong> <a href="/results/odysseus-dev__odysseus/arch-module-internals-access/2">2</a></p>
+      <ul class="story__file">
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/companion/pairing.py#L189">companion/pairing.py:189</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/companion/routes.py#L123">companion/routes.py:123</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/mcp_servers/email_server.py#L2809">mcp_servers/email_server.py:2809</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/mcp_servers/email_server.py#L3043">mcp_servers/email_server.py:3043</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/admin_wipe/admin_wipe_routes.py#L19">routes/admin_wipe/admin_wipe_routes.py:19</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/api_token_routes.py#L10">routes/api_token_routes.py:10</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/assistant_routes.py#L17">routes/assistant_routes.py:17</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/assistant_routes.py#L302">routes/assistant_routes.py:302</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/auth_routes.py#L16">routes/auth_routes.py:16</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/auth_routes.py#L490">routes/auth_routes.py:490</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/auth_routes.py#L496">routes/auth_routes.py:496</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/auth_routes.py#L816">routes/auth_routes.py:816</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/auth_routes.py#L817">routes/auth_routes.py:817</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/auth_routes.py#L862">routes/auth_routes.py:862</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/auth_routes.py#L863">routes/auth_routes.py:863</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/backup_routes.py#L9">routes/backup_routes.py:9</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/calendar_routes.py#L17">routes/calendar_routes.py:17</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/calendar_routes.py#L18">routes/calendar_routes.py:18</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/calendar_routes.py#L19">routes/calendar_routes.py:19</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/calendar_routes.py#L20">routes/calendar_routes.py:20</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/chat_helpers.py#L14">routes/chat_helpers.py:14</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/chat_helpers.py#L15">routes/chat_helpers.py:15</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/chat_helpers.py#L512">routes/chat_helpers.py:512</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/chat_helpers.py#L1745">routes/chat_helpers.py:1745</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/chat_helpers.py#L1870">routes/chat_helpers.py:1870</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/chat_helpers.py#L1890">routes/chat_helpers.py:1890</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/chat_helpers.py#L1933">routes/chat_helpers.py:1933</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/chat_routes.py#L63">routes/chat_routes.py:63</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/chat_routes.py#L64">routes/chat_routes.py:64</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/chat_routes.py#L65">routes/chat_routes.py:65</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/chat_routes.py#L66">routes/chat_routes.py:66</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/chat_routes.py#L67">routes/chat_routes.py:67</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/chat_routes.py#L2218">routes/chat_routes.py:2218</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/chat_routes.py#L2478">routes/chat_routes.py:2478</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/chatgpt_subscription_routes.py#L16">routes/chatgpt_subscription_routes.py:16</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/codex_routes.py#L21">routes/codex_routes.py:21</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/codex_routes.py#L22">routes/codex_routes.py:22</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/codex_routes.py#L927">routes/codex_routes.py:927</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/compare/compare_routes.py#L12">routes/compare/compare_routes.py:12</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/compare/compare_routes.py#L36">routes/compare/compare_routes.py:36</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/compare/compare_routes.py#L54">routes/compare/compare_routes.py:54</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/contacts/contacts_routes.py#L23">routes/contacts/contacts_routes.py:23</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/contacts/contacts_routes.py#L46">routes/contacts/contacts_routes.py:46</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/contacts/contacts_routes.py#L136">routes/contacts/contacts_routes.py:136</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/cookbook/endpoint_registration.py#L19">routes/cookbook/endpoint_registration.py:19</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/cookbook/endpoint_registration.py#L117">routes/cookbook/endpoint_registration.py:117</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/cookbook_helpers.py#L18">routes/cookbook_helpers.py:18</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/cookbook_helpers.py#L242">routes/cookbook_helpers.py:242</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/cookbook_routes.py#L25">routes/cookbook_routes.py:25</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/cookbook_routes.py#L1544">routes/cookbook_routes.py:1544</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/cookbook_routes.py#L2848">routes/cookbook_routes.py:2848</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/cookbook_routes.py#L3024">routes/cookbook_routes.py:3024</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/cookbook_routes.py#L3499">routes/cookbook_routes.py:3499</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/copilot_routes.py#L30">routes/copilot_routes.py:30</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/diagnostics_routes.py#L9">routes/diagnostics_routes.py:9</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/diagnostics_routes.py#L60">routes/diagnostics_routes.py:60</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/document/document_helpers.py#L13">routes/document/document_helpers.py:13</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/document/document_helpers.py#L14">routes/document/document_helpers.py:14</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/document/document_routes.py#L15">routes/document/document_routes.py:15</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/document/document_routes.py#L16">routes/document/document_routes.py:16</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/document/document_routes.py#L134">routes/document/document_routes.py:134</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/document/document_routes.py#L137">routes/document/document_routes.py:137</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/document/document_routes.py#L858">routes/document/document_routes.py:858</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/document/document_routes.py#L1662">routes/document/document_routes.py:1662</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/document/document_routes.py#L1762">routes/document/document_routes.py:1762</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/document/document_routes.py#L1903">routes/document/document_routes.py:1903</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/editor_agent_routes.py#L1989">routes/editor_agent_routes.py:1989</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/editor_draft_routes.py#L28">routes/editor_draft_routes.py:28</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_helpers.py#L109">routes/email/email_helpers.py:109</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_helpers.py#L597">routes/email/email_helpers.py:597</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_helpers.py#L1101">routes/email/email_helpers.py:1101</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_helpers.py#L1145">routes/email/email_helpers.py:1145</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_helpers.py#L1169">routes/email/email_helpers.py:1169</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_helpers.py#L1270">routes/email/email_helpers.py:1270</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_pollers.py#L176">routes/email/email_pollers.py:176</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_pollers.py#L574">routes/email/email_pollers.py:574</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_pollers.py#L1066">routes/email/email_pollers.py:1066</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_routes.py#L243">routes/email/email_routes.py:243</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_routes.py#L250">routes/email/email_routes.py:250</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_routes.py#L260">routes/email/email_routes.py:260</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_routes.py#L279">routes/email/email_routes.py:279</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_routes.py#L302">routes/email/email_routes.py:302</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_routes.py#L1462">routes/email/email_routes.py:1462</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_routes.py#L5704">routes/email/email_routes.py:5704</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_routes.py#L5705">routes/email/email_routes.py:5705</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_routes.py#L5757">routes/email/email_routes.py:5757</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_routes.py#L5782">routes/email/email_routes.py:5782</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_routes.py#L6948">routes/email/email_routes.py:6948</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_routes.py#L7317">routes/email/email_routes.py:7317</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_routes.py#L7386">routes/email/email_routes.py:7386</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_routes.py#L7430">routes/email/email_routes.py:7430</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_routes.py#L7497">routes/email/email_routes.py:7497</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_routes.py#L7533">routes/email/email_routes.py:7533</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_routes.py#L7747">routes/email/email_routes.py:7747</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_routes.py#L7789">routes/email/email_routes.py:7789</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_routes.py#L7889">routes/email/email_routes.py:7889</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/gallery/gallery_helpers.py#L13">routes/gallery/gallery_helpers.py:13</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/gallery/gallery_routes.py#L18">routes/gallery/gallery_routes.py:18</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/gallery/gallery_routes.py#L19">routes/gallery/gallery_routes.py:19</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/gallery/gallery_routes.py#L1682">routes/gallery/gallery_routes.py:1682</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/history/history_routes.py#L13">routes/history/history_routes.py:13</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/hwfit_routes.py#L11">routes/hwfit_routes.py:11</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/hwfit_routes.py#L212">routes/hwfit_routes.py:212</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/hwfit_routes.py#L224">routes/hwfit_routes.py:224</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/hwfit_routes.py#L225">routes/hwfit_routes.py:225</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/hwfit_routes.py#L226">routes/hwfit_routes.py:226</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/hwfit_routes.py#L354">routes/hwfit_routes.py:354</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/hwfit_routes.py#L355">routes/hwfit_routes.py:355</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/hwfit_routes.py#L356">routes/hwfit_routes.py:356</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/hwfit_routes.py#L441">routes/hwfit_routes.py:441</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/hwfit_routes.py#L442">routes/hwfit_routes.py:442</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/mcp/mcp_routes.py#L15">routes/mcp/mcp_routes.py:15</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/memory/memory_routes.py#L24">routes/memory/memory_routes.py:24</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/memory/memory_routes.py#L27">routes/memory/memory_routes.py:27</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/memory/memory_routes.py#L29">routes/memory/memory_routes.py:29</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/model_routes.py#L21">routes/model_routes.py:21</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/model_routes.py#L26">routes/model_routes.py:26</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/model_routes.py#L726">routes/model_routes.py:726</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/note/note_routes.py#L18">routes/note/note_routes.py:18</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/note/note_routes.py#L19">routes/note/note_routes.py:19</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/note/note_routes.py#L36">routes/note/note_routes.py:36</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/note/note_routes.py#L37">routes/note/note_routes.py:37</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/note/note_routes.py#L38">routes/note/note_routes.py:38</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/note/note_routes.py#L50">routes/note/note_routes.py:50</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/note/note_routes.py#L558">routes/note/note_routes.py:558</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/prefs_routes.py#L6">routes/prefs_routes.py:6</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/research/research_routes.py#L567">routes/research/research_routes.py:567</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/search/search_routes.py#L13">routes/search/search_routes.py:13</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/search/search_routes.py#L14">routes/search/search_routes.py:14</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/search/search_routes.py#L15">routes/search/search_routes.py:15</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/session_routes.py#L15">routes/session_routes.py:15</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/session_routes.py#L405">routes/session_routes.py:405</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/session_routes.py#L463">routes/session_routes.py:463</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/session_routes.py#L544">routes/session_routes.py:544</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/session_routes.py#L554">routes/session_routes.py:554</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/session_routes.py#L570">routes/session_routes.py:570</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/session_routes.py#L662">routes/session_routes.py:662</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/session_routes.py#L753">routes/session_routes.py:753</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/session_routes.py#L858">routes/session_routes.py:858</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/session_routes.py#L942">routes/session_routes.py:942</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/session_routes.py#L1377">routes/session_routes.py:1377</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/shell_routes.py#L20">routes/shell_routes.py:20</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/shell_routes.py#L51">routes/shell_routes.py:51</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/signature_routes.py#L18">routes/signature_routes.py:18</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/skills_routes.py#L18">routes/skills_routes.py:18</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/skills_routes.py#L19">routes/skills_routes.py:19</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/skills_routes.py#L21">routes/skills_routes.py:21</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/skills_routes.py#L22">routes/skills_routes.py:22</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/skills_routes.py#L23">routes/skills_routes.py:23</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/skills_routes.py#L24">routes/skills_routes.py:24</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/skills_routes.py#L25">routes/skills_routes.py:25</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/skills_routes.py#L26">routes/skills_routes.py:26</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/skills_routes.py#L27">routes/skills_routes.py:27</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/skills_routes.py#L28">routes/skills_routes.py:28</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/skills_routes.py#L464">routes/skills_routes.py:464</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/skills_routes.py#L599">routes/skills_routes.py:599</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/skills_routes.py#L778">routes/skills_routes.py:778</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/task/task_routes.py#L13">routes/task/task_routes.py:13</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/task/task_routes.py#L279">routes/task/task_routes.py:279</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/task/task_routes.py#L291">routes/task/task_routes.py:291</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/task/task_routes.py#L322">routes/task/task_routes.py:322</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/upload_routes.py#L13">routes/upload_routes.py:13</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/vault/vault_routes.py#L20">routes/vault/vault_routes.py:20</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/webhook/webhook_routes.py#L11">routes/webhook/webhook_routes.py:11</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/_lib/cli.py#L11">scripts/_lib/cli.py:11</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/add_hwfit_models.py#L32">scripts/add_hwfit_models.py:32</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/audit_search_pipeline.py#L14">scripts/audit_search_pipeline.py:14</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/backfill_model_release_dates.py#L34">scripts/backfill_model_release_dates.py:34</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/build_odysseus_everyday_deepseek_heldout_cases.py#L18">scripts/build_odysseus_everyday_deepseek_heldout_cases.py:18</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/build_odysseus_everyday_deepseek_heldout_v3_cases.py#L18">scripts/build_odysseus_everyday_deepseek_heldout_v3_cases.py:18</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/build_sft_environment_inventories.py#L20">scripts/build_sft_environment_inventories.py:20</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/claim_ownerless.py#L61">scripts/claim_ownerless.py:61</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/claim_ownerless.py#L63">scripts/claim_ownerless.py:63</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/claim_ownerless.py#L67">scripts/claim_ownerless.py:67</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/demo_email/demo_account.py#L23">scripts/demo_email/demo_account.py:23</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/eval_odysseus_app_route_smoke.py#L20">scripts/eval_odysseus_app_route_smoke.py:20</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/eval_odysseus_contextual_tool_use.py#L557">scripts/eval_odysseus_contextual_tool_use.py:557</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/eval_odysseus_everyday_live_hard.py#L27">scripts/eval_odysseus_everyday_live_hard.py:27</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/eval_odysseus_live_hard_examples.py#L27">scripts/eval_odysseus_live_hard_examples.py:27</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/eval_odysseus_tool_use.py#L246">scripts/eval_odysseus_tool_use.py:246</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/eval_odysseus_tool_use.py#L282">scripts/eval_odysseus_tool_use.py:282</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/import_from_vllm_recipes.py#L48">scripts/import_from_vllm_recipes.py:48</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/odysseus_domain_audit.py#L316">scripts/odysseus_domain_audit.py:316</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/odysseus_domain_audit.py#L338">scripts/odysseus_domain_audit.py:338</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/odysseus_domain_audit.py#L345">scripts/odysseus_domain_audit.py:345</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/odysseus_domain_audit.py#L355">scripts/odysseus_domain_audit.py:355</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/odysseus_domain_audit.py#L369">scripts/odysseus_domain_audit.py:369</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/odysseus_domain_audit.py#L373">scripts/odysseus_domain_audit.py:373</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/run_sft_environment_expansion.py#L27">scripts/run_sft_environment_expansion.py:27</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/run_sft_overnight_fixture_flows.py#L22">scripts/run_sft_overnight_fixture_flows.py:22</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/verify_notes_browser_runtime.py#L56">scripts/verify_notes_browser_runtime.py:56</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/services/hwfit/hardware.py#L10">services/hwfit/hardware.py:10</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/services/memory/skills.py#L62">services/memory/skills.py:62</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/services/memory/skills.py#L121">services/memory/skills.py:121</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/services/memory/skills.py#L226">services/memory/skills.py:226</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/services/memory/skills.py#L465">services/memory/skills.py:465</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/services/skills/publication.py#L14">services/skills/publication.py:14</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/setup.py#L50">setup.py:50</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/authority.py#L703">src/agent_runtime/authority.py:703</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/effect_adapters.py#L83">src/agent_runtime/effect_adapters.py:83</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/effect_adapters.py#L112">src/agent_runtime/effect_adapters.py:112</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/effect_adapters.py#L132">src/agent_runtime/effect_adapters.py:132</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/effect_adapters.py#L153">src/agent_runtime/effect_adapters.py:153</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/effect_adapters.py#L161">src/agent_runtime/effect_adapters.py:161</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/local_model_control.py#L41">src/agent_runtime/local_model_control.py:41</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/owned_resources.py#L21">src/agent_runtime/owned_resources.py:21</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/owned_resources.py#L68">src/agent_runtime/owned_resources.py:68</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/owned_resources.py#L69">src/agent_runtime/owned_resources.py:69</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/owned_resources.py#L89">src/agent_runtime/owned_resources.py:89</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/owned_resources.py#L95">src/agent_runtime/owned_resources.py:95</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/owned_resources.py#L152">src/agent_runtime/owned_resources.py:152</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/owned_resources.py#L174">src/agent_runtime/owned_resources.py:174</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/owned_resources.py#L185">src/agent_runtime/owned_resources.py:185</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/owned_resources.py#L339">src/agent_runtime/owned_resources.py:339</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/owned_resources.py#L393">src/agent_runtime/owned_resources.py:393</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/owned_resources.py#L394">src/agent_runtime/owned_resources.py:394</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/process_resources.py#L19">src/agent_runtime/process_resources.py:19</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/process_resources.py#L55">src/agent_runtime/process_resources.py:55</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/process_resources.py#L411">src/agent_runtime/process_resources.py:411</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/process_resources.py#L517">src/agent_runtime/process_resources.py:517</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/resource_binding.py#L61">src/agent_runtime/resource_binding.py:61</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/resource_binding.py#L132">src/agent_runtime/resource_binding.py:132</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_runtime/resource_binding.py#L150">src/agent_runtime/resource_binding.py:150</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/admin_tools.py#L24">src/agent_tools/admin_tools.py:24</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/admin_tools.py#L245">src/agent_tools/admin_tools.py:245</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/admin_tools.py#L262">src/agent_tools/admin_tools.py:262</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/admin_tools.py#L306">src/agent_tools/admin_tools.py:306</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/admin_tools.py#L332">src/agent_tools/admin_tools.py:332</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/admin_tools.py#L358">src/agent_tools/admin_tools.py:358</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/admin_tools.py#L389">src/agent_tools/admin_tools.py:389</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/admin_tools.py#L398">src/agent_tools/admin_tools.py:398</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/admin_tools.py#L461">src/agent_tools/admin_tools.py:461</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/admin_tools.py#L521">src/agent_tools/admin_tools.py:521</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/admin_tools.py#L616">src/agent_tools/admin_tools.py:616</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/document_tools.py#L1078">src/agent_tools/document_tools.py:1078</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/editor_tools.py#L28">src/agent_tools/editor_tools.py:28</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/editor_tools.py#L128">src/agent_tools/editor_tools.py:128</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/editor_tools.py#L153">src/agent_tools/editor_tools.py:153</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/filesystem_tools.py#L804">src/agent_tools/filesystem_tools.py:804</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/filesystem_tools.py#L870">src/agent_tools/filesystem_tools.py:870</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/filesystem_tools.py#L991">src/agent_tools/filesystem_tools.py:991</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/media_tools.py#L187">src/agent_tools/media_tools.py:187</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/session_tools.py#L103">src/agent_tools/session_tools.py:103</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/web_tools.py#L23">src/agent_tools/web_tools.py:23</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/web_tools.py#L1239">src/agent_tools/web_tools.py:1239</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/web_tools.py#L1944">src/agent_tools/web_tools.py:1944</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/web_tools_prewave3.py#L24">src/agent_tools/web_tools_prewave3.py:24</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/web_tools_prewave3.py#L1243">src/agent_tools/web_tools_prewave3.py:1243</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/agent_tools/web_tools_prewave3.py#L1948">src/agent_tools/web_tools_prewave3.py:1948</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/api_key_manager.py#L7">src/api_key_manager.py:7</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/app_initializer.py#L14">src/app_initializer.py:14</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/background_tool_jobs.py#L8">src/background_tool_jobs.py:8</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/bg_jobs.py#L32">src/bg_jobs.py:32</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/bg_jobs.py#L33">src/bg_jobs.py:33</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/browser_lifecycle.py#L27">src/browser_lifecycle.py:27</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/builtin_actions.py#L17">src/builtin_actions.py:17</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/builtin_actions.py#L1000">src/builtin_actions.py:1000</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/builtin_actions.py#L1206">src/builtin_actions.py:1206</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/builtin_actions.py#L1524">src/builtin_actions.py:1524</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/builtin_actions.py#L1553">src/builtin_actions.py:1553</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/builtin_actions.py#L1991">src/builtin_actions.py:1991</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/builtin_actions.py#L2077">src/builtin_actions.py:2077</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/builtin_actions.py#L2137">src/builtin_actions.py:2137</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/builtin_actions.py#L2267">src/builtin_actions.py:2267</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/builtin_actions.py#L2283">src/builtin_actions.py:2283</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/builtin_actions.py#L2353">src/builtin_actions.py:2353</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/builtin_actions.py#L2450">src/builtin_actions.py:2450</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/builtin_actions.py#L2616">src/builtin_actions.py:2616</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/builtin_actions.py#L3450">src/builtin_actions.py:3450</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/builtin_actions.py#L3567">src/builtin_actions.py:3567</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/builtin_mcp.py#L16">src/builtin_mcp.py:16</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/caldav_sync.py#L178">src/caldav_sync.py:178</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/caldav_sync.py#L277">src/caldav_sync.py:277</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/caldav_sync.py#L514">src/caldav_sync.py:514</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/caldav_sync.py#L532">src/caldav_sync.py:532</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/caldav_sync.py#L557">src/caldav_sync.py:557</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/caldav_writeback.py#L206">src/caldav_writeback.py:206</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/caldav_writeback.py#L266">src/caldav_writeback.py:266</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/chat_handler.py#L37">src/chat_handler.py:37</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/chatgpt_subscription.py#L48">src/chatgpt_subscription.py:48</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/clean_agent_preview.py#L5860">src/clean_agent_preview.py:5860</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/containment.py#L66">src/containment.py:66</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/containment.py#L67">src/containment.py:67</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/containment_worker.py#L21">src/containment_worker.py:21</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/cookbook_serve_lifecycle.py#L167">src/cookbook_serve_lifecycle.py:167</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/database.py#L3">src/database.py:3</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/database.py#L4">src/database.py:4</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/document_actions.py#L64">src/document_actions.py:64</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/editor_agent_model.py#L448">src/editor_agent_model.py:448</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/editor_agent_model.py#L497">src/editor_agent_model.py:497</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/email_calendar_import.py#L59">src/email_calendar_import.py:59</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/endpoint_resolver.py#L16">src/endpoint_resolver.py:16</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/event_bus.py#L84">src/event_bus.py:84</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/integrations.py#L15">src/integrations.py:15</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/integrations.py#L16">src/integrations.py:16</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/mcp_oauth.py#L103">src/mcp_oauth.py:103</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/mcp_oauth.py#L108">src/mcp_oauth.py:108</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/mcp_oauth.py#L123">src/mcp_oauth.py:123</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/model_context.py#L64">src/model_context.py:64</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/model_customization.py#L42">src/model_customization.py:42</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/model_customization.py#L223">src/model_customization.py:223</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/model_customization.py#L258">src/model_customization.py:258</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/model_customization.py#L288">src/model_customization.py:288</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/model_customization.py#L472">src/model_customization.py:472</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/model_customization.py#L511">src/model_customization.py:511</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/preset_manager.py#L123">src/preset_manager.py:123</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/process_lifecycle.py#L56">src/process_lifecycle.py:56</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/process_lifecycle.py#L57">src/process_lifecycle.py:57</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/process_ownership.py#L63">src/process_ownership.py:63</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/readiness.py#L28">src/readiness.py:28</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/src/search/analytics.py#L10">src/search/analytics.py:10</a></li>
+      </ul>
+      <p><a href="/results/odysseus-dev__odysseus#arch-module-internals-access">Back to everything the scan noticed in Odysseus</a></p>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="site-footer__cols">
+    <div class="site-footer__about">
+      <p class="site-footer__brand"><strong>sloptopop</strong></p>
+      <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
+    </div>
+    <nav class="site-footer__nav" aria-label="Product">
+      <h2 class="site-footer__heading">Product</h2>
+      <ul>
+        <li><a href="/#how">How it works</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/security">Security</a></li>
+        <li><a href="/security/disclosure">Vulnerability disclosure</a></li>
+        <li><a href="/docs">Docs</a></li>
+        <li><a href="/results">Results</a></li>
+        <li><a href="/transforms">Transforms</a></li>
+        <li><a href="/transformations">Transformations, A to Z</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Compliance">
+      <h2 class="site-footer__heading">Compliance</h2>
+      <ul>
+        <li><a href="/compliance">Every law and standard, checked in code</a></li>
+        <li><a href="/coverage">What each check evidences</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Legal">
+      <h2 class="site-footer__heading">Legal</h2>
+      <ul>
+        <li><a href="/terms">Terms of Service</a></li>
+        <li><a href="/privacy">Privacy Policy</a></li>
+        <li><a href="/dpa">Data Processing Addendum</a></li>
+        <li><a href="/subprocessors">Sub-processors</a></li>
+        <li><a href="/refunds">Refunds and cancellation</a></li>
+        <li><a href="/imprint">Company information</a></li>
+        <li><a href="/accessibility">Accessibility</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="site-footer__small">This site sets no cookies and runs no analytics or third-party scripts. Its only script is a small one of its own, which sends the register-interest form. sloptopop is a service of sloptopop LLC.</p>
+</footer>
+</body>
+</html>

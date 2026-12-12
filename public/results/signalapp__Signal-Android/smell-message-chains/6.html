@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal: A long chain of calls through other objects · sloptopop</title>
+<meta name="description" content="Where the scan noticed this in Signal, with every place linked to its line.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffd400">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=f83fc9493d4a">
+</head>
+<body>
+<div class="scroll-progress" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/">
+    <svg class="brand__logo" width="40" height="40" aria-hidden="true" focusable="false" viewBox="0 0 64 64"><defs><linearGradient id="logo-a" y2="1"><stop offset="0" stop-color="#ff334d"/><stop offset="1" stop-color="#d9002b"/></linearGradient><linearGradient id="logo-b" y2="1"><stop offset="0" stop-color="#ffb52e"/><stop offset="1" stop-color="#ff6900"/></linearGradient></defs><rect width="58" height="58" x="3" y="3" fill="#ffd400" stroke="#111" stroke-width="5" rx="10"/><path fill="none" stroke="#111" stroke-linecap="round" stroke-width="3" d="m10 14 4 2m36-2-3 3M9 48l4-2m38 2-4-2"/><path fill="#a90022" stroke="#111" stroke-linejoin="round" stroke-width="3.5" d="m32 10 5.2 15.2 16-2.8-11 12 10.2 13-15.8-4.1L31 58.5l-5.3-15.2-15.2 5.1 10.2-13-10-12L26 26.2z"/><path fill="url(#logo-a)" stroke="#111" stroke-linejoin="round" stroke-width="3.5" d="m32 8.5 5.2 15.2 16-2.8-11 12 10.2 13-15.8-4.1L31 57l-5.3-15.2-15.2 5.1 10.2-13-10-12L26 24.7z"/><path fill="#ff8490" d="m19 29 7-8 3 1-6 8z" opacity=".9"/><g stroke="#111" stroke-linejoin="round" stroke-width="2.5" transform="rotate(-32 32 32)"><path fill="#111" d="M28 13.2q4-2 8 0l-1.4 24q-2.6 2-5.2 0z"/><path fill="url(#logo-b)" d="M28 12q4-2 8 0l-1.4 24q-2.6 2-5.2 0z"/><path fill="#ffe08a" stroke="none" d="m29.5 15 4-1-.9 16-3 .8z"/><path fill="#111" d="M30 43.2q0-2 2-2h1q2 0 2 2v6q0 2-2 2h-1q-2 0-2-2z"/><path fill="url(#logo-b)" d="M30 42q0-2 2-2h1q2 0 2 2v6q0 2-2 2h-1q-2 0-2-2z"/><circle cx="31.8" cy="44.3" r=".8" fill="#ffe08a" stroke="none"/></g><path fill="#fff4b0" stroke="#111" stroke-linejoin="round" stroke-width="1.3" d="m45 12 1.3 2.6 2.8.7-2.4 1.5-.2 2.8-1.8-2.2-2.8.5 1.5-2.4-.9-2.7L45 14z"/></svg>
+    <span class="brand__name">sloptopop</span>
+  </a>
+  <nav class="site-nav" aria-label="Main">
+    <input class="site-nav__toggle" type="checkbox" id="site-menu" aria-label="Menu" aria-controls="site-menu-links"><label class="site-nav__burger" for="site-menu" aria-hidden="true"><span></span></label><ul class="site-nav__links" id="site-menu-links">
+      <li><a href="/#how">How it works</a></li>
+      <li><a href="/pricing">Pricing</a></li>
+      <li class="site-nav__menu"><details class="standards-menu standards-menu--law" name="site-menu">
+  <summary>Regulations</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-law">All regulations: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">European Union</p>
+          <ul>
+            <li><a href="/compliance/eu-ai-act">AI Act</a></li>
+            <li><a href="/compliance/eu-de-bsig">BSIG 2025</a></li>
+            <li><a href="/compliance/eu-nl-cbw">Cbw</a></li>
+            <li><a href="/compliance/eu-cra">CRA</a></li>
+            <li><a href="/compliance/eu-cybersecurity-act">CSA</a></li>
+            <li><a href="/compliance/eu-data-act">Data Act</a></li>
+            <li><a href="/compliance/eu-dora">DORA</a></li>
+            <li><a href="/compliance/eu-dora-rts-2024-1774">DORA RTS 2024/1774</a></li>
+            <li><a href="/compliance/eu-eaa">EAA</a></li>
+            <li><a href="/compliance/eu-eba-gl-2019-04">EBA/GL/2019/04</a></li>
+            <li><a href="/compliance/eu-ehds">EHDS</a></li>
+            <li><a href="/compliance/eu-eidas">eIDAS 2</a></li>
+            <li><a href="/compliance/eu-es-ens">ENS</a></li>
+            <li><a href="/compliance/eu-eprivacy">ePrivacy</a></li>
+            <li><a href="/compliance/eu-gdpr">GDPR</a></li>
+            <li><a href="/compliance/eu-it-nis">IT NIS</a></li>
+            <li><a href="/compliance/eu-ivdr">IVDR</a></li>
+            <li><a href="/compliance/eu-mdr">MDR</a></li>
+            <li><a href="/compliance/eu-mica">MiCA</a></li>
+            <li><a href="/compliance/eu-nis2">NIS2</a></li>
+            <li><a href="/compliance/eu-nis2-ir-2024-2690">NIS2 IR 2024/2690</a></li>
+            <li><a href="/compliance/eu-psd2">PSD2</a></li>
+            <li><a href="/compliance/eu-psd2-rts-sca">PSD2 RTS SCA</a></li>
+            <li><a href="/compliance/eu-red-da-2022-30">RED DA 2022/30</a></li>
+            <li><a href="/compliance/eu-cz-264-2025">ZKB 264/2025</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-ma-201-cmr-17">201 CMR 17</a></li>
+            <li><a href="/compliance/us-ny-23-nycrr-500">23 NYCRR 500</a></li>
+            <li><a href="/compliance/us-ca-ccpa">CCPA/CPRA</a></li>
+            <li><a href="/compliance/us-cmmc">CMMC</a></li>
+            <li><a href="/compliance/us-coppa">COPPA Rule</a></li>
+            <li><a href="/compliance/us-co-cpa">CPA</a></li>
+            <li><a href="/compliance/us-ct-ctdpa">CTDPA</a></li>
+            <li><a href="/compliance/us-dfars-252-204-7012">DFARS 7012</a></li>
+            <li><a href="/compliance/us-de-dpdpa">DPDPA</a></li>
+            <li><a href="/compliance/us-eo-14028">EO 14028</a></li>
+            <li><a href="/compliance/us-fda-524b">FDA 524B</a></li>
+            <li><a href="/compliance/us-ferpa">FERPA</a></li>
+            <li><a href="/compliance/us-fisma">FISMA</a></li>
+            <li><a href="/compliance/us-glba-safeguards">GLBA Safeguards</a></li>
+            <li><a href="/compliance/us-ftc-hbnr">HBNR</a></li>
+            <li><a href="/compliance/us-hipaa-security">HIPAA Security</a></li>
+            <li><a href="/compliance/us-ia-icdpa">ICDPA</a></li>
+            <li><a href="/compliance/us-in-icdpa">ICDPA (IN)</a></li>
+            <li><a href="/compliance/us-mt-mcdpa">MCDPA</a></li>
+            <li><a href="/compliance/us-mn-mcdpa">MCDPA (MN)</a></li>
+            <li><a href="/compliance/us-wa-mhmda">MHMDA</a></li>
+            <li><a href="/compliance/us-md-modpa">MODPA</a></li>
+            <li><a href="/compliance/us-naic-668">NAIC 668</a></li>
+            <li><a href="/compliance/us-nerc-cip">NERC CIP</a></li>
+            <li><a href="/compliance/us-ny-shield">NY SHIELD</a></li>
+            <li><a href="/compliance/us-sec-reg-s-p">Reg S-P</a></li>
+            <li><a href="/compliance/us-sec-reg-sci">Reg SCI</a></li>
+            <li><a href="/compliance/us-section-508">Section 508</a></li>
+            <li><a href="/compliance/us-tx-tdpsa">TDPSA</a></li>
+            <li><a href="/compliance/us-tx-521">Tex. BCC 521</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">Canada</p>
+          <ul>
+            <li><a href="/compliance/ca-ab-hia">AB HIA</a></li>
+            <li><a href="/compliance/ca-ab-pipa">AB PIPA</a></li>
+            <li><a href="/compliance/ca-bc-pipa">BC PIPA</a></li>
+            <li><a href="/compliance/ca-ccspa">CCSPA</a></li>
+            <li><a href="/compliance/ca-osfi-b13">OSFI B-13</a></li>
+            <li><a href="/compliance/ca-on-phipa">PHIPA</a></li>
+            <li><a href="/compliance/ca-pipeda">PIPEDA</a></li>
+            <li><a href="/compliance/ca-privacy-act">Privacy Act (Canada)</a></li>
+            <li><a href="/compliance/ca-qc-law-25">Quebec Law 25</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--law">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-cdr-rules">CDR Rules</a></li>
+            <li><a href="/compliance/au-apra-cpg-234">CPG 234</a></li>
+            <li><a href="/compliance/au-apra-cps-234">CPS 234</a></li>
+            <li><a href="/compliance/au-my-health-records">My Health Records</a></li>
+            <li><a href="/compliance/au-privacy-app">Privacy Act 1988 (APP 11)</a></li>
+            <li><a href="/compliance/au-smart-device-rules">Smart Device Rules</a></li>
+            <li><a href="/compliance/au-soci-rmp">SOCI RMP Rules</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+<li class="site-nav__menu"><details class="standards-menu standards-menu--standard" name="site-menu">
+  <summary>Standards</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-standard">All standards: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__type">Technical standards and baselines</p>
+          <p class="standards-menu__region">International</p>
+          <ul>
+            <li><a href="/compliance/intl-owasp-asvs">ASVS</a></li>
+            <li><a href="/compliance/intl-etsi-en-303-645">EN 303 645</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">European Union</p>
+          <ul>
+            <li><a href="/compliance/eu-nl-bio2">BIO2</a></li>
+            <li><a href="/compliance/eu-de-bsi-c5">C5</a></li>
+            <li><a href="/compliance/eu-eucs">EUCS</a></li>
+            <li><a href="/compliance/eu-fr-secnumcloud">SecNumCloud</a></li>
+            <li><a href="/compliance/eu-de-bsi-tr-02102">TR-02102</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-disa-asd-stig">ASD STIG</a></li>
+            <li><a href="/compliance/us-cjis">CJIS</a></li>
+            <li><a href="/compliance/us-fedramp">FedRAMP</a></li>
+            <li><a href="/compliance/us-fips-140-3">FIPS 140-3</a></li>
+            <li><a href="/compliance/us-govramp">GovRAMP</a></li>
+            <li><a href="/compliance/us-irs-pub-1075">IRS Pub 1075</a></li>
+            <li><a href="/compliance/us-omb-m-22-18">M-22-18</a></li>
+            <li><a href="/compliance/us-nist-800-171">SP 800-171 Rev. 3</a></li>
+            <li><a href="/compliance/us-nist-800-172">SP 800-172 Rev. 3</a></li>
+            <li><a href="/compliance/us-nist-800-218a">SP 800-218A</a></li>
+            <li><a href="/compliance/us-nist-800-52">SP 800-52 Rev. 2</a></li>
+            <li><a href="/compliance/us-nist-800-53">SP 800-53 Rev. 5</a></li>
+            <li><a href="/compliance/us-nist-800-63b">SP 800-63B-4</a></li>
+            <li><a href="/compliance/us-nist-ssdf">SSDF</a></li>
+            <li><a href="/compliance/us-tx-ramp">TX-RAMP</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">Canada</p>
+          <ul>
+            <li><a href="/compliance/ca-cccs-baseline">CCCS Baseline</a></li>
+            <li><a href="/compliance/ca-cpcsc">CPCSC</a></li>
+            <li><a href="/compliance/ca-itsg-33">ITSG-33</a></li>
+            <li><a href="/compliance/ca-itsp-10-171">ITSP.10.171</a></li>
+            <li><a href="/compliance/ca-itsp-40-062">ITSP.40.062</a></li>
+            <li><a href="/compliance/ca-itsp-40-111">ITSP.40.111</a></li>
+            <li><a href="/compliance/ca-tbs-dsm">TBS DSM</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--standard">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-asd-essentials">ASD Essentials</a></li>
+            <li><a href="/compliance/au-irap">IRAP</a></li>
+            <li><a href="/compliance/au-ism">ISM</a></li>
+            <li><a href="/compliance/au-nsw-cyber-policy">NSW CSP</a></li>
+            <li><a href="/compliance/au-pspf">PSPF</a></li>
+            <li><a href="/compliance/au-vic-vpdss">VPDSS</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--catalogue">
+          <p class="standards-menu__type">Weakness and attack catalogues</p>
+          <ul>
+            <li><a href="/compliance/intl-mitre-attack">ATT&#38;CK</a></li>
+            <li><a href="/compliance/intl-cwe">CWE</a></li>
+            <li><a href="/compliance/intl-owasp-top10">OWASP Top 10</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+<li class="site-nav__menu"><details class="standards-menu standards-menu--control" name="site-menu">
+  <summary>Frameworks</summary>
+  <div class="standards-menu__panel">
+    <p class="standards-menu__all"><a href="/compliance#group-control">All frameworks: overview</a></p>
+    <ul class="standards-menu__groups">
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">International</p>
+          <ul>
+            <li><a href="/compliance/intl-cis-controls">CIS Controls</a></li>
+            <li><a href="/compliance/intl-csa-ccm">CSA CCM</a></li>
+            <li><a href="/compliance/intl-owasp-samm">SAMM</a></li>
+            <li><a href="/compliance/intl-scf">SCF</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">United States</p>
+          <ul>
+            <li><a href="/compliance/us-nist-csf">CSF 2.0</a></li>
+          </ul>
+        </li>
+        <li class="standards-menu__group standards-menu__group--control">
+          <p class="standards-menu__region">Australia</p>
+          <ul>
+            <li><a href="/compliance/au-essential-eight">Essential Eight</a></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</details></li>
+      <li><a href="/results">Results</a></li>
+      <li><a href="/security">Security</a></li>
+      <li><a href="/docs">Docs</a></li>
+    </ul>
+    <p class="site-nav__account"><a class="site-nav__signin" href="https://app.sloptopop.dev/">Sign in</a> <a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code</a></p>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="results" aria-labelledby="kind-title">
+  <div class="section-head">
+    <p class="eyebrow"><a href="/results/signalapp__Signal-Android">Signal</a></p>
+    <h1 id="kind-title">A long chain of calls through other objects</h1>
+    <p>2,089 places in Signal. Good to know: Nothing needs fixing.</p>
+  </div>
+  <p class="fineprint">30k stars · Kotlin · <a href="https://github.com/signalapp/Signal-Android" rel="noopener noreferrer">signalapp/Signal-Android</a> · scanned at commit <a href="https://github.com/signalapp/Signal-Android/tree/309a6c54cc25b55c744bd758c8ca749f76348a81" rel="noopener noreferrer">309a6c5</a> on 3 December 2026</p>
+  <div class="projects">
+    <div class="story">
+      <p><strong>Why it matters:</strong> If any object on the way changes, this line can break, so an update far away can stop a page that seems unrelated.</p>
+      <p><strong>What to do:</strong> Ask the first object for the result, and let it do the rest.</p>
+      <p class="fineprint">Places 1,051 to 1,260. Pages: <a href="/results/signalapp__Signal-Android/smell-message-chains">1</a> <a href="/results/signalapp__Signal-Android/smell-message-chains/2">2</a> <a href="/results/signalapp__Signal-Android/smell-message-chains/3">3</a> <a href="/results/signalapp__Signal-Android/smell-message-chains/4">4</a> <a href="/results/signalapp__Signal-Android/smell-message-chains/5">5</a> <strong>6</strong> <a href="/results/signalapp__Signal-Android/smell-message-chains/7">7</a> <a href="/results/signalapp__Signal-Android/smell-message-chains/8">8</a> <a href="/results/signalapp__Signal-Android/smell-message-chains/9">9</a> <a href="/results/signalapp__Signal-Android/smell-message-chains/10">10</a></p>
+      <ul class="story__file">
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/ringrtc/RemotePeer.java#L113">app/src/main/java/org/thoughtcrime/securesms/ringrtc/RemotePeer.java:113</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/ringrtc/RemotePeer.java#L117">app/src/main/java/org/thoughtcrime/securesms/ringrtc/RemotePeer.java:117</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/ringrtc/RemotePeer.java#L121">app/src/main/java/org/thoughtcrime/securesms/ringrtc/RemotePeer.java:121</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/ringrtc/RemotePeer.java#L125">app/src/main/java/org/thoughtcrime/securesms/ringrtc/RemotePeer.java:125</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/ringrtc/RemotePeer.java#L129">app/src/main/java/org/thoughtcrime/securesms/ringrtc/RemotePeer.java:129</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/ringrtc/RemotePeer.java#L133">app/src/main/java/org/thoughtcrime/securesms/ringrtc/RemotePeer.java:133</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/ringrtc/RemotePeer.java#L137">app/src/main/java/org/thoughtcrime/securesms/ringrtc/RemotePeer.java:137</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/ringrtc/RemotePeer.java#L141">app/src/main/java/org/thoughtcrime/securesms/ringrtc/RemotePeer.java:141</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/ringrtc/RemotePeer.java#L145">app/src/main/java/org/thoughtcrime/securesms/ringrtc/RemotePeer.java:145</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java#L249">app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java:249</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java#L424">app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java:424</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java#L428">app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java:428</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java#L435">app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java:435</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java#L502">app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java:502</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java#L524">app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java:524</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java#L545">app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java:545</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java#L760">app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java:760</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java#L809">app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java:809</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java#L821">app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java:821</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java#L822">app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java:822</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java#L823">app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java:823</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java#L824">app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java:824</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java#L825">app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java:825</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java#L826">app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java:826</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java#L827">app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java:827</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java#L828">app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java:828</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java#L883">app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java:883</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java#L894">app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java:894</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java#L903">app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java:903</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java#L931">app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java:931</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java#L944">app/src/main/java/org/thoughtcrime/securesms/scribbles/ImageEditorFragment.java:944</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/search/SearchRepository.java#L143">app/src/main/java/org/thoughtcrime/securesms/search/SearchRepository.java:143</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/KeyCachingService.java#L283">app/src/main/java/org/thoughtcrime/securesms/service/KeyCachingService.java:283</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/PersistentAlarmManagerListener.java#L65">app/src/main/java/org/thoughtcrime/securesms/service/PersistentAlarmManagerListener.java:65</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/TimedEventManager.java#L118">app/src/main/java/org/thoughtcrime/securesms/service/TimedEventManager.java:118</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/TimedEventManager.java#L121">app/src/main/java/org/thoughtcrime/securesms/service/TimedEventManager.java:121</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/TimedEventManager.java#L122">app/src/main/java/org/thoughtcrime/securesms/service/TimedEventManager.java:122</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/TimedEventManager.java#L125">app/src/main/java/org/thoughtcrime/securesms/service/TimedEventManager.java:125</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/BeginCallActionProcessorDelegate.java#L61">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/BeginCallActionProcessorDelegate.java:61</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/CallSetupActionProcessorDelegate.java#L43">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/CallSetupActionProcessorDelegate.java:43</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/ConnectedCallActionProcessor.java#L109">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/ConnectedCallActionProcessor.java:109</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/DeviceAwareActionProcessor.java#L37">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/DeviceAwareActionProcessor.java:37</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/DeviceAwareActionProcessor.java#L73">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/DeviceAwareActionProcessor.java:73</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/DeviceAwareActionProcessor.java#L120">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/DeviceAwareActionProcessor.java:120</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/GroupActionProcessor.java#L63">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/GroupActionProcessor.java:63</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/GroupActionProcessor.java#L128">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/GroupActionProcessor.java:128</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/GroupActionProcessor.java#L129">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/GroupActionProcessor.java:129</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/GroupConnectedActionProcessor.java#L227">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/GroupConnectedActionProcessor.java:227</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/GroupConnectedActionProcessor.java#L253">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/GroupConnectedActionProcessor.java:253</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/GroupConnectedActionProcessor.java#L264">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/GroupConnectedActionProcessor.java:264</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/GroupConnectedActionProcessor.java#L408">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/GroupConnectedActionProcessor.java:408</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/GroupJoiningActionProcessor.java#L67">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/GroupJoiningActionProcessor.java:67</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/GroupJoiningActionProcessor.java#L108">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/GroupJoiningActionProcessor.java:108</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/GroupJoiningActionProcessor.java#L112">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/GroupJoiningActionProcessor.java:112</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/IncomingCallActionProcessor.java#L171">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/IncomingCallActionProcessor.java:171</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/IncomingCallActionProcessor.java#L343">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/IncomingCallActionProcessor.java:343</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/IncomingCallActionProcessor.java#L389">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/IncomingCallActionProcessor.java:389</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/OutgoingCallActionProcessor.java#L81">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/OutgoingCallActionProcessor.java:81</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/OutgoingCallActionProcessor.java#L95">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/OutgoingCallActionProcessor.java:95</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/SignalCallManager.java#L240">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/SignalCallManager.java:240</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/SignalCallManager.java#L242">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/SignalCallManager.java:242</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/SignalCallManager.java#L546">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/SignalCallManager.java:546</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/SignalCallManager.java#L590">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/SignalCallManager.java:590</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/SignalCallManager.java#L603">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/SignalCallManager.java:603</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/SignalCallManager.java#L620">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/SignalCallManager.java:620</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/SignalCallManager.java#L1186">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/SignalCallManager.java:1186</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/SignalCallManager.java#L1555">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/SignalCallManager.java:1555</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/WebRtcActionProcessor.java#L325">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/WebRtcActionProcessor.java:325</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/WebRtcUtil.java#L112">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/WebRtcUtil.java:112</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/WebRtcUtil.java#L113">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/WebRtcUtil.java:113</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java#L49">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java:49</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java#L70">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java:70</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java#L71">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java:71</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java#L74">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java:74</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java#L75">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java:75</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java#L77">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java:77</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java#L86">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java:86</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java#L90">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java:90</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java#L195">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java:195</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java#L284">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java:284</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java#L294">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java:294</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java#L299">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java:299</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java#L304">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java:304</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java#L313">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java:313</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java#L317">app/src/main/java/org/thoughtcrime/securesms/service/webrtc/state/WebRtcServiceStateBuilder.java:317</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/sharing/MultiShareArgs.java#L55">app/src/main/java/org/thoughtcrime/securesms/sharing/MultiShareArgs.java:55</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/sharing/MultiShareArgs.java#L58">app/src/main/java/org/thoughtcrime/securesms/sharing/MultiShareArgs.java:58</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/sharing/MultiShareArgs.java#L60">app/src/main/java/org/thoughtcrime/securesms/sharing/MultiShareArgs.java:60</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/sharing/MultiShareArgs.java#L63">app/src/main/java/org/thoughtcrime/securesms/sharing/MultiShareArgs.java:63</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/sharing/MultiShareArgs.java#L68">app/src/main/java/org/thoughtcrime/securesms/sharing/MultiShareArgs.java:68</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/sharing/MultiShareArgs.java#L116">app/src/main/java/org/thoughtcrime/securesms/sharing/MultiShareArgs.java:116</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/sharing/MultiShareArgs.java#L227">app/src/main/java/org/thoughtcrime/securesms/sharing/MultiShareArgs.java:227</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/sharing/MultiShareArgs.java#L250">app/src/main/java/org/thoughtcrime/securesms/sharing/MultiShareArgs.java:250</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/sharing/MultiShareArgs.java#L265">app/src/main/java/org/thoughtcrime/securesms/sharing/MultiShareArgs.java:265</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/sharing/MultiShareArgs.java#L274">app/src/main/java/org/thoughtcrime/securesms/sharing/MultiShareArgs.java:274</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/sharing/MultiShareArgs.java#L308">app/src/main/java/org/thoughtcrime/securesms/sharing/MultiShareArgs.java:308</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/sharing/interstitial/ShareInterstitialActivity.java#L113">app/src/main/java/org/thoughtcrime/securesms/sharing/interstitial/ShareInterstitialActivity.java:113</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/sms/GroupV2UpdateMessageUtil.java#L45">app/src/main/java/org/thoughtcrime/securesms/sms/GroupV2UpdateMessageUtil.java:45</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/sms/GroupV2UpdateMessageUtil.java#L52">app/src/main/java/org/thoughtcrime/securesms/sms/GroupV2UpdateMessageUtil.java:52</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/sms/GroupV2UpdateMessageUtil.java#L53">app/src/main/java/org/thoughtcrime/securesms/sms/GroupV2UpdateMessageUtil.java:53</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/sms/GroupV2UpdateMessageUtil.java#L79">app/src/main/java/org/thoughtcrime/securesms/sms/GroupV2UpdateMessageUtil.java:79</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/sms/MessageSender.java#L681">app/src/main/java/org/thoughtcrime/securesms/sms/MessageSender.java:681</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/sms/MessageSender.java#L683">app/src/main/java/org/thoughtcrime/securesms/sms/MessageSender.java:683</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/sms/MessageSender.java#L751">app/src/main/java/org/thoughtcrime/securesms/sms/MessageSender.java:751</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/stickers/preview/StickerPackPreviewRepository.java#L61">app/src/main/java/org/thoughtcrime/securesms/stickers/preview/StickerPackPreviewRepository.java:61</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L36">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:36</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L37">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:37</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L39">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:39</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L47">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:47</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L52">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:52</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L61">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:61</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L62">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:62</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L67">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:67</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L68">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:68</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L106">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:106</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L107">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:107</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L122">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:122</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L127">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:127</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L132">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:132</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L137">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:137</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L142">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:142</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L147">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:147</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L152">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:152</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L157">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:157</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L162">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:162</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L167">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:167</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L172">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:172</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L195">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:195</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java#L205">app/src/main/java/org/thoughtcrime/securesms/storage/StorageSyncValidations.java:205</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/AlarmSleepTimer.java#L83">app/src/main/java/org/thoughtcrime/securesms/util/AlarmSleepTimer.java:83</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/AppSignatureUtil.java#L39">app/src/main/java/org/thoughtcrime/securesms/util/AppSignatureUtil.java:39</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/AppStartup.java#L145">app/src/main/java/org/thoughtcrime/securesms/util/AppStartup.java:145</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/AvatarUtil.java#L118">app/src/main/java/org/thoughtcrime/securesms/util/AvatarUtil.java:118</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/BackupUtil.java#L58">app/src/main/java/org/thoughtcrime/securesms/util/BackupUtil.java:58</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/BubbleUtil.java#L84">app/src/main/java/org/thoughtcrime/securesms/util/BubbleUtil.java:84</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/BubbleUtil.java#L99">app/src/main/java/org/thoughtcrime/securesms/util/BubbleUtil.java:99</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/BubbleUtil.java#L115">app/src/main/java/org/thoughtcrime/securesms/util/BubbleUtil.java:115</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/BubbleUtil.java#L150">app/src/main/java/org/thoughtcrime/securesms/util/BubbleUtil.java:150</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/CommunicationActions.java#L411">app/src/main/java/org/thoughtcrime/securesms/util/CommunicationActions.java:411</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/CommunicationActions.java#L412">app/src/main/java/org/thoughtcrime/securesms/util/CommunicationActions.java:412</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/CommunicationActions.java#L447">app/src/main/java/org/thoughtcrime/securesms/util/CommunicationActions.java:447</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/CommunicationActions.java#L450">app/src/main/java/org/thoughtcrime/securesms/util/CommunicationActions.java:450</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/CommunicationActions.java#L451">app/src/main/java/org/thoughtcrime/securesms/util/CommunicationActions.java:451</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/ConversationShortcutPhoto.java#L167">app/src/main/java/org/thoughtcrime/securesms/util/ConversationShortcutPhoto.java:167</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/DynamicTheme.java#L52">app/src/main/java/org/thoughtcrime/securesms/util/DynamicTheme.java:52</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/DynamicTheme.java#L86">app/src/main/java/org/thoughtcrime/securesms/util/DynamicTheme.java:86</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/FileProviderUtil.java#L20">app/src/main/java/org/thoughtcrime/securesms/util/FileProviderUtil.java:20</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/FullscreenHelper.java#L38">app/src/main/java/org/thoughtcrime/securesms/util/FullscreenHelper.java:38</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/FullscreenHelper.java#L39">app/src/main/java/org/thoughtcrime/securesms/util/FullscreenHelper.java:39</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/FullscreenHelper.java#L76">app/src/main/java/org/thoughtcrime/securesms/util/FullscreenHelper.java:76</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/FullscreenHelper.java#L96">app/src/main/java/org/thoughtcrime/securesms/util/FullscreenHelper.java:96</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/FullscreenHelper.java#L140">app/src/main/java/org/thoughtcrime/securesms/util/FullscreenHelper.java:140</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java#L40">app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java:40</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java#L42">app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java:42</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java#L43">app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java:43</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java#L44">app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java:44</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java#L46">app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java:46</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java#L48">app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java:48</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java#L49">app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java:49</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java#L51">app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java:51</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java#L53">app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java:53</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java#L54">app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java:54</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java#L55">app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java:55</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java#L56">app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java:56</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java#L58">app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java:58</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java#L59">app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java:59</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java#L60">app/src/main/java/org/thoughtcrime/securesms/util/GroupUtil.java:60</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/IdentityUtil.java#L176">app/src/main/java/org/thoughtcrime/securesms/util/IdentityUtil.java:176</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/IdentityUtil.java#L189">app/src/main/java/org/thoughtcrime/securesms/util/IdentityUtil.java:189</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/IdentityUtil.java#L192">app/src/main/java/org/thoughtcrime/securesms/util/IdentityUtil.java:192</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/IdentityUtil.java#L229">app/src/main/java/org/thoughtcrime/securesms/util/IdentityUtil.java:229</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/IdentityUtil.java#L231">app/src/main/java/org/thoughtcrime/securesms/util/IdentityUtil.java:231</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/IdentityUtil.java#L239">app/src/main/java/org/thoughtcrime/securesms/util/IdentityUtil.java:239</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/IdentityUtil.java#L241">app/src/main/java/org/thoughtcrime/securesms/util/IdentityUtil.java:241</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/LongClickCopySpan.java#L42">app/src/main/java/org/thoughtcrime/securesms/util/LongClickCopySpan.java:42</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/LongClickCopySpan.java#L57">app/src/main/java/org/thoughtcrime/securesms/util/LongClickCopySpan.java:57</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/MediaUtil.java#L487">app/src/main/java/org/thoughtcrime/securesms/util/MediaUtil.java:487</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/MediaUtil.java#L507">app/src/main/java/org/thoughtcrime/securesms/util/MediaUtil.java:507</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/MediaUtil.java#L509">app/src/main/java/org/thoughtcrime/securesms/util/MediaUtil.java:509</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/MediaUtil.java#L511">app/src/main/java/org/thoughtcrime/securesms/util/MediaUtil.java:511</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/MediaUtil.java#L514">app/src/main/java/org/thoughtcrime/securesms/util/MediaUtil.java:514</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/MediaUtil.java#L516">app/src/main/java/org/thoughtcrime/securesms/util/MediaUtil.java:516</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/MediaUtil.java#L521">app/src/main/java/org/thoughtcrime/securesms/util/MediaUtil.java:521</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/MediaUtil.java#L563">app/src/main/java/org/thoughtcrime/securesms/util/MediaUtil.java:563</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/ProfileUtil.java#L398">app/src/main/java/org/thoughtcrime/securesms/util/ProfileUtil.java:398</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/ProfileUtil.java#L399">app/src/main/java/org/thoughtcrime/securesms/util/ProfileUtil.java:399</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/ProfileUtil.java#L401">app/src/main/java/org/thoughtcrime/securesms/util/ProfileUtil.java:401</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/ProfileUtil.java#L418">app/src/main/java/org/thoughtcrime/securesms/util/ProfileUtil.java:418</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/ProfileUtil.java#L438">app/src/main/java/org/thoughtcrime/securesms/util/ProfileUtil.java:438</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/SplashScreenUtil.java#L20">app/src/main/java/org/thoughtcrime/securesms/util/SplashScreenUtil.java:20</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/StickyHeaderDecoration.java#L106">app/src/main/java/org/thoughtcrime/securesms/util/StickyHeaderDecoration.java:106</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/StickyHeaderDecoration.java#L149">app/src/main/java/org/thoughtcrime/securesms/util/StickyHeaderDecoration.java:149</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/StickyHeaderDecoration.java#L170">app/src/main/java/org/thoughtcrime/securesms/util/StickyHeaderDecoration.java:170</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/TelephonyUtil.java#L52">app/src/main/java/org/thoughtcrime/securesms/util/TelephonyUtil.java:52</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/VibrateUtil.java#L25">app/src/main/java/org/thoughtcrime/securesms/util/VibrateUtil.java:25</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/WindowUtil.java#L23">app/src/main/java/org/thoughtcrime/securesms/util/WindowUtil.java:23</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/WindowUtil.java#L32">app/src/main/java/org/thoughtcrime/securesms/util/WindowUtil.java:32</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/WindowUtil.java#L38">app/src/main/java/org/thoughtcrime/securesms/util/WindowUtil.java:38</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/adapter/RecyclerViewConcatenateAdapter.java#L213">app/src/main/java/org/thoughtcrime/securesms/util/adapter/RecyclerViewConcatenateAdapter.java:213</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/adapter/RecyclerViewConcatenateAdapter.java#L246">app/src/main/java/org/thoughtcrime/securesms/util/adapter/RecyclerViewConcatenateAdapter.java:246</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/adapter/RecyclerViewConcatenateAdapter.java#L261">app/src/main/java/org/thoughtcrime/securesms/util/adapter/RecyclerViewConcatenateAdapter.java:261</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/adapter/RecyclerViewConcatenateAdapter.java#L269">app/src/main/java/org/thoughtcrime/securesms/util/adapter/RecyclerViewConcatenateAdapter.java:269</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/adapter/RecyclerViewConcatenateAdapter.java#L279">app/src/main/java/org/thoughtcrime/securesms/util/adapter/RecyclerViewConcatenateAdapter.java:279</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/adapter/RecyclerViewConcatenateAdapter.java#L292">app/src/main/java/org/thoughtcrime/securesms/util/adapter/RecyclerViewConcatenateAdapter.java:292</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/adapter/RecyclerViewConcatenateAdapter.java#L306">app/src/main/java/org/thoughtcrime/securesms/util/adapter/RecyclerViewConcatenateAdapter.java:306</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/adapter/RecyclerViewConcatenateAdapterStickyHeader.java#L37">app/src/main/java/org/thoughtcrime/securesms/util/adapter/RecyclerViewConcatenateAdapterStickyHeader.java:37</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/dualsim/SubscriptionManagerCompat.java#L41">app/src/main/java/org/thoughtcrime/securesms/util/dualsim/SubscriptionManagerCompat.java:41</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/dualsim/SubscriptionManagerCompat.java#L49">app/src/main/java/org/thoughtcrime/securesms/util/dualsim/SubscriptionManagerCompat.java:49</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/dualsim/SubscriptionManagerCompat.java#L57">app/src/main/java/org/thoughtcrime/securesms/util/dualsim/SubscriptionManagerCompat.java:57</a></li>
+<li><a href="https://github.com/signalapp/Signal-Android/blob/309a6c54cc25b55c744bd758c8ca749f76348a81/app/src/main/java/org/thoughtcrime/securesms/util/dualsim/SubscriptionManagerCompat.java#L89">app/src/main/java/org/thoughtcrime/securesms/util/dualsim/SubscriptionManagerCompat.java:89</a></li>
+      </ul>
+      <p><a href="/results/signalapp__Signal-Android#smell-message-chains">Back to everything the scan noticed in Signal</a></p>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="site-footer__cols">
+    <div class="site-footer__about">
+      <p class="site-footer__brand"><strong>sloptopop</strong></p>
+      <p>Checks the code in your GitHub repositories for what AI-written code gets wrong. Runs on our servers, with read-only access.</p>
+      <p><a class="button button--pop button--small" href="https://app.sloptopop.dev/">Plug in my code — free</a></p>
+    </div>
+    <nav class="site-footer__nav" aria-label="Product">
+      <h2 class="site-footer__heading">Product</h2>
+      <ul>
+        <li><a href="/#how">How it works</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/security">Security</a></li>
+        <li><a href="/security/disclosure">Vulnerability disclosure</a></li>
+        <li><a href="/docs">Docs</a></li>
+        <li><a href="/results">Results</a></li>
+        <li><a href="/transforms">Transforms</a></li>
+        <li><a href="/transformations">Transformations, A to Z</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Compliance">
+      <h2 class="site-footer__heading">Compliance</h2>
+      <ul>
+        <li><a href="/compliance">Every law and standard, checked in code</a></li>
+        <li><a href="/coverage">What each check evidences</a></li>
+      </ul>
+    </nav>
+    <nav class="site-footer__nav" aria-label="Legal">
+      <h2 class="site-footer__heading">Legal</h2>
+      <ul>
+        <li><a href="/terms">Terms of Service</a></li>
+        <li><a href="/privacy">Privacy Policy</a></li>
+        <li><a href="/dpa">Data Processing Addendum</a></li>
+        <li><a href="/subprocessors">Sub-processors</a></li>
+        <li><a href="/refunds">Refunds and cancellation</a></li>
+        <li><a href="/imprint">Company information</a></li>
+        <li><a href="/accessibility">Accessibility</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="site-footer__small">This site sets no cookies and runs no analytics or third-party scripts. Its only script is a small one of its own, which sends the register-interest form. sloptopop is a service of sloptopop LLC.</p>
+</footer>
+</body>
+</html>
