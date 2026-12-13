@@ -8,12 +8,12 @@
 
 
 <title>Reading a report · Docs · sloptopop</title>
-<meta name="description" content="Learn how to read findings, compare runs, check coverage and export results.">
+<meta name="description" content="What the labels mean, what is new, what was not checked, and how to ignore or export findings.">
 <link rel="canonical" href="https://sloptopop.dev/docs/reading-a-report">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sloptopop">
 <meta property="og:title" content="Reading a report · Docs · sloptopop">
-<meta property="og:description" content="Learn how to read findings, compare runs, check coverage and export results.">
+<meta property="og:description" content="What the labels mean, what is new, what was not checked, and how to ignore or export findings.">
 <meta property="og:url" content="https://sloptopop.dev/docs/reading-a-report">
 <meta property="og:image" content="https://sloptopop.dev/assets/logo.svg">
 <meta property="og:image:type" content="image/svg+xml">
@@ -5010,76 +5010,57 @@ body {
   <header class="docs-head">
     <p class="eyebrow">Docs</p>
     <h1 id="docs-title">Reading a report</h1>
-    <p>A report is one run on one commit: the findings, what changed since the last run, and exactly what was and wasn't checked.</p>
+    <p>What each part of a scan's report means.</p>
   </header>
 
   <section class="docs-section" id="severity" aria-labelledby="severity-title">
-    <h2 id="severity-title">Severity</h2>
-    <p>Each rule reports at one of three levels: error, warning or info. The dashboard turns them into these severities:</p>
+    <h2 id="severity-title">What the labels mean</h2>
     <table class="docs-table">
-      <thead><tr><th scope="col">Rule level</th><th scope="col">Security rule</th><th scope="col">Any other rule</th></tr></thead>
+      <thead><tr><th scope="col">Label</th><th scope="col">What it means</th></tr></thead>
       <tbody>
-        <tr><th scope="row">error</th><td>critical</td><td>high</td></tr>
-        <tr><th scope="row">warning</th><td>high</td><td>medium</td></tr>
-        <tr><th scope="row">info</th><td>info</td><td>info</td></tr>
+        <tr><th scope="row">Fix now</th><td>Someone could steal data, spend your money or break the app.</td></tr>
+        <tr><th scope="row">Fix soon</th><td>It could cause wrong results or stop the app in some cases.</td></tr>
+        <tr><th scope="row">Before it grows</th><td>Left alone, every later change gets slower, riskier and more costly.</td></tr>
+        <tr><th scope="row">Good to know</th><td>Nothing needs fixing.</td></tr>
       </tbody>
     </table>
-    <p>Security rules are the secrets, vulnerable-dependency, TLS, cryptography and security rules, the database rules about sensitive data and row-level security, a privileged key in client code, a hard-coded host and an insecure default; a result of the Python security check, the secret check, the Go security check, the Go vulnerability check, the dependency vulnerability check or the GitHub Actions security check counts as security too. No rule reports at low today. Findings are listed most severe first, then by file and line.</p>
+    <p>If the code around a finding makes it more or less serious, the finding says <strong>Raised</strong> or <strong>Lowered</strong>, and why.</p>
+  </section>
+
+  <section class="docs-section" id="finding-your-way" aria-labelledby="finding-your-way-title">
+    <h2 id="finding-your-way-title">Finding your way</h2>
+    <ul>
+      <li><strong>Filter</strong>, group or search the list to see only what you want to work on.</li>
+      <li><strong>Detailed</strong>, at the top, adds technical details. <strong>Simple</strong> leaves them out.</li>
+      <li>The <strong>category</strong> at the top right says what kind of project we think it is. If it is wrong, choose another. It affects what comes first and never hides a finding.</li>
+    </ul>
   </section>
 
   <section class="docs-section" id="new-and-fixed" aria-labelledby="new-title">
-    <h2 id="new-title">New and fixed</h2>
-    <p>Each run is compared with the repository's previous finished run on the same plan. A finding is <strong>new</strong> if that run didn't have it, and the run counts as <strong>fixed</strong> what that run had and this one doesn't.</p>
-    <p>A finding is recognised across runs by its rule, its file and the text of the line it points at, so it keeps its identity when lines above it move. Where no line is kept, as for a secret, the message stands in for the line.</p>
+    <h2 id="new-title">New and no longer found</h2>
+    <p>Each scan is compared with the one before it. <strong>No longer found</strong> does not always mean fixed: our checks may have changed, or a file was renamed or left out. The report says what it knows about the reason.</p>
   </section>
 
   <section class="docs-section" id="dismissals" aria-labelledby="dismissals-title">
-    <h2 id="dismissals-title">Ignoring a finding, and how that carries over</h2>
-    <p>You can ignore one finding, or every finding of a kind. The dashboard asks why: <strong>This is intended</strong>, <strong>I accept this risk</strong>, <strong>This is wrong</strong> or <strong>Other</strong>. An ignored finding:</p>
-    <ul>
-      <li>moves to the <strong>Ignored</strong> list, with the reason;</li>
-      <li>leaves every count of the run;</li>
-      <li>stays ignored in every later run of the repository, because it is recognised the same way as new and fixed findings are, even when lines move.</li>
-    </ul>
-    <p>You can undo this at any time. What you ignored belongs to the repository; removing the repository removes it. In exported files an ignored finding is marked as dismissed.</p>
+    <h2 id="dismissals-title">Ignoring a finding</h2>
+    <p>You can ignore one finding, or all of one kind in the scan; those marked Fix now you decide one by one. Ignored findings move to the <strong>Ignored</strong> list and stay there in later scans while their file and line of code stay the same. You can undo it at any time.</p>
   </section>
 
   <section class="docs-section" id="coverage" aria-labelledby="coverage-title">
-    <h2 id="coverage-title">Coverage: what was checked</h2>
-    <p>Every report says which analyzers of your plan ran, and what that leaves unchecked. Nothing in these lists is ever shown as clean: no findings for a language that wasn't checked means nothing was looked at, not that nothing is wrong.</p>
-    <dl class="docs-terms">
-      <dt>Ran</dt>
-      <dd>The analyzers that ran on the commit. Their findings are in the report.</dd>
-      <dt>Not run</dt>
-      <dd>The plan's analyzers that did not run, each with the one reason that applies (the first in this order):
-        <ul>
-          <li><strong>not-applicable</strong>: the commit has no file the analyzer reads. Nothing was left out.</li>
-          <li><strong>licence-frozen</strong>: we can't use the version of this analyzer we have. This is on our side; you can't fix it.</li>
-          <li><strong>advisory-data-refused</strong>: the vulnerability data it needs comes from a source whose licence we don't accept. On our side.</li>
-          <li><strong>no-component</strong>: our servers can't run this analyzer yet. On our side.</li>
-          <li><strong>needs-build</strong>: it needs your project built, and a hosted run never builds your code.</li>
-          <li><strong>needs-modules</strong>: it needs your dependencies downloaded, and a hosted run has no network.</li>
-          <li><strong>needs-history</strong>: it reads the commit history, and the run did not have the history it needs.</li>
-          <li><strong>config-loads-code</strong>: its configuration can load code from your repository, and we haven't yet proven a way to run it that never does. Hosted runs execute nothing from your repository, so it doesn't run.</li>
-        </ul>
-      </dd>
-      <dt>Failed</dt>
-      <dd>Analyzers that started but whose result could not be used. What they cover counts as unchecked.</dd>
-      <dt>Unchecked</dt>
-      <dd>Languages in your repository that an analyzer of your plan covers, but which no analyzer fully checked in this run, because it did not run, failed or read only part of them.</dd>
-      <dt>Uncovered</dt>
-      <dd>Languages in your repository that no analyzer of your plan covers at all.</dd>
-    </dl>
-    <p>Most of what we look for is checked in every run either way; these lists are about the rest.</p>
+    <h2 id="coverage-title">What was not checked</h2>
+    <p>No findings does not mean no problems if something was not checked. <strong>See what was checked</strong> lists:</p>
+    <ul>
+      <li>checks that <strong>did not run</strong>, for example because they need your project built, which we never do;</li>
+      <li>checks that <strong>started but failed</strong>;</li>
+      <li>checks that read <strong>only part of the code</strong>, and files that were left out;</li>
+      <li>languages your plan has no extra check for;</li>
+      <li>data on known vulnerabilities that is more than 7 days old or of unknown age.</li>
+    </ul>
   </section>
 
   <section class="docs-section" id="export" aria-labelledby="export-title">
-    <h2 id="export-title">Export as JSON or SARIF</h2>
-    <ul>
-      <li><strong>JSON</strong>, on every plan: the run's findings as the dashboard shows them.</li>
-      <li><strong>SARIF 2.1.0</strong>, on Detect: for code-scanning tools and editors. Each result carries a stable fingerprint, so tools can follow it across runs.</li>
-    </ul>
-    <p>An export holds at most 10,000 findings. A Free export holds what Free shows: the first 50 and every critical or high security finding.</p>
+    <h2 id="export-title">Export</h2>
+    <p>Save the findings <a href="/docs/plans-and-billing">your plan shows</a> as <strong>JSON</strong>, or on Detect also as <strong>SARIF</strong>, for other code tools. Ignored findings are marked. The <a href="/docs/report-format">report format</a> explains every field.</p>
   </section>
 </article>
 
