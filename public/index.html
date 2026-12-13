@@ -313,14 +313,53 @@
 <input class="f g" type="radio" name="demo-all" id="demo-all-4">
 <input class="f g" type="radio" name="demo-all" id="demo-all-5">
 <ul class="x" aria-label="Problems, the worst first">
-<li><label class="h" for="demo-all-1"><span class="m">Open WebUI</span><span class="q">Deleted documents stay searchable by the AI</span></label></li>
-<li><label class="h" for="demo-all-2"><span class="m">Cal.com</span><span class="q">A busy minute can delay or drop webhooks to your other systems</span></label></li>
-<li><label class="h" for="demo-all-3"><span class="m">Krayin CRM</span><span class="q">The CRM confirms emails that were never sent</span></label></li>
-<li><label class="h" for="demo-all-4"><span class="m">MarkItDown</span><span class="q">One unsupported formula removes every formula from a document</span></label></li>
+<li><label class="h" for="demo-all-1"><span class="m">XXL-JOB</span><span class="q">A cleanup job can wipe the production database</span></label></li>
+<li><label class="h" for="demo-all-2"><span class="m">Open WebUI</span><span class="q">Deleted documents stay searchable by the AI</span></label></li>
+<li><label class="h" for="demo-all-3"><span class="m">Bagisto</span><span class="q">One returned item can be refunded twice</span></label></li>
+<li><label class="h" for="demo-all-4"><span class="m">Bitwarden</span><span class="q">Deleted accounts can keep being charged</span></label></li>
 <li><label class="h" for="demo-all-5"><span class="m">Coolify</span><span class="q">Every hosted site can go offline without an alert</span></label></li>
 </ul>
 <div class="B">
 <div class="i k" id="panel-all-1">
+<a class="j" href="https://github.com/xuxueli/xxl-job" title="30,710 GitHub stars on 9 Dec 2026">★ 31k</a>
+<h3 class="l"><a href="https://github.com/xuxueli/xxl-job">xuxueli/xxl-job</a> at commit 693d276</h3>
+<p class="n"><em>XXL-JOB runs jobs on a schedule for companies, such as nightly reports and clean-ups.</em></p>
+<h4 class="r">A cleanup job can wipe the production database</h4>
+<div class="s">
+<section class="c o">
+<h4 class="b">Before</h4>
+<p class="d">A nightly XXL-JOB task empties the staging database, which it looks up by name. The staging connection is removed, but the job is not. That night the job falls back to the only remaining connection, production, and empties it.</p>
+<p class="e"><a href="https://github.com/xuxueli/xxl-job/blob/693d27640be7/xxl-job-core/src/main/java/com/xxl/job/core/glue/impl/SpringGlueFactory.java#L48">SpringGlueFactory.java, line 48</a></p>
+<pre class="a"><code><mark>try {</mark>
+<mark>    Resource resource = AnnotationUtils.getAnnotation(field, Resource.class);</mark>
+<mark>    if (resource!=null &#38;&#38; StringTool.isNotBlank(resource.name())){</mark>
+<mark>        fieldBean = XxlJobSpringExecutor.getApplicationContext().getBean(resource.name());</mark>
+<mark>    } else {</mark>
+<mark>        fieldBean = XxlJobSpringExecutor.getApplicationContext().getBean(field.getName());</mark>
+<mark>    }</mark>
+<mark>} catch (Exception e) {}</mark>
+<mark>if (fieldBean==null ) {</mark>
+    fieldBean = XxlJobSpringExecutor.getApplicationContext().getBean(field.getType());
+}
+</code></pre>
+</section>
+<section class="c p">
+<h4 class="b">After</h4>
+<p class="d">The staging connection is removed and the job remains. That night the job stops with an error, and production is untouched.</p>
+<p class="t"><strong>The fix:</strong> Remove the empty <code>catch</code>, so a missing named bean stops the job with an error, and fall back to the field&#39;s type only when no name is given and no bean matches the field name.</p>
+<pre class="a"><code><mark>Resource resource = AnnotationUtils.getAnnotation(field, Resource.class);</mark>
+<mark>if (resource!=null &#38;&#38; StringTool.isNotBlank(resource.name())){</mark>
+<mark>    fieldBean = XxlJobSpringExecutor.getApplicationContext().getBean(resource.name());</mark>
+<mark>} else if (XxlJobSpringExecutor.getApplicationContext().containsBean(field.getName())) {</mark>
+<mark>    fieldBean = XxlJobSpringExecutor.getApplicationContext().getBean(field.getName());</mark>
+<mark>} else {</mark>
+    fieldBean = XxlJobSpringExecutor.getApplicationContext().getBean(field.getType());
+}
+</code></pre>
+</section>
+</div>
+<p class="u">GPL-3.0 licence</p> </div>
+<div class="i k" id="panel-all-2">
 <a class="j" href="https://github.com/open-webui/open-webui" title="160,623 GitHub stars on 9 Dec 2026">★ 161k</a>
 <h3 class="l"><a href="https://github.com/open-webui/open-webui">open-webui/open-webui</a> at commit 926f826</h3>
 <p class="n"><em>Open WebUI is a ChatGPT-style app for companies.</em></p>
@@ -373,101 +412,50 @@ except Exception:
 </section>
 </div>
 </div>
-<div class="i k" id="panel-all-2">
-<a class="j" href="https://github.com/calcom/cal.diy" title="50,701 GitHub stars on 9 Dec 2026">★ 51k</a>
-<h3 class="l"><a href="https://github.com/calcom/cal.diy">calcom/cal.diy</a> at commit ae027bb</h3>
-<p class="n"><em>Cal.com is a booking app: people pick a free time, and the meeting lands in your calendar.</em></p>
-<h4 class="r">A busy minute can delay or drop webhooks to your other systems</h4>
-<div class="s">
-<section class="c o">
-<h4 class="b">Before</h4>
-<p class="d">Cal.com sends scheduled webhooks to your other systems, such as the CRM, around each meeting. At 9:00 on Monday thousands of meetings start at once, and Cal.com fires every webhook at the same moment without waiting for them. The CRM receives some late and others not at all.</p>
-<p class="e"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e69/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L78">handleWebhookScheduledTriggers.ts, line 78</a></p>
-<pre class="a"><code><mark>// clean finished job</mark>
-<mark>await prisma.webhookScheduledTriggers.delete({</mark>
-<mark>  where: {</mark>
-<mark>    id: job.id,</mark>
-<mark>  },</mark>
-<mark>});</mark>
-</code></pre>
-<p class="e"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e69/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L40">handleWebhookScheduledTriggers.ts, line 40</a></p>
-<pre class="a"><code>for (const job of jobsToRun) {
-</code></pre>
-</section>
-<section class="c p">
-<h4 class="b">After</h4>
-<p class="d">At 9:00 on Monday the webhooks go out 20 at a time. Cal.com keeps up, and the CRM receives every meeting.</p>
-<p class="t"><strong>The fix:</strong> Claim each job by deleting it first, send at most 20 requests at a time with a 10-second timeout, and await every batch before the handler returns.</p>
-<pre class="a"><code><mark>if (fetchPromises.length === 20) {</mark>
-<mark>  await Promise.allSettled(fetchPromises.splice(0));</mark>
-<mark>}</mark>
-</code></pre>
-<pre class="a"><code>for (const job of jobsToRun) {
-<mark>  const { count } = await prisma.webhookScheduledTriggers.deleteMany({ where: { id: job.id } });</mark>
-<mark>  if (count === 0) continue;</mark>
-</code></pre>
-</section>
-</div>
-<p class="u">MIT licence</p> </div>
 <div class="i k" id="panel-all-3">
-<a class="j" href="https://github.com/krayin/laravel-crm" title="24,309 GitHub stars on 9 Dec 2026">★ 24k</a>
-<h3 class="l"><a href="https://github.com/krayin/laravel-crm">krayin/laravel-crm</a> at commit d8f5615</h3>
-<p class="n"><em>Krayin is an app where sales teams keep their customers, deals and emails.</em></p>
-<h4 class="r">The CRM confirms emails that were never sent</h4>
+<a class="j" href="https://github.com/bagisto/bagisto" title="28,535 GitHub stars on 13 Dec 2026">★ 29k</a>
+<h3 class="l"><a href="https://github.com/bagisto/bagisto">bagisto/bagisto</a> at commit b3eb7fb</h3>
+<p class="n"><em>Bagisto is software for running an online shop, with orders, returns and refunds.</em></p>
+<h4 class="r">One returned item can be refunded twice</h4>
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">A sales rep sends a client the final offer from the CRM while the mail service is down for a minute. The CRM shows &#34;Email sent successfully&#34;. The client never receives the offer, and the deal goes to a competitor.</p>
-<p class="e"><a href="https://github.com/krayin/laravel-crm/blob/d8f56150214a/packages/Webkul/Admin/src/Http/Controllers/Mail/EmailController.php#L186">EmailController.php, line 186</a></p>
-<pre class="a"><code>} catch (Exception $e) {
-}
+<p class="d">A customer buys two lamps and sends one back. Anna, who works at the shop, refunds it in the morning. Her colleague Ben opened the same return before that, and in the afternoon he presses &#34;Refund&#34; on his old page. The shop records a second refund. If the customer paid with the shop&#39;s PayPal button, the shop also asks PayPal to send the money again, so the customer is paid back for both lamps and keeps one.</p>
+<p class="e"><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb42641/packages/Webkul/Admin/src/Http/Controllers/Sales/RMA/RequestController.php#L363">RequestController.php, line 363</a></p>
+<pre class="a"><code><mark>$rma = $this-&#62;rmaRepository-&#62;findOrFail($id);</mark>
 </code></pre>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The mail service fails for the same minute. The CRM shows that the email was not sent, the rep sends it again, and the client receives the offer.</p>
-<p class="t"><strong>The fix:</strong> Report the exception and answer with a &#34;sending failed&#34; message (status 500 for AJAX requests) instead of the success message. The user then sees that the email did not go out.</p>
-<pre class="a"><code>} catch (Exception $e) {
-<mark>    report($e);</mark>
+<p class="d">Ben sees that this return was already refunded, and no second refund is made.</p>
+<p class="t"><strong>The fix:</strong> In <code>updateStatus</code>, lock the return, read its current status and refuse the refund when the item was already refunded.</p>
+<pre class="a"><code><mark>$rma = $this-&#62;rmaRepository-&#62;getModel()-&#62;newQuery()-&#62;lockForUpdate()-&#62;findOrFail($id);</mark>
 <mark></mark>
-<mark>    Event::dispatch(&#39;email.create.after&#39;, $email);</mark>
-<mark></mark>
-<mark>    $message = trans(&#39;admin::app.mail.create-failed&#39;);</mark>
-<mark></mark>
-<mark>    return request()-&#62;ajax()</mark>
-<mark>        ? response()-&#62;json([&#39;message&#39; =&#62; $message], 500)</mark>
-<mark>        : redirect()-&#62;back()-&#62;with(&#39;error&#39;, $message);</mark>
-}
+<mark>if (in_array((int) $rma-&#62;rma_status_id, [DefaultRMAStatusEnum::RECEIVED_PACKAGE-&#62;value, DefaultRMAStatusEnum::SOLVED-&#62;value], true)) {</mark>
+<mark>    return new JsonResponse([&#39;message&#39; =&#62; &#39;This return was already refunded.&#39;], 409);</mark>
+<mark>}</mark>
 </code></pre>
 </section>
 </div>
 <p class="u">MIT licence</p> </div>
 <div class="i k" id="panel-all-4">
-<a class="j" href="https://github.com/microsoft/markitdown" title="200,573 GitHub stars on 9 Dec 2026">★ 201k</a>
-<h3 class="l"><a href="https://github.com/microsoft/markitdown">microsoft/markitdown</a> at commit 06dd724</h3>
-<p class="n"><em>MarkItDown turns Word, PDF and other files into plain text that an AI can read.</em></p>
-<h4 class="r">One unsupported formula removes every formula from a document</h4>
+<a class="j" href="https://github.com/bitwarden/server" title="20,817 GitHub stars on 9 Dec 2026">★ 21k</a>
+<h3 class="l"><a href="https://github.com/bitwarden/server">bitwarden/server</a> at commit ad9e0a8</h3>
+<p class="n"><em>Bitwarden is an app that keeps people&#39;s passwords safe.</em></p>
+<h4 class="r">Deleted accounts can keep being charged</h4>
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">A team converts a Word report to text for an AI review. One formula uses a construct MarkItDown cannot convert. Instead of skipping that formula, the conversion drops all of them, and the AI reviews a report with no formulas.</p>
-<p class="e"><a href="https://github.com/microsoft/markitdown/blob/06dd724d5ea9/packages/markitdown/src/markitdown/converter_utils/docx/pre_process.py#L53">pre_process.py, line 53</a></p>
-<pre class="a"><code><mark>latex = oMath2Latex(math_element).latex</mark>
-<mark>return latex</mark>
-</code></pre>
+<p class="d">A customer pays for a Bitwarden plan by card and deletes the account while the payment provider has an outage. The account is deleted, but the subscription is not cancelled. A year later the card is charged again, and the customer can no longer sign in to cancel.</p>
+<p class="e"><a href="https://github.com/bitwarden/server/blob/ad9e0a8c8d83/src/Core/Services/Implementations/UserService.cs#L291">UserService.cs, line 291</a></p>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The unsupported formula is marked as unreadable. Every other formula reaches the AI intact.</p>
-<p class="t"><strong>The fix:</strong> Wrap the <code>oMath2Latex()</code> call in <code>_convert_omath_to_latex()</code> in a <code>try</code>, so a formula that cannot be converted becomes <code>\text{unreadable formula}</code> and all the others are still converted.</p>
-<pre class="a"><code><mark>try:</mark>
-<mark>    return oMath2Latex(math_element).latex</mark>
-<mark>except Exception:</mark>
-<mark>    return r&#34;\text{unreadable formula}&#34;</mark>
-</code></pre>
+<p class="d">The customer deletes the account during the same outage. Bitwarden reports that the subscription could not be cancelled and keeps the account, so the cancellation can be retried.</p>
+<p class="t"><strong>The fix:</strong> Return a failed <code>IdentityResult</code> and keep the account when the <code>BillingException</code> comes from a Stripe error other than 404 Not Found; a plan that is already inactive is only logged. The user then sees that the plan could not be cancelled.</p>
 </section>
 </div>
-<p class="u">MIT licence</p> </div>
+</div>
 <div class="i k" id="panel-all-5">
 <a class="j" href="https://github.com/coollabsio/coolify" title="68,104 GitHub stars on 9 Dec 2026">★ 68k</a>
 <h3 class="l"><a href="https://github.com/coollabsio/coolify">coollabsio/coolify</a> at commit c0e7dd7</h3>
@@ -504,78 +492,14 @@ except Exception:
 <input class="f g" type="radio" name="demo-node" id="demo-node-4">
 <input class="f g" type="radio" name="demo-node" id="demo-node-5">
 <ul class="x" aria-label="Problems, the worst first">
-<li><label class="h" for="demo-node-1"><span class="m">Cal.com</span><span class="q">A busy minute can delay or drop webhooks to your other systems</span></label></li>
-<li><label class="h" for="demo-node-2"><span class="m">Firecrawl</span><span class="q">Your application may never learn that a crawl finished</span></label></li>
-<li><label class="h" for="demo-node-3"><span class="m">shadcn/ui</span><span class="q">Setup can delete every other tool connected to your AI editor</span></label></li>
-<li><label class="h" for="demo-node-4"><span class="m">Stirling PDF</span><span class="q">Renaming a watched folder silently stops automatic PDF sanitising</span></label></li>
-<li><label class="h" for="demo-node-5"><span class="m">freeCodeCamp</span><span class="q">Signing out can leave the account signed in</span></label></li>
+<li><label class="h" for="demo-node-1"><span class="m">shadcn/ui</span><span class="q">Setup can delete every other tool connected to your AI editor</span></label></li>
+<li><label class="h" for="demo-node-2"><span class="m">freeCodeCamp</span><span class="q">Signing out can leave the account signed in</span></label></li>
+<li><label class="h" for="demo-node-3"><span class="m">Stirling PDF</span><span class="q">Renaming a watched folder silently stops automatic PDF sanitising</span></label></li>
+<li><label class="h" for="demo-node-4"><span class="m">Cal.com</span><span class="q">A busy minute can delay or drop webhooks to your other systems</span></label></li>
+<li><label class="h" for="demo-node-5"><span class="m">Firecrawl</span><span class="q">Your application may never learn that a crawl finished</span></label></li>
 </ul>
 <div class="B">
 <div class="i k" id="panel-node-1">
-<a class="j" href="https://github.com/calcom/cal.diy" title="50,701 GitHub stars on 9 Dec 2026">★ 51k</a>
-<h3 class="l"><a href="https://github.com/calcom/cal.diy">calcom/cal.diy</a> at commit ae027bb</h3>
-<p class="n"><em>Cal.com is a booking app: people pick a free time, and the meeting lands in your calendar.</em></p>
-<h4 class="r">A busy minute can delay or drop webhooks to your other systems</h4>
-<div class="s">
-<section class="c o">
-<h4 class="b">Before</h4>
-<p class="d">Cal.com sends scheduled webhooks to your other systems, such as the CRM, around each meeting. At 9:00 on Monday thousands of meetings start at once, and Cal.com fires every webhook at the same moment without waiting for them. The CRM receives some late and others not at all.</p>
-<p class="e"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e69/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L78">handleWebhookScheduledTriggers.ts, line 78</a></p>
-<pre class="a"><code><mark>// clean finished job</mark>
-<mark>await prisma.webhookScheduledTriggers.delete({</mark>
-<mark>  where: {</mark>
-<mark>    id: job.id,</mark>
-<mark>  },</mark>
-<mark>});</mark>
-</code></pre>
-<p class="e"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e69/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L40">handleWebhookScheduledTriggers.ts, line 40</a></p>
-<pre class="a"><code>for (const job of jobsToRun) {
-</code></pre>
-</section>
-<section class="c p">
-<h4 class="b">After</h4>
-<p class="d">At 9:00 on Monday the webhooks go out 20 at a time. Cal.com keeps up, and the CRM receives every meeting.</p>
-<p class="t"><strong>The fix:</strong> Claim each job by deleting it first, send at most 20 requests at a time with a 10-second timeout, and await every batch before the handler returns.</p>
-<pre class="a"><code><mark>if (fetchPromises.length === 20) {</mark>
-<mark>  await Promise.allSettled(fetchPromises.splice(0));</mark>
-<mark>}</mark>
-</code></pre>
-<pre class="a"><code>for (const job of jobsToRun) {
-<mark>  const { count } = await prisma.webhookScheduledTriggers.deleteMany({ where: { id: job.id } });</mark>
-<mark>  if (count === 0) continue;</mark>
-</code></pre>
-</section>
-</div>
-<p class="u">MIT licence</p> </div>
-<div class="i k" id="panel-node-2">
-<a class="j" href="https://github.com/firecrawl/firecrawl" title="218,582 GitHub stars on 9 Dec 2026">★ 219k</a>
-<h3 class="l"><a href="https://github.com/firecrawl/firecrawl">firecrawl/firecrawl</a> at commit 6e27121</h3>
-<p class="n"><em>Firecrawl reads websites and hands their content to apps and AI assistants.</em></p>
-<h4 class="r">Your application may never learn that a crawl finished</h4>
-<div class="s">
-<section class="c o">
-<h4 class="b">Before</h4>
-<p class="d">A retailer runs a nightly competitor-price crawl on its own Firecrawl. When the crawl finishes, Firecrawl sends a single webhook to the retailer&#39;s application. The application is restarting at that moment and misses it, and Firecrawl never retries. The new prices are never loaded, and the store opens with yesterday&#39;s.</p>
-<p class="e"><a href="https://github.com/firecrawl/firecrawl/blob/6e271214211e/apps/api/src/services/webhook/delivery.ts#L119">delivery.ts, line 119</a></p>
-<pre class="a"><code><mark>delivery.catch(() =&#62; {});</mark>
-</code></pre>
-</section>
-<section class="c p">
-<h4 class="b">After</h4>
-<p class="d">The application restarts at the same moment. Firecrawl retries the webhook seconds later, and the store opens with current prices.</p>
-<p class="t"><strong>The fix:</strong> When a delivery fails, try again after 10, 20, 40 and 80 seconds, so an app that is down for a moment still gets the message.</p>
-<pre class="a"><code><mark>const sendAgain = (delayMs: number) =&#62; {</mark>
-<mark>  if (delayMs &#62; 80_000) return;</mark>
-<mark>  setTimeout(() =&#62; {</mark>
-<mark>    this.deliver(payload, scrapeId).catch(() =&#62; sendAgain(delayMs * 2));</mark>
-<mark>  }, delayMs);</mark>
-<mark>};</mark>
-<mark>delivery.catch(() =&#62; sendAgain(10_000));</mark>
-</code></pre>
-</section>
-</div>
-<p class="u">AGPL-3.0 licence</p> </div>
-<div class="i k" id="panel-node-3">
 <a class="j" href="https://github.com/shadcn-ui/ui" title="130,342 GitHub stars on 9 Dec 2026">★ 130k</a>
 <h3 class="l"><a href="https://github.com/shadcn-ui/ui">shadcn-ui/ui</a> at commit 6d83e15</h3>
 <p class="n"><em>shadcn/ui gives people ready-made buttons, forms and menus for their websites.</em></p>
@@ -603,26 +527,7 @@ except Exception:
 </section>
 </div>
 <p class="u">MIT licence</p> </div>
-<div class="i k" id="panel-node-4">
-<a class="j" href="https://github.com/Stirling-Tools/Stirling-PDF" title="98,484 GitHub stars on 9 Dec 2026">★ 98k</a>
-<h3 class="l"><a href="https://github.com/Stirling-Tools/Stirling-PDF">Stirling-Tools/Stirling-PDF</a> at commit 29cce82</h3>
-<p class="n"><em>Stirling PDF is an app to edit, shrink, clean and sign PDF files. Its desktop version can watch a folder and process every new file dropped into it.</em></p>
-<h4 class="r">Renaming a watched folder silently stops automatic PDF sanitising</h4>
-<div class="s">
-<section class="c o">
-<h4 class="b">Before</h4>
-<p class="d">A law firm uses a watched folder: every contract placed there has its hidden metadata removed automatically. Someone renames the folder. Sanitising stops without any warning, and a contract can go to opposing counsel with its hidden data.</p>
-<p class="e"><a href="https://github.com/Stirling-Tools/Stirling-PDF/blob/29cce820ccb4/frontend/src/editor/desktop/services/localProcessingFolders.ts#L441">localProcessingFolders.ts, line 441</a></p>
-<p class="e"><a href="https://github.com/Stirling-Tools/Stirling-PDF/blob/29cce820ccb4/frontend/src/editor/desktop/services/localProcessingFolders.ts#L437">localProcessingFolders.ts, line 437</a></p>
-</section>
-<section class="c p">
-<h4 class="b">After</h4>
-<p class="d">The folder is renamed. The application reports it immediately, and the folder is fixed before a contract leaves the firm.</p>
-<p class="t"><strong>The fix:</strong> Replace the empty <code>catch</code> with <code>warnUnreadable</code>, which shows a lasting alert naming the folder, once, until the folder can be read again.</p>
-</section>
-</div>
-</div>
-<div class="i k" id="panel-node-5">
+<div class="i k" id="panel-node-2">
 <a class="j" href="https://github.com/freeCodeCamp/freeCodeCamp" title="460,119 GitHub stars on 9 Dec 2026">★ 460k</a>
 <h3 class="l"><a href="https://github.com/freeCodeCamp/freeCodeCamp">freeCodeCamp/freeCodeCamp</a> at commit 1c0f04a</h3>
 <p class="n"><em>freeCodeCamp is a free website where millions of people learn to code.</em></p>
@@ -664,6 +569,89 @@ void fetch(`${apiLocation}/signout`, {
 </section>
 </div>
 <p class="u">BSD-3-Clause licence</p> </div>
+<div class="i k" id="panel-node-3">
+<a class="j" href="https://github.com/Stirling-Tools/Stirling-PDF" title="98,484 GitHub stars on 9 Dec 2026">★ 98k</a>
+<h3 class="l"><a href="https://github.com/Stirling-Tools/Stirling-PDF">Stirling-Tools/Stirling-PDF</a> at commit 29cce82</h3>
+<p class="n"><em>Stirling PDF is an app to edit, shrink, clean and sign PDF files. Its desktop version can watch a folder and process every new file dropped into it.</em></p>
+<h4 class="r">Renaming a watched folder silently stops automatic PDF sanitising</h4>
+<div class="s">
+<section class="c o">
+<h4 class="b">Before</h4>
+<p class="d">A law firm uses a watched folder: every contract placed there has its hidden metadata removed automatically. Someone renames the folder. Sanitising stops without any warning, and a contract can go to opposing counsel with its hidden data.</p>
+<p class="e"><a href="https://github.com/Stirling-Tools/Stirling-PDF/blob/29cce820ccb4/frontend/src/editor/desktop/services/localProcessingFolders.ts#L441">localProcessingFolders.ts, line 441</a></p>
+<p class="e"><a href="https://github.com/Stirling-Tools/Stirling-PDF/blob/29cce820ccb4/frontend/src/editor/desktop/services/localProcessingFolders.ts#L437">localProcessingFolders.ts, line 437</a></p>
+</section>
+<section class="c p">
+<h4 class="b">After</h4>
+<p class="d">The folder is renamed. The application reports it immediately, and the folder is fixed before a contract leaves the firm.</p>
+<p class="t"><strong>The fix:</strong> Replace the empty <code>catch</code> with <code>warnUnreadable</code>, which shows a lasting alert naming the folder, once, until the folder can be read again.</p>
+</section>
+</div>
+</div>
+<div class="i k" id="panel-node-4">
+<a class="j" href="https://github.com/calcom/cal.diy" title="50,701 GitHub stars on 9 Dec 2026">★ 51k</a>
+<h3 class="l"><a href="https://github.com/calcom/cal.diy">calcom/cal.diy</a> at commit ae027bb</h3>
+<p class="n"><em>Cal.com is a booking app: people pick a free time, and the meeting lands in your calendar.</em></p>
+<h4 class="r">A busy minute can delay or drop webhooks to your other systems</h4>
+<div class="s">
+<section class="c o">
+<h4 class="b">Before</h4>
+<p class="d">Cal.com sends scheduled webhooks to your other systems, such as the CRM, around each meeting. At 9:00 on Monday thousands of meetings start at once, and Cal.com fires every webhook at the same moment without waiting for them. The CRM receives some late and others not at all.</p>
+<p class="e"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e69/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L78">handleWebhookScheduledTriggers.ts, line 78</a></p>
+<pre class="a"><code><mark>// clean finished job</mark>
+<mark>await prisma.webhookScheduledTriggers.delete({</mark>
+<mark>  where: {</mark>
+<mark>    id: job.id,</mark>
+<mark>  },</mark>
+<mark>});</mark>
+</code></pre>
+<p class="e"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e69/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L40">handleWebhookScheduledTriggers.ts, line 40</a></p>
+<pre class="a"><code>for (const job of jobsToRun) {
+</code></pre>
+</section>
+<section class="c p">
+<h4 class="b">After</h4>
+<p class="d">At 9:00 on Monday the webhooks go out 20 at a time. Cal.com keeps up, and the CRM receives every meeting.</p>
+<p class="t"><strong>The fix:</strong> Claim each job by deleting it first, send at most 20 requests at a time with a 10-second timeout, and await every batch before the handler returns.</p>
+<pre class="a"><code><mark>if (fetchPromises.length === 20) {</mark>
+<mark>  await Promise.allSettled(fetchPromises.splice(0));</mark>
+<mark>}</mark>
+</code></pre>
+<pre class="a"><code>for (const job of jobsToRun) {
+<mark>  const { count } = await prisma.webhookScheduledTriggers.deleteMany({ where: { id: job.id } });</mark>
+<mark>  if (count === 0) continue;</mark>
+</code></pre>
+</section>
+</div>
+<p class="u">MIT licence</p> </div>
+<div class="i k" id="panel-node-5">
+<a class="j" href="https://github.com/firecrawl/firecrawl" title="218,582 GitHub stars on 9 Dec 2026">★ 219k</a>
+<h3 class="l"><a href="https://github.com/firecrawl/firecrawl">firecrawl/firecrawl</a> at commit 6e27121</h3>
+<p class="n"><em>Firecrawl reads websites and hands their content to apps and AI assistants.</em></p>
+<h4 class="r">Your application may never learn that a crawl finished</h4>
+<div class="s">
+<section class="c o">
+<h4 class="b">Before</h4>
+<p class="d">A retailer runs a nightly competitor-price crawl on its own Firecrawl. When the crawl finishes, Firecrawl sends a single webhook to the retailer&#39;s application. The application is restarting at that moment and misses it, and Firecrawl never retries. The new prices are never loaded, and the store opens with yesterday&#39;s.</p>
+<p class="e"><a href="https://github.com/firecrawl/firecrawl/blob/6e271214211e/apps/api/src/services/webhook/delivery.ts#L119">delivery.ts, line 119</a></p>
+<pre class="a"><code><mark>delivery.catch(() =&#62; {});</mark>
+</code></pre>
+</section>
+<section class="c p">
+<h4 class="b">After</h4>
+<p class="d">The application restarts at the same moment. Firecrawl retries the webhook seconds later, and the store opens with current prices.</p>
+<p class="t"><strong>The fix:</strong> When a delivery fails, try again after 10, 20, 40 and 80 seconds, so an app that is down for a moment still gets the message.</p>
+<pre class="a"><code><mark>const sendAgain = (delayMs: number) =&#62; {</mark>
+<mark>  if (delayMs &#62; 80_000) return;</mark>
+<mark>  setTimeout(() =&#62; {</mark>
+<mark>    this.deliver(payload, scrapeId).catch(() =&#62; sendAgain(delayMs * 2));</mark>
+<mark>  }, delayMs);</mark>
+<mark>};</mark>
+<mark>delivery.catch(() =&#62; sendAgain(10_000));</mark>
+</code></pre>
+</section>
+</div>
+<p class="u">AGPL-3.0 licence</p> </div>
 </div>
 </div>
 <div class="w" data-lang="python">
@@ -860,14 +848,63 @@ except Exception:
 <input class="f g" type="radio" name="demo-go" id="demo-go-4">
 <input class="f g" type="radio" name="demo-go" id="demo-go-5">
 <ul class="x" aria-label="Problems, the worst first">
-<li><label class="h" for="demo-go-1"><span class="m">Gitea</span><span class="q">A repository mirror can stop updating without notice</span></label></li>
-<li><label class="h" for="demo-go-2"><span class="m">1Panel</span><span class="q">One typo in a config file can take every application offline</span></label></li>
-<li><label class="h" for="demo-go-3"><span class="m">Certimate</span><span class="q">One stuck renewal can let your TLS certificate expire</span></label></li>
+<li><label class="h" for="demo-go-1"><span class="m">1Panel</span><span class="q">One typo in a config file can take every application offline</span></label></li>
+<li><label class="h" for="demo-go-2"><span class="m">Certimate</span><span class="q">One stuck renewal can let your TLS certificate expire</span></label></li>
+<li><label class="h" for="demo-go-3"><span class="m">Gitea</span><span class="q">A repository mirror can stop updating without notice</span></label></li>
 <li><label class="h" for="demo-go-4"><span class="m">AList</span><span class="q">One unresponsive storage blocks access to all of them</span></label></li>
 <li><label class="h" for="demo-go-5"><span class="m">Ollama</span><span class="q">Model downloads can hang with no error</span></label></li>
 </ul>
 <div class="B">
 <div class="i k" id="panel-go-1">
+<a class="j" href="https://github.com/1Panel-dev/1Panel" title="37,621 GitHub stars on 9 Dec 2026">★ 38k</a>
+<h3 class="l"><a href="https://github.com/1Panel-dev/1Panel">1Panel-dev/1Panel</a> at commit 8b6c65f</h3>
+<p class="n"><em>1Panel is a web control panel that people use to run websites and apps on a server, including the Docker containers the apps run in.</em></p>
+<h4 class="r">One typo in a config file can take every application offline</h4>
+<div class="s">
+<section class="c o">
+<h4 class="b">Before</h4>
+<p class="d">1Panel runs applications with Docker, configured by a single settings file. One line in it points Docker to the data disk. An administrator edits the file by hand and misses a comma. Later, enabling an unrelated option in 1Panel rewrites the file without that line. Docker restarts, and every application is offline until the line is restored.</p>
+<p class="e"><a href="https://github.com/1Panel-dev/1Panel/blob/8b6c65fd54c7/agent/app/service/docker.go#L294">docker.go, line 294</a></p>
+<pre class="a"><code><mark>_ = json.Unmarshal(file, &#38;daemonMap)</mark>
+</code></pre>
+</section>
+<section class="c p">
+<h4 class="b">After</h4>
+<p class="d">Enabling the option now fails with a message that the settings file is invalid, and nothing is changed. All applications stay online.</p>
+<p class="t"><strong>The fix:</strong> When <code>json.Unmarshal</code> (Go&#39;s JSON parser) fails on a non-empty <code>daemon.json</code>, return an error that names the file instead of writing over it. The user then sees which file has a mistake, and the file and Docker stay as they were.</p>
+<pre class="a"><code><mark>if err := json.Unmarshal(file, &#38;daemonMap); err != nil &#38;&#38; len(bytes.TrimSpace(file)) &#62; 0 {</mark>
+<mark>	return fmt.Errorf(&#34;%s has a mistake: %w&#34;, constant.DaemonJsonPath, err)</mark>
+<mark>}</mark>
+</code></pre>
+</section>
+</div>
+<p class="u">GPL-3.0 licence</p> </div>
+<div class="i k" id="panel-go-2">
+<a class="j" href="https://github.com/certimate-go/certimate" title="9,503 GitHub stars on 9 Dec 2026">★ 9.5k</a>
+<h3 class="l"><a href="https://github.com/certimate-go/certimate">certimate-go/certimate</a> at commit 4b98139</h3>
+<p class="n"><em>Certimate renews the security certificates of websites, so that browsers keep showing them as safe.</em></p>
+<h4 class="r">One stuck renewal can let your TLS certificate expire</h4>
+<div class="s">
+<section class="c o">
+<h4 class="b">Before</h4>
+<p class="d">Certimate renews the TLS certificate of an online store hosted on Qiniu. One renewal hangs on a Tuesday, and every later renewal queues behind it. Weeks later the certificate expires, and every visitor&#39;s browser warns that the store is not secure.</p>
+<p class="e"><a href="https://github.com/certimate-go/certimate/blob/4b98139b9c29/pkg/sdk3rd/qiniu/sslcert.go#L21">sslcert.go, line 21</a></p>
+<pre class="a"><code><mark>client := &#38;client.Client{Client: &#38;http.Client{Transport: newTransport(mac, nil)}}</mark>
+</code></pre>
+</section>
+<section class="c p">
+<h4 class="b">After</h4>
+<p class="d">Qiniu stops responding on the same Tuesday. Certimate abandons the request after a minute, the next renewal runs, and visitors see no warning.</p>
+<p class="t"><strong>The fix:</strong> Set <code>Timeout: time.Minute</code> on the HTTP client in <code>sslcert.go</code>, which uploads the certificate, so a stuck request fails and the next run can try again.</p>
+<pre class="a"><code><mark>client := &#38;client.Client{Client: &#38;http.Client{</mark>
+<mark>	Transport: newTransport(mac, nil),</mark>
+<mark>	Timeout:   time.Minute,</mark>
+<mark>}}</mark>
+</code></pre>
+</section>
+</div>
+<p class="u">MIT licence</p> </div>
+<div class="i k" id="panel-go-3">
 <a class="j" href="https://github.com/go-gitea/gitea" title="59,570 GitHub stars on 9 Dec 2026">★ 60k</a>
 <h3 class="l"><a href="https://github.com/go-gitea/gitea">go-gitea/gitea</a> at commit 47805c4</h3>
 <p class="n"><em>Gitea is a place where teams keep their code and project files.</em></p>
@@ -897,55 +934,6 @@ except Exception:
 <mark>	r.timer.Reset(time.Minute)</mark>
 <mark>	return r.ReadCloser.Read(p)</mark>
 }
-</code></pre>
-</section>
-</div>
-<p class="u">MIT licence</p> </div>
-<div class="i k" id="panel-go-2">
-<a class="j" href="https://github.com/1Panel-dev/1Panel" title="37,621 GitHub stars on 9 Dec 2026">★ 38k</a>
-<h3 class="l"><a href="https://github.com/1Panel-dev/1Panel">1Panel-dev/1Panel</a> at commit 8b6c65f</h3>
-<p class="n"><em>1Panel is a web control panel that people use to run websites and apps on a server, including the Docker containers the apps run in.</em></p>
-<h4 class="r">One typo in a config file can take every application offline</h4>
-<div class="s">
-<section class="c o">
-<h4 class="b">Before</h4>
-<p class="d">1Panel runs applications with Docker, configured by a single settings file. One line in it points Docker to the data disk. An administrator edits the file by hand and misses a comma. Later, enabling an unrelated option in 1Panel rewrites the file without that line. Docker restarts, and every application is offline until the line is restored.</p>
-<p class="e"><a href="https://github.com/1Panel-dev/1Panel/blob/8b6c65fd54c7/agent/app/service/docker.go#L294">docker.go, line 294</a></p>
-<pre class="a"><code><mark>_ = json.Unmarshal(file, &#38;daemonMap)</mark>
-</code></pre>
-</section>
-<section class="c p">
-<h4 class="b">After</h4>
-<p class="d">Enabling the option now fails with a message that the settings file is invalid, and nothing is changed. All applications stay online.</p>
-<p class="t"><strong>The fix:</strong> When <code>json.Unmarshal</code> (Go&#39;s JSON parser) fails on a non-empty <code>daemon.json</code>, return an error that names the file instead of writing over it. The user then sees which file has a mistake, and the file and Docker stay as they were.</p>
-<pre class="a"><code><mark>if err := json.Unmarshal(file, &#38;daemonMap); err != nil &#38;&#38; len(bytes.TrimSpace(file)) &#62; 0 {</mark>
-<mark>	return fmt.Errorf(&#34;%s has a mistake: %w&#34;, constant.DaemonJsonPath, err)</mark>
-<mark>}</mark>
-</code></pre>
-</section>
-</div>
-<p class="u">GPL-3.0 licence</p> </div>
-<div class="i k" id="panel-go-3">
-<a class="j" href="https://github.com/certimate-go/certimate" title="9,503 GitHub stars on 9 Dec 2026">★ 9.5k</a>
-<h3 class="l"><a href="https://github.com/certimate-go/certimate">certimate-go/certimate</a> at commit 4b98139</h3>
-<p class="n"><em>Certimate renews the security certificates of websites, so that browsers keep showing them as safe.</em></p>
-<h4 class="r">One stuck renewal can let your TLS certificate expire</h4>
-<div class="s">
-<section class="c o">
-<h4 class="b">Before</h4>
-<p class="d">Certimate renews the TLS certificate of an online store hosted on Qiniu. One renewal hangs on a Tuesday, and every later renewal queues behind it. Weeks later the certificate expires, and every visitor&#39;s browser warns that the store is not secure.</p>
-<p class="e"><a href="https://github.com/certimate-go/certimate/blob/4b98139b9c29/pkg/sdk3rd/qiniu/sslcert.go#L21">sslcert.go, line 21</a></p>
-<pre class="a"><code><mark>client := &#38;client.Client{Client: &#38;http.Client{Transport: newTransport(mac, nil)}}</mark>
-</code></pre>
-</section>
-<section class="c p">
-<h4 class="b">After</h4>
-<p class="d">Qiniu stops responding on the same Tuesday. Certimate abandons the request after a minute, the next renewal runs, and visitors see no warning.</p>
-<p class="t"><strong>The fix:</strong> Set <code>Timeout: time.Minute</code> on the HTTP client in <code>sslcert.go</code>, which uploads the certificate, so a stuck request fails and the next run can try again.</p>
-<pre class="a"><code><mark>client := &#38;client.Client{Client: &#38;http.Client{</mark>
-<mark>	Transport: newTransport(mac, nil),</mark>
-<mark>	Timeout:   time.Minute,</mark>
-<mark>}}</mark>
 </code></pre>
 </section>
 </div>
@@ -1012,43 +1000,32 @@ resp, err := makeRequestWithRetry(ctx, http.MethodGet, requestURL, headers, nil,
 <input class="f g" type="radio" name="demo-rust" id="demo-rust-2">
 <input class="f g" type="radio" name="demo-rust" id="demo-rust-3">
 <ul class="x" aria-label="Problems, the worst first">
-<li><label class="h" for="demo-rust-1"><span class="m">Vibe Kanban</span><span class="q">Two servers decide separately who is signed in</span></label></li>
+<li><label class="h" for="demo-rust-1"><span class="m">ZeroClaw</span><span class="q">One stuck task can stop every scheduled backup</span></label></li>
 <li><label class="h" for="demo-rust-2"><span class="m">Deno</span><span class="q">A failed final test check still reports success</span></label></li>
-<li><label class="h" for="demo-rust-3"><span class="m">ZeroClaw</span><span class="q">One stuck task can stop every scheduled backup</span></label></li>
+<li><label class="h" for="demo-rust-3"><span class="m">Vibe Kanban</span><span class="q">Two servers decide separately who is signed in</span></label></li>
 </ul>
 <div class="B">
 <div class="i k" id="panel-rust-1">
-<a class="j" href="https://github.com/BloopAI/vibe-kanban" title="28,957 GitHub stars on 9 Dec 2026">★ 29k</a>
-<h3 class="l"><a href="https://github.com/BloopAI/vibe-kanban">BloopAI/vibe-kanban</a> at commit d5cbb53</h3>
-<p class="n"><em>Vibe Kanban is a task board where AI coding agents write the code for each task.</em></p>
-<h4 class="r">Two servers decide separately who is signed in</h4>
+<a class="j" href="https://github.com/zeroclaw-labs/zeroclaw" title="33,718 GitHub stars on 9 Dec 2026">★ 34k</a>
+<h3 class="l"><a href="https://github.com/zeroclaw-labs/zeroclaw">zeroclaw-labs/zeroclaw</a> at commit 6c14d61</h3>
+<p class="n"><em>ZeroClaw is a personal AI assistant that answers your messages and does tasks at set times.</em></p>
+<h4 class="r">One stuck task can stop every scheduled backup</h4>
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">Vibe Kanban has two servers, the main server and a relay that forwards connections, and each decides on its own whether a session is still valid. A developer tightens the sign-out rules, for example to also end idle sessions, but updates only the main server. The relay keeps accepting those sessions, so a user who was signed out can still get in.</p>
-<p class="e"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0/crates/relay-tunnel/src/server_bin/auth.rs#L180">auth.rs, line 180</a></p>
-<pre class="a"><code><mark>if session.revoked_at.is_some() {</mark>
-</code></pre>
-<p class="e"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0/crates/remote/src/auth/middleware.rs#L118">middleware.rs, line 118</a></p>
-<pre class="a"><code><mark>if session.revoked_at.is_some() {</mark>
-</code></pre>
-<p class="e"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0/crates/api-types/src/auth.rs#L23">auth.rs, line 23</a></p>
-<pre class="a"><code>pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duration {
+<p class="d">An assistant produces a weekly report and a nightly backup. One Monday, while it builds the report, renewing its ChatGPT sign-in hangs. No backup runs for the rest of the week, and nothing reports it until someone notices the missing report.</p>
+<p class="e"><a href="https://github.com/zeroclaw-labs/zeroclaw/blob/6c14d61ca89c/crates/zeroclaw-providers/src/auth/mod.rs#L50">mod.rs, line 50</a></p>
+<pre class="a"><code><mark>client: reqwest::Client::new(),</mark>
 </code></pre>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The sign-out rules are defined in one place and both servers enforce them. A signed-out user stays signed out.</p>
-<p class="t"><strong>The fix:</strong> Add one <code>is_signed_out()</code> method to the session type in <code>crates/api-types/src/auth.rs</code> and call it in all five places instead of checking <code>revoked_at</code> directly. A change to what counts as signed out is then made once and applies everywhere.</p>
-<pre class="a"><code><mark>if session.is_signed_out() {</mark>
-</code></pre>
-<pre class="a"><code><mark>if session.is_signed_out() {</mark>
-</code></pre>
-<pre class="a"><code><mark>pub fn is_signed_out(&#38;self) -&#62; bool {</mark>
-<mark>    self.revoked_at.is_some()</mark>
-<mark>}</mark>
-<mark></mark>
-pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duration {
+<p class="d">The sign-in renewal hangs on the same Monday. ZeroClaw abandons it after a minute, and the nightly backup runs as scheduled.</p>
+<p class="t"><strong>The fix:</strong> Build the sign-in client with <code>.timeout(Duration::from_secs(60))</code>, so a refresh without an answer fails after a minute.</p>
+<pre class="a"><code><mark>client: reqwest::Client::builder()</mark>
+<mark>    .timeout(Duration::from_secs(60))</mark>
+<mark>    .build()</mark>
+<mark>    .expect(&#34;the HTTP client for sign-ins should build&#34;),</mark>
 </code></pre>
 </section>
 </div>
@@ -1090,26 +1067,37 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </div>
 <p class="u">MIT licence</p> </div>
 <div class="i k" id="panel-rust-3">
-<a class="j" href="https://github.com/zeroclaw-labs/zeroclaw" title="33,718 GitHub stars on 9 Dec 2026">★ 34k</a>
-<h3 class="l"><a href="https://github.com/zeroclaw-labs/zeroclaw">zeroclaw-labs/zeroclaw</a> at commit 6c14d61</h3>
-<p class="n"><em>ZeroClaw is a personal AI assistant that answers your messages and does tasks at set times.</em></p>
-<h4 class="r">One stuck task can stop every scheduled backup</h4>
+<a class="j" href="https://github.com/BloopAI/vibe-kanban" title="28,957 GitHub stars on 9 Dec 2026">★ 29k</a>
+<h3 class="l"><a href="https://github.com/BloopAI/vibe-kanban">BloopAI/vibe-kanban</a> at commit d5cbb53</h3>
+<p class="n"><em>Vibe Kanban is a task board where AI coding agents write the code for each task.</em></p>
+<h4 class="r">Two servers decide separately who is signed in</h4>
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">An assistant produces a weekly report and a nightly backup. One Monday, while it builds the report, renewing its ChatGPT sign-in hangs. No backup runs for the rest of the week, and nothing reports it until someone notices the missing report.</p>
-<p class="e"><a href="https://github.com/zeroclaw-labs/zeroclaw/blob/6c14d61ca89c/crates/zeroclaw-providers/src/auth/mod.rs#L50">mod.rs, line 50</a></p>
-<pre class="a"><code><mark>client: reqwest::Client::new(),</mark>
+<p class="d">Vibe Kanban has two servers, the main server and a relay that forwards connections, and each decides on its own whether a session is still valid. A developer tightens the sign-out rules, for example to also end idle sessions, but updates only the main server. The relay keeps accepting those sessions, so a user who was signed out can still get in.</p>
+<p class="e"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0/crates/relay-tunnel/src/server_bin/auth.rs#L180">auth.rs, line 180</a></p>
+<pre class="a"><code><mark>if session.revoked_at.is_some() {</mark>
+</code></pre>
+<p class="e"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0/crates/remote/src/auth/middleware.rs#L118">middleware.rs, line 118</a></p>
+<pre class="a"><code><mark>if session.revoked_at.is_some() {</mark>
+</code></pre>
+<p class="e"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0/crates/api-types/src/auth.rs#L23">auth.rs, line 23</a></p>
+<pre class="a"><code>pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duration {
 </code></pre>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The sign-in renewal hangs on the same Monday. ZeroClaw abandons it after a minute, and the nightly backup runs as scheduled.</p>
-<p class="t"><strong>The fix:</strong> Build the sign-in client with <code>.timeout(Duration::from_secs(60))</code>, so a refresh without an answer fails after a minute.</p>
-<pre class="a"><code><mark>client: reqwest::Client::builder()</mark>
-<mark>    .timeout(Duration::from_secs(60))</mark>
-<mark>    .build()</mark>
-<mark>    .expect(&#34;the HTTP client for sign-ins should build&#34;),</mark>
+<p class="d">The sign-out rules are defined in one place and both servers enforce them. A signed-out user stays signed out.</p>
+<p class="t"><strong>The fix:</strong> Add one <code>is_signed_out()</code> method to the session type in <code>crates/api-types/src/auth.rs</code> and call it in all five places instead of checking <code>revoked_at</code> directly. A change to what counts as signed out is then made once and applies everywhere.</p>
+<pre class="a"><code><mark>if session.is_signed_out() {</mark>
+</code></pre>
+<pre class="a"><code><mark>if session.is_signed_out() {</mark>
+</code></pre>
+<pre class="a"><code><mark>pub fn is_signed_out(&#38;self) -&#62; bool {</mark>
+<mark>    self.revoked_at.is_some()</mark>
+<mark>}</mark>
+<mark></mark>
+pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duration {
 </code></pre>
 </section>
 </div>
@@ -1123,44 +1111,14 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 <input class="f g" type="radio" name="demo-java" id="demo-java-4">
 <input class="f g" type="radio" name="demo-java" id="demo-java-5">
 <ul class="x" aria-label="Problems, the worst first">
-<li><label class="h" for="demo-java-1"><span class="m">JeecgBoot</span><span class="q">The AI can keep quoting a deleted file</span></label></li>
-<li><label class="h" for="demo-java-2"><span class="m">XXL-JOB</span><span class="q">A cleanup job can wipe the production database</span></label></li>
-<li><label class="h" for="demo-java-3"><span class="m">Kestra</span><span class="q">A job you cancel can keep running</span></label></li>
-<li><label class="h" for="demo-java-4"><span class="m">Conductor</span><span class="q">Refunds can run through an unfinished workflow version</span></label></li>
-<li><label class="h" for="demo-java-5"><span class="m">Ghidra</span><span class="q">Merging two analysts&#39; work can silently drop part of it</span></label></li>
+<li><label class="h" for="demo-java-1"><span class="m">XXL-JOB</span><span class="q">A cleanup job can wipe the production database</span></label></li>
+<li><label class="h" for="demo-java-2"><span class="m">Conductor</span><span class="q">Refunds can run through an unfinished workflow version</span></label></li>
+<li><label class="h" for="demo-java-3"><span class="m">JeecgBoot</span><span class="q">The AI can keep quoting a deleted file</span></label></li>
+<li><label class="h" for="demo-java-4"><span class="m">Ghidra</span><span class="q">Merging two analysts&#39; work can silently drop part of it</span></label></li>
+<li><label class="h" for="demo-java-5"><span class="m">Kestra</span><span class="q">A job you cancel can keep running</span></label></li>
 </ul>
 <div class="B">
 <div class="i k" id="panel-java-1">
-<a class="j" href="https://github.com/jeecgboot/JeecgBoot" title="48,763 GitHub stars on 9 Dec 2026">★ 49k</a>
-<h3 class="l"><a href="https://github.com/jeecgboot/JeecgBoot">jeecgboot/JeecgBoot</a> at commit 909c804</h3>
-<p class="n"><em>JeecgBoot is a toolkit companies use to build their own office systems, with a built-in AI chat that answers from company files.</em></p>
-<h4 class="r">The AI can keep quoting a deleted file</h4>
-<div class="s">
-<section class="c o">
-<h4 class="b">Before</h4>
-<p class="d">The AI assistant answers from a search index built from company files. Last year&#39;s price list is deleted, and the system confirms the deletion. Removing its text from the index fails silently. On Monday a salesperson asks the AI for a price, receives the old one and sends a customer an offer that is too low.</p>
-<p class="e"><a href="https://github.com/jeecgboot/JeecgBoot/blob/909c80430912/jeecg-boot/jeecg-boot-module/jeecg-boot-module-airag/src/main/java/org/jeecg/modules/airag/llm/service/impl/AiragKnowledgeDocServiceImpl.java#L258">AiragKnowledgeDocServiceImpl.java, line 258</a></p>
-<pre class="a"><code><mark>// 异步删除向量数据</mark>
-<mark>final String embedId = airagKnowledge.getEmbedId();</mark>
-<mark>final List&#60;String&#62; docIdsToDelete = new ArrayList&#60;&#62;(groupedDocIds);</mark>
-<mark>CompletableFuture.runAsync(() -&#62; {</mark>
-<mark>    try {</mark>
-<mark>        embeddingHandler.deleteEmbedDocsByDocIds(docIdsToDelete, embedId);</mark>
-<mark>    } catch (Throwable ignore) {</mark>
-<mark>    }</mark>
-<mark>});</mark>
-</code></pre>
-</section>
-<section class="c p">
-<h4 class="b">After</h4>
-<p class="d">The price list is deleted, and the deletion completes only once the AI can no longer find its text. If that fails, an error is shown and the deletion can be retried.</p>
-<p class="t"><strong>The fix:</strong> Delete the vectors with a direct <code>deleteEmbedDocsByDocIds()</code> call before the document rows are deleted, so a failure stops the delete and is reported instead of being swallowed.</p>
-<pre class="a"><code><mark>embeddingHandler.deleteEmbedDocsByDocIds(groupedDocIds, airagKnowledge.getEmbedId());</mark>
-</code></pre>
-</section>
-</div>
-<p class="u">Apache-2.0 licence</p> </div>
-<div class="i k" id="panel-java-2">
 <a class="j" href="https://github.com/xuxueli/xxl-job" title="30,710 GitHub stars on 9 Dec 2026">★ 31k</a>
 <h3 class="l"><a href="https://github.com/xuxueli/xxl-job">xuxueli/xxl-job</a> at commit 693d276</h3>
 <p class="n"><em>XXL-JOB runs jobs on a schedule for companies, such as nightly reports and clean-ups.</em></p>
@@ -1199,38 +1157,7 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </section>
 </div>
 <p class="u">GPL-3.0 licence</p> </div>
-<div class="i k" id="panel-java-3">
-<a class="j" href="https://github.com/kestra-io/kestra" title="30,490 GitHub stars on 9 Dec 2026">★ 30k</a>
-<h3 class="l"><a href="https://github.com/kestra-io/kestra">kestra-io/kestra</a> at commit a08126a</h3>
-<p class="n"><em>Kestra runs a company&#39;s automatic jobs, such as reports, data imports and mailings.</em></p>
-<h4 class="r">A job you cancel can keep running</h4>
-<div class="s">
-<section class="c o">
-<h4 class="b">Before</h4>
-<p class="d">Kestra can run each job in its own container. An operator starts a campaign to 5,000 customers, spots a wrong price and cancels immediately, while the container is still starting. The cancellation never reaches it. Kestra shows the job as stopped, but the container keeps running and the emails keep going out.</p>
-<p class="e"><a href="https://github.com/kestra-io/kestra/blob/a08126a4e071/script/src/main/java/io/kestra/plugin/scripts/runner/docker/Docker.java#L773">Docker.java, line 773</a></p>
-<pre class="a"><code><mark>dockerClient.removeContainerCmd(containerId).exec();</mark>
-</code></pre>
-<p class="e"><a href="https://github.com/kestra-io/kestra/blob/a08126a4e071/script/src/main/java/io/kestra/plugin/scripts/runner/docker/Docker.java#L786">Docker.java, line 786</a></p>
-<pre class="a"><code><mark>} catch (Exception ignored) {</mark>
-<mark></mark>
-} finally {
-</code></pre>
-</section>
-<section class="c p">
-<h4 class="b">After</h4>
-<p class="d">The operator cancels at the same moment. Kestra now also stops a container that is still starting, and no further emails are sent.</p>
-<p class="t"><strong>The fix:</strong> Remove the container with <code>withForce(true)</code>, which also stops it if it is still running, and log an error when the clean-up still fails.</p>
-<pre class="a"><code><mark>dockerClient.removeContainerCmd(containerId).withForce(true).exec();</mark>
-</code></pre>
-<pre class="a"><code><mark>} catch (Exception e) {</mark>
-<mark>    logger.error(&#34;Unable to clean up container &#39;{}&#39;, it may still be running.&#34;, containerId, e);</mark>
-} finally {
-</code></pre>
-</section>
-</div>
-<p class="u">Apache-2.0 licence</p> </div>
-<div class="i k" id="panel-java-4">
+<div class="i k" id="panel-java-2">
 <a class="j" href="https://github.com/conductor-oss/conductor" title="32,566 GitHub stars on 9 Dec 2026">★ 33k</a>
 <h3 class="l"><a href="https://github.com/conductor-oss/conductor">conductor-oss/conductor</a> at commit fc69f0a</h3>
 <p class="n"><em>Conductor is a tool companies use to run long jobs as a series of steps, such as handling an order or a refund.</em></p>
@@ -1262,7 +1189,37 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </section>
 </div>
 <p class="u">Apache-2.0 licence</p> </div>
-<div class="i k" id="panel-java-5">
+<div class="i k" id="panel-java-3">
+<a class="j" href="https://github.com/jeecgboot/JeecgBoot" title="48,763 GitHub stars on 9 Dec 2026">★ 49k</a>
+<h3 class="l"><a href="https://github.com/jeecgboot/JeecgBoot">jeecgboot/JeecgBoot</a> at commit 909c804</h3>
+<p class="n"><em>JeecgBoot is a toolkit companies use to build their own office systems, with a built-in AI chat that answers from company files.</em></p>
+<h4 class="r">The AI can keep quoting a deleted file</h4>
+<div class="s">
+<section class="c o">
+<h4 class="b">Before</h4>
+<p class="d">The AI assistant answers from a search index built from company files. Last year&#39;s price list is deleted, and the system confirms the deletion. Removing its text from the index fails silently. On Monday a salesperson asks the AI for a price, receives the old one and sends a customer an offer that is too low.</p>
+<p class="e"><a href="https://github.com/jeecgboot/JeecgBoot/blob/909c80430912/jeecg-boot/jeecg-boot-module/jeecg-boot-module-airag/src/main/java/org/jeecg/modules/airag/llm/service/impl/AiragKnowledgeDocServiceImpl.java#L258">AiragKnowledgeDocServiceImpl.java, line 258</a></p>
+<pre class="a"><code><mark>// 异步删除向量数据</mark>
+<mark>final String embedId = airagKnowledge.getEmbedId();</mark>
+<mark>final List&#60;String&#62; docIdsToDelete = new ArrayList&#60;&#62;(groupedDocIds);</mark>
+<mark>CompletableFuture.runAsync(() -&#62; {</mark>
+<mark>    try {</mark>
+<mark>        embeddingHandler.deleteEmbedDocsByDocIds(docIdsToDelete, embedId);</mark>
+<mark>    } catch (Throwable ignore) {</mark>
+<mark>    }</mark>
+<mark>});</mark>
+</code></pre>
+</section>
+<section class="c p">
+<h4 class="b">After</h4>
+<p class="d">The price list is deleted, and the deletion completes only once the AI can no longer find its text. If that fails, an error is shown and the deletion can be retried.</p>
+<p class="t"><strong>The fix:</strong> Delete the vectors with a direct <code>deleteEmbedDocsByDocIds()</code> call before the document rows are deleted, so a failure stops the delete and is reported instead of being swallowed.</p>
+<pre class="a"><code><mark>embeddingHandler.deleteEmbedDocsByDocIds(groupedDocIds, airagKnowledge.getEmbedId());</mark>
+</code></pre>
+</section>
+</div>
+<p class="u">Apache-2.0 licence</p> </div>
+<div class="i k" id="panel-java-4">
 <a class="j" href="https://github.com/NationalSecurityAgency/ghidra" title="102,569 GitHub stars on 9 Dec 2026">★ 103k</a>
 <h3 class="l"><a href="https://github.com/NationalSecurityAgency/ghidra">NationalSecurityAgency/ghidra</a> at commit 30daeb9</h3>
 <p class="n"><em>Ghidra helps security teams take apart an unknown program, such as a virus, to understand what it does.</em></p>
@@ -1284,6 +1241,37 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 <mark>	resultPgm.getBookmarkManager().setBookmark(cu.getMinAddress(), BookmarkType.ERROR,</mark>
 <mark>		&#34;Merge&#34;, &#34;Could not put back: &#34; + cu);</mark>
 }
+</code></pre>
+</section>
+</div>
+<p class="u">Apache-2.0 licence</p> </div>
+<div class="i k" id="panel-java-5">
+<a class="j" href="https://github.com/kestra-io/kestra" title="30,490 GitHub stars on 9 Dec 2026">★ 30k</a>
+<h3 class="l"><a href="https://github.com/kestra-io/kestra">kestra-io/kestra</a> at commit a08126a</h3>
+<p class="n"><em>Kestra runs a company&#39;s automatic jobs, such as reports, data imports and mailings.</em></p>
+<h4 class="r">A job you cancel can keep running</h4>
+<div class="s">
+<section class="c o">
+<h4 class="b">Before</h4>
+<p class="d">Kestra can run each job in its own container. An operator starts a campaign to 5,000 customers, spots a wrong price and cancels immediately, while the container is still starting. The cancellation never reaches it. Kestra shows the job as stopped, but the container keeps running and the emails keep going out.</p>
+<p class="e"><a href="https://github.com/kestra-io/kestra/blob/a08126a4e071/script/src/main/java/io/kestra/plugin/scripts/runner/docker/Docker.java#L773">Docker.java, line 773</a></p>
+<pre class="a"><code><mark>dockerClient.removeContainerCmd(containerId).exec();</mark>
+</code></pre>
+<p class="e"><a href="https://github.com/kestra-io/kestra/blob/a08126a4e071/script/src/main/java/io/kestra/plugin/scripts/runner/docker/Docker.java#L786">Docker.java, line 786</a></p>
+<pre class="a"><code><mark>} catch (Exception ignored) {</mark>
+<mark></mark>
+} finally {
+</code></pre>
+</section>
+<section class="c p">
+<h4 class="b">After</h4>
+<p class="d">The operator cancels at the same moment. Kestra now also stops a container that is still starting, and no further emails are sent.</p>
+<p class="t"><strong>The fix:</strong> Remove the container with <code>withForce(true)</code>, which also stops it if it is still running, and log an error when the clean-up still fails.</p>
+<pre class="a"><code><mark>dockerClient.removeContainerCmd(containerId).withForce(true).exec();</mark>
+</code></pre>
+<pre class="a"><code><mark>} catch (Exception e) {</mark>
+<mark>    logger.error(&#34;Unable to clean up container &#39;{}&#39;, it may still be running.&#34;, containerId, e);</mark>
+} finally {
 </code></pre>
 </section>
 </div>
@@ -1411,42 +1399,35 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 <input class="f g" type="radio" name="demo-php" id="demo-php-4">
 <input class="f g" type="radio" name="demo-php" id="demo-php-5">
 <ul class="x" aria-label="Problems, the worst first">
-<li><label class="h" for="demo-php-1"><span class="m">Krayin CRM</span><span class="q">The CRM confirms emails that were never sent</span></label></li>
+<li><label class="h" for="demo-php-1"><span class="m">Bagisto</span><span class="q">One returned item can be refunded twice</span></label></li>
 <li><label class="h" for="demo-php-2"><span class="m">Coolify</span><span class="q">Every hosted site can go offline without an alert</span></label></li>
-<li><label class="h" for="demo-php-3"><span class="m">Bagisto</span><span class="q">One returned item can be refunded twice</span></label></li>
+<li><label class="h" for="demo-php-3"><span class="m">Krayin CRM</span><span class="q">The CRM confirms emails that were never sent</span></label></li>
 <li><label class="h" for="demo-php-4"><span class="m">Matomo</span><span class="q">Visitor data can remain after you remove a plugin</span></label></li>
 <li><label class="h" for="demo-php-5"><span class="m">Snipe-IT</span><span class="q">Staff can suddenly lose single sign-on</span></label></li>
 </ul>
 <div class="B">
 <div class="i k" id="panel-php-1">
-<a class="j" href="https://github.com/krayin/laravel-crm" title="24,309 GitHub stars on 9 Dec 2026">★ 24k</a>
-<h3 class="l"><a href="https://github.com/krayin/laravel-crm">krayin/laravel-crm</a> at commit d8f5615</h3>
-<p class="n"><em>Krayin is an app where sales teams keep their customers, deals and emails.</em></p>
-<h4 class="r">The CRM confirms emails that were never sent</h4>
+<a class="j" href="https://github.com/bagisto/bagisto" title="28,535 GitHub stars on 13 Dec 2026">★ 29k</a>
+<h3 class="l"><a href="https://github.com/bagisto/bagisto">bagisto/bagisto</a> at commit b3eb7fb</h3>
+<p class="n"><em>Bagisto is software for running an online shop, with orders, returns and refunds.</em></p>
+<h4 class="r">One returned item can be refunded twice</h4>
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">A sales rep sends a client the final offer from the CRM while the mail service is down for a minute. The CRM shows &#34;Email sent successfully&#34;. The client never receives the offer, and the deal goes to a competitor.</p>
-<p class="e"><a href="https://github.com/krayin/laravel-crm/blob/d8f56150214a/packages/Webkul/Admin/src/Http/Controllers/Mail/EmailController.php#L186">EmailController.php, line 186</a></p>
-<pre class="a"><code>} catch (Exception $e) {
-}
+<p class="d">A customer buys two lamps and sends one back. Anna, who works at the shop, refunds it in the morning. Her colleague Ben opened the same return before that, and in the afternoon he presses &#34;Refund&#34; on his old page. The shop records a second refund. If the customer paid with the shop&#39;s PayPal button, the shop also asks PayPal to send the money again, so the customer is paid back for both lamps and keeps one.</p>
+<p class="e"><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb42641/packages/Webkul/Admin/src/Http/Controllers/Sales/RMA/RequestController.php#L363">RequestController.php, line 363</a></p>
+<pre class="a"><code><mark>$rma = $this-&#62;rmaRepository-&#62;findOrFail($id);</mark>
 </code></pre>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The mail service fails for the same minute. The CRM shows that the email was not sent, the rep sends it again, and the client receives the offer.</p>
-<p class="t"><strong>The fix:</strong> Report the exception and answer with a &#34;sending failed&#34; message (status 500 for AJAX requests) instead of the success message. The user then sees that the email did not go out.</p>
-<pre class="a"><code>} catch (Exception $e) {
-<mark>    report($e);</mark>
+<p class="d">Ben sees that this return was already refunded, and no second refund is made.</p>
+<p class="t"><strong>The fix:</strong> In <code>updateStatus</code>, lock the return, read its current status and refuse the refund when the item was already refunded.</p>
+<pre class="a"><code><mark>$rma = $this-&#62;rmaRepository-&#62;getModel()-&#62;newQuery()-&#62;lockForUpdate()-&#62;findOrFail($id);</mark>
 <mark></mark>
-<mark>    Event::dispatch(&#39;email.create.after&#39;, $email);</mark>
-<mark></mark>
-<mark>    $message = trans(&#39;admin::app.mail.create-failed&#39;);</mark>
-<mark></mark>
-<mark>    return request()-&#62;ajax()</mark>
-<mark>        ? response()-&#62;json([&#39;message&#39; =&#62; $message], 500)</mark>
-<mark>        : redirect()-&#62;back()-&#62;with(&#39;error&#39;, $message);</mark>
-}
+<mark>if (in_array((int) $rma-&#62;rma_status_id, [DefaultRMAStatusEnum::RECEIVED_PACKAGE-&#62;value, DefaultRMAStatusEnum::SOLVED-&#62;value], true)) {</mark>
+<mark>    return new JsonResponse([&#39;message&#39; =&#62; &#39;This return was already refunded.&#39;], 409);</mark>
+<mark>}</mark>
 </code></pre>
 </section>
 </div>
@@ -1479,27 +1460,34 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </div>
 <p class="u">Apache-2.0 licence</p> </div>
 <div class="i k" id="panel-php-3">
-<a class="j" href="https://github.com/bagisto/bagisto" title="28,535 GitHub stars on 13 Dec 2026">★ 29k</a>
-<h3 class="l"><a href="https://github.com/bagisto/bagisto">bagisto/bagisto</a> at commit b3eb7fb</h3>
-<p class="n"><em>Bagisto is software for running an online shop, with orders, returns and refunds.</em></p>
-<h4 class="r">One returned item can be refunded twice</h4>
+<a class="j" href="https://github.com/krayin/laravel-crm" title="24,309 GitHub stars on 9 Dec 2026">★ 24k</a>
+<h3 class="l"><a href="https://github.com/krayin/laravel-crm">krayin/laravel-crm</a> at commit d8f5615</h3>
+<p class="n"><em>Krayin is an app where sales teams keep their customers, deals and emails.</em></p>
+<h4 class="r">The CRM confirms emails that were never sent</h4>
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">A customer buys two lamps and sends one back. Anna, who works at the shop, refunds it in the morning. Her colleague Ben opened the same return before that, and in the afternoon he presses &#34;Refund&#34; on his old page. The shop records a second refund. If the customer paid with the shop&#39;s PayPal button, the shop also asks PayPal to send the money again, so the customer is paid back for both lamps and keeps one.</p>
-<p class="e"><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb42641/packages/Webkul/Admin/src/Http/Controllers/Sales/RMA/RequestController.php#L363">RequestController.php, line 363</a></p>
-<pre class="a"><code><mark>$rma = $this-&#62;rmaRepository-&#62;findOrFail($id);</mark>
+<p class="d">A sales rep sends a client the final offer from the CRM while the mail service is down for a minute. The CRM shows &#34;Email sent successfully&#34;. The client never receives the offer, and the deal goes to a competitor.</p>
+<p class="e"><a href="https://github.com/krayin/laravel-crm/blob/d8f56150214a/packages/Webkul/Admin/src/Http/Controllers/Mail/EmailController.php#L186">EmailController.php, line 186</a></p>
+<pre class="a"><code>} catch (Exception $e) {
+}
 </code></pre>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">Ben sees that this return was already refunded, and no second refund is made.</p>
-<p class="t"><strong>The fix:</strong> In <code>updateStatus</code>, lock the return, read its current status and refuse the refund when the item was already refunded.</p>
-<pre class="a"><code><mark>$rma = $this-&#62;rmaRepository-&#62;getModel()-&#62;newQuery()-&#62;lockForUpdate()-&#62;findOrFail($id);</mark>
+<p class="d">The mail service fails for the same minute. The CRM shows that the email was not sent, the rep sends it again, and the client receives the offer.</p>
+<p class="t"><strong>The fix:</strong> Report the exception and answer with a &#34;sending failed&#34; message (status 500 for AJAX requests) instead of the success message. The user then sees that the email did not go out.</p>
+<pre class="a"><code>} catch (Exception $e) {
+<mark>    report($e);</mark>
 <mark></mark>
-<mark>if (in_array((int) $rma-&#62;rma_status_id, [DefaultRMAStatusEnum::RECEIVED_PACKAGE-&#62;value, DefaultRMAStatusEnum::SOLVED-&#62;value], true)) {</mark>
-<mark>    return new JsonResponse([&#39;message&#39; =&#62; &#39;This return was already refunded.&#39;], 409);</mark>
-<mark>}</mark>
+<mark>    Event::dispatch(&#39;email.create.after&#39;, $email);</mark>
+<mark></mark>
+<mark>    $message = trans(&#39;admin::app.mail.create-failed&#39;);</mark>
+<mark></mark>
+<mark>    return request()-&#62;ajax()</mark>
+<mark>        ? response()-&#62;json([&#39;message&#39; =&#62; $message], 500)</mark>
+<mark>        : redirect()-&#62;back()-&#62;with(&#39;error&#39;, $message);</mark>
+}
 </code></pre>
 </section>
 </div>
@@ -1574,9 +1562,9 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 <input class="f g" type="radio" name="demo-ruby" id="demo-ruby-4">
 <ul class="x" aria-label="Problems, the worst first">
 <li><label class="h" for="demo-ruby-1"><span class="m">Chatwoot</span><span class="q">Recordings of customer calls can be lost</span></label></li>
-<li><label class="h" for="demo-ruby-2"><span class="m">Forem</span><span class="q">The Block button can silently do nothing</span></label></li>
-<li><label class="h" for="demo-ruby-3"><span class="m">OpenProject</span><span class="q">The Save button can lock while you edit a budget</span></label></li>
-<li><label class="h" for="demo-ruby-4"><span class="m">DocuSeal</span><span class="q">A percent sign in a file name blocks a contract</span></label></li>
+<li><label class="h" for="demo-ruby-2"><span class="m">DocuSeal</span><span class="q">A percent sign in a file name blocks a contract</span></label></li>
+<li><label class="h" for="demo-ruby-3"><span class="m">Forem</span><span class="q">The Block button can silently do nothing</span></label></li>
+<li><label class="h" for="demo-ruby-4"><span class="m">OpenProject</span><span class="q">The Save button can lock while you edit a budget</span></label></li>
 </ul>
 <div class="B">
 <div class="i k" id="panel-ruby-1">
@@ -1598,6 +1586,28 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </div>
 </div>
 <div class="i k" id="panel-ruby-2">
+<a class="j" href="https://github.com/docusealco/docuseal" title="19,303 GitHub stars on 9 Dec 2026">★ 19k</a>
+<h3 class="l"><a href="https://github.com/docusealco/docuseal">docusealco/docuseal</a> at commit 50e7ff7</h3>
+<p class="n"><em>DocuSeal is an app for sending contracts and signing them online.</em></p>
+<h4 class="r">A percent sign in a file name blocks a contract</h4>
+<div class="s">
+<section class="c o">
+<h4 class="b">Before</h4>
+<p class="d">A company&#39;s internal tool sends offers to DocuSeal for signature, and it works for months. Then a file named &#34;Offer 20% off.pdf&#34; fails with only &#34;cannot upload the file&#34;. The percent sign is the cause, and the offer goes through only after the file is renamed.</p>
+<p class="e"><a href="https://github.com/docusealco/docuseal/blob/50e7ff77b789/app/controllers/templates_uploads_controller.rb#L66">templates_uploads_controller.rb, line 66</a></p>
+<pre class="a"><code><mark>filename = URI.decode_www_form_component(params[:filename]).tr(&#39;/&#39;, &#39;-&#39;) if params[:filename].present?</mark>
+</code></pre>
+</section>
+<section class="c p">
+<h4 class="b">After</h4>
+<p class="d">The same file is sent. DocuSeal opens it like any other offer, ready for signature.</p>
+<p class="t"><strong>The fix:</strong> Use <code>params[:filename]</code> as Rails delivers it, already decoded, without decoding it a second time. Names with a percent sign then upload like any other.</p>
+<pre class="a"><code><mark>filename = params[:filename].tr(&#39;/&#39;, &#39;-&#39;) if params[:filename].present?</mark>
+</code></pre>
+</section>
+</div>
+<p class="u">AGPL-3.0 licence</p> </div>
+<div class="i k" id="panel-ruby-3">
 <a class="j" href="https://github.com/forem/forem" title="22,841 GitHub stars on 9 Dec 2026">★ 23k</a>
 <h3 class="l"><a href="https://github.com/forem/forem">forem/forem</a> at commit 4b7be9b</h3>
 <p class="n"><em>Forem is the app behind online communities such as DEV, where people write posts and comments.</em></p>
@@ -1638,7 +1648,7 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </section>
 </div>
 <p class="u">AGPL-3.0 licence</p> </div>
-<div class="i k" id="panel-ruby-3">
+<div class="i k" id="panel-ruby-4">
 <a class="j" href="https://github.com/opf/openproject" title="18,121 GitHub stars on 9 Dec 2026">★ 18k</a>
 <h3 class="l"><a href="https://github.com/opf/openproject">opf/openproject</a> at commit c27b3a5</h3>
 <p class="n"><em>OpenProject is where teams plan projects, budgets and working hours.</em></p>
@@ -1668,28 +1678,6 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </section>
 </div>
 <p class="u">GPL-3.0 licence</p> </div>
-<div class="i k" id="panel-ruby-4">
-<a class="j" href="https://github.com/docusealco/docuseal" title="19,303 GitHub stars on 9 Dec 2026">★ 19k</a>
-<h3 class="l"><a href="https://github.com/docusealco/docuseal">docusealco/docuseal</a> at commit 50e7ff7</h3>
-<p class="n"><em>DocuSeal is an app for sending contracts and signing them online.</em></p>
-<h4 class="r">A percent sign in a file name blocks a contract</h4>
-<div class="s">
-<section class="c o">
-<h4 class="b">Before</h4>
-<p class="d">A company&#39;s internal tool sends offers to DocuSeal for signature, and it works for months. Then a file named &#34;Offer 20% off.pdf&#34; fails with only &#34;cannot upload the file&#34;. The percent sign is the cause, and the offer goes through only after the file is renamed.</p>
-<p class="e"><a href="https://github.com/docusealco/docuseal/blob/50e7ff77b789/app/controllers/templates_uploads_controller.rb#L66">templates_uploads_controller.rb, line 66</a></p>
-<pre class="a"><code><mark>filename = URI.decode_www_form_component(params[:filename]).tr(&#39;/&#39;, &#39;-&#39;) if params[:filename].present?</mark>
-</code></pre>
-</section>
-<section class="c p">
-<h4 class="b">After</h4>
-<p class="d">The same file is sent. DocuSeal opens it like any other offer, ready for signature.</p>
-<p class="t"><strong>The fix:</strong> Use <code>params[:filename]</code> as Rails delivers it, already decoded, without decoding it a second time. Names with a percent sign then upload like any other.</p>
-<pre class="a"><code><mark>filename = params[:filename].tr(&#39;/&#39;, &#39;-&#39;) if params[:filename].present?</mark>
-</code></pre>
-</section>
-</div>
-<p class="u">AGPL-3.0 licence</p> </div>
 </div>
 </div>
 <div class="w" data-lang="swift">
@@ -1699,53 +1687,45 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 <input class="f g" type="radio" name="demo-swift" id="demo-swift-4">
 <input class="f g" type="radio" name="demo-swift" id="demo-swift-5">
 <ul class="x" aria-label="Problems, the worst first">
-<li><label class="h" for="demo-swift-1"><span class="m">Mastodon for iPhone</span><span class="q">Notification filters may never be saved</span></label></li>
+<li><label class="h" for="demo-swift-1"><span class="m">Code App</span><span class="q">Save can fail without telling you</span></label></li>
 <li><label class="h" for="demo-swift-2"><span class="m">Damus</span><span class="q">Signed-out devices keep receiving notifications</span></label></li>
 <li><label class="h" for="demo-swift-3"><span class="m">CodexBar</span><span class="q">AI spending can be reported lower than it is</span></label></li>
-<li><label class="h" for="demo-swift-4"><span class="m">Cork</span><span class="q">A Mac setup can hang with no way out</span></label></li>
-<li><label class="h" for="demo-swift-5"><span class="m">Code App</span><span class="q">Save can fail without telling you</span></label></li>
+<li><label class="h" for="demo-swift-4"><span class="m">Mastodon for iPhone</span><span class="q">Notification filters may never be saved</span></label></li>
+<li><label class="h" for="demo-swift-5"><span class="m">Cork</span><span class="q">A Mac setup can hang with no way out</span></label></li>
 </ul>
 <div class="B">
 <div class="i k" id="panel-swift-1">
-<a class="j" href="https://github.com/mastodon/mastodon-ios" title="2,287 GitHub stars on 9 Dec 2026">★ 2.3k</a>
-<h3 class="l"><a href="https://github.com/mastodon/mastodon-ios">mastodon/mastodon-ios</a> at commit 02f1b4e</h3>
-<p class="n"><em>Mastodon is a social network without ads, and this is its official iPhone app.</em></p>
-<h4 class="r">Notification filters may never be saved</h4>
+<a class="j" href="https://github.com/thebaselab/codeapp" title="4,009 GitHub stars on 9 Dec 2026">★ 4k</a>
+<h3 class="l"><a href="https://github.com/thebaselab/codeapp">thebaselab/codeapp</a> at commit ef33ee5</h3>
+<p class="n"><em>Code App is a code editor for iPad and iPhone.</em></p>
+<h4 class="r">Save can fail without telling you</h4>
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">A user is being harassed through private messages and sets the app to filter messages from strangers. The connection drops as the settings page closes, and saving fails silently. The messages keep arriving, while the user believes the filter is active.</p>
-<p class="e"><a href="https://github.com/mastodon/mastodon-ios/blob/02f1b4eb307e/Mastodon/Scene/Notification/Notification%20Filtering/NotificationPolicyView.swift#L53">NotificationPolicyView.swift, line 53</a></p>
-<pre class="a"><code>@State var menuAnchor: CGPoint?
-</code></pre>
-<p class="e"><a href="https://github.com/mastodon/mastodon-ios/blob/02f1b4eb307e/Mastodon/Scene/Notification/Notification%20Filtering/NotificationPolicyView.swift#L87">NotificationPolicyView.swift, line 87</a></p>
+<p class="d">A developer edits a page on a remote server, closes it and chooses Save. The connection to the server has dropped, so the save fails and nothing happens. The developer assumes the button is stuck, closes without saving, and an hour of work is lost.</p>
+<p class="e"><a href="https://github.com/thebaselab/codeapp/blob/ef33ee579ec6/CodeApp/Managers/MainApp.swift#L1171">MainApp.swift, line 1171</a></p>
 <pre class="a"><code>Task {
-<mark>    let updatedPolicy = try await viewModel.saveChanges()</mark>
-<mark>    viewModel.didDismissView?(updatedPolicy)</mark>
+<mark>    try await self.saveTextEditor(editor: textEditor)</mark>
+<mark>    self.closeEditor(editor: textEditor)</mark>
 }
 </code></pre>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The connection drops as the page closes. The app reports that the setting was not saved, and the user sets it again.</p>
-<p class="t"><strong>The fix:</strong> Catch the error from <code>saveChanges()</code> and show it to the person in an alert, so they know the filter was not saved and can set it again.</p>
-<pre class="a"><code><mark>@Environment(\.sceneCoordinator) private var sceneCoordinator</mark>
-@State var menuAnchor: CGPoint?
-</code></pre>
+<p class="d">The developer chooses Save after the connection has dropped. The app reports that saving failed, and the file stays open until the server is reachable again.</p>
+<p class="t"><strong>The fix:</strong> Catch the error from <code>saveTextEditor()</code> and show it with <code>notificationManager.showErrorMessage()</code>, as the normal save command already does.</p>
 <pre class="a"><code>Task {
 <mark>    do {</mark>
-<mark>        let updatedPolicy = try await viewModel.saveChanges()</mark>
-<mark>        viewModel.didDismissView?(updatedPolicy)</mark>
+<mark>        try await self.saveTextEditor(editor: textEditor)</mark>
+<mark>        self.closeEditor(editor: textEditor)</mark>
 <mark>    } catch {</mark>
-<mark>        let alertController = UIAlertController(title: nil, message: error.localizedDescription, preferredStyle: .alert)</mark>
-<mark>        alertController.addAction(UIAlertAction(title: L10n.Common.Controls.Actions.ok, style: .default))</mark>
-<mark>        _ = sceneCoordinator?.present(scene: .alertController(alertController: alertController), from: nil, transition: .alertController(animated: true, completion: nil))</mark>
+<mark>        self.notificationManager.showErrorMessage(error.localizedDescription)</mark>
 <mark>    }</mark>
 }
 </code></pre>
 </section>
 </div>
-<p class="u">GPL-3.0 licence</p> </div>
+<p class="u">MIT licence</p> </div>
 <div class="i k" id="panel-swift-2">
 <a class="j" href="https://github.com/damus-io/damus" title="2,150 GitHub stars on 9 Dec 2026">★ 2.1k</a>
 <h3 class="l"><a href="https://github.com/damus-io/damus">damus-io/damus</a> at commit 4a94f66</h3>
@@ -1801,6 +1781,46 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </div>
 <p class="u">MIT licence</p> </div>
 <div class="i k" id="panel-swift-4">
+<a class="j" href="https://github.com/mastodon/mastodon-ios" title="2,287 GitHub stars on 9 Dec 2026">★ 2.3k</a>
+<h3 class="l"><a href="https://github.com/mastodon/mastodon-ios">mastodon/mastodon-ios</a> at commit 02f1b4e</h3>
+<p class="n"><em>Mastodon is a social network without ads, and this is its official iPhone app.</em></p>
+<h4 class="r">Notification filters may never be saved</h4>
+<div class="s">
+<section class="c o">
+<h4 class="b">Before</h4>
+<p class="d">A user is being harassed through private messages and sets the app to filter messages from strangers. The connection drops as the settings page closes, and saving fails silently. The messages keep arriving, while the user believes the filter is active.</p>
+<p class="e"><a href="https://github.com/mastodon/mastodon-ios/blob/02f1b4eb307e/Mastodon/Scene/Notification/Notification%20Filtering/NotificationPolicyView.swift#L53">NotificationPolicyView.swift, line 53</a></p>
+<pre class="a"><code>@State var menuAnchor: CGPoint?
+</code></pre>
+<p class="e"><a href="https://github.com/mastodon/mastodon-ios/blob/02f1b4eb307e/Mastodon/Scene/Notification/Notification%20Filtering/NotificationPolicyView.swift#L87">NotificationPolicyView.swift, line 87</a></p>
+<pre class="a"><code>Task {
+<mark>    let updatedPolicy = try await viewModel.saveChanges()</mark>
+<mark>    viewModel.didDismissView?(updatedPolicy)</mark>
+}
+</code></pre>
+</section>
+<section class="c p">
+<h4 class="b">After</h4>
+<p class="d">The connection drops as the page closes. The app reports that the setting was not saved, and the user sets it again.</p>
+<p class="t"><strong>The fix:</strong> Catch the error from <code>saveChanges()</code> and show it to the person in an alert, so they know the filter was not saved and can set it again.</p>
+<pre class="a"><code><mark>@Environment(\.sceneCoordinator) private var sceneCoordinator</mark>
+@State var menuAnchor: CGPoint?
+</code></pre>
+<pre class="a"><code>Task {
+<mark>    do {</mark>
+<mark>        let updatedPolicy = try await viewModel.saveChanges()</mark>
+<mark>        viewModel.didDismissView?(updatedPolicy)</mark>
+<mark>    } catch {</mark>
+<mark>        let alertController = UIAlertController(title: nil, message: error.localizedDescription, preferredStyle: .alert)</mark>
+<mark>        alertController.addAction(UIAlertAction(title: L10n.Common.Controls.Actions.ok, style: .default))</mark>
+<mark>        _ = sceneCoordinator?.present(scene: .alertController(alertController: alertController), from: nil, transition: .alertController(animated: true, completion: nil))</mark>
+<mark>    }</mark>
+}
+</code></pre>
+</section>
+</div>
+<p class="u">GPL-3.0 licence</p> </div>
+<div class="i k" id="panel-swift-5">
 <a class="j" href="https://github.com/buresdv/Cork" title="4,738 GitHub stars on 9 Dec 2026">★ 4.7k</a>
 <h3 class="l"><a href="https://github.com/buresdv/Cork">buresdv/Cork</a> at commit 441c8b2</h3>
 <p class="n"><em>Cork is a Mac app that installs and updates your other apps through Homebrew, a popular tool for installing software on a Mac.</em></p>
@@ -1818,38 +1838,6 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </section>
 </div>
 </div>
-<div class="i k" id="panel-swift-5">
-<a class="j" href="https://github.com/thebaselab/codeapp" title="4,009 GitHub stars on 9 Dec 2026">★ 4k</a>
-<h3 class="l"><a href="https://github.com/thebaselab/codeapp">thebaselab/codeapp</a> at commit ef33ee5</h3>
-<p class="n"><em>Code App is a code editor for iPad and iPhone.</em></p>
-<h4 class="r">Save can fail without telling you</h4>
-<div class="s">
-<section class="c o">
-<h4 class="b">Before</h4>
-<p class="d">A developer edits a page on a remote server, closes it and chooses Save. The connection to the server has dropped, so the save fails and nothing happens. The developer assumes the button is stuck, closes without saving, and an hour of work is lost.</p>
-<p class="e"><a href="https://github.com/thebaselab/codeapp/blob/ef33ee579ec6/CodeApp/Managers/MainApp.swift#L1171">MainApp.swift, line 1171</a></p>
-<pre class="a"><code>Task {
-<mark>    try await self.saveTextEditor(editor: textEditor)</mark>
-<mark>    self.closeEditor(editor: textEditor)</mark>
-}
-</code></pre>
-</section>
-<section class="c p">
-<h4 class="b">After</h4>
-<p class="d">The developer chooses Save after the connection has dropped. The app reports that saving failed, and the file stays open until the server is reachable again.</p>
-<p class="t"><strong>The fix:</strong> Catch the error from <code>saveTextEditor()</code> and show it with <code>notificationManager.showErrorMessage()</code>, as the normal save command already does.</p>
-<pre class="a"><code>Task {
-<mark>    do {</mark>
-<mark>        try await self.saveTextEditor(editor: textEditor)</mark>
-<mark>        self.closeEditor(editor: textEditor)</mark>
-<mark>    } catch {</mark>
-<mark>        self.notificationManager.showErrorMessage(error.localizedDescription)</mark>
-<mark>    }</mark>
-}
-</code></pre>
-</section>
-</div>
-<p class="u">MIT licence</p> </div>
 </div>
 </div>
 <div class="w" data-lang="cpp">
@@ -1857,12 +1845,66 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 <input class="f g" type="radio" name="demo-cpp" id="demo-cpp-2">
 <input class="f g" type="radio" name="demo-cpp" id="demo-cpp-3">
 <ul class="x" aria-label="Problems, the worst first">
-<li><label class="h" for="demo-cpp-1"><span class="m">Godot</span><span class="q">A dropped connection freezes a web game&#39;s loading screen</span></label></li>
+<li><label class="h" for="demo-cpp-1"><span class="m">Sigil</span><span class="q">Edits made in another program can be lost on save</span></label></li>
 <li><label class="h" for="demo-cpp-2"><span class="m">OpenRCT2</span><span class="q">One typo can erase a game server&#39;s user roles</span></label></li>
-<li><label class="h" for="demo-cpp-3"><span class="m">Sigil</span><span class="q">Edits made in another program can be lost on save</span></label></li>
+<li><label class="h" for="demo-cpp-3"><span class="m">Godot</span><span class="q">A dropped connection freezes a web game&#39;s loading screen</span></label></li>
 </ul>
 <div class="B">
 <div class="i k" id="panel-cpp-1">
+<a class="j" href="https://github.com/Sigil-Ebook/Sigil" title="7,090 GitHub stars on 9 Dec 2026">★ 7.1k</a>
+<h3 class="l"><a href="https://github.com/Sigil-Ebook/Sigil">Sigil-Ebook/Sigil</a> at commit 3608d36</h3>
+<p class="n"><em>Sigil is a free app that writers use to make and edit e-books.</em></p>
+<h4 class="r">Edits made in another program can be lost on save</h4>
+<div class="s">
+<section class="c o">
+<h4 class="b">Before</h4>
+<p class="d">Sigil reloads a chapter when another program changes it. An editor corrects 40 typos in chapter 3 in an external editor and saves. At that moment another process, such as a virus scanner, still holds the file, so Sigil cannot read it. The book is saved in Sigil, and all 40 typos are back.</p>
+<p class="e"><a href="https://github.com/Sigil-Ebook/Sigil/blob/3608d366731b/src/ResourceObjects/HTMLResource.cpp#L73">HTMLResource.cpp, line 73</a></p>
+<pre class="a"><code>} catch (CannotOpenFile&#38;) {
+<mark>    //</mark>
+}
+</code></pre>
+</section>
+<section class="c p">
+<h4 class="b">After</h4>
+<p class="d">The same 40 corrections are made. Sigil reports that it could not read chapter 3, the chapter is saved again, and the book keeps the corrections.</p>
+<p class="t"><strong>The fix:</strong> In that <code>catch</code>, show a warning that the chapter was changed but could not be read and should be saved again in the other program. The user then knows that Sigil still holds the old text.</p>
+<pre class="a"><code>} catch (CannotOpenFile&#38;) {
+<mark>    Utility::DisplayStdWarningDialog(tr(&#34;%1 was changed but could not be read. Save it again in the other program.&#34;).arg(ShortPathName()));</mark>
+}
+</code></pre>
+</section>
+</div>
+<p class="u">GPL-3.0 licence</p> </div>
+<div class="i k" id="panel-cpp-2">
+<a class="j" href="https://github.com/OpenRCT2/OpenRCT2" title="16,673 GitHub stars on 9 Dec 2026">★ 17k</a>
+<h3 class="l"><a href="https://github.com/OpenRCT2/OpenRCT2">OpenRCT2/OpenRCT2</a> at commit 28f1585</h3>
+<p class="n"><em>OpenRCT2 is a free remake of the game RollerCoaster Tycoon 2 that friends can play together online on a shared server.</em></p>
+<h4 class="r">One typo can erase a game server&#39;s user roles</h4>
+<div class="s">
+<section class="c o">
+<h4 class="b">Before</h4>
+<p class="d">A community server keeps a user file that assigns roles such as moderator. The operator edits it by hand to add a moderator, misses a comma and restarts the server. The file is replaced by one containing only the operator, and every role assigned to the 40 regular players is gone.</p>
+<p class="e"><a href="https://github.com/OpenRCT2/OpenRCT2/blob/28f1585c394b/src/openrct2/network/NetworkUser.cpp#L110">NetworkUser.cpp, line 110</a></p>
+<pre class="a"><code><mark>catch (const std::exception&#38;)</mark>
+{
+}
+</code></pre>
+</section>
+<section class="c p">
+<h4 class="b">After</h4>
+<p class="d">The same typo is made and the server restarted. It reports that the user file is invalid and leaves the file unchanged.</p>
+<p class="t"><strong>The fix:</strong> When <code>save</code> cannot read the existing file, log that the file was not saved because it has a mistake, and return without writing. The hand-edited file stays as it is, so the comma can be fixed.</p>
+<pre class="a"><code><mark>catch (const std::exception&#38; ex)</mark>
+{
+<mark>    Console::Error::WriteLine(&#34;%s was not saved, it has a mistake. %s&#34;, path.c_str(), ex.what());</mark>
+<mark>    return;</mark>
+}
+</code></pre>
+</section>
+</div>
+<p class="u">GPL-3.0 licence</p> </div>
+<div class="i k" id="panel-cpp-3">
 <a class="j" href="https://github.com/godotengine/godot" title="121,835 GitHub stars on 9 Dec 2026">★ 122k</a>
 <h3 class="l"><a href="https://github.com/godotengine/godot">godotengine/godot</a> at commit 52535d7</h3>
 <p class="n"><em>Godot is a free tool for making games, including games you play in the browser.</em></p>
@@ -1905,60 +1947,6 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </section>
 </div>
 <p class="u">MIT licence</p> </div>
-<div class="i k" id="panel-cpp-2">
-<a class="j" href="https://github.com/OpenRCT2/OpenRCT2" title="16,673 GitHub stars on 9 Dec 2026">★ 17k</a>
-<h3 class="l"><a href="https://github.com/OpenRCT2/OpenRCT2">OpenRCT2/OpenRCT2</a> at commit 28f1585</h3>
-<p class="n"><em>OpenRCT2 is a free remake of the game RollerCoaster Tycoon 2 that friends can play together online on a shared server.</em></p>
-<h4 class="r">One typo can erase a game server&#39;s user roles</h4>
-<div class="s">
-<section class="c o">
-<h4 class="b">Before</h4>
-<p class="d">A community server keeps a user file that assigns roles such as moderator. The operator edits it by hand to add a moderator, misses a comma and restarts the server. The file is replaced by one containing only the operator, and every role assigned to the 40 regular players is gone.</p>
-<p class="e"><a href="https://github.com/OpenRCT2/OpenRCT2/blob/28f1585c394b/src/openrct2/network/NetworkUser.cpp#L110">NetworkUser.cpp, line 110</a></p>
-<pre class="a"><code><mark>catch (const std::exception&#38;)</mark>
-{
-}
-</code></pre>
-</section>
-<section class="c p">
-<h4 class="b">After</h4>
-<p class="d">The same typo is made and the server restarted. It reports that the user file is invalid and leaves the file unchanged.</p>
-<p class="t"><strong>The fix:</strong> When <code>save</code> cannot read the existing file, log that the file was not saved because it has a mistake, and return without writing. The hand-edited file stays as it is, so the comma can be fixed.</p>
-<pre class="a"><code><mark>catch (const std::exception&#38; ex)</mark>
-{
-<mark>    Console::Error::WriteLine(&#34;%s was not saved, it has a mistake. %s&#34;, path.c_str(), ex.what());</mark>
-<mark>    return;</mark>
-}
-</code></pre>
-</section>
-</div>
-<p class="u">GPL-3.0 licence</p> </div>
-<div class="i k" id="panel-cpp-3">
-<a class="j" href="https://github.com/Sigil-Ebook/Sigil" title="7,090 GitHub stars on 9 Dec 2026">★ 7.1k</a>
-<h3 class="l"><a href="https://github.com/Sigil-Ebook/Sigil">Sigil-Ebook/Sigil</a> at commit 3608d36</h3>
-<p class="n"><em>Sigil is a free app that writers use to make and edit e-books.</em></p>
-<h4 class="r">Edits made in another program can be lost on save</h4>
-<div class="s">
-<section class="c o">
-<h4 class="b">Before</h4>
-<p class="d">Sigil reloads a chapter when another program changes it. An editor corrects 40 typos in chapter 3 in an external editor and saves. At that moment another process, such as a virus scanner, still holds the file, so Sigil cannot read it. The book is saved in Sigil, and all 40 typos are back.</p>
-<p class="e"><a href="https://github.com/Sigil-Ebook/Sigil/blob/3608d366731b/src/ResourceObjects/HTMLResource.cpp#L73">HTMLResource.cpp, line 73</a></p>
-<pre class="a"><code>} catch (CannotOpenFile&#38;) {
-<mark>    //</mark>
-}
-</code></pre>
-</section>
-<section class="c p">
-<h4 class="b">After</h4>
-<p class="d">The same 40 corrections are made. Sigil reports that it could not read chapter 3, the chapter is saved again, and the book keeps the corrections.</p>
-<p class="t"><strong>The fix:</strong> In that <code>catch</code>, show a warning that the chapter was changed but could not be read and should be saved again in the other program. The user then knows that Sigil still holds the old text.</p>
-<pre class="a"><code>} catch (CannotOpenFile&#38;) {
-<mark>    Utility::DisplayStdWarningDialog(tr(&#34;%1 was changed but could not be read. Save it again in the other program.&#34;).arg(ShortPathName()));</mark>
-}
-</code></pre>
-</section>
-</div>
-<p class="u">GPL-3.0 licence</p> </div>
 </div>
 </div>
 </div>
