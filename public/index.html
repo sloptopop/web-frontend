@@ -316,8 +316,8 @@
 <li><label class="h" for="demo-all-1"><span class="m">XXL-JOB</span><span class="q">A cleanup job can wipe the production database</span></label></li>
 <li><label class="h" for="demo-all-2"><span class="m">Open WebUI</span><span class="q">Deleted documents stay searchable by the AI</span></label></li>
 <li><label class="h" for="demo-all-3"><span class="m">Bagisto</span><span class="q">One returned item can be refunded twice</span></label></li>
-<li><label class="h" for="demo-all-4"><span class="m">Bitwarden</span><span class="q">Deleted accounts can keep being charged</span></label></li>
-<li><label class="h" for="demo-all-5"><span class="m">Coolify</span><span class="q">Every hosted site can go offline without an alert</span></label></li>
+<li><label class="h" for="demo-all-4"><span class="m">frp</span><span class="q">A short rush of visitors can take every secure website offline until a restart</span></label></li>
+<li><label class="h" for="demo-all-5"><span class="m">freeCodeCamp</span><span class="q">Signing out can leave the account signed in</span></label></li>
 </ul>
 <div class="B">
 <div class="i k" id="panel-all-1">
@@ -439,50 +439,82 @@ except Exception:
 </div>
 <p class="u">MIT licence</p> </div>
 <div class="i k" id="panel-all-4">
-<a class="j" href="https://github.com/bitwarden/server" title="20,817 GitHub stars on 9 Dec 2026">★ 21k</a>
-<h3 class="l"><a href="https://github.com/bitwarden/server">bitwarden/server</a> at commit ad9e0a8</h3>
-<p class="n"><em>Bitwarden is an app that keeps people&#39;s passwords safe.</em></p>
-<h4 class="r">Deleted accounts can keep being charged</h4>
+<a class="j" href="https://github.com/fatedier/frp" title="111,206 GitHub stars on 13 Dec 2026">★ 111k</a>
+<h3 class="l"><a href="https://github.com/fatedier/frp">fatedier/frp</a> at commit 5a49907</h3>
+<p class="n"><em>frp makes a computer at home or in the office reachable from the internet.</em></p>
+<h4 class="r">A short rush of visitors can take every secure website offline until a restart</h4>
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">A customer pays for a Bitwarden plan by card and deletes the account while the payment provider has an outage. The account is deleted, but the subscription is not cancelled. A year later the card is charged again, and the customer can no longer sign in to cancel.</p>
-<p class="e"><a href="https://github.com/bitwarden/server/blob/ad9e0a8c8d83/src/Core/Services/Implementations/UserService.cs#L291">UserService.cs, line 291</a></p>
-</section>
-<section class="c p">
-<h4 class="b">After</h4>
-<p class="d">The customer deletes the account during the same outage. Bitwarden reports that the subscription could not be cancelled and keeps the account, so the cancellation can be retried.</p>
-<p class="t"><strong>The fix:</strong> Return a failed <code>IdentityResult</code> and keep the account when the <code>BillingException</code> comes from a Stripe error other than 404 Not Found; a plan that is already inactive is only logged. The user then sees that the plan could not be cancelled.</p>
-</section>
-</div>
-</div>
-<div class="i k" id="panel-all-5">
-<a class="j" href="https://github.com/coollabsio/coolify" title="68,104 GitHub stars on 9 Dec 2026">★ 68k</a>
-<h3 class="l"><a href="https://github.com/coollabsio/coolify">coollabsio/coolify</a> at commit c0e7dd7</h3>
-<p class="n"><em>Coolify is an app people use to put their own websites and apps online.</em></p>
-<h4 class="r">Every hosted site can go offline without an alert</h4>
-<div class="s">
-<section class="c o">
-<h4 class="b">Before</h4>
-<p class="d">Coolify&#39;s proxy routes all traffic to the sites on a server. On Saturday morning the proxy stops, and the automatic restart fails because its image cannot be downloaded. No one is alerted. The company&#39;s shop, website and booking page are down until a customer complains.</p>
-<p class="e"><a href="https://github.com/coollabsio/coolify/blob/c0e7dd7cf6a0/app/Jobs/PushServerUpdateJob.php#L843">PushServerUpdateJob.php, line 843</a></p>
-<pre class="a"><code>} catch (\Throwable $e) {
-}
+<p class="d">A small company puts its shop and its booking page online through one frp server. After a TV report so many people visit at once that the server cannot take any more connections for a moment. The rush ends, but both sites stay offline: browsers keep loading and nothing appears. The server writes no error to its log, so nobody knows that it needs a restart.</p>
+<p class="e"><a href="https://github.com/fatedier/frp/blob/5a499076f8e8/pkg/util/vhost/vhost.go#L161">vhost.go, line 161</a></p>
+<pre class="a"><code>conn, err := v.listener.Accept()
+<mark>if err != nil {</mark>
+<mark>	return</mark>
+<mark>}</mark>
+go v.handle(conn)
 </code></pre>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The proxy stops and cannot be restarted. Coolify alerts the team immediately with the reason, before customers notice.</p>
-<p class="t"><strong>The fix:</strong> In that <code>catch</code>, notify the server&#39;s team with the reason the restart failed, at most once a day per server.</p>
-<pre class="a"><code>} catch (\Throwable $e) {
-<mark>    if (NotificationThrottle::claim($this-&#62;server, &#39;proxy-start-failed&#39;, now()-&#62;subDay())) {</mark>
-<mark>        $this-&#62;server-&#62;team?-&#62;notify(new GeneralNotification(&#34;The proxy on {$this-&#62;server-&#62;name} could not be started: {$e-&#62;getMessage()}&#34;, success: false));</mark>
-<mark>    }</mark>
+<p class="d">The server writes the problem to its log, waits a moment and tries again. Both sites are back as soon as the rush ends.</p>
+<p class="t"><strong>The fix:</strong> In <code>Muxer.run</code>, wait a moment and try again when the error is temporary, as frp already does for its other connections.</p>
+<pre class="a"><code>conn, err := v.listener.Accept()
+if err != nil {
+<mark>	if temp, ok := err.(interface{ Temporary() bool }); ok &#38;&#38; temp.Temporary() {</mark>
+<mark>		log.Warnf(&#34;cannot accept a connection, trying again: %v&#34;, err)</mark>
+<mark>		time.Sleep(time.Second)</mark>
+<mark>		continue</mark>
+<mark>	}</mark>
+	return
 }
+go v.handle(conn)
 </code></pre>
 </section>
 </div>
 <p class="u">Apache-2.0 licence</p> </div>
+<div class="i k" id="panel-all-5">
+<a class="j" href="https://github.com/freeCodeCamp/freeCodeCamp" title="460,119 GitHub stars on 9 Dec 2026">★ 460k</a>
+<h3 class="l"><a href="https://github.com/freeCodeCamp/freeCodeCamp">freeCodeCamp/freeCodeCamp</a> at commit 1c0f04a</h3>
+<p class="n"><em>freeCodeCamp is a free website where millions of people learn to code.</em></p>
+<h4 class="r">Signing out can leave the account signed in</h4>
+<div class="s">
+<section class="c o">
+<h4 class="b">Before</h4>
+<p class="d">A learner signs out on a shared library computer while the network is unstable, and leaves. The sign-out request never reaches the server, but the page treats the failure as success and shows no warning. The next person at that computer finds the account still open, with the learner&#39;s name and progress.</p>
+<p class="e"><a href="https://github.com/freeCodeCamp/freeCodeCamp/blob/1c0f04ab502a/client/src/components/signout-modal/index.tsx#L45">index.tsx, line 45</a></p>
+<pre class="a"><code><mark>closeSignoutModal();</mark>
+callGA({ event: &#39;sign_out&#39;, user_id: undefined });
+const redirect = () =&#62; {
+  window.location.href = pathAfterSignout(window.location.pathname);
+};
+void fetch(`${apiLocation}/signout`, {
+  method: &#39;GET&#39;,
+<mark>  credentials: &#39;include&#39;</mark>
+})
+  .then(redirect)
+<mark>  .catch(redirect);</mark>
+</code></pre>
+</section>
+<section class="c p">
+<h4 class="b">After</h4>
+<p class="d">The learner signs out on the same unstable network. After ten seconds the page reports that signing out failed, so it can be retried before leaving.</p>
+<p class="t"><strong>The fix:</strong> Abort the request after 10 seconds and show an error alert when it fails, instead of redirecting as if it had worked.</p>
+<pre class="a"><code>callGA({ event: &#39;sign_out&#39;, user_id: undefined });
+const redirect = () =&#62; {
+  window.location.href = pathAfterSignout(window.location.pathname);
+};
+void fetch(`${apiLocation}/signout`, {
+  method: &#39;GET&#39;,
+<mark>  credentials: &#39;include&#39;,</mark>
+<mark>  signal: AbortSignal.timeout(10000)</mark>
+})
+  .then(redirect)
+<mark>  .catch(() =&#62; alert(t(&#39;flash.generic-error&#39;)));</mark>
+</code></pre>
+</section>
+</div>
+<p class="u">BSD-3-Clause licence</p> </div>
 </div>
 </div>
 <div class="w" data-lang="node">
@@ -662,10 +694,10 @@ void fetch(`${apiLocation}/signout`, {
 <input class="f g" type="radio" name="demo-python" id="demo-python-5">
 <ul class="x" aria-label="Problems, the worst first">
 <li><label class="h" for="demo-python-1"><span class="m">Open WebUI</span><span class="q">Deleted documents stay searchable by the AI</span></label></li>
-<li><label class="h" for="demo-python-2"><span class="m">MarkItDown</span><span class="q">One unsupported formula removes every formula from a document</span></label></li>
-<li><label class="h" for="demo-python-3"><span class="m">Dify</span><span class="q">One invalid email address blocks an entire approval</span></label></li>
-<li><label class="h" for="demo-python-4"><span class="m">ComfyUI</span><span class="q">The updater reports Done when the update failed</span></label></li>
-<li><label class="h" for="demo-python-5"><span class="m">VoiceStudio</span><span class="q">Unreadable pages vanish from a converted audiobook</span></label></li>
+<li><label class="h" for="demo-python-2"><span class="m">Prowler</span><span class="q">A security check can say &#34;passed&#34; for projects it never looked at</span></label></li>
+<li><label class="h" for="demo-python-3"><span class="m">MarkItDown</span><span class="q">One unsupported formula removes every formula from a document</span></label></li>
+<li><label class="h" for="demo-python-4"><span class="m">Dify</span><span class="q">One invalid email address blocks an entire approval</span></label></li>
+<li><label class="h" for="demo-python-5"><span class="m">ComfyUI</span><span class="q">The updater reports Done when the update failed</span></label></li>
 </ul>
 <div class="B">
 <div class="i k" id="panel-python-1">
@@ -722,6 +754,31 @@ except Exception:
 </div>
 </div>
 <div class="i k" id="panel-python-2">
+<a class="j" href="https://github.com/prowler-cloud/prowler" title="15,441 GitHub stars on 13 Dec 2026">★ 15k</a>
+<h3 class="l"><a href="https://github.com/prowler-cloud/prowler">prowler-cloud/prowler</a> at commit 4756a6f</h3>
+<p class="n"><em>Prowler checks cloud and GitHub accounts for security problems.</em></p>
+<h4 class="r">A security check can say &#34;passed&#34; for projects it never looked at</h4>
+<div class="s">
+<section class="c o">
+<h4 class="b">Before</h4>
+<p class="d">A company lets Prowler check whether strangers could misuse the automatic jobs that build and publish its software. All its projects are private, and Prowler is connected as a GitHub App. With that kind of connection this check cannot download private projects, so it skips them. The report still shows a green PASS for every one. The company trusts it, and a real hole stays open.</p>
+<p class="e"><a href="https://github.com/prowler-cloud/prowler/blob/4756a6f43e0c/prowler/providers/github/services/githubactions/githubactions_service.py#L56">githubactions_service.py, line 56</a></p>
+<pre class="a"><code><mark>if not temp_dir:</mark>
+<mark>    continue</mark>
+</code></pre>
+</section>
+<section class="c p">
+<h4 class="b">After</h4>
+<p class="d">The report says which projects could not be checked. The team sees it the same day and fixes the access.</p>
+<p class="t"><strong>The fix:</strong> Remember every project that could not be downloaded or scanned, and report it as <code>MANUAL</code> with &#34;could not be checked&#34; instead of <code>PASS</code>.</p>
+<pre class="a"><code>if not temp_dir:
+<mark>    self.not_scanned.add(repo_id)</mark>
+    continue
+</code></pre>
+</section>
+</div>
+<p class="u">Apache-2.0 licence</p> </div>
+<div class="i k" id="panel-python-3">
 <a class="j" href="https://github.com/microsoft/markitdown" title="200,573 GitHub stars on 9 Dec 2026">★ 201k</a>
 <h3 class="l"><a href="https://github.com/microsoft/markitdown">microsoft/markitdown</a> at commit 06dd724</h3>
 <p class="n"><em>MarkItDown turns Word, PDF and other files into plain text that an AI can read.</em></p>
@@ -747,7 +804,7 @@ except Exception:
 </section>
 </div>
 <p class="u">MIT licence</p> </div>
-<div class="i k" id="panel-python-3">
+<div class="i k" id="panel-python-4">
 <a class="j" href="https://github.com/langgenius/dify" title="162,733 GitHub stars on 9 Dec 2026">★ 163k</a>
 <h3 class="l"><a href="https://github.com/langgenius/dify">langgenius/dify</a> at commit 839f4e0</h3>
 <p class="n"><em>Dify is a tool for building AI apps, which can pause and ask people for approval by email.</em></p>
@@ -765,7 +822,7 @@ except Exception:
 </section>
 </div>
 </div>
-<div class="i k" id="panel-python-4">
+<div class="i k" id="panel-python-5">
 <a class="j" href="https://github.com/Comfy-Org/ComfyUI" title="150,641 GitHub stars on 9 Dec 2026">★ 151k</a>
 <h3 class="l"><a href="https://github.com/Comfy-Org/ComfyUI">Comfy-Org/ComfyUI</a> at commit 9e7bef5</h3>
 <p class="n"><em>ComfyUI is an app that people use to make pictures and videos with AI on their own computer.</em></p>
@@ -800,45 +857,6 @@ except Exception:
 </section>
 </div>
 <p class="u">GPL-3.0 licence</p> </div>
-<div class="i k" id="panel-python-5">
-<a class="j" href="https://github.com/debpalash/VoiceStudio" title="125,039 GitHub stars on 9 Dec 2026">★ 125k</a>
-<h3 class="l"><a href="https://github.com/debpalash/VoiceStudio">debpalash/VoiceStudio</a> at commit b7ee3d1</h3>
-<p class="n"><em>VoiceStudio is a free app that turns text and whole books into spoken audio on your own computer.</em></p>
-<h4 class="r">Unreadable pages vanish from a converted audiobook</h4>
-<div class="s">
-<section class="c o">
-<h4 class="b">Before</h4>
-<p class="d">A publisher imports a 300-page PDF to produce an audiobook. Page 212 cannot be read, and the importer skips it without any notice. The finished audiobook ships with a page missing.</p>
-<p class="e"><a href="https://github.com/debpalash/VoiceStudio/blob/b7ee3d1f6c3e/backend/services/longform_import.py#L663">longform_import.py, line 663</a></p>
-<pre class="a"><code>parts: list[str] = []
-<mark>for page in pages:</mark>
-    try:
-        text = page.extract_text() or &#34;&#34;
-    except Exception:  # noqa: BLE001 — one bad page shouldn&#39;t kill the import
-        continue
-</code></pre>
-<p class="e"><a href="https://github.com/debpalash/VoiceStudio/blob/b7ee3d1f6c3e/backend/services/longform_import.py#L675">longform_import.py, line 675</a></p>
-<pre class="a"><code><mark>return chapterize_plaintext(&#34;\n\n&#34;.join(parts))</mark>
-</code></pre>
-</section>
-<section class="c p">
-<h4 class="b">After</h4>
-<p class="d">Page 212 still cannot be read, but the imported text now begins with a note saying so, and the page is added before recording.</p>
-<p class="t"><strong>The fix:</strong> Note &#34;Page N could not be read.&#34; for every page that failed and put those lines at the start of the imported text, where you see them before you listen.</p>
-<pre class="a"><code>parts: list[str] = []
-<mark>missing: list[str] = []</mark>
-<mark>for number, page in enumerate(pages, start=1):</mark>
-    try:
-        text = page.extract_text() or &#34;&#34;
-    except Exception:  # noqa: BLE001 — one bad page shouldn&#39;t kill the import
-<mark>        missing.append(f&#34;Page {number} could not be read.&#34;)</mark>
-        continue
-</code></pre>
-<pre class="a"><code><mark>return chapterize_plaintext(&#34;\n\n&#34;.join(missing + parts))</mark>
-</code></pre>
-</section>
-</div>
-<p class="u">AGPL-3.0 licence</p> </div>
 </div>
 </div>
 <div class="w" data-lang="go">
@@ -849,10 +867,10 @@ except Exception:
 <input class="f g" type="radio" name="demo-go" id="demo-go-5">
 <ul class="x" aria-label="Problems, the worst first">
 <li><label class="h" for="demo-go-1"><span class="m">1Panel</span><span class="q">One typo in a config file can take every application offline</span></label></li>
-<li><label class="h" for="demo-go-2"><span class="m">Certimate</span><span class="q">One stuck renewal can let your TLS certificate expire</span></label></li>
-<li><label class="h" for="demo-go-3"><span class="m">Gitea</span><span class="q">A repository mirror can stop updating without notice</span></label></li>
-<li><label class="h" for="demo-go-4"><span class="m">AList</span><span class="q">One unresponsive storage blocks access to all of them</span></label></li>
-<li><label class="h" for="demo-go-5"><span class="m">Ollama</span><span class="q">Model downloads can hang with no error</span></label></li>
+<li><label class="h" for="demo-go-2"><span class="m">frp</span><span class="q">A short rush of visitors can take every secure website offline until a restart</span></label></li>
+<li><label class="h" for="demo-go-3"><span class="m">Certimate</span><span class="q">One stuck renewal can let your TLS certificate expire</span></label></li>
+<li><label class="h" for="demo-go-4"><span class="m">Gitea</span><span class="q">A repository mirror can stop updating without notice</span></label></li>
+<li><label class="h" for="demo-go-5"><span class="m">AList</span><span class="q">One unresponsive storage blocks access to all of them</span></label></li>
 </ul>
 <div class="B">
 <div class="i k" id="panel-go-1">
@@ -880,6 +898,41 @@ except Exception:
 </div>
 <p class="u">GPL-3.0 licence</p> </div>
 <div class="i k" id="panel-go-2">
+<a class="j" href="https://github.com/fatedier/frp" title="111,206 GitHub stars on 13 Dec 2026">★ 111k</a>
+<h3 class="l"><a href="https://github.com/fatedier/frp">fatedier/frp</a> at commit 5a49907</h3>
+<p class="n"><em>frp makes a computer at home or in the office reachable from the internet.</em></p>
+<h4 class="r">A short rush of visitors can take every secure website offline until a restart</h4>
+<div class="s">
+<section class="c o">
+<h4 class="b">Before</h4>
+<p class="d">A small company puts its shop and its booking page online through one frp server. After a TV report so many people visit at once that the server cannot take any more connections for a moment. The rush ends, but both sites stay offline: browsers keep loading and nothing appears. The server writes no error to its log, so nobody knows that it needs a restart.</p>
+<p class="e"><a href="https://github.com/fatedier/frp/blob/5a499076f8e8/pkg/util/vhost/vhost.go#L161">vhost.go, line 161</a></p>
+<pre class="a"><code>conn, err := v.listener.Accept()
+<mark>if err != nil {</mark>
+<mark>	return</mark>
+<mark>}</mark>
+go v.handle(conn)
+</code></pre>
+</section>
+<section class="c p">
+<h4 class="b">After</h4>
+<p class="d">The server writes the problem to its log, waits a moment and tries again. Both sites are back as soon as the rush ends.</p>
+<p class="t"><strong>The fix:</strong> In <code>Muxer.run</code>, wait a moment and try again when the error is temporary, as frp already does for its other connections.</p>
+<pre class="a"><code>conn, err := v.listener.Accept()
+if err != nil {
+<mark>	if temp, ok := err.(interface{ Temporary() bool }); ok &#38;&#38; temp.Temporary() {</mark>
+<mark>		log.Warnf(&#34;cannot accept a connection, trying again: %v&#34;, err)</mark>
+<mark>		time.Sleep(time.Second)</mark>
+<mark>		continue</mark>
+<mark>	}</mark>
+	return
+}
+go v.handle(conn)
+</code></pre>
+</section>
+</div>
+<p class="u">Apache-2.0 licence</p> </div>
+<div class="i k" id="panel-go-3">
 <a class="j" href="https://github.com/certimate-go/certimate" title="9,503 GitHub stars on 9 Dec 2026">★ 9.5k</a>
 <h3 class="l"><a href="https://github.com/certimate-go/certimate">certimate-go/certimate</a> at commit 4b98139</h3>
 <p class="n"><em>Certimate renews the security certificates of websites, so that browsers keep showing them as safe.</em></p>
@@ -904,7 +957,7 @@ except Exception:
 </section>
 </div>
 <p class="u">MIT licence</p> </div>
-<div class="i k" id="panel-go-3">
+<div class="i k" id="panel-go-4">
 <a class="j" href="https://github.com/go-gitea/gitea" title="59,570 GitHub stars on 9 Dec 2026">★ 60k</a>
 <h3 class="l"><a href="https://github.com/go-gitea/gitea">go-gitea/gitea</a> at commit 47805c4</h3>
 <p class="n"><em>Gitea is a place where teams keep their code and project files.</em></p>
@@ -938,7 +991,7 @@ except Exception:
 </section>
 </div>
 <p class="u">MIT licence</p> </div>
-<div class="i k" id="panel-go-4">
+<div class="i k" id="panel-go-5">
 <a class="j" href="https://github.com/AlistGo/alist" title="50,536 GitHub stars on 9 Dec 2026">★ 51k</a>
 <h3 class="l"><a href="https://github.com/AlistGo/alist">AlistGo/alist</a> at commit 92e7453</h3>
 <p class="n"><em>AList is a file-list website that shows all your cloud drives, such as OneDrive or Google Drive, together in one place.</em></p>
@@ -969,30 +1022,6 @@ except Exception:
 </section>
 </div>
 <p class="u">AGPL-3.0 licence</p> </div>
-<div class="i k" id="panel-go-5">
-<a class="j" href="https://github.com/ollama/ollama" title="189,721 GitHub stars on 9 Dec 2026">★ 190k</a>
-<h3 class="l"><a href="https://github.com/ollama/ollama">ollama/ollama</a> at commit 83931ae</h3>
-<p class="n"><em>Ollama runs AI models on your own computer.</em></p>
-<h4 class="r">Model downloads can hang with no error</h4>
-<div class="s">
-<section class="c o">
-<h4 class="b">Before</h4>
-<p class="d">An engineer pulls a new model before a demo. The status shows &#34;pulling manifest&#34;, the first step of the download, and never changes. Nothing indicates that the download has stalled or should be retried.</p>
-<p class="e"><a href="https://github.com/ollama/ollama/blob/83931ae4ee5d/server/images.go#L1660">images.go, line 1660</a></p>
-<pre class="a"><code>resp, err := makeRequestWithRetry(ctx, http.MethodGet, requestURL, headers, nil, regOpts)
-</code></pre>
-</section>
-<section class="c p">
-<h4 class="b">After</h4>
-<p class="d">The model registry does not respond, so Ollama stops after 30 seconds and shows an error. The engineer retries in time for the demo.</p>
-<p class="t"><strong>The fix:</strong> Wrap the manifest request in a <code>context.WithTimeout()</code> of 30 seconds, so a silent registry ends in an error that the user sees.</p>
-<pre class="a"><code><mark>ctx, cancel := context.WithTimeout(ctx, 30*time.Second)</mark>
-<mark>defer cancel()</mark>
-resp, err := makeRequestWithRetry(ctx, http.MethodGet, requestURL, headers, nil, regOpts)
-</code></pre>
-</section>
-</div>
-<p class="u">MIT licence</p> </div>
 </div>
 </div>
 <div class="w" data-lang="rust">
@@ -1564,7 +1593,7 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 <li><label class="h" for="demo-ruby-1"><span class="m">Chatwoot</span><span class="q">Recordings of customer calls can be lost</span></label></li>
 <li><label class="h" for="demo-ruby-2"><span class="m">DocuSeal</span><span class="q">A percent sign in a file name blocks a contract</span></label></li>
 <li><label class="h" for="demo-ruby-3"><span class="m">Forem</span><span class="q">The Block button can silently do nothing</span></label></li>
-<li><label class="h" for="demo-ruby-4"><span class="m">OpenProject</span><span class="q">The Save button can lock while you edit a budget</span></label></li>
+<li><label class="h" for="demo-ruby-4"><span class="m">OpenProject</span><span class="q">A dropped connection can cost you the whole budget you typed in</span></label></li>
 </ul>
 <div class="B">
 <div class="i k" id="panel-ruby-1">
@@ -1652,7 +1681,7 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 <a class="j" href="https://github.com/opf/openproject" title="18,121 GitHub stars on 9 Dec 2026">★ 18k</a>
 <h3 class="l"><a href="https://github.com/opf/openproject">opf/openproject</a> at commit c27b3a5</h3>
 <p class="n"><em>OpenProject is where teams plan projects, budgets and working hours.</em></p>
-<h4 class="r">The Save button can lock while you edit a budget</h4>
+<h4 class="r">A dropped connection can cost you the whole budget you typed in</h4>
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
