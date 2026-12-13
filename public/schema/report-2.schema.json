@@ -27,7 +27,8 @@
       "properties": {
         "version": { "$ref": "#/$defs/version" },
         "detector": { "$ref": "#/$defs/version" },
-        "ruleSet": { "$ref": "#/$defs/blake3" }
+        "ruleSet": { "$ref": "#/$defs/blake3" },
+        "rulesVersion": { "description": "Names the code and the analyzers that decide what the run could find: two Reports with one value were made by the same rules, two with different ones perhaps not. Written by a hosted run that knows what it was built from; absent: unknown.", "$ref": "#/$defs/blake3" }
       }
     },
     "snapshot": {
@@ -43,7 +44,11 @@
         "required": ["id", "version"],
         "properties": {
           "id": { "$ref": "#/$defs/ruleId" },
-          "version": { "type": "integer", "minimum": 1 }
+          "version": { "type": "integer", "minimum": 1 },
+          "reported": {
+            "description": "True when the rule ran and its findings reach this Report. A Report whose rows carry it lists every such rule, so a rule it leaves out was held back (not run, or its findings not shown); without it the Report does not say which rules were held back.",
+            "type": "boolean"
+          }
         }
       }
     },
@@ -70,6 +75,7 @@
     },
     "passed": { "type": "boolean" },
     "analysis": { "$ref": "#/$defs/analysis" },
+    "profile": { "$ref": "#/$defs/profile" },
     "accepted": {
       "description": "Sites a rule accepts instead of reporting (a documented swallowed error); never findings.",
       "type": "array",
@@ -123,7 +129,7 @@
         "properties": {
           "tool": { "$ref": "#/$defs/tool" },
           "paths": { "enum": ["in-scope", "all"] },
-          "rules": { "enum": ["stated", "repository"] },
+          "rules": { "enum": ["stated", "repository", "configured"] },
           "attributesUnread": {
             "type": "array",
             "minItems": 1,
@@ -222,7 +228,13 @@
                   "config-loads-code"
                 ]
               },
-              "ecosystem": { "type": "string", "minLength": 1 }
+              "ecosystem": { "type": "string", "minLength": 1 },
+              "detail": {
+                "description": "What this run lacked, in one sentence, when the engine knows: for needs-modules, what kept the repository's Go modules out of the run (their size over the hosted download cap, a module the public Go module proxy could not serve or that does not match its go.sum). Absent otherwise.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              }
             }
           }
         },
@@ -236,12 +248,16 @@
             "properties": {
               "analyzer": { "$ref": "#/$defs/tool" },
               "reason": {
-                "description": "Why part was left out: uncompiled (these files did not compile without the repository's build, which a hosted run never starts, so the analyzer has no result for them).",
-                "enum": ["uncompiled"]
+                "description": "Why part was left out: uncompiled (these files did not compile without the repository's build, which a hosted run never starts, so the analyzer has no result for them); tool-error (the tool reported an error on each of these files and has no result for them, while its results on the other files are kept); too-large (each of these files is over the tool's own size maximum, lower than the run's, so the tool did not read it); not-reached (these files and directories, a directory ending in /, are in slices of a sliced run the tool has no result for).",
+                "enum": ["uncompiled", "tool-error", "too-large", "not-reached"]
               },
               "cause": {
-                "description": "Whose cause, as in `notRun`: hosted (the hosted mode never builds the repository).",
-                "enum": ["hosted"]
+                "description": "Whose cause, as in `notRun`: hosted (the hosted mode never builds the repository or fetches what the tool would need to read these files), tree (the files themselves, e.g. text the tool cannot parse), ours (a maximum we set, nothing for a user to change).",
+                "enum": ["hosted", "tree", "ours"]
+              },
+              "maxBytes": {
+                "description": "The tool's size maximum in bytes, on a too-large entry only.",
+                "$ref": "#/$defs/count"
               },
               "files": {
                 "description": "The files left out, relative to the root, sorted.",
@@ -299,15 +315,247 @@
           }
         }
       }
+    },
+    "architectureChanges": {
+      "description": "What the checks for large changes to the project's structure read and which code they could not read; their findings are in `findings`. Written by a hosted run of a plan that turns them on; absent on every other Report.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "rules", "notChecked"],
+      "properties": {
+        "status": { "enum": ["ran", "notRun"] },
+        "reason": {
+          "description": "Why it did not run: the project is too large for it, it holds no code the checks read, or our own rule data was missing. Present only with `notRun`.",
+          "enum": ["over-size", "no-language", "no-rule-data"]
+        },
+        "rules": {
+          "description": "Each check, by id: how sure its findings are, the languages it read in this run, how many findings it made, how many more there were over the limit a run shows, and how many places it did not look at.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "sure", "languages", "shown", "leftOut", "notJudged"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "sure": { "enum": ["mixed", "not-measured"] },
+              "languages": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "shown": { "type": "integer", "minimum": 0 },
+              "leftOut": { "type": "integer", "minimum": 0 },
+              "notJudged": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "notChecked": {
+          "description": "Code of a language a check does not read: not checked, never clean. Sorted by id, then language.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "language", "files"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "language": { "type": "string", "minLength": 1 },
+              "files": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "deep": {
+          "description": "What the whole-system checks read and what they could not; their findings are in `findings`. Absent where they were not asked.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "gaps", "rules", "notChecked"],
+          "properties": {
+            "status": { "enum": ["ran", "notRun"] },
+            "reason": {
+              "description": "Why they did not run. Present only with `notRun`.",
+              "enum": ["over-size", "no-language"]
+            },
+            "whole": {
+              "description": "Whether the project was read whole. In parts, only `deep.load-risk` was asked. Present only with `ran`.",
+              "type": "boolean"
+            },
+            "parts": { "type": "integer", "minimum": 0 },
+            "partsNotRead": { "type": "integer", "minimum": 0 },
+            "map": {
+              "description": "How much is on the map of the system.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["services", "entries", "effects", "links"],
+              "properties": {
+                "services": { "type": "integer", "minimum": 0 },
+                "entries": { "type": "integer", "minimum": 0 },
+                "effects": { "type": "integer", "minimum": 0 },
+                "links": { "type": "integer", "minimum": 0 }
+              }
+            },
+            "gaps": {
+              "description": "How many places the map could not read, by why: never clean.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["why", "places"],
+                "properties": {
+                  "why": { "enum": ["dynamic", "language", "too-large", "unknown", "unreached", "unserved", "unstarted"] },
+                  "places": { "type": "integer", "minimum": 1 }
+                }
+              }
+            },
+            "rules": { "$ref": "#/properties/architectureChanges/properties/rules" },
+            "notChecked": { "$ref": "#/properties/architectureChanges/properties/notChecked" }
+          }
+        }
+      }
+    },
+    "touches": {
+      "description": "Which controls of which frameworks the findings of a rule touch: a finding touches those of its rule. It never says that the project complies with a control, or that it does not. Control ids, names and links only, never a framework's own text. Written by a hosted run of a paid plan; absent on every other Report.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["frameworks", "rules"],
+      "properties": {
+        "frameworks": {
+          "description": "Every framework named in `rules`, once, by key.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/touchedFramework" }
+        },
+        "rules": {
+          "description": "The rules with a finding that touch a control, sorted, once each.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/touchingRule" }
+        }
+      }
+    },
+    "slices": {
+      "description": "A run scanned in slices (a project too big for one pass): how many slices there are and were scanned, the rules not checked because they need the whole project at once, and every slice without a result. Written by a sliced run; absent on every other Report.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "done", "rulesNotChecked", "notDone"],
+      "properties": {
+        "total": { "description": "How many slices the project was cut into.", "$ref": "#/$defs/count" },
+        "done": { "description": "How many were scanned.", "$ref": "#/$defs/count" },
+        "rulesNotChecked": {
+          "description": "The rules of this run that were not checked because they need the whole project at once, sorted; never shown or counted as clean.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ruleId" }
+        },
+        "rulesNotCheckedWhy": {
+          "description": "Why each rule of rulesNotChecked was not checked, sorted by rule, each rule once: slice-missing (a slice has no result), facts-missing (the facts of a slice are missing or do not read), memory (its facts do not fit the memory), analyzer-not-run (an analyzer that makes it did not run on the whole project), partly (only a part of it ran on the whole project), not-supported (it cannot run on slices yet). The same rules as rulesNotChecked; absent when the engine does not say.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["rule", "reason"],
+            "properties": {
+              "rule": { "$ref": "#/$defs/ruleId" },
+              "reason": { "enum": ["slice-missing", "facts-missing", "memory", "analyzer-not-run", "partly", "not-supported"] }
+            }
+          }
+        },
+        "notDone": {
+          "description": "The slices without a result, in order, and why: run-time (the run's time ended first), memory (it needs more memory than there is), failed (its scan failed), not-sent (it never arrived), report-full (the results before it fill the Report).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["slice", "reason", "roots"],
+            "properties": {
+              "slice": { "$ref": "#/$defs/count" },
+              "reason": { "enum": ["run-time", "memory", "failed", "not-sent", "report-full"] },
+              "roots": {
+                "description": "The slice's directories (ending in /) and files.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coverage": {
+      "description": "Which of the commit's files the run read and which it did not: nothing is left out without being named here. Written by a hosted run; absent on every other Report.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["files"],
+      "properties": {
+        "files": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["analysed"],
+          "properties": {
+            "analysed": {
+              "description": "How many files were written to the tree the analyzers and sloptopop's own rules read.",
+              "$ref": "#/$defs/count"
+            },
+            "leftOut": {
+              "description": "Every file or directory of the commit that was not read, or not read whole, with why and by which stage, sorted by path, then stage, then reason. Absent when there is none.",
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/leftOutFile" }
+            }
+          }
+        }
+      }
     }
   },
   "dependentRequired": {
     "plan": ["source", "analyzerCoverage"],
     "source": ["plan"],
-    "analyzerCoverage": ["plan"]
+    "analyzerCoverage": ["plan"],
+    "slices": ["plan", "coverage"],
+    "touches": ["plan"]
   },
   "$defs": {
+    "profile": {
+      "description": "Optional. The project's category: detected from the checkout, or the user's choice (source user). It re-ranks findings and never hides one; general means not sure.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category", "label", "domains", "confidence", "evidence", "source"],
+      "properties": {
+        "category": {
+          "enum": ["business-app", "web-frontend", "mobile-app", "game", "embedded", "library",
+                   "cli-tool", "infra-devops", "ml-data", "general"]
+        },
+        "label": { "type": "string", "minLength": 1 },
+        "domains": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["personal-data", "payments", "finance", "health", "auth-identity",
+                     "education", "public-sector", "messaging"]
+          }
+        },
+        "confidence": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["signal", "weight"],
+            "properties": {
+              "signal": { "type": "string" },
+              "weight": { "type": "integer" }
+            }
+          }
+        },
+        "source": { "enum": ["detected", "user"] }
+      }
+    },
     "version": { "type": "string", "minLength": 1 },
+    "contextFact": {
+      "description": "One fact about a finding's surroundings: what it states and its plain note.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["what", "note"],
+      "properties": {
+        "what": { "type": "string" },
+        "note": { "type": "string" }
+      }
+    },
     "blake3": { "type": "string", "pattern": "^blake3:[0-9a-f]{64}$" },
     "component": { "type": "string", "pattern": "^(sha256|sha512|blake3):[0-9a-f]{32,128}$" },
     "ruleId": { "type": "string", "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9][a-z0-9_-]*)+$" },
@@ -350,6 +598,87 @@
       }
     },
     "origins": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/origin" } },
+    "leftOutFile": {
+      "description": "A file or directory of the commit that was not read, or not read whole. `by` says which stage left it out: fetcher or engine (no analyzer and no rule read it), detector (sloptopop's own rules did not read it, and analyzer results on it are not reported, except a secret that names its commit), selection (the file was read, but it did not decide which analyzers apply).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "reason", "by"],
+      "properties": {
+        "path": {
+          "description": "Relative to the root; a directory ends with `/` and stands for every file below it.",
+          "$ref": "#/$defs/path"
+        },
+        "reason": {
+          "description": "Why: large (over the stage's size maximum, `maxBytes`), lfs-pointer (the commit holds only a Git LFS pointer, not the content: the pointer was read), submodule (another repository's commit, `oid`, never fetched), own-config (the repository's own `.sloptopop/` directory, which hosted runs never read), not-text (binary, or text that is not UTF-8), link (a symbolic or hard link, device or FIFO), skipped-dir (a dependency, build, output or VCS directory), gitignored (matched by the repository's root `.gitignore`), generated (marked generated or minified), deep-manifest (a manifest deeper than the levels searched for manifests, so its ecosystem, `ecosystem`, did not decide which analyzers apply), not-reached (in a slice of a sliced run that was not scanned).",
+          "enum": ["large", "lfs-pointer", "submodule", "own-config", "not-text", "link", "skipped-dir", "gitignored", "generated", "deep-manifest", "not-reached"]
+        },
+        "by": { "enum": ["fetcher", "engine", "detector", "selection"] },
+        "bytes": { "description": "The file's size, or the bytes of the files below a directory, when known.", "$ref": "#/$defs/count" },
+        "maxBytes": { "description": "The size maximum it was over, on a large entry.", "$ref": "#/$defs/count" },
+        "files": { "description": "How many files are below a directory.", "$ref": "#/$defs/count" },
+        "oid": { "description": "The Git object id: the blob's, or a submodule's commit.", "type": "string", "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$" },
+        "ecosystem": { "description": "The ecosystem of a deep manifest.", "type": "string", "minLength": 1 }
+      },
+      "dependentRequired": { "files": ["bytes"], "maxBytes": ["bytes"] },
+      "allOf": [
+        { "if": { "properties": { "reason": { "const": "large" } } }, "then": { "required": ["bytes", "maxBytes"] } },
+        { "if": { "properties": { "reason": { "const": "submodule" } } }, "then": { "required": ["oid"] } },
+        { "if": { "properties": { "reason": { "const": "skipped-dir" } } }, "then": { "required": ["files", "bytes"], "properties": { "path": { "pattern": "/$" } } } },
+        { "if": { "properties": { "reason": { "const": "not-reached" } } }, "then": { "required": ["files", "bytes"] } },
+        { "if": { "properties": { "reason": { "const": "deep-manifest" } } }, "then": { "required": ["ecosystem"] } }
+      ]
+    },
+    "touchedFramework": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "name", "short", "citation", "jurisdiction", "home"],
+      "properties": {
+        "key": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "name": { "type": "string", "minLength": 1 },
+        "short": { "type": "string", "minLength": 1 },
+        "citation": { "type": "string", "minLength": 1 },
+        "jurisdiction": { "enum": ["EU", "US", "CA", "AU", "INTL"] },
+        "region": { "description": "The state, province or member state, where it binds only there.", "type": "string", "minLength": 1 },
+        "appliesFrom": { "description": "The day its controls start to bind, where that is later than the day they were checked.", "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "home": { "$ref": "#/$defs/controlLink" }
+      }
+    },
+    "controlLink": { "type": "string", "pattern": "^https://", "maxLength": 2048 },
+    "touchingRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule", "cwe", "controls"],
+      "properties": {
+        "rule": { "$ref": "#/$defs/ruleId" },
+        "cwe": {
+          "description": "The weaknesses its findings are instances of.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "url"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^CWE-[0-9]+$" },
+              "url": { "$ref": "#/$defs/controlLink" }
+            }
+          }
+        },
+        "controls": {
+          "description": "The controls its findings touch, by framework and then in the framework's order.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["framework", "id", "url"],
+            "properties": {
+              "framework": { "description": "The `key` of one of `frameworks`.", "type": "string", "minLength": 1 },
+              "id": { "type": "string", "minLength": 1 },
+              "url": { "$ref": "#/$defs/controlLink" }
+            }
+          }
+        }
+      }
+    },
     "finding": {
       "type": "object",
       "additionalProperties": false,
@@ -374,6 +703,10 @@
         },
         "origins": { "$ref": "#/$defs/origins" },
         "analyzerFix": { "$ref": "#/$defs/analyzerFix" },
+        "sure": {
+          "description": "How sure the finding is, from what was measured: `traced` (the path through the code was followed, by a rule whose findings were read and held), `strong` (a rule whose findings were read and held), `check` (a rule not shown to hold yet: please check), `unknown` (nothing measured says). Absent on a Report written before it: unknown.",
+          "enum": ["traced", "strong", "check", "unknown"]
+        },
         "relatedLocations": {
           "type": "array",
           "minItems": 1,
@@ -389,7 +722,54 @@
             "dependentRequired": { "startLine": ["endLine"], "endLine": ["startLine"] }
           }
         },
+        "subtype": { "description": "The narrower kind of the rule the finding is of. Optional, and a reader that does not know the value reads the finding as one of its rule.", "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$", "maxLength": 100 },
+        "automatic": {
+          "description": "Whether the change the finding asks for can be made automatically, and why or why not. Optional: absent where nothing tells it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["possible", "why"],
+          "properties": {
+            "possible": { "type": "boolean" },
+            "why": { "type": "string" }
+          }
+        },
         "defect": { "type": "object" },
+        "context": {
+          "description": "What reaches the finding, where it ends up and what is at stake, with the rule's own severity (base) and the reasons the context moved it. Plain notes only, never a value or a secret. Optional: absent where nothing tells it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["base", "reasons"],
+          "properties": {
+            "base": { "enum": ["error", "warning", "info"] },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["direction", "text"],
+                "properties": {
+                  "direction": { "type": "string" },
+                  "text": { "type": "string" }
+                }
+              }
+            },
+            "line": { "type": "string" },
+            "exposure": { "$ref": "#/$defs/contextFact" },
+            "reach": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["entry", "note", "path"],
+              "properties": {
+                "entry": { "type": "string" },
+                "untrusted": { "type": "string" },
+                "path": { "type": "array", "items": { "type": "string" } },
+                "note": { "type": "string" }
+              }
+            },
+            "sinks": { "type": "array", "items": { "$ref": "#/$defs/contextFact" } },
+            "stakes": { "type": "array", "items": { "$ref": "#/$defs/contextFact" } }
+          }
+        },
         "environment": {
           "type": "object",
           "additionalProperties": false,
