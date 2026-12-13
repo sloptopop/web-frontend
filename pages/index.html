@@ -319,14 +319,53 @@
         <input class="explorer__radio visually-hidden" type="radio" name="demo-all" id="demo-all-4">
         <input class="explorer__radio visually-hidden" type="radio" name="demo-all" id="demo-all-5">
         <ul class="explorer__files" aria-label="Problems, the worst first">
-          <li><label class="explorer__file" for="demo-all-1"><span class="explorer__dir">Open WebUI</span><span class="explorer__name">Deleted documents stay searchable by the AI</span></label></li>
-          <li><label class="explorer__file" for="demo-all-2"><span class="explorer__dir">Cal.com</span><span class="explorer__name">A busy minute can delay or drop webhooks to your other systems</span></label></li>
-          <li><label class="explorer__file" for="demo-all-3"><span class="explorer__dir">Krayin CRM</span><span class="explorer__name">The CRM confirms emails that were never sent</span></label></li>
-          <li><label class="explorer__file" for="demo-all-4"><span class="explorer__dir">MarkItDown</span><span class="explorer__name">One unsupported formula removes every formula from a document</span></label></li>
-          <li><label class="explorer__file" for="demo-all-5"><span class="explorer__dir">Coolify</span><span class="explorer__name">Every hosted site can go offline without an alert</span></label></li>
+          <li><label class="explorer__file" for="demo-all-1"><span class="explorer__dir">XXL-JOB</span><span class="explorer__name">A cleanup job can wipe the production database</span></label></li>
+          <li><label class="explorer__file" for="demo-all-2"><span class="explorer__dir">Open WebUI</span><span class="explorer__name">Deleted documents stay searchable by the AI</span></label></li>
+          <li><label class="explorer__file" for="demo-all-3"><span class="explorer__dir">Bagisto</span><span class="explorer__name">One returned item can be refunded twice</span></label></li>
+          <li><label class="explorer__file" for="demo-all-4"><span class="explorer__dir">frp</span><span class="explorer__name">A short rush of visitors can take every secure website offline until a restart</span></label></li>
+          <li><label class="explorer__file" for="demo-all-5"><span class="explorer__dir">freeCodeCamp</span><span class="explorer__name">Signing out can leave the account signed in</span></label></li>
         </ul>
         <div class="explorer__panels">
           <div class="explorer__panel story" id="panel-all-1">
+        <a class="story__stars" href="https://github.com/xuxueli/xxl-job" title="30,710 GitHub stars on 9 Dec 2026">★ 31k</a>
+        <h3 class="story__title"><a href="https://github.com/xuxueli/xxl-job">xuxueli/xxl-job</a> at commit 693d276</h3>
+        <p class="story__what"><em>XXL-JOB runs jobs on a schedule for companies, such as nightly reports and clean-ups.</em></p>
+        <h4 class="story__risk">A cleanup job can wipe the production database</h4>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">A nightly XXL-JOB task empties the staging database, which it looks up by name. The staging connection is removed, but the job is not. That night the job falls back to the only remaining connection, production, and empties it.</p>
+            <p class="story__file"><a href="https://github.com/xuxueli/xxl-job/blob/693d27640be7/xxl-job-core/src/main/java/com/xxl/job/core/glue/impl/SpringGlueFactory.java#L48">SpringGlueFactory.java, line 48</a></p>
+            <pre class="turn__code"><code><mark>try {</mark>
+<mark>    Resource resource = AnnotationUtils.getAnnotation(field, Resource.class);</mark>
+<mark>    if (resource!=null &#38;&#38; StringTool.isNotBlank(resource.name())){</mark>
+<mark>        fieldBean = XxlJobSpringExecutor.getApplicationContext().getBean(resource.name());</mark>
+<mark>    } else {</mark>
+<mark>        fieldBean = XxlJobSpringExecutor.getApplicationContext().getBean(field.getName());</mark>
+<mark>    }</mark>
+<mark>} catch (Exception e) {}</mark>
+<mark>if (fieldBean==null ) {</mark>
+    fieldBean = XxlJobSpringExecutor.getApplicationContext().getBean(field.getType());
+}
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The staging connection is removed and the job remains. That night the job stops with an error, and production is untouched.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Remove the empty <code>catch</code>, so a missing named bean stops the job with an error, and fall back to the field&#39;s type only when no name is given and no bean matches the field name.</p>
+            <pre class="turn__code"><code><mark>Resource resource = AnnotationUtils.getAnnotation(field, Resource.class);</mark>
+<mark>if (resource!=null &#38;&#38; StringTool.isNotBlank(resource.name())){</mark>
+<mark>    fieldBean = XxlJobSpringExecutor.getApplicationContext().getBean(resource.name());</mark>
+<mark>} else if (XxlJobSpringExecutor.getApplicationContext().containsBean(field.getName())) {</mark>
+<mark>    fieldBean = XxlJobSpringExecutor.getApplicationContext().getBean(field.getName());</mark>
+<mark>} else {</mark>
+    fieldBean = XxlJobSpringExecutor.getApplicationContext().getBean(field.getType());
+}
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source">GPL-3.0 licence</p> </div>
+          <div class="explorer__panel story" id="panel-all-2">
         <a class="story__stars" href="https://github.com/open-webui/open-webui" title="160,623 GitHub stars on 9 Dec 2026">★ 161k</a>
         <h3 class="story__title"><a href="https://github.com/open-webui/open-webui">open-webui/open-webui</a> at commit 926f826</h3>
         <p class="story__what"><em>Open WebUI is a ChatGPT-style app for companies.</em></p>
@@ -379,256 +418,68 @@ except Exception:
           </section>
         </div>
           </div>
-          <div class="explorer__panel story" id="panel-all-2">
-        <a class="story__stars" href="https://github.com/calcom/cal.diy" title="50,701 GitHub stars on 9 Dec 2026">★ 51k</a>
-        <h3 class="story__title"><a href="https://github.com/calcom/cal.diy">calcom/cal.diy</a> at commit ae027bb</h3>
-        <p class="story__what"><em>Cal.com is a booking app: people pick a free time, and the meeting lands in your calendar.</em></p>
-        <h4 class="story__risk">A busy minute can delay or drop webhooks to your other systems</h4>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">Cal.com sends scheduled webhooks to your other systems, such as the CRM, around each meeting. At 9:00 on Monday thousands of meetings start at once, and Cal.com fires every webhook at the same moment without waiting for them. The CRM receives some late and others not at all.</p>
-            <p class="story__file"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e69/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L78">handleWebhookScheduledTriggers.ts, line 78</a></p>
-            <pre class="turn__code"><code><mark>// clean finished job</mark>
-<mark>await prisma.webhookScheduledTriggers.delete({</mark>
-<mark>  where: {</mark>
-<mark>    id: job.id,</mark>
-<mark>  },</mark>
-<mark>});</mark>
-</code></pre>
-            <p class="story__file"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e69/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L40">handleWebhookScheduledTriggers.ts, line 40</a></p>
-            <pre class="turn__code"><code>for (const job of jobsToRun) {
-</code></pre>
-          </section>
-          <section class="turn turn--after">
-            <h4 class="turn__name">After</h4>
-            <p class="turn__said">At 9:00 on Monday the webhooks go out 20 at a time. Cal.com keeps up, and the CRM receives every meeting.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Claim each job by deleting it first, send at most 20 requests at a time with a 10-second timeout, and await every batch before the handler returns.</p>
-            <pre class="turn__code"><code><mark>if (fetchPromises.length === 20) {</mark>
-<mark>  await Promise.allSettled(fetchPromises.splice(0));</mark>
-<mark>}</mark>
-</code></pre>
-            <pre class="turn__code"><code>for (const job of jobsToRun) {
-<mark>  const { count } = await prisma.webhookScheduledTriggers.deleteMany({ where: { id: job.id } });</mark>
-<mark>  if (count === 0) continue;</mark>
-</code></pre>
-          </section>
-        </div>
-        <p class="story__source">MIT licence</p>          </div>
           <div class="explorer__panel story" id="panel-all-3">
-        <a class="story__stars" href="https://github.com/krayin/laravel-crm" title="24,309 GitHub stars on 9 Dec 2026">★ 24k</a>
-        <h3 class="story__title"><a href="https://github.com/krayin/laravel-crm">krayin/laravel-crm</a> at commit d8f5615</h3>
-        <p class="story__what"><em>Krayin is an app where sales teams keep their customers, deals and emails.</em></p>
-        <h4 class="story__risk">The CRM confirms emails that were never sent</h4>
+        <a class="story__stars" href="https://github.com/bagisto/bagisto" title="28,535 GitHub stars on 13 Dec 2026">★ 29k</a>
+        <h3 class="story__title"><a href="https://github.com/bagisto/bagisto">bagisto/bagisto</a> at commit b3eb7fb</h3>
+        <p class="story__what"><em>Bagisto is software for running an online shop, with orders, returns and refunds.</em></p>
+        <h4 class="story__risk">One returned item can be refunded twice</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A sales rep sends a client the final offer from the CRM while the mail service is down for a minute. The CRM shows &#34;Email sent successfully&#34;. The client never receives the offer, and the deal goes to a competitor.</p>
-            <p class="story__file"><a href="https://github.com/krayin/laravel-crm/blob/d8f56150214a/packages/Webkul/Admin/src/Http/Controllers/Mail/EmailController.php#L186">EmailController.php, line 186</a></p>
-            <pre class="turn__code"><code>} catch (Exception $e) {
-}
+            <p class="turn__said">A customer buys two lamps and sends one back. Anna, who works at the shop, refunds it in the morning. Her colleague Ben opened the same return before that, and in the afternoon he presses &#34;Refund&#34; on his old page. The shop records a second refund. If the customer paid with the shop&#39;s PayPal button, the shop also asks PayPal to send the money again, so the customer is paid back for both lamps and keeps one.</p>
+            <p class="story__file"><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb42641/packages/Webkul/Admin/src/Http/Controllers/Sales/RMA/RequestController.php#L363">RequestController.php, line 363</a></p>
+            <pre class="turn__code"><code><mark>$rma = $this-&#62;rmaRepository-&#62;findOrFail($id);</mark>
 </code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The mail service fails for the same minute. The CRM shows that the email was not sent, the rep sends it again, and the client receives the offer.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Report the exception and answer with a &#34;sending failed&#34; message (status 500 for AJAX requests) instead of the success message. The user then sees that the email did not go out.</p>
-            <pre class="turn__code"><code>} catch (Exception $e) {
-<mark>    report($e);</mark>
+            <p class="turn__said">Ben sees that this return was already refunded, and no second refund is made.</p>
+            <p class="turn__fix"><strong>The fix:</strong> In <code>updateStatus</code>, lock the return, read its current status and refuse the refund when the item was already refunded.</p>
+            <pre class="turn__code"><code><mark>$rma = $this-&#62;rmaRepository-&#62;getModel()-&#62;newQuery()-&#62;lockForUpdate()-&#62;findOrFail($id);</mark>
 <mark></mark>
-<mark>    Event::dispatch(&#39;email.create.after&#39;, $email);</mark>
-<mark></mark>
-<mark>    $message = trans(&#39;admin::app.mail.create-failed&#39;);</mark>
-<mark></mark>
-<mark>    return request()-&#62;ajax()</mark>
-<mark>        ? response()-&#62;json([&#39;message&#39; =&#62; $message], 500)</mark>
-<mark>        : redirect()-&#62;back()-&#62;with(&#39;error&#39;, $message);</mark>
-}
-</code></pre>
-          </section>
-        </div>
-        <p class="story__source">MIT licence</p>          </div>
-          <div class="explorer__panel story" id="panel-all-4">
-        <a class="story__stars" href="https://github.com/microsoft/markitdown" title="200,573 GitHub stars on 9 Dec 2026">★ 201k</a>
-        <h3 class="story__title"><a href="https://github.com/microsoft/markitdown">microsoft/markitdown</a> at commit 06dd724</h3>
-        <p class="story__what"><em>MarkItDown turns Word, PDF and other files into plain text that an AI can read.</em></p>
-        <h4 class="story__risk">One unsupported formula removes every formula from a document</h4>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A team converts a Word report to text for an AI review. One formula uses a construct MarkItDown cannot convert. Instead of skipping that formula, the conversion drops all of them, and the AI reviews a report with no formulas.</p>
-            <p class="story__file"><a href="https://github.com/microsoft/markitdown/blob/06dd724d5ea9/packages/markitdown/src/markitdown/converter_utils/docx/pre_process.py#L53">pre_process.py, line 53</a></p>
-            <pre class="turn__code"><code><mark>latex = oMath2Latex(math_element).latex</mark>
-<mark>return latex</mark>
-</code></pre>
-          </section>
-          <section class="turn turn--after">
-            <h4 class="turn__name">After</h4>
-            <p class="turn__said">The unsupported formula is marked as unreadable. Every other formula reaches the AI intact.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Wrap the <code>oMath2Latex()</code> call in <code>_convert_omath_to_latex()</code> in a <code>try</code>, so a formula that cannot be converted becomes <code>\text{unreadable formula}</code> and all the others are still converted.</p>
-            <pre class="turn__code"><code><mark>try:</mark>
-<mark>    return oMath2Latex(math_element).latex</mark>
-<mark>except Exception:</mark>
-<mark>    return r&#34;\text{unreadable formula}&#34;</mark>
-</code></pre>
-          </section>
-        </div>
-        <p class="story__source">MIT licence</p>          </div>
-          <div class="explorer__panel story" id="panel-all-5">
-        <a class="story__stars" href="https://github.com/coollabsio/coolify" title="68,104 GitHub stars on 9 Dec 2026">★ 68k</a>
-        <h3 class="story__title"><a href="https://github.com/coollabsio/coolify">coollabsio/coolify</a> at commit c0e7dd7</h3>
-        <p class="story__what"><em>Coolify is an app people use to put their own websites and apps online.</em></p>
-        <h4 class="story__risk">Every hosted site can go offline without an alert</h4>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">Coolify&#39;s proxy routes all traffic to the sites on a server. On Saturday morning the proxy stops, and the automatic restart fails because its image cannot be downloaded. No one is alerted. The company&#39;s shop, website and booking page are down until a customer complains.</p>
-            <p class="story__file"><a href="https://github.com/coollabsio/coolify/blob/c0e7dd7cf6a0/app/Jobs/PushServerUpdateJob.php#L843">PushServerUpdateJob.php, line 843</a></p>
-            <pre class="turn__code"><code>} catch (\Throwable $e) {
-}
-</code></pre>
-          </section>
-          <section class="turn turn--after">
-            <h4 class="turn__name">After</h4>
-            <p class="turn__said">The proxy stops and cannot be restarted. Coolify alerts the team immediately with the reason, before customers notice.</p>
-            <p class="turn__fix"><strong>The fix:</strong> In that <code>catch</code>, notify the server&#39;s team with the reason the restart failed, at most once a day per server.</p>
-            <pre class="turn__code"><code>} catch (\Throwable $e) {
-<mark>    if (NotificationThrottle::claim($this-&#62;server, &#39;proxy-start-failed&#39;, now()-&#62;subDay())) {</mark>
-<mark>        $this-&#62;server-&#62;team?-&#62;notify(new GeneralNotification(&#34;The proxy on {$this-&#62;server-&#62;name} could not be started: {$e-&#62;getMessage()}&#34;, success: false));</mark>
-<mark>    }</mark>
-}
-</code></pre>
-          </section>
-        </div>
-        <p class="story__source">Apache-2.0 licence</p>          </div>
-        </div>
-      </div>
-<div class="explorer" data-lang="node">
-        <input class="explorer__radio visually-hidden" type="radio" name="demo-node" id="demo-node-1" checked>
-        <input class="explorer__radio visually-hidden" type="radio" name="demo-node" id="demo-node-2">
-        <input class="explorer__radio visually-hidden" type="radio" name="demo-node" id="demo-node-3">
-        <input class="explorer__radio visually-hidden" type="radio" name="demo-node" id="demo-node-4">
-        <input class="explorer__radio visually-hidden" type="radio" name="demo-node" id="demo-node-5">
-        <ul class="explorer__files" aria-label="Problems, the worst first">
-          <li><label class="explorer__file" for="demo-node-1"><span class="explorer__dir">Cal.com</span><span class="explorer__name">A busy minute can delay or drop webhooks to your other systems</span></label></li>
-          <li><label class="explorer__file" for="demo-node-2"><span class="explorer__dir">Firecrawl</span><span class="explorer__name">Your application may never learn that a crawl finished</span></label></li>
-          <li><label class="explorer__file" for="demo-node-3"><span class="explorer__dir">shadcn/ui</span><span class="explorer__name">Setup can delete every other tool connected to your AI editor</span></label></li>
-          <li><label class="explorer__file" for="demo-node-4"><span class="explorer__dir">Stirling PDF</span><span class="explorer__name">Renaming a watched folder silently stops automatic PDF sanitising</span></label></li>
-          <li><label class="explorer__file" for="demo-node-5"><span class="explorer__dir">freeCodeCamp</span><span class="explorer__name">Signing out can leave the account signed in</span></label></li>
-        </ul>
-        <div class="explorer__panels">
-          <div class="explorer__panel story" id="panel-node-1">
-        <a class="story__stars" href="https://github.com/calcom/cal.diy" title="50,701 GitHub stars on 9 Dec 2026">★ 51k</a>
-        <h3 class="story__title"><a href="https://github.com/calcom/cal.diy">calcom/cal.diy</a> at commit ae027bb</h3>
-        <p class="story__what"><em>Cal.com is a booking app: people pick a free time, and the meeting lands in your calendar.</em></p>
-        <h4 class="story__risk">A busy minute can delay or drop webhooks to your other systems</h4>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">Cal.com sends scheduled webhooks to your other systems, such as the CRM, around each meeting. At 9:00 on Monday thousands of meetings start at once, and Cal.com fires every webhook at the same moment without waiting for them. The CRM receives some late and others not at all.</p>
-            <p class="story__file"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e69/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L78">handleWebhookScheduledTriggers.ts, line 78</a></p>
-            <pre class="turn__code"><code><mark>// clean finished job</mark>
-<mark>await prisma.webhookScheduledTriggers.delete({</mark>
-<mark>  where: {</mark>
-<mark>    id: job.id,</mark>
-<mark>  },</mark>
-<mark>});</mark>
-</code></pre>
-            <p class="story__file"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e69/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L40">handleWebhookScheduledTriggers.ts, line 40</a></p>
-            <pre class="turn__code"><code>for (const job of jobsToRun) {
-</code></pre>
-          </section>
-          <section class="turn turn--after">
-            <h4 class="turn__name">After</h4>
-            <p class="turn__said">At 9:00 on Monday the webhooks go out 20 at a time. Cal.com keeps up, and the CRM receives every meeting.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Claim each job by deleting it first, send at most 20 requests at a time with a 10-second timeout, and await every batch before the handler returns.</p>
-            <pre class="turn__code"><code><mark>if (fetchPromises.length === 20) {</mark>
-<mark>  await Promise.allSettled(fetchPromises.splice(0));</mark>
+<mark>if (in_array((int) $rma-&#62;rma_status_id, [DefaultRMAStatusEnum::RECEIVED_PACKAGE-&#62;value, DefaultRMAStatusEnum::SOLVED-&#62;value], true)) {</mark>
+<mark>    return new JsonResponse([&#39;message&#39; =&#62; &#39;This return was already refunded.&#39;], 409);</mark>
 <mark>}</mark>
 </code></pre>
-            <pre class="turn__code"><code>for (const job of jobsToRun) {
-<mark>  const { count } = await prisma.webhookScheduledTriggers.deleteMany({ where: { id: job.id } });</mark>
-<mark>  if (count === 0) continue;</mark>
-</code></pre>
           </section>
         </div>
-        <p class="story__source">MIT licence</p>          </div>
-          <div class="explorer__panel story" id="panel-node-2">
-        <a class="story__stars" href="https://github.com/firecrawl/firecrawl" title="218,582 GitHub stars on 9 Dec 2026">★ 219k</a>
-        <h3 class="story__title"><a href="https://github.com/firecrawl/firecrawl">firecrawl/firecrawl</a> at commit 6e27121</h3>
-        <p class="story__what"><em>Firecrawl reads websites and hands their content to apps and AI assistants.</em></p>
-        <h4 class="story__risk">Your application may never learn that a crawl finished</h4>
+        <p class="story__source">MIT licence</p> </div>
+          <div class="explorer__panel story" id="panel-all-4">
+        <a class="story__stars" href="https://github.com/fatedier/frp" title="111,206 GitHub stars on 13 Dec 2026">★ 111k</a>
+        <h3 class="story__title"><a href="https://github.com/fatedier/frp">fatedier/frp</a> at commit 5a49907</h3>
+        <p class="story__what"><em>frp makes a computer at home or in the office reachable from the internet.</em></p>
+        <h4 class="story__risk">A short rush of visitors can take every secure website offline until a restart</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A retailer runs a nightly competitor-price crawl on its own Firecrawl. When the crawl finishes, Firecrawl sends a single webhook to the retailer&#39;s application. The application is restarting at that moment and misses it, and Firecrawl never retries. The new prices are never loaded, and the store opens with yesterday&#39;s.</p>
-            <p class="story__file"><a href="https://github.com/firecrawl/firecrawl/blob/6e271214211e/apps/api/src/services/webhook/delivery.ts#L119">delivery.ts, line 119</a></p>
-            <pre class="turn__code"><code><mark>delivery.catch(() =&#62; {});</mark>
+            <p class="turn__said">A small company puts its shop and its booking page online through one frp server. After a TV report so many people visit at once that the server cannot take any more connections for a moment. The rush ends, but both sites stay offline: browsers keep loading and nothing appears. The server writes no error to its log, so nobody knows that it needs a restart.</p>
+            <p class="story__file"><a href="https://github.com/fatedier/frp/blob/5a499076f8e8/pkg/util/vhost/vhost.go#L161">vhost.go, line 161</a></p>
+            <pre class="turn__code"><code>conn, err := v.listener.Accept()
+<mark>if err != nil {</mark>
+<mark>	return</mark>
+<mark>}</mark>
+go v.handle(conn)
 </code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The application restarts at the same moment. Firecrawl retries the webhook seconds later, and the store opens with current prices.</p>
-            <p class="turn__fix"><strong>The fix:</strong> When a delivery fails, try again after 10, 20, 40 and 80 seconds, so an app that is down for a moment still gets the message.</p>
-            <pre class="turn__code"><code><mark>const sendAgain = (delayMs: number) =&#62; {</mark>
-<mark>  if (delayMs &#62; 80_000) return;</mark>
-<mark>  setTimeout(() =&#62; {</mark>
-<mark>    this.deliver(payload, scrapeId).catch(() =&#62; sendAgain(delayMs * 2));</mark>
-<mark>  }, delayMs);</mark>
-<mark>};</mark>
-<mark>delivery.catch(() =&#62; sendAgain(10_000));</mark>
+            <p class="turn__said">The server writes the problem to its log, waits a moment and tries again. Both sites are back as soon as the rush ends.</p>
+            <p class="turn__fix"><strong>The fix:</strong> In <code>Muxer.run</code>, wait a moment and try again when the error is temporary, as frp already does for its other connections.</p>
+            <pre class="turn__code"><code>conn, err := v.listener.Accept()
+if err != nil {
+<mark>	if temp, ok := err.(interface{ Temporary() bool }); ok &#38;&#38; temp.Temporary() {</mark>
+<mark>		log.Warnf(&#34;cannot accept a connection, trying again: %v&#34;, err)</mark>
+<mark>		time.Sleep(time.Second)</mark>
+<mark>		continue</mark>
+<mark>	}</mark>
+	return
+}
+go v.handle(conn)
 </code></pre>
           </section>
         </div>
-        <p class="story__source">AGPL-3.0 licence</p>          </div>
-          <div class="explorer__panel story" id="panel-node-3">
-        <a class="story__stars" href="https://github.com/shadcn-ui/ui" title="130,342 GitHub stars on 9 Dec 2026">★ 130k</a>
-        <h3 class="story__title"><a href="https://github.com/shadcn-ui/ui">shadcn-ui/ui</a> at commit 6d83e15</h3>
-        <p class="story__what"><em>shadcn/ui gives people ready-made buttons, forms and menus for their websites.</em></p>
-        <h4 class="story__risk">Setup can delete every other tool connected to your AI editor</h4>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">An AI code editor lists its connected tools, such as the issue tracker and the design system, in a configuration file with comments. shadcn&#39;s setup command cannot parse comments, treats the file as empty and writes a new one containing only shadcn. It still reports &#34;Configuration saved&#34;. Every other connection is gone, with no backup.</p>
-            <p class="story__file"><a href="https://github.com/shadcn-ui/ui/blob/6d83e152aab2/packages/shadcn/src/commands/mcp.ts#L250">mcp.ts, line 250</a></p>
-            <pre class="turn__code"><code><mark>let existingConfig = {}</mark>
-<mark>try {</mark>
-<mark>  const content = await fs.readFile(configPath, &#34;utf-8&#34;)</mark>
-<mark>  existingConfig = JSON.parse(content)</mark>
-<mark>} catch {}</mark>
-</code></pre>
-          </section>
-          <section class="turn turn--after">
-            <h4 class="turn__name">After</h4>
-            <p class="turn__said">The setup cannot parse the configuration file, so it stops, explains why, and leaves the file unchanged. All existing connections remain.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Read the existing file with <code>fsExtra.readJson()</code> and let its error through, so a file the setup cannot read stops the command before anything is written.</p>
-            <pre class="turn__code"><code><mark>const existingConfig = (await fsExtra.pathExists(configPath))</mark>
-<mark>  ? await fsExtra.readJson(configPath)</mark>
-<mark>  : {}</mark>
-</code></pre>
-          </section>
-        </div>
-        <p class="story__source">MIT licence</p>          </div>
-          <div class="explorer__panel story" id="panel-node-4">
-        <a class="story__stars" href="https://github.com/Stirling-Tools/Stirling-PDF" title="98,484 GitHub stars on 9 Dec 2026">★ 98k</a>
-        <h3 class="story__title"><a href="https://github.com/Stirling-Tools/Stirling-PDF">Stirling-Tools/Stirling-PDF</a> at commit 29cce82</h3>
-        <p class="story__what"><em>Stirling PDF is an app to edit, shrink, clean and sign PDF files. Its desktop version can watch a folder and process every new file dropped into it.</em></p>
-        <h4 class="story__risk">Renaming a watched folder silently stops automatic PDF sanitising</h4>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A law firm uses a watched folder: every contract placed there has its hidden metadata removed automatically. Someone renames the folder. Sanitising stops without any warning, and a contract can go to opposing counsel with its hidden data.</p>
-            <p class="story__file"><a href="https://github.com/Stirling-Tools/Stirling-PDF/blob/29cce820ccb4/frontend/src/editor/desktop/services/localProcessingFolders.ts#L441">localProcessingFolders.ts, line 441</a></p>
-            <p class="story__file"><a href="https://github.com/Stirling-Tools/Stirling-PDF/blob/29cce820ccb4/frontend/src/editor/desktop/services/localProcessingFolders.ts#L437">localProcessingFolders.ts, line 437</a></p>
-          </section>
-          <section class="turn turn--after">
-            <h4 class="turn__name">After</h4>
-            <p class="turn__said">The folder is renamed. The application reports it immediately, and the folder is fixed before a contract leaves the firm.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Replace the empty <code>catch</code> with <code>warnUnreadable</code>, which shows a lasting alert naming the folder, once, until the folder can be read again.</p>
-          </section>
-        </div>
-          </div>
-          <div class="explorer__panel story" id="panel-node-5">
+        <p class="story__source">Apache-2.0 licence</p> </div>
+          <div class="explorer__panel story" id="panel-all-5">
         <a class="story__stars" href="https://github.com/freeCodeCamp/freeCodeCamp" title="460,119 GitHub stars on 9 Dec 2026">★ 460k</a>
         <h3 class="story__title"><a href="https://github.com/freeCodeCamp/freeCodeCamp">freeCodeCamp/freeCodeCamp</a> at commit 1c0f04a</h3>
         <p class="story__what"><em>freeCodeCamp is a free website where millions of people learn to code.</em></p>
@@ -669,9 +520,178 @@ void fetch(`${apiLocation}/signout`, {
 </code></pre>
           </section>
         </div>
-        <p class="story__source">BSD-3-Clause licence</p>          </div>
+        <p class="story__source">BSD-3-Clause licence</p> </div>
         </div>
-      </div>
+          </div>
+<div class="explorer" data-lang="node">
+        <input class="explorer__radio visually-hidden" type="radio" name="demo-node" id="demo-node-1" checked>
+        <input class="explorer__radio visually-hidden" type="radio" name="demo-node" id="demo-node-2">
+        <input class="explorer__radio visually-hidden" type="radio" name="demo-node" id="demo-node-3">
+        <input class="explorer__radio visually-hidden" type="radio" name="demo-node" id="demo-node-4">
+        <input class="explorer__radio visually-hidden" type="radio" name="demo-node" id="demo-node-5">
+        <ul class="explorer__files" aria-label="Problems, the worst first">
+          <li><label class="explorer__file" for="demo-node-1"><span class="explorer__dir">shadcn/ui</span><span class="explorer__name">Setup can delete every other tool connected to your AI editor</span></label></li>
+          <li><label class="explorer__file" for="demo-node-2"><span class="explorer__dir">freeCodeCamp</span><span class="explorer__name">Signing out can leave the account signed in</span></label></li>
+          <li><label class="explorer__file" for="demo-node-3"><span class="explorer__dir">Stirling PDF</span><span class="explorer__name">Renaming a watched folder silently stops automatic PDF sanitising</span></label></li>
+          <li><label class="explorer__file" for="demo-node-4"><span class="explorer__dir">Cal.com</span><span class="explorer__name">A busy minute can delay or drop webhooks to your other systems</span></label></li>
+          <li><label class="explorer__file" for="demo-node-5"><span class="explorer__dir">Firecrawl</span><span class="explorer__name">Your application may never learn that a crawl finished</span></label></li>
+        </ul>
+        <div class="explorer__panels">
+          <div class="explorer__panel story" id="panel-node-1">
+        <a class="story__stars" href="https://github.com/shadcn-ui/ui" title="130,342 GitHub stars on 9 Dec 2026">★ 130k</a>
+        <h3 class="story__title"><a href="https://github.com/shadcn-ui/ui">shadcn-ui/ui</a> at commit 6d83e15</h3>
+        <p class="story__what"><em>shadcn/ui gives people ready-made buttons, forms and menus for their websites.</em></p>
+        <h4 class="story__risk">Setup can delete every other tool connected to your AI editor</h4>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">An AI code editor lists its connected tools, such as the issue tracker and the design system, in a configuration file with comments. shadcn&#39;s setup command cannot parse comments, treats the file as empty and writes a new one containing only shadcn. It still reports &#34;Configuration saved&#34;. Every other connection is gone, with no backup.</p>
+            <p class="story__file"><a href="https://github.com/shadcn-ui/ui/blob/6d83e152aab2/packages/shadcn/src/commands/mcp.ts#L250">mcp.ts, line 250</a></p>
+            <pre class="turn__code"><code><mark>let existingConfig = {}</mark>
+<mark>try {</mark>
+<mark>  const content = await fs.readFile(configPath, &#34;utf-8&#34;)</mark>
+<mark>  existingConfig = JSON.parse(content)</mark>
+<mark>} catch {}</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The setup cannot parse the configuration file, so it stops, explains why, and leaves the file unchanged. All existing connections remain.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Read the existing file with <code>fsExtra.readJson()</code> and let its error through, so a file the setup cannot read stops the command before anything is written.</p>
+            <pre class="turn__code"><code><mark>const existingConfig = (await fsExtra.pathExists(configPath))</mark>
+<mark>  ? await fsExtra.readJson(configPath)</mark>
+<mark>  : {}</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source">MIT licence</p> </div>
+          <div class="explorer__panel story" id="panel-node-2">
+        <a class="story__stars" href="https://github.com/freeCodeCamp/freeCodeCamp" title="460,119 GitHub stars on 9 Dec 2026">★ 460k</a>
+        <h3 class="story__title"><a href="https://github.com/freeCodeCamp/freeCodeCamp">freeCodeCamp/freeCodeCamp</a> at commit 1c0f04a</h3>
+        <p class="story__what"><em>freeCodeCamp is a free website where millions of people learn to code.</em></p>
+        <h4 class="story__risk">Signing out can leave the account signed in</h4>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">A learner signs out on a shared library computer while the network is unstable, and leaves. The sign-out request never reaches the server, but the page treats the failure as success and shows no warning. The next person at that computer finds the account still open, with the learner&#39;s name and progress.</p>
+            <p class="story__file"><a href="https://github.com/freeCodeCamp/freeCodeCamp/blob/1c0f04ab502a/client/src/components/signout-modal/index.tsx#L45">index.tsx, line 45</a></p>
+            <pre class="turn__code"><code><mark>closeSignoutModal();</mark>
+callGA({ event: &#39;sign_out&#39;, user_id: undefined });
+const redirect = () =&#62; {
+  window.location.href = pathAfterSignout(window.location.pathname);
+};
+void fetch(`${apiLocation}/signout`, {
+  method: &#39;GET&#39;,
+<mark>  credentials: &#39;include&#39;</mark>
+})
+  .then(redirect)
+<mark>  .catch(redirect);</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The learner signs out on the same unstable network. After ten seconds the page reports that signing out failed, so it can be retried before leaving.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Abort the request after 10 seconds and show an error alert when it fails, instead of redirecting as if it had worked.</p>
+            <pre class="turn__code"><code>callGA({ event: &#39;sign_out&#39;, user_id: undefined });
+const redirect = () =&#62; {
+  window.location.href = pathAfterSignout(window.location.pathname);
+};
+void fetch(`${apiLocation}/signout`, {
+  method: &#39;GET&#39;,
+<mark>  credentials: &#39;include&#39;,</mark>
+<mark>  signal: AbortSignal.timeout(10000)</mark>
+})
+  .then(redirect)
+<mark>  .catch(() =&#62; alert(t(&#39;flash.generic-error&#39;)));</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source">BSD-3-Clause licence</p> </div>
+          <div class="explorer__panel story" id="panel-node-3">
+        <a class="story__stars" href="https://github.com/Stirling-Tools/Stirling-PDF" title="98,484 GitHub stars on 9 Dec 2026">★ 98k</a>
+        <h3 class="story__title"><a href="https://github.com/Stirling-Tools/Stirling-PDF">Stirling-Tools/Stirling-PDF</a> at commit 29cce82</h3>
+        <p class="story__what"><em>Stirling PDF is an app to edit, shrink, clean and sign PDF files. Its desktop version can watch a folder and process every new file dropped into it.</em></p>
+        <h4 class="story__risk">Renaming a watched folder silently stops automatic PDF sanitising</h4>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">A law firm uses a watched folder: every contract placed there has its hidden metadata removed automatically. Someone renames the folder. Sanitising stops without any warning, and a contract can go to opposing counsel with its hidden data.</p>
+            <p class="story__file"><a href="https://github.com/Stirling-Tools/Stirling-PDF/blob/29cce820ccb4/frontend/src/editor/desktop/services/localProcessingFolders.ts#L441">localProcessingFolders.ts, line 441</a></p>
+            <p class="story__file"><a href="https://github.com/Stirling-Tools/Stirling-PDF/blob/29cce820ccb4/frontend/src/editor/desktop/services/localProcessingFolders.ts#L437">localProcessingFolders.ts, line 437</a></p>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The folder is renamed. The application reports it immediately, and the folder is fixed before a contract leaves the firm.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Replace the empty <code>catch</code> with <code>warnUnreadable</code>, which shows a lasting alert naming the folder, once, until the folder can be read again.</p>
+          </section>
+        </div>
+          </div>
+          <div class="explorer__panel story" id="panel-node-4">
+        <a class="story__stars" href="https://github.com/calcom/cal.diy" title="50,701 GitHub stars on 9 Dec 2026">★ 51k</a>
+        <h3 class="story__title"><a href="https://github.com/calcom/cal.diy">calcom/cal.diy</a> at commit ae027bb</h3>
+        <p class="story__what"><em>Cal.com is a booking app: people pick a free time, and the meeting lands in your calendar.</em></p>
+        <h4 class="story__risk">A busy minute can delay or drop webhooks to your other systems</h4>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">Cal.com sends scheduled webhooks to your other systems, such as the CRM, around each meeting. At 9:00 on Monday thousands of meetings start at once, and Cal.com fires every webhook at the same moment without waiting for them. The CRM receives some late and others not at all.</p>
+            <p class="story__file"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e69/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L78">handleWebhookScheduledTriggers.ts, line 78</a></p>
+            <pre class="turn__code"><code><mark>// clean finished job</mark>
+<mark>await prisma.webhookScheduledTriggers.delete({</mark>
+<mark>  where: {</mark>
+<mark>    id: job.id,</mark>
+<mark>  },</mark>
+<mark>});</mark>
+</code></pre>
+            <p class="story__file"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e69/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L40">handleWebhookScheduledTriggers.ts, line 40</a></p>
+            <pre class="turn__code"><code>for (const job of jobsToRun) {
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">At 9:00 on Monday the webhooks go out 20 at a time. Cal.com keeps up, and the CRM receives every meeting.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Claim each job by deleting it first, send at most 20 requests at a time with a 10-second timeout, and await every batch before the handler returns.</p>
+            <pre class="turn__code"><code><mark>if (fetchPromises.length === 20) {</mark>
+<mark>  await Promise.allSettled(fetchPromises.splice(0));</mark>
+<mark>}</mark>
+</code></pre>
+            <pre class="turn__code"><code>for (const job of jobsToRun) {
+<mark>  const { count } = await prisma.webhookScheduledTriggers.deleteMany({ where: { id: job.id } });</mark>
+<mark>  if (count === 0) continue;</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source">MIT licence</p> </div>
+          <div class="explorer__panel story" id="panel-node-5">
+        <a class="story__stars" href="https://github.com/firecrawl/firecrawl" title="218,582 GitHub stars on 9 Dec 2026">★ 219k</a>
+        <h3 class="story__title"><a href="https://github.com/firecrawl/firecrawl">firecrawl/firecrawl</a> at commit 6e27121</h3>
+        <p class="story__what"><em>Firecrawl reads websites and hands their content to apps and AI assistants.</em></p>
+        <h4 class="story__risk">Your application may never learn that a crawl finished</h4>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">A retailer runs a nightly competitor-price crawl on its own Firecrawl. When the crawl finishes, Firecrawl sends a single webhook to the retailer&#39;s application. The application is restarting at that moment and misses it, and Firecrawl never retries. The new prices are never loaded, and the store opens with yesterday&#39;s.</p>
+            <p class="story__file"><a href="https://github.com/firecrawl/firecrawl/blob/6e271214211e/apps/api/src/services/webhook/delivery.ts#L119">delivery.ts, line 119</a></p>
+            <pre class="turn__code"><code><mark>delivery.catch(() =&#62; {});</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The application restarts at the same moment. Firecrawl retries the webhook seconds later, and the store opens with current prices.</p>
+            <p class="turn__fix"><strong>The fix:</strong> When a delivery fails, try again after 10, 20, 40 and 80 seconds, so an app that is down for a moment still gets the message.</p>
+            <pre class="turn__code"><code><mark>const sendAgain = (delayMs: number) =&#62; {</mark>
+<mark>  if (delayMs &#62; 80_000) return;</mark>
+<mark>  setTimeout(() =&#62; {</mark>
+<mark>    this.deliver(payload, scrapeId).catch(() =&#62; sendAgain(delayMs * 2));</mark>
+<mark>  }, delayMs);</mark>
+<mark>};</mark>
+<mark>delivery.catch(() =&#62; sendAgain(10_000));</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source">AGPL-3.0 licence</p> </div>
+        </div>
+          </div>
 <div class="explorer" data-lang="python">
         <input class="explorer__radio visually-hidden" type="radio" name="demo-python" id="demo-python-1" checked>
         <input class="explorer__radio visually-hidden" type="radio" name="demo-python" id="demo-python-2">
@@ -680,10 +700,10 @@ void fetch(`${apiLocation}/signout`, {
         <input class="explorer__radio visually-hidden" type="radio" name="demo-python" id="demo-python-5">
         <ul class="explorer__files" aria-label="Problems, the worst first">
           <li><label class="explorer__file" for="demo-python-1"><span class="explorer__dir">Open WebUI</span><span class="explorer__name">Deleted documents stay searchable by the AI</span></label></li>
-          <li><label class="explorer__file" for="demo-python-2"><span class="explorer__dir">MarkItDown</span><span class="explorer__name">One unsupported formula removes every formula from a document</span></label></li>
-          <li><label class="explorer__file" for="demo-python-3"><span class="explorer__dir">Dify</span><span class="explorer__name">One invalid email address blocks an entire approval</span></label></li>
-          <li><label class="explorer__file" for="demo-python-4"><span class="explorer__dir">ComfyUI</span><span class="explorer__name">The updater reports Done when the update failed</span></label></li>
-          <li><label class="explorer__file" for="demo-python-5"><span class="explorer__dir">VoiceStudio</span><span class="explorer__name">Unreadable pages vanish from a converted audiobook</span></label></li>
+          <li><label class="explorer__file" for="demo-python-2"><span class="explorer__dir">Prowler</span><span class="explorer__name">A security check can say &#34;passed&#34; for projects it never looked at</span></label></li>
+          <li><label class="explorer__file" for="demo-python-3"><span class="explorer__dir">MarkItDown</span><span class="explorer__name">One unsupported formula removes every formula from a document</span></label></li>
+          <li><label class="explorer__file" for="demo-python-4"><span class="explorer__dir">Dify</span><span class="explorer__name">One invalid email address blocks an entire approval</span></label></li>
+          <li><label class="explorer__file" for="demo-python-5"><span class="explorer__dir">ComfyUI</span><span class="explorer__name">The updater reports Done when the update failed</span></label></li>
         </ul>
         <div class="explorer__panels">
           <div class="explorer__panel story" id="panel-python-1">
@@ -740,6 +760,31 @@ except Exception:
         </div>
           </div>
           <div class="explorer__panel story" id="panel-python-2">
+        <a class="story__stars" href="https://github.com/prowler-cloud/prowler" title="15,441 GitHub stars on 13 Dec 2026">★ 15k</a>
+        <h3 class="story__title"><a href="https://github.com/prowler-cloud/prowler">prowler-cloud/prowler</a> at commit 4756a6f</h3>
+        <p class="story__what"><em>Prowler checks cloud and GitHub accounts for security problems.</em></p>
+        <h4 class="story__risk">A security check can say &#34;passed&#34; for projects it never looked at</h4>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">A company lets Prowler check whether strangers could misuse the automatic jobs that build and publish its software. All its projects are private, and Prowler is connected as a GitHub App. With that kind of connection this check cannot download private projects, so it skips them. The report still shows a green PASS for every one. The company trusts it, and a real hole stays open.</p>
+            <p class="story__file"><a href="https://github.com/prowler-cloud/prowler/blob/4756a6f43e0c/prowler/providers/github/services/githubactions/githubactions_service.py#L56">githubactions_service.py, line 56</a></p>
+            <pre class="turn__code"><code><mark>if not temp_dir:</mark>
+<mark>    continue</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The report says which projects could not be checked. The team sees it the same day and fixes the access.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Remember every project that could not be downloaded or scanned, and report it as <code>MANUAL</code> with &#34;could not be checked&#34; instead of <code>PASS</code>.</p>
+            <pre class="turn__code"><code>if not temp_dir:
+<mark>    self.not_scanned.add(repo_id)</mark>
+    continue
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source">Apache-2.0 licence</p> </div>
+          <div class="explorer__panel story" id="panel-python-3">
         <a class="story__stars" href="https://github.com/microsoft/markitdown" title="200,573 GitHub stars on 9 Dec 2026">★ 201k</a>
         <h3 class="story__title"><a href="https://github.com/microsoft/markitdown">microsoft/markitdown</a> at commit 06dd724</h3>
         <p class="story__what"><em>MarkItDown turns Word, PDF and other files into plain text that an AI can read.</em></p>
@@ -764,8 +809,8 @@ except Exception:
 </code></pre>
           </section>
         </div>
-        <p class="story__source">MIT licence</p>          </div>
-          <div class="explorer__panel story" id="panel-python-3">
+        <p class="story__source">MIT licence</p> </div>
+          <div class="explorer__panel story" id="panel-python-4">
         <a class="story__stars" href="https://github.com/langgenius/dify" title="162,733 GitHub stars on 9 Dec 2026">★ 163k</a>
         <h3 class="story__title"><a href="https://github.com/langgenius/dify">langgenius/dify</a> at commit 839f4e0</h3>
         <p class="story__what"><em>Dify is a tool for building AI apps, which can pause and ask people for approval by email.</em></p>
@@ -783,7 +828,7 @@ except Exception:
           </section>
         </div>
           </div>
-          <div class="explorer__panel story" id="panel-python-4">
+          <div class="explorer__panel story" id="panel-python-5">
         <a class="story__stars" href="https://github.com/Comfy-Org/ComfyUI" title="150,641 GitHub stars on 9 Dec 2026">★ 151k</a>
         <h3 class="story__title"><a href="https://github.com/Comfy-Org/ComfyUI">Comfy-Org/ComfyUI</a> at commit 9e7bef5</h3>
         <p class="story__what"><em>ComfyUI is an app that people use to make pictures and videos with AI on their own computer.</em></p>
@@ -817,48 +862,9 @@ except Exception:
 </code></pre>
           </section>
         </div>
-        <p class="story__source">GPL-3.0 licence</p>          </div>
-          <div class="explorer__panel story" id="panel-python-5">
-        <a class="story__stars" href="https://github.com/debpalash/VoiceStudio" title="125,039 GitHub stars on 9 Dec 2026">★ 125k</a>
-        <h3 class="story__title"><a href="https://github.com/debpalash/VoiceStudio">debpalash/VoiceStudio</a> at commit b7ee3d1</h3>
-        <p class="story__what"><em>VoiceStudio is a free app that turns text and whole books into spoken audio on your own computer.</em></p>
-        <h4 class="story__risk">Unreadable pages vanish from a converted audiobook</h4>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A publisher imports a 300-page PDF to produce an audiobook. Page 212 cannot be read, and the importer skips it without any notice. The finished audiobook ships with a page missing.</p>
-            <p class="story__file"><a href="https://github.com/debpalash/VoiceStudio/blob/b7ee3d1f6c3e/backend/services/longform_import.py#L663">longform_import.py, line 663</a></p>
-            <pre class="turn__code"><code>parts: list[str] = []
-<mark>for page in pages:</mark>
-    try:
-        text = page.extract_text() or &#34;&#34;
-    except Exception:  # noqa: BLE001 — one bad page shouldn&#39;t kill the import
-        continue
-</code></pre>
-            <p class="story__file"><a href="https://github.com/debpalash/VoiceStudio/blob/b7ee3d1f6c3e/backend/services/longform_import.py#L675">longform_import.py, line 675</a></p>
-            <pre class="turn__code"><code><mark>return chapterize_plaintext(&#34;\n\n&#34;.join(parts))</mark>
-</code></pre>
-          </section>
-          <section class="turn turn--after">
-            <h4 class="turn__name">After</h4>
-            <p class="turn__said">Page 212 still cannot be read, but the imported text now begins with a note saying so, and the page is added before recording.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Note &#34;Page N could not be read.&#34; for every page that failed and put those lines at the start of the imported text, where you see them before you listen.</p>
-            <pre class="turn__code"><code>parts: list[str] = []
-<mark>missing: list[str] = []</mark>
-<mark>for number, page in enumerate(pages, start=1):</mark>
-    try:
-        text = page.extract_text() or &#34;&#34;
-    except Exception:  # noqa: BLE001 — one bad page shouldn&#39;t kill the import
-<mark>        missing.append(f&#34;Page {number} could not be read.&#34;)</mark>
-        continue
-</code></pre>
-            <pre class="turn__code"><code><mark>return chapterize_plaintext(&#34;\n\n&#34;.join(missing + parts))</mark>
-</code></pre>
-          </section>
+        <p class="story__source">GPL-3.0 licence</p> </div>
         </div>
-        <p class="story__source">AGPL-3.0 licence</p>          </div>
-        </div>
-      </div>
+          </div>
 <div class="explorer" data-lang="go">
         <input class="explorer__radio visually-hidden" type="radio" name="demo-go" id="demo-go-1" checked>
         <input class="explorer__radio visually-hidden" type="radio" name="demo-go" id="demo-go-2">
@@ -866,14 +872,98 @@ except Exception:
         <input class="explorer__radio visually-hidden" type="radio" name="demo-go" id="demo-go-4">
         <input class="explorer__radio visually-hidden" type="radio" name="demo-go" id="demo-go-5">
         <ul class="explorer__files" aria-label="Problems, the worst first">
-          <li><label class="explorer__file" for="demo-go-1"><span class="explorer__dir">Gitea</span><span class="explorer__name">A repository mirror can stop updating without notice</span></label></li>
-          <li><label class="explorer__file" for="demo-go-2"><span class="explorer__dir">1Panel</span><span class="explorer__name">One typo in a config file can take every application offline</span></label></li>
+          <li><label class="explorer__file" for="demo-go-1"><span class="explorer__dir">1Panel</span><span class="explorer__name">One typo in a config file can take every application offline</span></label></li>
+          <li><label class="explorer__file" for="demo-go-2"><span class="explorer__dir">frp</span><span class="explorer__name">A short rush of visitors can take every secure website offline until a restart</span></label></li>
           <li><label class="explorer__file" for="demo-go-3"><span class="explorer__dir">Certimate</span><span class="explorer__name">One stuck renewal can let your TLS certificate expire</span></label></li>
-          <li><label class="explorer__file" for="demo-go-4"><span class="explorer__dir">AList</span><span class="explorer__name">One unresponsive storage blocks access to all of them</span></label></li>
-          <li><label class="explorer__file" for="demo-go-5"><span class="explorer__dir">Ollama</span><span class="explorer__name">Model downloads can hang with no error</span></label></li>
+          <li><label class="explorer__file" for="demo-go-4"><span class="explorer__dir">Gitea</span><span class="explorer__name">A repository mirror can stop updating without notice</span></label></li>
+          <li><label class="explorer__file" for="demo-go-5"><span class="explorer__dir">AList</span><span class="explorer__name">One unresponsive storage blocks access to all of them</span></label></li>
         </ul>
         <div class="explorer__panels">
           <div class="explorer__panel story" id="panel-go-1">
+        <a class="story__stars" href="https://github.com/1Panel-dev/1Panel" title="37,621 GitHub stars on 9 Dec 2026">★ 38k</a>
+        <h3 class="story__title"><a href="https://github.com/1Panel-dev/1Panel">1Panel-dev/1Panel</a> at commit 8b6c65f</h3>
+        <p class="story__what"><em>1Panel is a web control panel that people use to run websites and apps on a server, including the Docker containers the apps run in.</em></p>
+        <h4 class="story__risk">One typo in a config file can take every application offline</h4>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">1Panel runs applications with Docker, configured by a single settings file. One line in it points Docker to the data disk. An administrator edits the file by hand and misses a comma. Later, enabling an unrelated option in 1Panel rewrites the file without that line. Docker restarts, and every application is offline until the line is restored.</p>
+            <p class="story__file"><a href="https://github.com/1Panel-dev/1Panel/blob/8b6c65fd54c7/agent/app/service/docker.go#L294">docker.go, line 294</a></p>
+            <pre class="turn__code"><code><mark>_ = json.Unmarshal(file, &#38;daemonMap)</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">Enabling the option now fails with a message that the settings file is invalid, and nothing is changed. All applications stay online.</p>
+            <p class="turn__fix"><strong>The fix:</strong> When <code>json.Unmarshal</code> (Go&#39;s JSON parser) fails on a non-empty <code>daemon.json</code>, return an error that names the file instead of writing over it. The user then sees which file has a mistake, and the file and Docker stay as they were.</p>
+            <pre class="turn__code"><code><mark>if err := json.Unmarshal(file, &#38;daemonMap); err != nil &#38;&#38; len(bytes.TrimSpace(file)) &#62; 0 {</mark>
+<mark>	return fmt.Errorf(&#34;%s has a mistake: %w&#34;, constant.DaemonJsonPath, err)</mark>
+<mark>}</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source">GPL-3.0 licence</p> </div>
+          <div class="explorer__panel story" id="panel-go-2">
+        <a class="story__stars" href="https://github.com/fatedier/frp" title="111,206 GitHub stars on 13 Dec 2026">★ 111k</a>
+        <h3 class="story__title"><a href="https://github.com/fatedier/frp">fatedier/frp</a> at commit 5a49907</h3>
+        <p class="story__what"><em>frp makes a computer at home or in the office reachable from the internet.</em></p>
+        <h4 class="story__risk">A short rush of visitors can take every secure website offline until a restart</h4>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">A small company puts its shop and its booking page online through one frp server. After a TV report so many people visit at once that the server cannot take any more connections for a moment. The rush ends, but both sites stay offline: browsers keep loading and nothing appears. The server writes no error to its log, so nobody knows that it needs a restart.</p>
+            <p class="story__file"><a href="https://github.com/fatedier/frp/blob/5a499076f8e8/pkg/util/vhost/vhost.go#L161">vhost.go, line 161</a></p>
+            <pre class="turn__code"><code>conn, err := v.listener.Accept()
+<mark>if err != nil {</mark>
+<mark>	return</mark>
+<mark>}</mark>
+go v.handle(conn)
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The server writes the problem to its log, waits a moment and tries again. Both sites are back as soon as the rush ends.</p>
+            <p class="turn__fix"><strong>The fix:</strong> In <code>Muxer.run</code>, wait a moment and try again when the error is temporary, as frp already does for its other connections.</p>
+            <pre class="turn__code"><code>conn, err := v.listener.Accept()
+if err != nil {
+<mark>	if temp, ok := err.(interface{ Temporary() bool }); ok &#38;&#38; temp.Temporary() {</mark>
+<mark>		log.Warnf(&#34;cannot accept a connection, trying again: %v&#34;, err)</mark>
+<mark>		time.Sleep(time.Second)</mark>
+<mark>		continue</mark>
+<mark>	}</mark>
+	return
+}
+go v.handle(conn)
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source">Apache-2.0 licence</p> </div>
+          <div class="explorer__panel story" id="panel-go-3">
+        <a class="story__stars" href="https://github.com/certimate-go/certimate" title="9,503 GitHub stars on 9 Dec 2026">★ 9.5k</a>
+        <h3 class="story__title"><a href="https://github.com/certimate-go/certimate">certimate-go/certimate</a> at commit 4b98139</h3>
+        <p class="story__what"><em>Certimate renews the security certificates of websites, so that browsers keep showing them as safe.</em></p>
+        <h4 class="story__risk">One stuck renewal can let your TLS certificate expire</h4>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">Certimate renews the TLS certificate of an online store hosted on Qiniu. One renewal hangs on a Tuesday, and every later renewal queues behind it. Weeks later the certificate expires, and every visitor&#39;s browser warns that the store is not secure.</p>
+            <p class="story__file"><a href="https://github.com/certimate-go/certimate/blob/4b98139b9c29/pkg/sdk3rd/qiniu/sslcert.go#L21">sslcert.go, line 21</a></p>
+            <pre class="turn__code"><code><mark>client := &#38;client.Client{Client: &#38;http.Client{Transport: newTransport(mac, nil)}}</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">Qiniu stops responding on the same Tuesday. Certimate abandons the request after a minute, the next renewal runs, and visitors see no warning.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Set <code>Timeout: time.Minute</code> on the HTTP client in <code>sslcert.go</code>, which uploads the certificate, so a stuck request fails and the next run can try again.</p>
+            <pre class="turn__code"><code><mark>client := &#38;client.Client{Client: &#38;http.Client{</mark>
+<mark>	Transport: newTransport(mac, nil),</mark>
+<mark>	Timeout:   time.Minute,</mark>
+<mark>}}</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source">MIT licence</p> </div>
+          <div class="explorer__panel story" id="panel-go-4">
         <a class="story__stars" href="https://github.com/go-gitea/gitea" title="59,570 GitHub stars on 9 Dec 2026">★ 60k</a>
         <h3 class="story__title"><a href="https://github.com/go-gitea/gitea">go-gitea/gitea</a> at commit 47805c4</h3>
         <p class="story__what"><em>Gitea is a place where teams keep their code and project files.</em></p>
@@ -906,57 +996,8 @@ except Exception:
 </code></pre>
           </section>
         </div>
-        <p class="story__source">MIT licence</p>          </div>
-          <div class="explorer__panel story" id="panel-go-2">
-        <a class="story__stars" href="https://github.com/1Panel-dev/1Panel" title="37,621 GitHub stars on 9 Dec 2026">★ 38k</a>
-        <h3 class="story__title"><a href="https://github.com/1Panel-dev/1Panel">1Panel-dev/1Panel</a> at commit 8b6c65f</h3>
-        <p class="story__what"><em>1Panel is a web control panel that people use to run websites and apps on a server, including the Docker containers the apps run in.</em></p>
-        <h4 class="story__risk">One typo in a config file can take every application offline</h4>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">1Panel runs applications with Docker, configured by a single settings file. One line in it points Docker to the data disk. An administrator edits the file by hand and misses a comma. Later, enabling an unrelated option in 1Panel rewrites the file without that line. Docker restarts, and every application is offline until the line is restored.</p>
-            <p class="story__file"><a href="https://github.com/1Panel-dev/1Panel/blob/8b6c65fd54c7/agent/app/service/docker.go#L294">docker.go, line 294</a></p>
-            <pre class="turn__code"><code><mark>_ = json.Unmarshal(file, &#38;daemonMap)</mark>
-</code></pre>
-          </section>
-          <section class="turn turn--after">
-            <h4 class="turn__name">After</h4>
-            <p class="turn__said">Enabling the option now fails with a message that the settings file is invalid, and nothing is changed. All applications stay online.</p>
-            <p class="turn__fix"><strong>The fix:</strong> When <code>json.Unmarshal</code> (Go&#39;s JSON parser) fails on a non-empty <code>daemon.json</code>, return an error that names the file instead of writing over it. The user then sees which file has a mistake, and the file and Docker stay as they were.</p>
-            <pre class="turn__code"><code><mark>if err := json.Unmarshal(file, &#38;daemonMap); err != nil &#38;&#38; len(bytes.TrimSpace(file)) &#62; 0 {</mark>
-<mark>	return fmt.Errorf(&#34;%s has a mistake: %w&#34;, constant.DaemonJsonPath, err)</mark>
-<mark>}</mark>
-</code></pre>
-          </section>
-        </div>
-        <p class="story__source">GPL-3.0 licence</p>          </div>
-          <div class="explorer__panel story" id="panel-go-3">
-        <a class="story__stars" href="https://github.com/certimate-go/certimate" title="9,503 GitHub stars on 9 Dec 2026">★ 9.5k</a>
-        <h3 class="story__title"><a href="https://github.com/certimate-go/certimate">certimate-go/certimate</a> at commit 4b98139</h3>
-        <p class="story__what"><em>Certimate renews the security certificates of websites, so that browsers keep showing them as safe.</em></p>
-        <h4 class="story__risk">One stuck renewal can let your TLS certificate expire</h4>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">Certimate renews the TLS certificate of an online store hosted on Qiniu. One renewal hangs on a Tuesday, and every later renewal queues behind it. Weeks later the certificate expires, and every visitor&#39;s browser warns that the store is not secure.</p>
-            <p class="story__file"><a href="https://github.com/certimate-go/certimate/blob/4b98139b9c29/pkg/sdk3rd/qiniu/sslcert.go#L21">sslcert.go, line 21</a></p>
-            <pre class="turn__code"><code><mark>client := &#38;client.Client{Client: &#38;http.Client{Transport: newTransport(mac, nil)}}</mark>
-</code></pre>
-          </section>
-          <section class="turn turn--after">
-            <h4 class="turn__name">After</h4>
-            <p class="turn__said">Qiniu stops responding on the same Tuesday. Certimate abandons the request after a minute, the next renewal runs, and visitors see no warning.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Set <code>Timeout: time.Minute</code> on the HTTP client in <code>sslcert.go</code>, which uploads the certificate, so a stuck request fails and the next run can try again.</p>
-            <pre class="turn__code"><code><mark>client := &#38;client.Client{Client: &#38;http.Client{</mark>
-<mark>	Transport: newTransport(mac, nil),</mark>
-<mark>	Timeout:   time.Minute,</mark>
-<mark>}}</mark>
-</code></pre>
-          </section>
-        </div>
-        <p class="story__source">MIT licence</p>          </div>
-          <div class="explorer__panel story" id="panel-go-4">
+        <p class="story__source">MIT licence</p> </div>
+          <div class="explorer__panel story" id="panel-go-5">
         <a class="story__stars" href="https://github.com/AlistGo/alist" title="50,536 GitHub stars on 9 Dec 2026">★ 51k</a>
         <h3 class="story__title"><a href="https://github.com/AlistGo/alist">AlistGo/alist</a> at commit 92e7453</h3>
         <p class="story__what"><em>AList is a file-list website that shows all your cloud drives, such as OneDrive or Google Drive, together in one place.</em></p>
@@ -986,79 +1027,44 @@ except Exception:
 </code></pre>
           </section>
         </div>
-        <p class="story__source">AGPL-3.0 licence</p>          </div>
-          <div class="explorer__panel story" id="panel-go-5">
-        <a class="story__stars" href="https://github.com/ollama/ollama" title="189,721 GitHub stars on 9 Dec 2026">★ 190k</a>
-        <h3 class="story__title"><a href="https://github.com/ollama/ollama">ollama/ollama</a> at commit 83931ae</h3>
-        <p class="story__what"><em>Ollama runs AI models on your own computer.</em></p>
-        <h4 class="story__risk">Model downloads can hang with no error</h4>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">An engineer pulls a new model before a demo. The status shows &#34;pulling manifest&#34;, the first step of the download, and never changes. Nothing indicates that the download has stalled or should be retried.</p>
-            <p class="story__file"><a href="https://github.com/ollama/ollama/blob/83931ae4ee5d/server/images.go#L1660">images.go, line 1660</a></p>
-            <pre class="turn__code"><code>resp, err := makeRequestWithRetry(ctx, http.MethodGet, requestURL, headers, nil, regOpts)
-</code></pre>
-          </section>
-          <section class="turn turn--after">
-            <h4 class="turn__name">After</h4>
-            <p class="turn__said">The model registry does not respond, so Ollama stops after 30 seconds and shows an error. The engineer retries in time for the demo.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Wrap the manifest request in a <code>context.WithTimeout()</code> of 30 seconds, so a silent registry ends in an error that the user sees.</p>
-            <pre class="turn__code"><code><mark>ctx, cancel := context.WithTimeout(ctx, 30*time.Second)</mark>
-<mark>defer cancel()</mark>
-resp, err := makeRequestWithRetry(ctx, http.MethodGet, requestURL, headers, nil, regOpts)
-</code></pre>
-          </section>
+        <p class="story__source">AGPL-3.0 licence</p> </div>
         </div>
-        <p class="story__source">MIT licence</p>          </div>
-        </div>
-      </div>
+          </div>
 <div class="explorer" data-lang="rust">
         <input class="explorer__radio visually-hidden" type="radio" name="demo-rust" id="demo-rust-1" checked>
         <input class="explorer__radio visually-hidden" type="radio" name="demo-rust" id="demo-rust-2">
         <input class="explorer__radio visually-hidden" type="radio" name="demo-rust" id="demo-rust-3">
         <ul class="explorer__files" aria-label="Problems, the worst first">
-          <li><label class="explorer__file" for="demo-rust-1"><span class="explorer__dir">Vibe Kanban</span><span class="explorer__name">Two servers decide separately who is signed in</span></label></li>
+          <li><label class="explorer__file" for="demo-rust-1"><span class="explorer__dir">ZeroClaw</span><span class="explorer__name">One stuck task can stop every scheduled backup</span></label></li>
           <li><label class="explorer__file" for="demo-rust-2"><span class="explorer__dir">Deno</span><span class="explorer__name">A failed final test check still reports success</span></label></li>
-          <li><label class="explorer__file" for="demo-rust-3"><span class="explorer__dir">ZeroClaw</span><span class="explorer__name">One stuck task can stop every scheduled backup</span></label></li>
+          <li><label class="explorer__file" for="demo-rust-3"><span class="explorer__dir">Vibe Kanban</span><span class="explorer__name">Two servers decide separately who is signed in</span></label></li>
         </ul>
         <div class="explorer__panels">
           <div class="explorer__panel story" id="panel-rust-1">
-        <a class="story__stars" href="https://github.com/BloopAI/vibe-kanban" title="28,957 GitHub stars on 9 Dec 2026">★ 29k</a>
-        <h3 class="story__title"><a href="https://github.com/BloopAI/vibe-kanban">BloopAI/vibe-kanban</a> at commit d5cbb53</h3>
-        <p class="story__what"><em>Vibe Kanban is a task board where AI coding agents write the code for each task.</em></p>
-        <h4 class="story__risk">Two servers decide separately who is signed in</h4>
+        <a class="story__stars" href="https://github.com/zeroclaw-labs/zeroclaw" title="33,718 GitHub stars on 9 Dec 2026">★ 34k</a>
+        <h3 class="story__title"><a href="https://github.com/zeroclaw-labs/zeroclaw">zeroclaw-labs/zeroclaw</a> at commit 6c14d61</h3>
+        <p class="story__what"><em>ZeroClaw is a personal AI assistant that answers your messages and does tasks at set times.</em></p>
+        <h4 class="story__risk">One stuck task can stop every scheduled backup</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">Vibe Kanban has two servers, the main server and a relay that forwards connections, and each decides on its own whether a session is still valid. A developer tightens the sign-out rules, for example to also end idle sessions, but updates only the main server. The relay keeps accepting those sessions, so a user who was signed out can still get in.</p>
-            <p class="story__file"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0/crates/relay-tunnel/src/server_bin/auth.rs#L180">auth.rs, line 180</a></p>
-            <pre class="turn__code"><code><mark>if session.revoked_at.is_some() {</mark>
-</code></pre>
-            <p class="story__file"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0/crates/remote/src/auth/middleware.rs#L118">middleware.rs, line 118</a></p>
-            <pre class="turn__code"><code><mark>if session.revoked_at.is_some() {</mark>
-</code></pre>
-            <p class="story__file"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0/crates/api-types/src/auth.rs#L23">auth.rs, line 23</a></p>
-            <pre class="turn__code"><code>pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duration {
+            <p class="turn__said">An assistant produces a weekly report and a nightly backup. One Monday, while it builds the report, renewing its ChatGPT sign-in hangs. No backup runs for the rest of the week, and nothing reports it until someone notices the missing report.</p>
+            <p class="story__file"><a href="https://github.com/zeroclaw-labs/zeroclaw/blob/6c14d61ca89c/crates/zeroclaw-providers/src/auth/mod.rs#L50">mod.rs, line 50</a></p>
+            <pre class="turn__code"><code><mark>client: reqwest::Client::new(),</mark>
 </code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The sign-out rules are defined in one place and both servers enforce them. A signed-out user stays signed out.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Add one <code>is_signed_out()</code> method to the session type in <code>crates/api-types/src/auth.rs</code> and call it in all five places instead of checking <code>revoked_at</code> directly. A change to what counts as signed out is then made once and applies everywhere.</p>
-            <pre class="turn__code"><code><mark>if session.is_signed_out() {</mark>
-</code></pre>
-            <pre class="turn__code"><code><mark>if session.is_signed_out() {</mark>
-</code></pre>
-            <pre class="turn__code"><code><mark>pub fn is_signed_out(&#38;self) -&#62; bool {</mark>
-<mark>    self.revoked_at.is_some()</mark>
-<mark>}</mark>
-<mark></mark>
-pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duration {
+            <p class="turn__said">The sign-in renewal hangs on the same Monday. ZeroClaw abandons it after a minute, and the nightly backup runs as scheduled.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Build the sign-in client with <code>.timeout(Duration::from_secs(60))</code>, so a refresh without an answer fails after a minute.</p>
+            <pre class="turn__code"><code><mark>client: reqwest::Client::builder()</mark>
+<mark>    .timeout(Duration::from_secs(60))</mark>
+<mark>    .build()</mark>
+<mark>    .expect(&#34;the HTTP client for sign-ins should build&#34;),</mark>
 </code></pre>
           </section>
         </div>
-        <p class="story__source">Apache-2.0 licence</p>          </div>
+        <p class="story__source">Apache-2.0 licence</p> </div>
           <div class="explorer__panel story" id="panel-rust-2">
         <a class="story__stars" href="https://github.com/denoland/deno" title="109,170 GitHub stars on 9 Dec 2026">★ 109k</a>
         <h3 class="story__title"><a href="https://github.com/denoland/deno">denoland/deno</a> at commit 61c773e</h3>
@@ -1094,34 +1100,45 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </code></pre>
           </section>
         </div>
-        <p class="story__source">MIT licence</p>          </div>
+        <p class="story__source">MIT licence</p> </div>
           <div class="explorer__panel story" id="panel-rust-3">
-        <a class="story__stars" href="https://github.com/zeroclaw-labs/zeroclaw" title="33,718 GitHub stars on 9 Dec 2026">★ 34k</a>
-        <h3 class="story__title"><a href="https://github.com/zeroclaw-labs/zeroclaw">zeroclaw-labs/zeroclaw</a> at commit 6c14d61</h3>
-        <p class="story__what"><em>ZeroClaw is a personal AI assistant that answers your messages and does tasks at set times.</em></p>
-        <h4 class="story__risk">One stuck task can stop every scheduled backup</h4>
+        <a class="story__stars" href="https://github.com/BloopAI/vibe-kanban" title="28,957 GitHub stars on 9 Dec 2026">★ 29k</a>
+        <h3 class="story__title"><a href="https://github.com/BloopAI/vibe-kanban">BloopAI/vibe-kanban</a> at commit d5cbb53</h3>
+        <p class="story__what"><em>Vibe Kanban is a task board where AI coding agents write the code for each task.</em></p>
+        <h4 class="story__risk">Two servers decide separately who is signed in</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">An assistant produces a weekly report and a nightly backup. One Monday, while it builds the report, renewing its ChatGPT sign-in hangs. No backup runs for the rest of the week, and nothing reports it until someone notices the missing report.</p>
-            <p class="story__file"><a href="https://github.com/zeroclaw-labs/zeroclaw/blob/6c14d61ca89c/crates/zeroclaw-providers/src/auth/mod.rs#L50">mod.rs, line 50</a></p>
-            <pre class="turn__code"><code><mark>client: reqwest::Client::new(),</mark>
+            <p class="turn__said">Vibe Kanban has two servers, the main server and a relay that forwards connections, and each decides on its own whether a session is still valid. A developer tightens the sign-out rules, for example to also end idle sessions, but updates only the main server. The relay keeps accepting those sessions, so a user who was signed out can still get in.</p>
+            <p class="story__file"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0/crates/relay-tunnel/src/server_bin/auth.rs#L180">auth.rs, line 180</a></p>
+            <pre class="turn__code"><code><mark>if session.revoked_at.is_some() {</mark>
+</code></pre>
+            <p class="story__file"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0/crates/remote/src/auth/middleware.rs#L118">middleware.rs, line 118</a></p>
+            <pre class="turn__code"><code><mark>if session.revoked_at.is_some() {</mark>
+</code></pre>
+            <p class="story__file"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0/crates/api-types/src/auth.rs#L23">auth.rs, line 23</a></p>
+            <pre class="turn__code"><code>pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duration {
 </code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The sign-in renewal hangs on the same Monday. ZeroClaw abandons it after a minute, and the nightly backup runs as scheduled.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Build the sign-in client with <code>.timeout(Duration::from_secs(60))</code>, so a refresh without an answer fails after a minute.</p>
-            <pre class="turn__code"><code><mark>client: reqwest::Client::builder()</mark>
-<mark>    .timeout(Duration::from_secs(60))</mark>
-<mark>    .build()</mark>
-<mark>    .expect(&#34;the HTTP client for sign-ins should build&#34;),</mark>
+            <p class="turn__said">The sign-out rules are defined in one place and both servers enforce them. A signed-out user stays signed out.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Add one <code>is_signed_out()</code> method to the session type in <code>crates/api-types/src/auth.rs</code> and call it in all five places instead of checking <code>revoked_at</code> directly. A change to what counts as signed out is then made once and applies everywhere.</p>
+            <pre class="turn__code"><code><mark>if session.is_signed_out() {</mark>
+</code></pre>
+            <pre class="turn__code"><code><mark>if session.is_signed_out() {</mark>
+</code></pre>
+            <pre class="turn__code"><code><mark>pub fn is_signed_out(&#38;self) -&#62; bool {</mark>
+<mark>    self.revoked_at.is_some()</mark>
+<mark>}</mark>
+<mark></mark>
+pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duration {
 </code></pre>
           </section>
         </div>
-        <p class="story__source">Apache-2.0 licence</p>          </div>
+        <p class="story__source">Apache-2.0 licence</p> </div>
         </div>
-      </div>
+          </div>
 <div class="explorer" data-lang="java">
         <input class="explorer__radio visually-hidden" type="radio" name="demo-java" id="demo-java-1" checked>
         <input class="explorer__radio visually-hidden" type="radio" name="demo-java" id="demo-java-2">
@@ -1129,44 +1146,14 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
         <input class="explorer__radio visually-hidden" type="radio" name="demo-java" id="demo-java-4">
         <input class="explorer__radio visually-hidden" type="radio" name="demo-java" id="demo-java-5">
         <ul class="explorer__files" aria-label="Problems, the worst first">
-          <li><label class="explorer__file" for="demo-java-1"><span class="explorer__dir">JeecgBoot</span><span class="explorer__name">The AI can keep quoting a deleted file</span></label></li>
-          <li><label class="explorer__file" for="demo-java-2"><span class="explorer__dir">XXL-JOB</span><span class="explorer__name">A cleanup job can wipe the production database</span></label></li>
-          <li><label class="explorer__file" for="demo-java-3"><span class="explorer__dir">Kestra</span><span class="explorer__name">A job you cancel can keep running</span></label></li>
-          <li><label class="explorer__file" for="demo-java-4"><span class="explorer__dir">Conductor</span><span class="explorer__name">Refunds can run through an unfinished workflow version</span></label></li>
-          <li><label class="explorer__file" for="demo-java-5"><span class="explorer__dir">Ghidra</span><span class="explorer__name">Merging two analysts&#39; work can silently drop part of it</span></label></li>
+          <li><label class="explorer__file" for="demo-java-1"><span class="explorer__dir">XXL-JOB</span><span class="explorer__name">A cleanup job can wipe the production database</span></label></li>
+          <li><label class="explorer__file" for="demo-java-2"><span class="explorer__dir">Conductor</span><span class="explorer__name">Refunds can run through an unfinished workflow version</span></label></li>
+          <li><label class="explorer__file" for="demo-java-3"><span class="explorer__dir">JeecgBoot</span><span class="explorer__name">The AI can keep quoting a deleted file</span></label></li>
+          <li><label class="explorer__file" for="demo-java-4"><span class="explorer__dir">Ghidra</span><span class="explorer__name">Merging two analysts&#39; work can silently drop part of it</span></label></li>
+          <li><label class="explorer__file" for="demo-java-5"><span class="explorer__dir">Kestra</span><span class="explorer__name">A job you cancel can keep running</span></label></li>
         </ul>
         <div class="explorer__panels">
           <div class="explorer__panel story" id="panel-java-1">
-        <a class="story__stars" href="https://github.com/jeecgboot/JeecgBoot" title="48,763 GitHub stars on 9 Dec 2026">★ 49k</a>
-        <h3 class="story__title"><a href="https://github.com/jeecgboot/JeecgBoot">jeecgboot/JeecgBoot</a> at commit 909c804</h3>
-        <p class="story__what"><em>JeecgBoot is a toolkit companies use to build their own office systems, with a built-in AI chat that answers from company files.</em></p>
-        <h4 class="story__risk">The AI can keep quoting a deleted file</h4>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">The AI assistant answers from a search index built from company files. Last year&#39;s price list is deleted, and the system confirms the deletion. Removing its text from the index fails silently. On Monday a salesperson asks the AI for a price, receives the old one and sends a customer an offer that is too low.</p>
-            <p class="story__file"><a href="https://github.com/jeecgboot/JeecgBoot/blob/909c80430912/jeecg-boot/jeecg-boot-module/jeecg-boot-module-airag/src/main/java/org/jeecg/modules/airag/llm/service/impl/AiragKnowledgeDocServiceImpl.java#L258">AiragKnowledgeDocServiceImpl.java, line 258</a></p>
-            <pre class="turn__code"><code><mark>// 异步删除向量数据</mark>
-<mark>final String embedId = airagKnowledge.getEmbedId();</mark>
-<mark>final List&#60;String&#62; docIdsToDelete = new ArrayList&#60;&#62;(groupedDocIds);</mark>
-<mark>CompletableFuture.runAsync(() -&#62; {</mark>
-<mark>    try {</mark>
-<mark>        embeddingHandler.deleteEmbedDocsByDocIds(docIdsToDelete, embedId);</mark>
-<mark>    } catch (Throwable ignore) {</mark>
-<mark>    }</mark>
-<mark>});</mark>
-</code></pre>
-          </section>
-          <section class="turn turn--after">
-            <h4 class="turn__name">After</h4>
-            <p class="turn__said">The price list is deleted, and the deletion completes only once the AI can no longer find its text. If that fails, an error is shown and the deletion can be retried.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Delete the vectors with a direct <code>deleteEmbedDocsByDocIds()</code> call before the document rows are deleted, so a failure stops the delete and is reported instead of being swallowed.</p>
-            <pre class="turn__code"><code><mark>embeddingHandler.deleteEmbedDocsByDocIds(groupedDocIds, airagKnowledge.getEmbedId());</mark>
-</code></pre>
-          </section>
-        </div>
-        <p class="story__source">Apache-2.0 licence</p>          </div>
-          <div class="explorer__panel story" id="panel-java-2">
         <a class="story__stars" href="https://github.com/xuxueli/xxl-job" title="30,710 GitHub stars on 9 Dec 2026">★ 31k</a>
         <h3 class="story__title"><a href="https://github.com/xuxueli/xxl-job">xuxueli/xxl-job</a> at commit 693d276</h3>
         <p class="story__what"><em>XXL-JOB runs jobs on a schedule for companies, such as nightly reports and clean-ups.</em></p>
@@ -1204,39 +1191,8 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </code></pre>
           </section>
         </div>
-        <p class="story__source">GPL-3.0 licence</p>          </div>
-          <div class="explorer__panel story" id="panel-java-3">
-        <a class="story__stars" href="https://github.com/kestra-io/kestra" title="30,490 GitHub stars on 9 Dec 2026">★ 30k</a>
-        <h3 class="story__title"><a href="https://github.com/kestra-io/kestra">kestra-io/kestra</a> at commit a08126a</h3>
-        <p class="story__what"><em>Kestra runs a company&#39;s automatic jobs, such as reports, data imports and mailings.</em></p>
-        <h4 class="story__risk">A job you cancel can keep running</h4>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">Kestra can run each job in its own container. An operator starts a campaign to 5,000 customers, spots a wrong price and cancels immediately, while the container is still starting. The cancellation never reaches it. Kestra shows the job as stopped, but the container keeps running and the emails keep going out.</p>
-            <p class="story__file"><a href="https://github.com/kestra-io/kestra/blob/a08126a4e071/script/src/main/java/io/kestra/plugin/scripts/runner/docker/Docker.java#L773">Docker.java, line 773</a></p>
-            <pre class="turn__code"><code><mark>dockerClient.removeContainerCmd(containerId).exec();</mark>
-</code></pre>
-            <p class="story__file"><a href="https://github.com/kestra-io/kestra/blob/a08126a4e071/script/src/main/java/io/kestra/plugin/scripts/runner/docker/Docker.java#L786">Docker.java, line 786</a></p>
-            <pre class="turn__code"><code><mark>} catch (Exception ignored) {</mark>
-<mark></mark>
-} finally {
-</code></pre>
-          </section>
-          <section class="turn turn--after">
-            <h4 class="turn__name">After</h4>
-            <p class="turn__said">The operator cancels at the same moment. Kestra now also stops a container that is still starting, and no further emails are sent.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Remove the container with <code>withForce(true)</code>, which also stops it if it is still running, and log an error when the clean-up still fails.</p>
-            <pre class="turn__code"><code><mark>dockerClient.removeContainerCmd(containerId).withForce(true).exec();</mark>
-</code></pre>
-            <pre class="turn__code"><code><mark>} catch (Exception e) {</mark>
-<mark>    logger.error(&#34;Unable to clean up container &#39;{}&#39;, it may still be running.&#34;, containerId, e);</mark>
-} finally {
-</code></pre>
-          </section>
-        </div>
-        <p class="story__source">Apache-2.0 licence</p>          </div>
-          <div class="explorer__panel story" id="panel-java-4">
+        <p class="story__source">GPL-3.0 licence</p> </div>
+          <div class="explorer__panel story" id="panel-java-2">
         <a class="story__stars" href="https://github.com/conductor-oss/conductor" title="32,566 GitHub stars on 9 Dec 2026">★ 33k</a>
         <h3 class="story__title"><a href="https://github.com/conductor-oss/conductor">conductor-oss/conductor</a> at commit fc69f0a</h3>
         <p class="story__what"><em>Conductor is a tool companies use to run long jobs as a series of steps, such as handling an order or a refund.</em></p>
@@ -1267,8 +1223,38 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </code></pre>
           </section>
         </div>
-        <p class="story__source">Apache-2.0 licence</p>          </div>
-          <div class="explorer__panel story" id="panel-java-5">
+        <p class="story__source">Apache-2.0 licence</p> </div>
+          <div class="explorer__panel story" id="panel-java-3">
+        <a class="story__stars" href="https://github.com/jeecgboot/JeecgBoot" title="48,763 GitHub stars on 9 Dec 2026">★ 49k</a>
+        <h3 class="story__title"><a href="https://github.com/jeecgboot/JeecgBoot">jeecgboot/JeecgBoot</a> at commit 909c804</h3>
+        <p class="story__what"><em>JeecgBoot is a toolkit companies use to build their own office systems, with a built-in AI chat that answers from company files.</em></p>
+        <h4 class="story__risk">The AI can keep quoting a deleted file</h4>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">The AI assistant answers from a search index built from company files. Last year&#39;s price list is deleted, and the system confirms the deletion. Removing its text from the index fails silently. On Monday a salesperson asks the AI for a price, receives the old one and sends a customer an offer that is too low.</p>
+            <p class="story__file"><a href="https://github.com/jeecgboot/JeecgBoot/blob/909c80430912/jeecg-boot/jeecg-boot-module/jeecg-boot-module-airag/src/main/java/org/jeecg/modules/airag/llm/service/impl/AiragKnowledgeDocServiceImpl.java#L258">AiragKnowledgeDocServiceImpl.java, line 258</a></p>
+            <pre class="turn__code"><code><mark>// 异步删除向量数据</mark>
+<mark>final String embedId = airagKnowledge.getEmbedId();</mark>
+<mark>final List&#60;String&#62; docIdsToDelete = new ArrayList&#60;&#62;(groupedDocIds);</mark>
+<mark>CompletableFuture.runAsync(() -&#62; {</mark>
+<mark>    try {</mark>
+<mark>        embeddingHandler.deleteEmbedDocsByDocIds(docIdsToDelete, embedId);</mark>
+<mark>    } catch (Throwable ignore) {</mark>
+<mark>    }</mark>
+<mark>});</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The price list is deleted, and the deletion completes only once the AI can no longer find its text. If that fails, an error is shown and the deletion can be retried.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Delete the vectors with a direct <code>deleteEmbedDocsByDocIds()</code> call before the document rows are deleted, so a failure stops the delete and is reported instead of being swallowed.</p>
+            <pre class="turn__code"><code><mark>embeddingHandler.deleteEmbedDocsByDocIds(groupedDocIds, airagKnowledge.getEmbedId());</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source">Apache-2.0 licence</p> </div>
+          <div class="explorer__panel story" id="panel-java-4">
         <a class="story__stars" href="https://github.com/NationalSecurityAgency/ghidra" title="102,569 GitHub stars on 9 Dec 2026">★ 103k</a>
         <h3 class="story__title"><a href="https://github.com/NationalSecurityAgency/ghidra">NationalSecurityAgency/ghidra</a> at commit 30daeb9</h3>
         <p class="story__what"><em>Ghidra helps security teams take apart an unknown program, such as a virus, to understand what it does.</em></p>
@@ -1293,9 +1279,40 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </code></pre>
           </section>
         </div>
-        <p class="story__source">Apache-2.0 licence</p>          </div>
+        <p class="story__source">Apache-2.0 licence</p> </div>
+          <div class="explorer__panel story" id="panel-java-5">
+        <a class="story__stars" href="https://github.com/kestra-io/kestra" title="30,490 GitHub stars on 9 Dec 2026">★ 30k</a>
+        <h3 class="story__title"><a href="https://github.com/kestra-io/kestra">kestra-io/kestra</a> at commit a08126a</h3>
+        <p class="story__what"><em>Kestra runs a company&#39;s automatic jobs, such as reports, data imports and mailings.</em></p>
+        <h4 class="story__risk">A job you cancel can keep running</h4>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">Kestra can run each job in its own container. An operator starts a campaign to 5,000 customers, spots a wrong price and cancels immediately, while the container is still starting. The cancellation never reaches it. Kestra shows the job as stopped, but the container keeps running and the emails keep going out.</p>
+            <p class="story__file"><a href="https://github.com/kestra-io/kestra/blob/a08126a4e071/script/src/main/java/io/kestra/plugin/scripts/runner/docker/Docker.java#L773">Docker.java, line 773</a></p>
+            <pre class="turn__code"><code><mark>dockerClient.removeContainerCmd(containerId).exec();</mark>
+</code></pre>
+            <p class="story__file"><a href="https://github.com/kestra-io/kestra/blob/a08126a4e071/script/src/main/java/io/kestra/plugin/scripts/runner/docker/Docker.java#L786">Docker.java, line 786</a></p>
+            <pre class="turn__code"><code><mark>} catch (Exception ignored) {</mark>
+<mark></mark>
+} finally {
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The operator cancels at the same moment. Kestra now also stops a container that is still starting, and no further emails are sent.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Remove the container with <code>withForce(true)</code>, which also stops it if it is still running, and log an error when the clean-up still fails.</p>
+            <pre class="turn__code"><code><mark>dockerClient.removeContainerCmd(containerId).withForce(true).exec();</mark>
+</code></pre>
+            <pre class="turn__code"><code><mark>} catch (Exception e) {</mark>
+<mark>    logger.error(&#34;Unable to clean up container &#39;{}&#39;, it may still be running.&#34;, containerId, e);</mark>
+} finally {
+</code></pre>
+          </section>
         </div>
-      </div>
+        <p class="story__source">Apache-2.0 licence</p> </div>
+        </div>
+          </div>
 <div class="explorer" data-lang="dotnet">
         <input class="explorer__radio visually-hidden" type="radio" name="demo-dotnet" id="demo-dotnet-1" checked>
         <input class="explorer__radio visually-hidden" type="radio" name="demo-dotnet" id="demo-dotnet-2">
@@ -1382,7 +1399,7 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </code></pre>
           </section>
         </div>
-        <p class="story__source">GPL-3.0 licence</p>          </div>
+        <p class="story__source">GPL-3.0 licence</p> </div>
           <div class="explorer__panel story" id="panel-dotnet-4">
         <a class="story__stars" href="https://github.com/2dust/v2rayN" title="122,473 GitHub stars on 9 Dec 2026">★ 122k</a>
         <h3 class="story__title"><a href="https://github.com/2dust/v2rayN">2dust/v2rayN</a> at commit 19d1676</h3>
@@ -1407,9 +1424,9 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </code></pre>
           </section>
         </div>
-        <p class="story__source">GPL-3.0 licence</p>          </div>
+        <p class="story__source">GPL-3.0 licence</p> </div>
         </div>
-      </div>
+          </div>
 <div class="explorer" data-lang="php">
         <input class="explorer__radio visually-hidden" type="radio" name="demo-php" id="demo-php-1" checked>
         <input class="explorer__radio visually-hidden" type="radio" name="demo-php" id="demo-php-2">
@@ -1417,14 +1434,67 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
         <input class="explorer__radio visually-hidden" type="radio" name="demo-php" id="demo-php-4">
         <input class="explorer__radio visually-hidden" type="radio" name="demo-php" id="demo-php-5">
         <ul class="explorer__files" aria-label="Problems, the worst first">
-          <li><label class="explorer__file" for="demo-php-1"><span class="explorer__dir">Krayin CRM</span><span class="explorer__name">The CRM confirms emails that were never sent</span></label></li>
+          <li><label class="explorer__file" for="demo-php-1"><span class="explorer__dir">Bagisto</span><span class="explorer__name">One returned item can be refunded twice</span></label></li>
           <li><label class="explorer__file" for="demo-php-2"><span class="explorer__dir">Coolify</span><span class="explorer__name">Every hosted site can go offline without an alert</span></label></li>
-          <li><label class="explorer__file" for="demo-php-3"><span class="explorer__dir">Bagisto</span><span class="explorer__name">One returned item can be refunded twice</span></label></li>
+          <li><label class="explorer__file" for="demo-php-3"><span class="explorer__dir">Krayin CRM</span><span class="explorer__name">The CRM confirms emails that were never sent</span></label></li>
           <li><label class="explorer__file" for="demo-php-4"><span class="explorer__dir">Matomo</span><span class="explorer__name">Visitor data can remain after you remove a plugin</span></label></li>
           <li><label class="explorer__file" for="demo-php-5"><span class="explorer__dir">Snipe-IT</span><span class="explorer__name">Staff can suddenly lose single sign-on</span></label></li>
         </ul>
         <div class="explorer__panels">
           <div class="explorer__panel story" id="panel-php-1">
+        <a class="story__stars" href="https://github.com/bagisto/bagisto" title="28,535 GitHub stars on 13 Dec 2026">★ 29k</a>
+        <h3 class="story__title"><a href="https://github.com/bagisto/bagisto">bagisto/bagisto</a> at commit b3eb7fb</h3>
+        <p class="story__what"><em>Bagisto is software for running an online shop, with orders, returns and refunds.</em></p>
+        <h4 class="story__risk">One returned item can be refunded twice</h4>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">A customer buys two lamps and sends one back. Anna, who works at the shop, refunds it in the morning. Her colleague Ben opened the same return before that, and in the afternoon he presses &#34;Refund&#34; on his old page. The shop records a second refund. If the customer paid with the shop&#39;s PayPal button, the shop also asks PayPal to send the money again, so the customer is paid back for both lamps and keeps one.</p>
+            <p class="story__file"><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb42641/packages/Webkul/Admin/src/Http/Controllers/Sales/RMA/RequestController.php#L363">RequestController.php, line 363</a></p>
+            <pre class="turn__code"><code><mark>$rma = $this-&#62;rmaRepository-&#62;findOrFail($id);</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">Ben sees that this return was already refunded, and no second refund is made.</p>
+            <p class="turn__fix"><strong>The fix:</strong> In <code>updateStatus</code>, lock the return, read its current status and refuse the refund when the item was already refunded.</p>
+            <pre class="turn__code"><code><mark>$rma = $this-&#62;rmaRepository-&#62;getModel()-&#62;newQuery()-&#62;lockForUpdate()-&#62;findOrFail($id);</mark>
+<mark></mark>
+<mark>if (in_array((int) $rma-&#62;rma_status_id, [DefaultRMAStatusEnum::RECEIVED_PACKAGE-&#62;value, DefaultRMAStatusEnum::SOLVED-&#62;value], true)) {</mark>
+<mark>    return new JsonResponse([&#39;message&#39; =&#62; &#39;This return was already refunded.&#39;], 409);</mark>
+<mark>}</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source">MIT licence</p> </div>
+          <div class="explorer__panel story" id="panel-php-2">
+        <a class="story__stars" href="https://github.com/coollabsio/coolify" title="68,104 GitHub stars on 9 Dec 2026">★ 68k</a>
+        <h3 class="story__title"><a href="https://github.com/coollabsio/coolify">coollabsio/coolify</a> at commit c0e7dd7</h3>
+        <p class="story__what"><em>Coolify is an app people use to put their own websites and apps online.</em></p>
+        <h4 class="story__risk">Every hosted site can go offline without an alert</h4>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">Coolify&#39;s proxy routes all traffic to the sites on a server. On Saturday morning the proxy stops, and the automatic restart fails because its image cannot be downloaded. No one is alerted. The company&#39;s shop, website and booking page are down until a customer complains.</p>
+            <p class="story__file"><a href="https://github.com/coollabsio/coolify/blob/c0e7dd7cf6a0/app/Jobs/PushServerUpdateJob.php#L843">PushServerUpdateJob.php, line 843</a></p>
+            <pre class="turn__code"><code>} catch (\Throwable $e) {
+}
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The proxy stops and cannot be restarted. Coolify alerts the team immediately with the reason, before customers notice.</p>
+            <p class="turn__fix"><strong>The fix:</strong> In that <code>catch</code>, notify the server&#39;s team with the reason the restart failed, at most once a day per server.</p>
+            <pre class="turn__code"><code>} catch (\Throwable $e) {
+<mark>    if (NotificationThrottle::claim($this-&#62;server, &#39;proxy-start-failed&#39;, now()-&#62;subDay())) {</mark>
+<mark>        $this-&#62;server-&#62;team?-&#62;notify(new GeneralNotification(&#34;The proxy on {$this-&#62;server-&#62;name} could not be started: {$e-&#62;getMessage()}&#34;, success: false));</mark>
+<mark>    }</mark>
+}
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source">Apache-2.0 licence</p> </div>
+          <div class="explorer__panel story" id="panel-php-3">
         <a class="story__stars" href="https://github.com/krayin/laravel-crm" title="24,309 GitHub stars on 9 Dec 2026">★ 24k</a>
         <h3 class="story__title"><a href="https://github.com/krayin/laravel-crm">krayin/laravel-crm</a> at commit d8f5615</h3>
         <p class="story__what"><em>Krayin is an app where sales teams keep their customers, deals and emails.</em></p>
@@ -1456,60 +1526,7 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </code></pre>
           </section>
         </div>
-        <p class="story__source">MIT licence</p>          </div>
-          <div class="explorer__panel story" id="panel-php-2">
-        <a class="story__stars" href="https://github.com/coollabsio/coolify" title="68,104 GitHub stars on 9 Dec 2026">★ 68k</a>
-        <h3 class="story__title"><a href="https://github.com/coollabsio/coolify">coollabsio/coolify</a> at commit c0e7dd7</h3>
-        <p class="story__what"><em>Coolify is an app people use to put their own websites and apps online.</em></p>
-        <h4 class="story__risk">Every hosted site can go offline without an alert</h4>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">Coolify&#39;s proxy routes all traffic to the sites on a server. On Saturday morning the proxy stops, and the automatic restart fails because its image cannot be downloaded. No one is alerted. The company&#39;s shop, website and booking page are down until a customer complains.</p>
-            <p class="story__file"><a href="https://github.com/coollabsio/coolify/blob/c0e7dd7cf6a0/app/Jobs/PushServerUpdateJob.php#L843">PushServerUpdateJob.php, line 843</a></p>
-            <pre class="turn__code"><code>} catch (\Throwable $e) {
-}
-</code></pre>
-          </section>
-          <section class="turn turn--after">
-            <h4 class="turn__name">After</h4>
-            <p class="turn__said">The proxy stops and cannot be restarted. Coolify alerts the team immediately with the reason, before customers notice.</p>
-            <p class="turn__fix"><strong>The fix:</strong> In that <code>catch</code>, notify the server&#39;s team with the reason the restart failed, at most once a day per server.</p>
-            <pre class="turn__code"><code>} catch (\Throwable $e) {
-<mark>    if (NotificationThrottle::claim($this-&#62;server, &#39;proxy-start-failed&#39;, now()-&#62;subDay())) {</mark>
-<mark>        $this-&#62;server-&#62;team?-&#62;notify(new GeneralNotification(&#34;The proxy on {$this-&#62;server-&#62;name} could not be started: {$e-&#62;getMessage()}&#34;, success: false));</mark>
-<mark>    }</mark>
-}
-</code></pre>
-          </section>
-        </div>
-        <p class="story__source">Apache-2.0 licence</p>          </div>
-          <div class="explorer__panel story" id="panel-php-3">
-        <a class="story__stars" href="https://github.com/bagisto/bagisto" title="28,535 GitHub stars on 13 Dec 2026">★ 29k</a>
-        <h3 class="story__title"><a href="https://github.com/bagisto/bagisto">bagisto/bagisto</a> at commit b3eb7fb</h3>
-        <p class="story__what"><em>Bagisto is software for running an online shop, with orders, returns and refunds.</em></p>
-        <h4 class="story__risk">One returned item can be refunded twice</h4>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A customer buys two lamps and sends one back. Anna, who works at the shop, refunds it in the morning. Her colleague Ben opened the same return before that, and in the afternoon he presses &#34;Refund&#34; on his old page. The shop records a second refund. If the customer paid with the shop&#39;s PayPal button, the shop also asks PayPal to send the money again, so the customer is paid back for both lamps and keeps one.</p>
-            <p class="story__file"><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb42641/packages/Webkul/Admin/src/Http/Controllers/Sales/RMA/RequestController.php#L363">RequestController.php, line 363</a></p>
-            <pre class="turn__code"><code><mark>$rma = $this-&#62;rmaRepository-&#62;findOrFail($id);</mark>
-</code></pre>
-          </section>
-          <section class="turn turn--after">
-            <h4 class="turn__name">After</h4>
-            <p class="turn__said">Ben sees that this return was already refunded, and no second refund is made.</p>
-            <p class="turn__fix"><strong>The fix:</strong> In <code>updateStatus</code>, lock the return, read its current status and refuse the refund when the item was already refunded.</p>
-            <pre class="turn__code"><code><mark>$rma = $this-&#62;rmaRepository-&#62;getModel()-&#62;newQuery()-&#62;lockForUpdate()-&#62;findOrFail($id);</mark>
-<mark></mark>
-<mark>if (in_array((int) $rma-&#62;rma_status_id, [DefaultRMAStatusEnum::RECEIVED_PACKAGE-&#62;value, DefaultRMAStatusEnum::SOLVED-&#62;value], true)) {</mark>
-<mark>    return new JsonResponse([&#39;message&#39; =&#62; &#39;This return was already refunded.&#39;], 409);</mark>
-<mark>}</mark>
-</code></pre>
-          </section>
-        </div>
-        <p class="story__source">MIT licence</p>          </div>
+        <p class="story__source">MIT licence</p> </div>
           <div class="explorer__panel story" id="panel-php-4">
         <a class="story__stars" href="https://github.com/matomo-org/matomo" title="22,092 GitHub stars on 9 Dec 2026">★ 22k</a>
         <h3 class="story__title"><a href="https://github.com/matomo-org/matomo">matomo-org/matomo</a> at commit 83a1536</h3>
@@ -1542,7 +1559,7 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </code></pre>
           </section>
         </div>
-        <p class="story__source">GPL-3.0 licence</p>          </div>
+        <p class="story__source">GPL-3.0 licence</p> </div>
           <div class="explorer__panel story" id="panel-php-5">
         <a class="story__stars" href="https://github.com/grokability/snipe-it" title="15,353 GitHub stars on 9 Dec 2026">★ 15k</a>
         <h3 class="story__title"><a href="https://github.com/grokability/snipe-it">grokability/snipe-it</a> at commit d02c325</h3>
@@ -1570,9 +1587,9 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </code></pre>
           </section>
         </div>
-        <p class="story__source">AGPL-3.0 licence</p>          </div>
+        <p class="story__source">AGPL-3.0 licence</p> </div>
         </div>
-      </div>
+          </div>
 <div class="explorer" data-lang="ruby">
         <input class="explorer__radio visually-hidden" type="radio" name="demo-ruby" id="demo-ruby-1" checked>
         <input class="explorer__radio visually-hidden" type="radio" name="demo-ruby" id="demo-ruby-2">
@@ -1580,9 +1597,9 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
         <input class="explorer__radio visually-hidden" type="radio" name="demo-ruby" id="demo-ruby-4">
         <ul class="explorer__files" aria-label="Problems, the worst first">
           <li><label class="explorer__file" for="demo-ruby-1"><span class="explorer__dir">Chatwoot</span><span class="explorer__name">Recordings of customer calls can be lost</span></label></li>
-          <li><label class="explorer__file" for="demo-ruby-2"><span class="explorer__dir">Forem</span><span class="explorer__name">The Block button can silently do nothing</span></label></li>
-          <li><label class="explorer__file" for="demo-ruby-3"><span class="explorer__dir">OpenProject</span><span class="explorer__name">The Save button can lock while you edit a budget</span></label></li>
-          <li><label class="explorer__file" for="demo-ruby-4"><span class="explorer__dir">DocuSeal</span><span class="explorer__name">A percent sign in a file name blocks a contract</span></label></li>
+          <li><label class="explorer__file" for="demo-ruby-2"><span class="explorer__dir">DocuSeal</span><span class="explorer__name">A percent sign in a file name blocks a contract</span></label></li>
+          <li><label class="explorer__file" for="demo-ruby-3"><span class="explorer__dir">Forem</span><span class="explorer__name">The Block button can silently do nothing</span></label></li>
+          <li><label class="explorer__file" for="demo-ruby-4"><span class="explorer__dir">OpenProject</span><span class="explorer__name">A dropped connection can cost you the whole budget you typed in</span></label></li>
         </ul>
         <div class="explorer__panels">
           <div class="explorer__panel story" id="panel-ruby-1">
@@ -1604,6 +1621,28 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
         </div>
           </div>
           <div class="explorer__panel story" id="panel-ruby-2">
+        <a class="story__stars" href="https://github.com/docusealco/docuseal" title="19,303 GitHub stars on 9 Dec 2026">★ 19k</a>
+        <h3 class="story__title"><a href="https://github.com/docusealco/docuseal">docusealco/docuseal</a> at commit 50e7ff7</h3>
+        <p class="story__what"><em>DocuSeal is an app for sending contracts and signing them online.</em></p>
+        <h4 class="story__risk">A percent sign in a file name blocks a contract</h4>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">A company&#39;s internal tool sends offers to DocuSeal for signature, and it works for months. Then a file named &#34;Offer 20% off.pdf&#34; fails with only &#34;cannot upload the file&#34;. The percent sign is the cause, and the offer goes through only after the file is renamed.</p>
+            <p class="story__file"><a href="https://github.com/docusealco/docuseal/blob/50e7ff77b789/app/controllers/templates_uploads_controller.rb#L66">templates_uploads_controller.rb, line 66</a></p>
+            <pre class="turn__code"><code><mark>filename = URI.decode_www_form_component(params[:filename]).tr(&#39;/&#39;, &#39;-&#39;) if params[:filename].present?</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The same file is sent. DocuSeal opens it like any other offer, ready for signature.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Use <code>params[:filename]</code> as Rails delivers it, already decoded, without decoding it a second time. Names with a percent sign then upload like any other.</p>
+            <pre class="turn__code"><code><mark>filename = params[:filename].tr(&#39;/&#39;, &#39;-&#39;) if params[:filename].present?</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source">AGPL-3.0 licence</p> </div>
+          <div class="explorer__panel story" id="panel-ruby-3">
         <a class="story__stars" href="https://github.com/forem/forem" title="22,841 GitHub stars on 9 Dec 2026">★ 23k</a>
         <h3 class="story__title"><a href="https://github.com/forem/forem">forem/forem</a> at commit 4b7be9b</h3>
         <p class="story__what"><em>Forem is the app behind online communities such as DEV, where people write posts and comments.</em></p>
@@ -1643,12 +1682,12 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </code></pre>
           </section>
         </div>
-        <p class="story__source">AGPL-3.0 licence</p>          </div>
-          <div class="explorer__panel story" id="panel-ruby-3">
+        <p class="story__source">AGPL-3.0 licence</p> </div>
+          <div class="explorer__panel story" id="panel-ruby-4">
         <a class="story__stars" href="https://github.com/opf/openproject" title="18,121 GitHub stars on 9 Dec 2026">★ 18k</a>
         <h3 class="story__title"><a href="https://github.com/opf/openproject">opf/openproject</a> at commit c27b3a5</h3>
         <p class="story__what"><em>OpenProject is where teams plan projects, budgets and working hours.</em></p>
-        <h4 class="story__risk">The Save button can lock while you edit a budget</h4>
+        <h4 class="story__risk">A dropped connection can cost you the whole budget you typed in</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
@@ -1673,31 +1712,9 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </code></pre>
           </section>
         </div>
-        <p class="story__source">GPL-3.0 licence</p>          </div>
-          <div class="explorer__panel story" id="panel-ruby-4">
-        <a class="story__stars" href="https://github.com/docusealco/docuseal" title="19,303 GitHub stars on 9 Dec 2026">★ 19k</a>
-        <h3 class="story__title"><a href="https://github.com/docusealco/docuseal">docusealco/docuseal</a> at commit 50e7ff7</h3>
-        <p class="story__what"><em>DocuSeal is an app for sending contracts and signing them online.</em></p>
-        <h4 class="story__risk">A percent sign in a file name blocks a contract</h4>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A company&#39;s internal tool sends offers to DocuSeal for signature, and it works for months. Then a file named &#34;Offer 20% off.pdf&#34; fails with only &#34;cannot upload the file&#34;. The percent sign is the cause, and the offer goes through only after the file is renamed.</p>
-            <p class="story__file"><a href="https://github.com/docusealco/docuseal/blob/50e7ff77b789/app/controllers/templates_uploads_controller.rb#L66">templates_uploads_controller.rb, line 66</a></p>
-            <pre class="turn__code"><code><mark>filename = URI.decode_www_form_component(params[:filename]).tr(&#39;/&#39;, &#39;-&#39;) if params[:filename].present?</mark>
-</code></pre>
-          </section>
-          <section class="turn turn--after">
-            <h4 class="turn__name">After</h4>
-            <p class="turn__said">The same file is sent. DocuSeal opens it like any other offer, ready for signature.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Use <code>params[:filename]</code> as Rails delivers it, already decoded, without decoding it a second time. Names with a percent sign then upload like any other.</p>
-            <pre class="turn__code"><code><mark>filename = params[:filename].tr(&#39;/&#39;, &#39;-&#39;) if params[:filename].present?</mark>
-</code></pre>
-          </section>
+        <p class="story__source">GPL-3.0 licence</p> </div>
         </div>
-        <p class="story__source">AGPL-3.0 licence</p>          </div>
-        </div>
-      </div>
+          </div>
 <div class="explorer" data-lang="swift">
         <input class="explorer__radio visually-hidden" type="radio" name="demo-swift" id="demo-swift-1" checked>
         <input class="explorer__radio visually-hidden" type="radio" name="demo-swift" id="demo-swift-2">
@@ -1705,14 +1722,100 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
         <input class="explorer__radio visually-hidden" type="radio" name="demo-swift" id="demo-swift-4">
         <input class="explorer__radio visually-hidden" type="radio" name="demo-swift" id="demo-swift-5">
         <ul class="explorer__files" aria-label="Problems, the worst first">
-          <li><label class="explorer__file" for="demo-swift-1"><span class="explorer__dir">Mastodon for iPhone</span><span class="explorer__name">Notification filters may never be saved</span></label></li>
+          <li><label class="explorer__file" for="demo-swift-1"><span class="explorer__dir">Code App</span><span class="explorer__name">Save can fail without telling you</span></label></li>
           <li><label class="explorer__file" for="demo-swift-2"><span class="explorer__dir">Damus</span><span class="explorer__name">Signed-out devices keep receiving notifications</span></label></li>
           <li><label class="explorer__file" for="demo-swift-3"><span class="explorer__dir">CodexBar</span><span class="explorer__name">AI spending can be reported lower than it is</span></label></li>
-          <li><label class="explorer__file" for="demo-swift-4"><span class="explorer__dir">Cork</span><span class="explorer__name">A Mac setup can hang with no way out</span></label></li>
-          <li><label class="explorer__file" for="demo-swift-5"><span class="explorer__dir">Code App</span><span class="explorer__name">Save can fail without telling you</span></label></li>
+          <li><label class="explorer__file" for="demo-swift-4"><span class="explorer__dir">Mastodon for iPhone</span><span class="explorer__name">Notification filters may never be saved</span></label></li>
+          <li><label class="explorer__file" for="demo-swift-5"><span class="explorer__dir">Cork</span><span class="explorer__name">A Mac setup can hang with no way out</span></label></li>
         </ul>
         <div class="explorer__panels">
           <div class="explorer__panel story" id="panel-swift-1">
+        <a class="story__stars" href="https://github.com/thebaselab/codeapp" title="4,009 GitHub stars on 9 Dec 2026">★ 4k</a>
+        <h3 class="story__title"><a href="https://github.com/thebaselab/codeapp">thebaselab/codeapp</a> at commit ef33ee5</h3>
+        <p class="story__what"><em>Code App is a code editor for iPad and iPhone.</em></p>
+        <h4 class="story__risk">Save can fail without telling you</h4>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">A developer edits a page on a remote server, closes it and chooses Save. The connection to the server has dropped, so the save fails and nothing happens. The developer assumes the button is stuck, closes without saving, and an hour of work is lost.</p>
+            <p class="story__file"><a href="https://github.com/thebaselab/codeapp/blob/ef33ee579ec6/CodeApp/Managers/MainApp.swift#L1171">MainApp.swift, line 1171</a></p>
+            <pre class="turn__code"><code>Task {
+<mark>    try await self.saveTextEditor(editor: textEditor)</mark>
+<mark>    self.closeEditor(editor: textEditor)</mark>
+}
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The developer chooses Save after the connection has dropped. The app reports that saving failed, and the file stays open until the server is reachable again.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Catch the error from <code>saveTextEditor()</code> and show it with <code>notificationManager.showErrorMessage()</code>, as the normal save command already does.</p>
+            <pre class="turn__code"><code>Task {
+<mark>    do {</mark>
+<mark>        try await self.saveTextEditor(editor: textEditor)</mark>
+<mark>        self.closeEditor(editor: textEditor)</mark>
+<mark>    } catch {</mark>
+<mark>        self.notificationManager.showErrorMessage(error.localizedDescription)</mark>
+<mark>    }</mark>
+}
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source">MIT licence</p> </div>
+          <div class="explorer__panel story" id="panel-swift-2">
+        <a class="story__stars" href="https://github.com/damus-io/damus" title="2,150 GitHub stars on 9 Dec 2026">★ 2.1k</a>
+        <h3 class="story__title"><a href="https://github.com/damus-io/damus">damus-io/damus</a> at commit 4a94f66</h3>
+        <p class="story__what"><em>Damus is a social network app for iPhone that no single company controls.</em></p>
+        <h4 class="story__risk">Signed-out devices keep receiving notifications</h4>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">Damus delivers notifications through a push server to every device a user is signed in on. A user signs out on an old iPhone that is offline and hands the device over. The sign-out cannot reach the push server and is never retried. Once the phone is online, the user&#39;s private replies keep appearing on it.</p>
+            <p class="story__file"><a href="https://github.com/damus-io/damus/blob/4a94f666d7e1/damus/Core/Storage/DamusState.swift#L198">DamusState.swift, line 198</a></p>
+            <pre class="turn__code"><code>Task {
+<mark>    try await self.push_notification_client.revoke_token()</mark>
+}
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The user signs out on the offline iPhone. The device itself stops accepting Damus notifications, and nothing more appears on it.</p>
+            <p class="turn__fix"><strong>The fix:</strong> When <code>revoke_token()</code> throws, call <code>unregisterForRemoteNotifications()</code>, so the phone itself stops taking notifications even though the push server was not told.</p>
+            <pre class="turn__code"><code>Task {
+<mark>    do {</mark>
+<mark>        try await self.push_notification_client.revoke_token()</mark>
+<mark>    } catch {</mark>
+<mark>        await this_app.unregisterForRemoteNotifications()</mark>
+<mark>    }</mark>
+}
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source">GPL-3.0 licence</p> </div>
+          <div class="explorer__panel story" id="panel-swift-3">
+        <a class="story__stars" href="https://github.com/steipete/CodexBar" title="23,657 GitHub stars on 9 Dec 2026">★ 24k</a>
+        <h3 class="story__title"><a href="https://github.com/steipete/CodexBar">steipete/CodexBar</a> at commit a26ca57</h3>
+        <p class="story__what"><em>CodexBar shows in your Mac&#39;s menu bar how much of your AI plans you have used.</em></p>
+        <h4 class="story__risk">AI spending can be reported lower than it is</h4>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">A team checks in CodexBar what its Poe usage cost over the last 30 days and sees 12 dollars. The second page of the usage history failed to load, so half of the period was never counted, and nothing says so. The real cost is twice as high.</p>
+            <p class="story__file"><a href="https://github.com/steipete/CodexBar/blob/a26ca57b5186/Sources/CodexBarCore/Resources/Plugins/poe.js#L106">poe.js, line 106</a></p>
+            <pre class="turn__code"><code><mark>} catch {}</mark>
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The second page fails to load again. CodexBar shows no total rather than one that is too low, and retries at the next refresh.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Clear the collected rows in the <code>catch</code> (<code>entries.length = 0</code>), so no total is shown from an incomplete list.</p>
+            <pre class="turn__code"><code><mark>} catch {</mark>
+<mark>  entries.length = 0;</mark>
+<mark>}</mark>
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source">MIT licence</p> </div>
+          <div class="explorer__panel story" id="panel-swift-4">
         <a class="story__stars" href="https://github.com/mastodon/mastodon-ios" title="2,287 GitHub stars on 9 Dec 2026">★ 2.3k</a>
         <h3 class="story__title"><a href="https://github.com/mastodon/mastodon-ios">mastodon/mastodon-ios</a> at commit 02f1b4e</h3>
         <p class="story__what"><em>Mastodon is a social network without ads, and this is its official iPhone app.</em></p>
@@ -1751,62 +1854,8 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </code></pre>
           </section>
         </div>
-        <p class="story__source">GPL-3.0 licence</p>          </div>
-          <div class="explorer__panel story" id="panel-swift-2">
-        <a class="story__stars" href="https://github.com/damus-io/damus" title="2,150 GitHub stars on 9 Dec 2026">★ 2.1k</a>
-        <h3 class="story__title"><a href="https://github.com/damus-io/damus">damus-io/damus</a> at commit 4a94f66</h3>
-        <p class="story__what"><em>Damus is a social network app for iPhone that no single company controls.</em></p>
-        <h4 class="story__risk">Signed-out devices keep receiving notifications</h4>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">Damus delivers notifications through a push server to every device a user is signed in on. A user signs out on an old iPhone that is offline and hands the device over. The sign-out cannot reach the push server and is never retried. Once the phone is online, the user&#39;s private replies keep appearing on it.</p>
-            <p class="story__file"><a href="https://github.com/damus-io/damus/blob/4a94f666d7e1/damus/Core/Storage/DamusState.swift#L198">DamusState.swift, line 198</a></p>
-            <pre class="turn__code"><code>Task {
-<mark>    try await self.push_notification_client.revoke_token()</mark>
-}
-</code></pre>
-          </section>
-          <section class="turn turn--after">
-            <h4 class="turn__name">After</h4>
-            <p class="turn__said">The user signs out on the offline iPhone. The device itself stops accepting Damus notifications, and nothing more appears on it.</p>
-            <p class="turn__fix"><strong>The fix:</strong> When <code>revoke_token()</code> throws, call <code>unregisterForRemoteNotifications()</code>, so the phone itself stops taking notifications even though the push server was not told.</p>
-            <pre class="turn__code"><code>Task {
-<mark>    do {</mark>
-<mark>        try await self.push_notification_client.revoke_token()</mark>
-<mark>    } catch {</mark>
-<mark>        await this_app.unregisterForRemoteNotifications()</mark>
-<mark>    }</mark>
-}
-</code></pre>
-          </section>
-        </div>
-        <p class="story__source">GPL-3.0 licence</p>          </div>
-          <div class="explorer__panel story" id="panel-swift-3">
-        <a class="story__stars" href="https://github.com/steipete/CodexBar" title="23,657 GitHub stars on 9 Dec 2026">★ 24k</a>
-        <h3 class="story__title"><a href="https://github.com/steipete/CodexBar">steipete/CodexBar</a> at commit a26ca57</h3>
-        <p class="story__what"><em>CodexBar shows in your Mac&#39;s menu bar how much of your AI plans you have used.</em></p>
-        <h4 class="story__risk">AI spending can be reported lower than it is</h4>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A team checks in CodexBar what its Poe usage cost over the last 30 days and sees 12 dollars. The second page of the usage history failed to load, so half of the period was never counted, and nothing says so. The real cost is twice as high.</p>
-            <p class="story__file"><a href="https://github.com/steipete/CodexBar/blob/a26ca57b5186/Sources/CodexBarCore/Resources/Plugins/poe.js#L106">poe.js, line 106</a></p>
-            <pre class="turn__code"><code><mark>} catch {}</mark>
-</code></pre>
-          </section>
-          <section class="turn turn--after">
-            <h4 class="turn__name">After</h4>
-            <p class="turn__said">The second page fails to load again. CodexBar shows no total rather than one that is too low, and retries at the next refresh.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Clear the collected rows in the <code>catch</code> (<code>entries.length = 0</code>), so no total is shown from an incomplete list.</p>
-            <pre class="turn__code"><code><mark>} catch {</mark>
-<mark>  entries.length = 0;</mark>
-<mark>}</mark>
-</code></pre>
-          </section>
-        </div>
-        <p class="story__source">MIT licence</p>          </div>
-          <div class="explorer__panel story" id="panel-swift-4">
+        <p class="story__source">GPL-3.0 licence</p> </div>
+          <div class="explorer__panel story" id="panel-swift-5">
         <a class="story__stars" href="https://github.com/buresdv/Cork" title="4,738 GitHub stars on 9 Dec 2026">★ 4.7k</a>
         <h3 class="story__title"><a href="https://github.com/buresdv/Cork">buresdv/Cork</a> at commit 441c8b2</h3>
         <p class="story__what"><em>Cork is a Mac app that installs and updates your other apps through Homebrew, a popular tool for installing software on a Mac.</em></p>
@@ -1824,51 +1873,73 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
           </section>
         </div>
           </div>
-          <div class="explorer__panel story" id="panel-swift-5">
-        <a class="story__stars" href="https://github.com/thebaselab/codeapp" title="4,009 GitHub stars on 9 Dec 2026">★ 4k</a>
-        <h3 class="story__title"><a href="https://github.com/thebaselab/codeapp">thebaselab/codeapp</a> at commit ef33ee5</h3>
-        <p class="story__what"><em>Code App is a code editor for iPad and iPhone.</em></p>
-        <h4 class="story__risk">Save can fail without telling you</h4>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A developer edits a page on a remote server, closes it and chooses Save. The connection to the server has dropped, so the save fails and nothing happens. The developer assumes the button is stuck, closes without saving, and an hour of work is lost.</p>
-            <p class="story__file"><a href="https://github.com/thebaselab/codeapp/blob/ef33ee579ec6/CodeApp/Managers/MainApp.swift#L1171">MainApp.swift, line 1171</a></p>
-            <pre class="turn__code"><code>Task {
-<mark>    try await self.saveTextEditor(editor: textEditor)</mark>
-<mark>    self.closeEditor(editor: textEditor)</mark>
-}
-</code></pre>
-          </section>
-          <section class="turn turn--after">
-            <h4 class="turn__name">After</h4>
-            <p class="turn__said">The developer chooses Save after the connection has dropped. The app reports that saving failed, and the file stays open until the server is reachable again.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Catch the error from <code>saveTextEditor()</code> and show it with <code>notificationManager.showErrorMessage()</code>, as the normal save command already does.</p>
-            <pre class="turn__code"><code>Task {
-<mark>    do {</mark>
-<mark>        try await self.saveTextEditor(editor: textEditor)</mark>
-<mark>        self.closeEditor(editor: textEditor)</mark>
-<mark>    } catch {</mark>
-<mark>        self.notificationManager.showErrorMessage(error.localizedDescription)</mark>
-<mark>    }</mark>
-}
-</code></pre>
-          </section>
-        </div>
-        <p class="story__source">MIT licence</p>          </div>
-        </div>
-      </div>
+          </div>
+          </div>
 <div class="explorer" data-lang="cpp">
         <input class="explorer__radio visually-hidden" type="radio" name="demo-cpp" id="demo-cpp-1" checked>
         <input class="explorer__radio visually-hidden" type="radio" name="demo-cpp" id="demo-cpp-2">
         <input class="explorer__radio visually-hidden" type="radio" name="demo-cpp" id="demo-cpp-3">
         <ul class="explorer__files" aria-label="Problems, the worst first">
-          <li><label class="explorer__file" for="demo-cpp-1"><span class="explorer__dir">Godot</span><span class="explorer__name">A dropped connection freezes a web game&#39;s loading screen</span></label></li>
+          <li><label class="explorer__file" for="demo-cpp-1"><span class="explorer__dir">Sigil</span><span class="explorer__name">Edits made in another program can be lost on save</span></label></li>
           <li><label class="explorer__file" for="demo-cpp-2"><span class="explorer__dir">OpenRCT2</span><span class="explorer__name">One typo can erase a game server&#39;s user roles</span></label></li>
-          <li><label class="explorer__file" for="demo-cpp-3"><span class="explorer__dir">Sigil</span><span class="explorer__name">Edits made in another program can be lost on save</span></label></li>
+          <li><label class="explorer__file" for="demo-cpp-3"><span class="explorer__dir">Godot</span><span class="explorer__name">A dropped connection freezes a web game&#39;s loading screen</span></label></li>
         </ul>
         <div class="explorer__panels">
           <div class="explorer__panel story" id="panel-cpp-1">
+        <a class="story__stars" href="https://github.com/Sigil-Ebook/Sigil" title="7,090 GitHub stars on 9 Dec 2026">★ 7.1k</a>
+        <h3 class="story__title"><a href="https://github.com/Sigil-Ebook/Sigil">Sigil-Ebook/Sigil</a> at commit 3608d36</h3>
+        <p class="story__what"><em>Sigil is a free app that writers use to make and edit e-books.</em></p>
+        <h4 class="story__risk">Edits made in another program can be lost on save</h4>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">Sigil reloads a chapter when another program changes it. An editor corrects 40 typos in chapter 3 in an external editor and saves. At that moment another process, such as a virus scanner, still holds the file, so Sigil cannot read it. The book is saved in Sigil, and all 40 typos are back.</p>
+            <p class="story__file"><a href="https://github.com/Sigil-Ebook/Sigil/blob/3608d366731b/src/ResourceObjects/HTMLResource.cpp#L73">HTMLResource.cpp, line 73</a></p>
+            <pre class="turn__code"><code>} catch (CannotOpenFile&#38;) {
+<mark>    //</mark>
+}
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The same 40 corrections are made. Sigil reports that it could not read chapter 3, the chapter is saved again, and the book keeps the corrections.</p>
+            <p class="turn__fix"><strong>The fix:</strong> In that <code>catch</code>, show a warning that the chapter was changed but could not be read and should be saved again in the other program. The user then knows that Sigil still holds the old text.</p>
+            <pre class="turn__code"><code>} catch (CannotOpenFile&#38;) {
+<mark>    Utility::DisplayStdWarningDialog(tr(&#34;%1 was changed but could not be read. Save it again in the other program.&#34;).arg(ShortPathName()));</mark>
+}
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source">GPL-3.0 licence</p> </div>
+          <div class="explorer__panel story" id="panel-cpp-2">
+        <a class="story__stars" href="https://github.com/OpenRCT2/OpenRCT2" title="16,673 GitHub stars on 9 Dec 2026">★ 17k</a>
+        <h3 class="story__title"><a href="https://github.com/OpenRCT2/OpenRCT2">OpenRCT2/OpenRCT2</a> at commit 28f1585</h3>
+        <p class="story__what"><em>OpenRCT2 is a free remake of the game RollerCoaster Tycoon 2 that friends can play together online on a shared server.</em></p>
+        <h4 class="story__risk">One typo can erase a game server&#39;s user roles</h4>
+        <div class="turns">
+          <section class="turn turn--before">
+            <h4 class="turn__name">Before</h4>
+            <p class="turn__said">A community server keeps a user file that assigns roles such as moderator. The operator edits it by hand to add a moderator, misses a comma and restarts the server. The file is replaced by one containing only the operator, and every role assigned to the 40 regular players is gone.</p>
+            <p class="story__file"><a href="https://github.com/OpenRCT2/OpenRCT2/blob/28f1585c394b/src/openrct2/network/NetworkUser.cpp#L110">NetworkUser.cpp, line 110</a></p>
+            <pre class="turn__code"><code><mark>catch (const std::exception&#38;)</mark>
+{
+}
+</code></pre>
+          </section>
+          <section class="turn turn--after">
+            <h4 class="turn__name">After</h4>
+            <p class="turn__said">The same typo is made and the server restarted. It reports that the user file is invalid and leaves the file unchanged.</p>
+            <p class="turn__fix"><strong>The fix:</strong> When <code>save</code> cannot read the existing file, log that the file was not saved because it has a mistake, and return without writing. The hand-edited file stays as it is, so the comma can be fixed.</p>
+            <pre class="turn__code"><code><mark>catch (const std::exception&#38; ex)</mark>
+{
+<mark>    Console::Error::WriteLine(&#34;%s was not saved, it has a mistake. %s&#34;, path.c_str(), ex.what());</mark>
+<mark>    return;</mark>
+}
+</code></pre>
+          </section>
+        </div>
+        <p class="story__source">GPL-3.0 licence</p> </div>
+          <div class="explorer__panel story" id="panel-cpp-3">
         <a class="story__stars" href="https://github.com/godotengine/godot" title="121,835 GitHub stars on 9 Dec 2026">★ 122k</a>
         <h3 class="story__title"><a href="https://github.com/godotengine/godot">godotengine/godot</a> at commit 52535d7</h3>
         <p class="story__what"><em>Godot is a free tool for making games, including games you play in the browser.</em></p>
@@ -1910,65 +1981,11 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </code></pre>
           </section>
         </div>
-        <p class="story__source">MIT licence</p>          </div>
-          <div class="explorer__panel story" id="panel-cpp-2">
-        <a class="story__stars" href="https://github.com/OpenRCT2/OpenRCT2" title="16,673 GitHub stars on 9 Dec 2026">★ 17k</a>
-        <h3 class="story__title"><a href="https://github.com/OpenRCT2/OpenRCT2">OpenRCT2/OpenRCT2</a> at commit 28f1585</h3>
-        <p class="story__what"><em>OpenRCT2 is a free remake of the game RollerCoaster Tycoon 2 that friends can play together online on a shared server.</em></p>
-        <h4 class="story__risk">One typo can erase a game server&#39;s user roles</h4>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A community server keeps a user file that assigns roles such as moderator. The operator edits it by hand to add a moderator, misses a comma and restarts the server. The file is replaced by one containing only the operator, and every role assigned to the 40 regular players is gone.</p>
-            <p class="story__file"><a href="https://github.com/OpenRCT2/OpenRCT2/blob/28f1585c394b/src/openrct2/network/NetworkUser.cpp#L110">NetworkUser.cpp, line 110</a></p>
-            <pre class="turn__code"><code><mark>catch (const std::exception&#38;)</mark>
-{
-}
-</code></pre>
-          </section>
-          <section class="turn turn--after">
-            <h4 class="turn__name">After</h4>
-            <p class="turn__said">The same typo is made and the server restarted. It reports that the user file is invalid and leaves the file unchanged.</p>
-            <p class="turn__fix"><strong>The fix:</strong> When <code>save</code> cannot read the existing file, log that the file was not saved because it has a mistake, and return without writing. The hand-edited file stays as it is, so the comma can be fixed.</p>
-            <pre class="turn__code"><code><mark>catch (const std::exception&#38; ex)</mark>
-{
-<mark>    Console::Error::WriteLine(&#34;%s was not saved, it has a mistake. %s&#34;, path.c_str(), ex.what());</mark>
-<mark>    return;</mark>
-}
-</code></pre>
-          </section>
+        <p class="story__source">MIT licence</p> </div>
         </div>
-        <p class="story__source">GPL-3.0 licence</p>          </div>
-          <div class="explorer__panel story" id="panel-cpp-3">
-        <a class="story__stars" href="https://github.com/Sigil-Ebook/Sigil" title="7,090 GitHub stars on 9 Dec 2026">★ 7.1k</a>
-        <h3 class="story__title"><a href="https://github.com/Sigil-Ebook/Sigil">Sigil-Ebook/Sigil</a> at commit 3608d36</h3>
-        <p class="story__what"><em>Sigil is a free app that writers use to make and edit e-books.</em></p>
-        <h4 class="story__risk">Edits made in another program can be lost on save</h4>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">Sigil reloads a chapter when another program changes it. An editor corrects 40 typos in chapter 3 in an external editor and saves. At that moment another process, such as a virus scanner, still holds the file, so Sigil cannot read it. The book is saved in Sigil, and all 40 typos are back.</p>
-            <p class="story__file"><a href="https://github.com/Sigil-Ebook/Sigil/blob/3608d366731b/src/ResourceObjects/HTMLResource.cpp#L73">HTMLResource.cpp, line 73</a></p>
-            <pre class="turn__code"><code>} catch (CannotOpenFile&#38;) {
-<mark>    //</mark>
-}
-</code></pre>
-          </section>
-          <section class="turn turn--after">
-            <h4 class="turn__name">After</h4>
-            <p class="turn__said">The same 40 corrections are made. Sigil reports that it could not read chapter 3, the chapter is saved again, and the book keeps the corrections.</p>
-            <p class="turn__fix"><strong>The fix:</strong> In that <code>catch</code>, show a warning that the chapter was changed but could not be read and should be saved again in the other program. The user then knows that Sigil still holds the old text.</p>
-            <pre class="turn__code"><code>} catch (CannotOpenFile&#38;) {
-<mark>    Utility::DisplayStdWarningDialog(tr(&#34;%1 was changed but could not be read. Save it again in the other program.&#34;).arg(ShortPathName()));</mark>
-}
-</code></pre>
-          </section>
-        </div>
-        <p class="story__source">GPL-3.0 licence</p>          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+          </div>
+          </div>
+          </div>
   <p class="home-report__more"><a href="/results">See every project we scanned, by language</a></p>
 </section>
 
