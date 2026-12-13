@@ -1419,7 +1419,7 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
         <ul class="explorer__files" aria-label="Problems, the worst first">
           <li><label class="explorer__file" for="demo-php-1"><span class="explorer__dir">Krayin CRM</span><span class="explorer__name">The CRM confirms emails that were never sent</span></label></li>
           <li><label class="explorer__file" for="demo-php-2"><span class="explorer__dir">Coolify</span><span class="explorer__name">Every hosted site can go offline without an alert</span></label></li>
-          <li><label class="explorer__file" for="demo-php-3"><span class="explorer__dir">Bagisto</span><span class="explorer__name">A reorder can silently leave out products</span></label></li>
+          <li><label class="explorer__file" for="demo-php-3"><span class="explorer__dir">Bagisto</span><span class="explorer__name">One returned item can be refunded twice</span></label></li>
           <li><label class="explorer__file" for="demo-php-4"><span class="explorer__dir">Matomo</span><span class="explorer__name">Visitor data can remain after you remove a plugin</span></label></li>
           <li><label class="explorer__file" for="demo-php-5"><span class="explorer__dir">Snipe-IT</span><span class="explorer__name">Staff can suddenly lose single sign-on</span></label></li>
         </ul>
@@ -1485,36 +1485,27 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
         </div>
         <p class="story__source">Apache-2.0 licence</p>          </div>
           <div class="explorer__panel story" id="panel-php-3">
-        <a class="story__stars" href="https://github.com/bagisto/bagisto" title="28,507 GitHub stars on 9 Dec 2026">★ 29k</a>
-        <h3 class="story__title"><a href="https://github.com/bagisto/bagisto">bagisto/bagisto</a> at commit 1152764</h3>
-        <p class="story__what"><em>Bagisto is software for running an online shop.</em></p>
-        <h4 class="story__risk">A reorder can silently leave out products</h4>
+        <a class="story__stars" href="https://github.com/bagisto/bagisto" title="28,535 GitHub stars on 13 Dec 2026">★ 29k</a>
+        <h3 class="story__title"><a href="https://github.com/bagisto/bagisto">bagisto/bagisto</a> at commit b3eb7fb</h3>
+        <p class="story__what"><em>Bagisto is software for running an online shop, with orders, returns and refunds.</em></p>
+        <h4 class="story__risk">One returned item can be refunded twice</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">In the admin panel an order can be repeated with one click. A café reorders the same 20 products as last month. Only 4 of the 10 bags of coffee are in stock, so the coffee is dropped from the new order without notice. The café finds out on delivery.</p>
-            <p class="story__file"><a href="https://github.com/bagisto/bagisto/blob/1152764c3e48/packages/Webkul/Admin/src/Http/Controllers/Sales/OrderController.php#L163">OrderController.php, line 163</a></p>
-            <pre class="turn__code"><code>    try {
-        Cart::addProduct($item-&#62;product, $item-&#62;additional);
-    } catch (\Exception $e) {
-    }
-}
+            <p class="turn__said">A customer buys two lamps and sends one back. Anna, who works at the shop, refunds it in the morning. Her colleague Ben opened the same return before that, and in the afternoon he presses &#34;Refund&#34; on his old page. The shop records a second refund. If the customer paid with the shop&#39;s PayPal button, the shop also asks PayPal to send the money again, so the customer is paid back for both lamps and keeps one.</p>
+            <p class="story__file"><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb42641/packages/Webkul/Admin/src/Http/Controllers/Sales/RMA/RequestController.php#L363">RequestController.php, line 363</a></p>
+            <pre class="turn__code"><code><mark>$rma = $this-&#62;rmaRepository-&#62;findOrFail($id);</mark>
 </code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">Only 4 of the 10 bags are in stock. The new order opens with a message that the coffee could not be added, and the café is informed immediately.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Collect the name and error of every item that could not be added and flash them as a warning before the order is placed.</p>
-            <pre class="turn__code"><code>    try {
-        Cart::addProduct($item-&#62;product, $item-&#62;additional);
-    } catch (\Exception $e) {
-<mark>        $notAdded[] = $item-&#62;name.&#39;: &#39;.$e-&#62;getMessage();</mark>
-    }
-}
+            <p class="turn__said">Ben sees that this return was already refunded, and no second refund is made.</p>
+            <p class="turn__fix"><strong>The fix:</strong> In <code>updateStatus</code>, lock the return, read its current status and refuse the refund when the item was already refunded.</p>
+            <pre class="turn__code"><code><mark>$rma = $this-&#62;rmaRepository-&#62;getModel()-&#62;newQuery()-&#62;lockForUpdate()-&#62;findOrFail($id);</mark>
 <mark></mark>
-<mark>if ($notAdded) {</mark>
-<mark>    session()-&#62;flash(&#39;warning&#39;, implode(&#39; &#39;, $notAdded));</mark>
-}
+<mark>if (in_array((int) $rma-&#62;rma_status_id, [DefaultRMAStatusEnum::RECEIVED_PACKAGE-&#62;value, DefaultRMAStatusEnum::SOLVED-&#62;value], true)) {</mark>
+<mark>    return new JsonResponse([&#39;message&#39; =&#62; &#39;This return was already refunded.&#39;], 409);</mark>
+<mark>}</mark>
 </code></pre>
           </section>
         </div>
