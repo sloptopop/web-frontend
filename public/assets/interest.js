@@ -6,7 +6,7 @@
 // answers 202. The last two are Enterprise's questions; standards count only
 // while Compliance is ticked. A plain form post can do neither, so the forms'
 // buttons start disabled and this script enables them, checks the input, and
-// sends it. No cookies (credentials omit), no third parties, no inline code;
+// sends it to this site itself. No third parties, no inline code;
 // replies are set as text only.
 "use strict";
 
@@ -14,6 +14,8 @@
   const PLANS = ["transform", "enterprise"];
   const MAX_EMAIL = 254;
   const MAX_STANDARDS = 20;
+  // Without an answer by then the form says so instead of waiting for ever.
+  const TIMEOUT_MS = 15000;
   // One "@", something before it, a dot in the domain, no spaces: the
   // control plane checks the address properly; this catches typing slips.
   const EMAIL = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
@@ -70,12 +72,13 @@
     try {
       const response = await fetch(form.action, {
         method: "POST",
-        mode: "cors",
-        credentials: "omit",
+        mode: "same-origin",
+        credentials: "same-origin",
         cache: "no-store",
         redirect: "error",
         referrerPolicy: "no-referrer",
         headers: { "Content-Type": "application/json", "X-Requested-With": "sloptopop" },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
         body: JSON.stringify({ email, plan, interests, standards }),
       });
       const [text, kind] = answer(response.status);
@@ -84,7 +87,7 @@
         form.reset();
       }
     } catch {
-      say(form, "Could not reach sloptopop. Check your connection and try again.", "error");
+      say(form, "Could not reach sloptopop. Please try again in a few minutes.", "error");
     } finally {
       if (button) {
         button.disabled = false;
