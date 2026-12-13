@@ -286,6 +286,24 @@
             }
           }
         },
+        "data": {
+          "description": "The vulnerability data the kept results were made with, and how old it was on the day of the run: one entry for each analyzer and ecosystem that had packages to compare. `stale`: the data is older than 7 days or its day is not known, so vulnerabilities published since are not in the result; `note` then says so in words. Never show a stale entry as clean. Absent when no kept result read such data.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["analyzer", "ecosystem", "stale"],
+            "properties": {
+              "analyzer": { "$ref": "#/$defs/tool" },
+              "ecosystem": { "description": "Whose packages the data is about; GIT for packages pinned to a Git commit.", "type": "string", "minLength": 1 },
+              "date": { "description": "The day the data was taken. Absent when it is not known.", "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+              "ageDays": { "description": "Its age in days on the day of the run; present exactly with `date`.", "$ref": "#/$defs/count" },
+              "stale": { "type": "boolean" },
+              "note": { "description": "The words to show; present exactly when `stale`.", "type": "string", "minLength": 1, "maxLength": 300 }
+            }
+          }
+        },
         "packages": {
           "description": "What became of the packages an ecosystem's analyzers compile against, when they were not sent to them (CSHARP-NOBUILD: a prototype run's NuGet reference assemblies): the analyzers ran without them, so projects that use them may not have compiled (`partial`); `reason` says why, never silently. Absent when the packages were sent, nothing was said of them, or none of those analyzers was started.",
           "type": "array",
