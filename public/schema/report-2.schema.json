@@ -518,6 +518,15 @@
           }
         }
       }
+    },
+    "standards": {
+      "description": "How the project's code stands against the standard of each kind of implementation found in it: what meets it, what meets it partly and what misses it, each with its place. It says nothing about kinds it does not list. Optional: absent on a Report written before this member, or when nothing was judged.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["types"],
+      "properties": {
+        "types": { "type": "array", "items": { "$ref": "#/$defs/judgedType" } }
+      }
     }
   },
   "dependentRequired": {
@@ -697,6 +706,55 @@
         }
       }
     },
+    "standardName": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+    "judgedType": {
+      "description": "One kind of implementation: its standards in plain words, every instance judged against them, and how many have each status.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "counts", "standards", "instances"],
+      "properties": {
+        "type": { "$ref": "#/$defs/standardName" },
+        "counts": {
+          "description": "How many of `instances` have each status: exact, nothing is cut out.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["meets", "partly", "missing"],
+          "properties": {
+            "meets": { "$ref": "#/$defs/count" },
+            "partly": { "$ref": "#/$defs/count" },
+            "missing": { "$ref": "#/$defs/count" }
+          }
+        },
+        "standards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "standard"],
+            "properties": {
+              "key": { "$ref": "#/$defs/standardName" },
+              "standard": { "description": "The standard in plain words.", "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "instances": { "type": "array", "items": { "$ref": "#/$defs/judgedInstance" } }
+      }
+    },
+    "judgedInstance": {
+      "description": "One place judged against the standard `key`. `shown` is the word to show for `status`: a met one reads `Looks met` until such results were checked by hand often enough. `rule` is the rule whose finding it is: absent on a met one, and where the plan does not name rules. `subject` is what it is about, such as a field, when known.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "path", "shown", "status"],
+      "properties": {
+        "key": { "$ref": "#/$defs/standardName" },
+        "path": { "$ref": "#/$defs/path" },
+        "line": { "$ref": "#/$defs/line" },
+        "rule": { "$ref": "#/$defs/ruleId" },
+        "shown": { "enum": ["Meets", "Looks met", "Partly", "Missing"] },
+        "status": { "enum": ["meets", "partly", "missing"] },
+        "subject": { "type": "string", "minLength": 1 }
+      }
+    },
     "finding": {
       "type": "object",
       "additionalProperties": false,
@@ -753,6 +811,17 @@
           "properties": {
             "possible": { "type": "boolean" },
             "why": { "type": "string" }
+          }
+        },
+        "standard": {
+          "description": "The standard the finding is judged against: the kind of implementation, the standard's key within it, and whether the code meets it partly or misses it. Optional: absent on a finding no standard is named for.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "key", "status"],
+          "properties": {
+            "type": { "$ref": "#/$defs/standardName" },
+            "key": { "$ref": "#/$defs/standardName" },
+            "status": { "enum": ["partly", "missing"] }
           }
         },
         "defect": { "type": "object" },
