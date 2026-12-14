@@ -531,7 +531,7 @@ void fetch(`${apiLocation}/signout`, {
 <ul class="x" aria-label="Problems, the worst first">
 <li><label class="h" for="demo-node-1"><span class="m">shadcn/ui</span><span class="q">Setup can delete every other tool connected to your AI editor</span></label></li>
 <li><label class="h" for="demo-node-2"><span class="m">freeCodeCamp</span><span class="q">Signing out can leave the account signed in</span></label></li>
-<li><label class="h" for="demo-node-3"><span class="m">Stirling PDF</span><span class="q">Renaming a watched folder silently stops automatic PDF sanitising</span></label></li>
+<li><label class="h" for="demo-node-3"><span class="m">Visual Studio Code</span><span class="q">A public preview link can turn private when the app restarts</span></label></li>
 <li><label class="h" for="demo-node-4"><span class="m">Cal.com</span><span class="q">A busy minute can delay or drop webhooks to your other systems</span></label></li>
 <li><label class="h" for="demo-node-5"><span class="m">Firecrawl</span><span class="q">Your application may never learn that a crawl finished</span></label></li>
 </ul>
@@ -607,23 +607,35 @@ void fetch(`${apiLocation}/signout`, {
 </div>
 <p class="u">BSD-3-Clause licence</p> </div>
 <div class="i k" id="panel-node-3">
-<a class="j" href="https://github.com/Stirling-Tools/Stirling-PDF" title="98,484 GitHub stars on 9 Dec 2026">★ 98k</a>
-<h3 class="l"><a href="https://github.com/Stirling-Tools/Stirling-PDF">Stirling-Tools/Stirling-PDF</a> at commit 29cce82</h3>
-<p class="n"><em>Stirling PDF is an app to edit, shrink, clean and sign PDF files. Its desktop version can watch a folder and process every new file dropped into it.</em></p>
-<h4 class="r">Renaming a watched folder silently stops automatic PDF sanitising</h4>
+<a class="j" href="https://github.com/microsoft/vscode" title="195,577 GitHub stars on 14 Dec 2026">★ 196k</a>
+<h3 class="l"><a href="https://github.com/microsoft/vscode">microsoft/vscode</a> at commit 11df998</h3>
+<p class="n"><em>Visual Studio Code is a code editor. It can also work on a computer in the cloud and share a preview of the app being built there through a link.</em></p>
+<h4 class="r">A public preview link can turn private when the app restarts</h4>
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">A law firm uses a watched folder: every contract placed there has its hidden metadata removed automatically. Someone renames the folder. Sanitising stops without any warning, and a contract can go to opposing counsel with its hidden data.</p>
-<p class="e"><a href="https://github.com/Stirling-Tools/Stirling-PDF/blob/29cce820ccb4/frontend/src/editor/desktop/services/localProcessingFolders.ts#L441">localProcessingFolders.ts, line 441</a></p>
-<p class="e"><a href="https://github.com/Stirling-Tools/Stirling-PDF/blob/29cce820ccb4/frontend/src/editor/desktop/services/localProcessingFolders.ts#L437">localProcessingFolders.ts, line 437</a></p>
+<p class="d">A developer builds an online shop on a cloud machine, makes its preview public and sends the link to a customer. The shop is restarted to show a change. Visual Studio Code shares the preview again under the same name, but no longer as public, and the customer&#39;s link can stop opening.</p>
+<p class="e"><a href="https://github.com/microsoft/vscode/blob/11df9987a893/src/vs/workbench/services/remote/common/tunnelModel.ts#L773">tunnelModel.ts, line 773</a></p>
+<pre class="a"><code>if (updateProps) {
+  tunnelProperties.name = updateProps.name ?? tunnelProperties.name;
+  tunnelProperties.local = ((&#39;local&#39; in updateProps) ? updateProps.local : ((&#39;localPort&#39; in updateProps) ? updateProps.localPort : undefined)) ?? tunnelProperties.local;
+<mark>  tunnelProperties.privacy = tunnelProperties.privacy;</mark>
+}
+</code></pre>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The folder is renamed. The application reports it immediately, and the folder is fixed before a contract leaves the firm.</p>
-<p class="t"><strong>The fix:</strong> Replace the empty <code>catch</code> with <code>warnUnreadable</code>, which shows a lasting alert naming the folder, once, until the folder can be read again.</p>
+<p class="d">The shop is restarted to show a change. The preview is public again, and the customer&#39;s link opens.</p>
+<p class="t"><strong>The fix:</strong> Restore <code>privacy</code> from the stored properties in <code>updateProps</code>, as the lines above already do for the name and the local port, instead of assigning the value to itself.</p>
+<pre class="a"><code>if (updateProps) {
+  tunnelProperties.name = updateProps.name ?? tunnelProperties.name;
+  tunnelProperties.local = ((&#39;local&#39; in updateProps) ? updateProps.local : ((&#39;localPort&#39; in updateProps) ? updateProps.localPort : undefined)) ?? tunnelProperties.local;
+<mark>  tunnelProperties.privacy = (&#39;privacy&#39; in updateProps ? updateProps.privacy : undefined) ?? tunnelProperties.privacy;</mark>
+}
+</code></pre>
 </section>
 </div>
+<p class="u">MIT licence</p>
 </div>
 <div class="i k" id="panel-node-4">
 <a class="j" href="https://github.com/calcom/cal.diy" title="50,701 GitHub stars on 9 Dec 2026">★ 51k</a>
@@ -819,13 +831,43 @@ except Exception:
 <h4 class="b">Before</h4>
 <p class="d">A refund workflow pauses and emails three managers an approval form. The first manager has left the company, and the mail server rejects the address. The other two never receive the email, and the customer&#39;s refund waits indefinitely.</p>
 <p class="e"><a href="https://github.com/langgenius/dify/blob/839f4e0eb14c/api/services/human_input_form_delivery_provider.py#L244">human_input_form_delivery_provider.py, line 244</a></p>
+<pre class="a"><code>for recipient in recipients:
+    form_link = _build_form_link(recipient.token)
+    body = _render_body(
+        delivery_method.config.body,
+        form_link,
+        variable_pool=context.variable_pool,
+    )
+<mark>    self._mail.send(</mark>
+<mark>        to=recipient.email,</mark>
+<mark>        subject=subject,</mark>
+<mark>        html=body,</mark>
+<mark>    )</mark>
+</code></pre>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
 <p class="d">The mail server rejects the first address again. The other two managers still receive the form and approve the refund.</p>
 <p class="t"><strong>The fix:</strong> Wrap each <code>self._mail.send()</code> call in a <code>try</code>/<code>except</code> that logs the failure and goes on to the next recipient. One bad address then no longer stops the others from getting the form.</p>
+<pre class="a"><code>for recipient in recipients:
+    form_link = _build_form_link(recipient.token)
+    body = _render_body(
+        delivery_method.config.body,
+        form_link,
+        variable_pool=context.variable_pool,
+    )
+<mark>    try:</mark>
+        self._mail.send(
+            to=recipient.email,
+            subject=subject,
+            html=body,
+        )
+<mark>    except Exception:</mark>
+<mark>        logger.exception(&#34;Failed to send human input email, form_id=%s&#34;, context.form_id)</mark>
+</code></pre>
 </section>
 </div>
+<p class="u"><a href="https://github.com/langgenius/dify/blob/839f4e0eb14c/LICENSE">Dify Open Source License</a> (Apache-2.0 with additional conditions)</p>
 </div>
 <div class="i k" id="panel-python-5">
 <a class="j" href="https://github.com/Comfy-Org/ComfyUI" title="150,641 GitHub stars on 9 Dec 2026">★ 151k</a>
@@ -1334,13 +1376,43 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 <h4 class="b">Before</h4>
 <p class="d">A customer pays for a Bitwarden plan by card and deletes the account while the payment provider has an outage. The account is deleted, but the subscription is not cancelled. A year later the card is charged again, and the customer can no longer sign in to cancel.</p>
 <p class="e"><a href="https://github.com/bitwarden/server/blob/ad9e0a8c8d83/src/Core/Services/Implementations/UserService.cs#L291">UserService.cs, line 291</a></p>
+<pre class="a"><code>try
+{
+    await _subscriberService.CancelSubscription(
+        user,
+        cancelImmediately: false,
+        offboardingSurveyResponse: new OffboardingSurveyResponse { UserId = user.Id });
+}
+<mark>catch (GatewayException) { }</mark>
+<mark>catch (BillingException) { }</mark>
+</code></pre>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
 <p class="d">The customer deletes the account during the same outage. Bitwarden reports that the subscription could not be cancelled and keeps the account, so the cancellation can be retried.</p>
 <p class="t"><strong>The fix:</strong> Return a failed <code>IdentityResult</code> and keep the account when the <code>BillingException</code> comes from a Stripe error other than 404 Not Found; a plan that is already inactive is only logged. The user then sees that the plan could not be cancelled.</p>
+<pre class="a"><code>try
+{
+    await _subscriberService.CancelSubscription(
+        user,
+        cancelImmediately: false,
+        offboardingSurveyResponse: new OffboardingSurveyResponse { UserId = user.Id });
+}
+<mark>catch (BillingException e) when (e.InnerException is Stripe.StripeException { HttpStatusCode: not System.Net.HttpStatusCode.NotFound })</mark>
+<mark>{</mark>
+<mark>    return IdentityResult.Failed(new IdentityError</mark>
+<mark>    {</mark>
+<mark>        Description = &#34;Your plan could not be cancelled, so your account was not deleted. Please try again later.&#34;,</mark>
+<mark>    });</mark>
+<mark>}</mark>
+<mark>catch (BillingException)</mark>
+<mark>{</mark>
+<mark>    Logger.LogInformation(&#34;The plan of user {userId} was already inactive.&#34;, user.Id);</mark>
+<mark>}</mark>
+</code></pre>
 </section>
 </div>
+<p class="u">AGPL-3.0 licence</p>
 </div>
 <div class="i k" id="panel-dotnet-2">
 <a class="j" href="https://github.com/nopSolutions/nopCommerce" title="10,191 GitHub stars on 9 Dec 2026">★ 10k</a>
@@ -1352,14 +1424,34 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 <h4 class="b">Before</h4>
 <p class="d">A store moves its product images from the database to disk with one button in the settings. The disk fills after 2,000 of 5,000 images, but the store reports success. Moving them back with the same button leaves the other 3,000 images empty, with no copy left.</p>
 <p class="e"><a href="https://github.com/nopSolutions/nopCommerce/blob/59c20bedbe75/src/Libraries/Nop.Services/Media/PictureService.cs#L1139">PictureService.cs, line 1139</a></p>
+<pre class="a"><code><mark>var pictureBinary = await LoadPictureBinaryAsync(picture, !isStoreInDb);</mark>
+</code></pre>
 <p class="e"><a href="https://github.com/nopSolutions/nopCommerce/blob/59c20bedbe75/src/Libraries/Nop.Services/Media/PictureService.cs#L1166">PictureService.cs, line 1166</a></p>
+<pre class="a"><code><mark>catch</mark>
+<mark>{</mark>
+<mark>    // ignored</mark>
+<mark>}</mark>
+</code></pre>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
 <p class="d">The disk fills after 2,000 of 5,000 images, and the store reports the error. Moving them back restores all 5,000.</p>
 <p class="t"><strong>The fix:</strong> Skip pictures whose data is already in the database or whose loaded data is empty, and throw a <code>NopException</code> instead of ignoring a failed move. The admin then sees an error and no good copy is overwritten.</p>
+<pre class="a"><code><mark>if (isStoreInDb &#38;&#38; (await GetPictureBinaryByPictureIdAsync(picture.Id))?.BinaryData?.Length &#62; 0)</mark>
+<mark>    continue;</mark>
+
+var pictureBinary = await LoadPictureBinaryAsync(picture, !isStoreInDb);
+<mark>if (pictureBinary.Length == 0)</mark>
+<mark>    continue;</mark>
+</code></pre>
+<pre class="a"><code><mark>catch (Exception exception)</mark>
+<mark>{</mark>
+<mark>    throw new NopException(&#34;Some pictures could not be moved&#34;, exception);</mark>
+<mark>}</mark>
+</code></pre>
 </section>
 </div>
+<p class="u"><a href="https://github.com/nopSolutions/nopCommerce/blob/59c20bedbe75/LICENSE.md">nopCommerce Public License 4.0</a> (AGPL-3.0 with additional terms), <a href="https://www.nopcommerce.com">powered by nopCommerce</a></p>
 </div>
 <div class="i k" id="panel-dotnet-3">
 <a class="j" href="https://github.com/ShareX/ShareX" title="41,970 GitHub stars on 9 Dec 2026">★ 42k</a>
@@ -1611,13 +1703,30 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 <h4 class="b">Before</h4>
 <p class="d">Support agents take WhatsApp calls in Chatwoot. Each call is recorded in the browser and uploaded when it ends. A customer agrees to a 3,000 euro order on a call and later disputes it. The connection dropped as the call ended, the upload failed, and there is no recording.</p>
 <p class="e"><a href="https://github.com/chatwoot/chatwoot/blob/1b66f01667b0/app/javascript/dashboard/composables/useWhatsappCallSession.js#L249">useWhatsappCallSession.js, line 249</a></p>
+<pre class="a"><code>try {
+  await WhatsappCallsAPI.uploadRecording(callId, blob, filename);
+<mark>} catch (_) {</mark>
+<mark>  /* noop */</mark>
+<mark>}</mark>
+</code></pre>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
 <p class="d">The connection drops at the end of the same call. Chatwoot keeps the recording and retries the upload for ten minutes, so the order can be verified.</p>
 <p class="t"><strong>The fix:</strong> Retry a failed upload up to 40 times, 15 seconds apart, before giving up with the error. The recording stays in the browser while it retries.</p>
+<pre class="a"><code><mark>const upload = async retriesLeft =&#62; {</mark>
+  try {
+    await WhatsappCallsAPI.uploadRecording(callId, blob, filename);
+<mark>  } catch (error) {</mark>
+<mark>    if (!retriesLeft) throw error;</mark>
+<mark>    setTimeout(() =&#62; upload(retriesLeft - 1), 15000);</mark>
+<mark>  }</mark>
+<mark>};</mark>
+<mark>await upload(40);</mark>
+</code></pre>
 </section>
 </div>
+<p class="u">MIT licence</p>
 </div>
 <div class="i k" id="panel-ruby-2">
 <a class="j" href="https://github.com/docusealco/docuseal" title="19,303 GitHub stars on 9 Dec 2026">★ 19k</a>
@@ -1725,7 +1834,7 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 <li><label class="h" for="demo-swift-2"><span class="m">Damus</span><span class="q">Signed-out devices keep receiving notifications</span></label></li>
 <li><label class="h" for="demo-swift-3"><span class="m">CodexBar</span><span class="q">AI spending can be reported lower than it is</span></label></li>
 <li><label class="h" for="demo-swift-4"><span class="m">Mastodon for iPhone</span><span class="q">Notification filters may never be saved</span></label></li>
-<li><label class="h" for="demo-swift-5"><span class="m">Cork</span><span class="q">A Mac setup can hang with no way out</span></label></li>
+<li><label class="h" for="demo-swift-5"><span class="m">Signal for iPhone</span><span class="q">Very long messages are cut off without a warning</span></label></li>
 </ul>
 <div class="B">
 <div class="i k" id="panel-swift-1">
@@ -1855,22 +1964,41 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </div>
 <p class="u">GPL-3.0 licence</p> </div>
 <div class="i k" id="panel-swift-5">
-<a class="j" href="https://github.com/buresdv/Cork" title="4,738 GitHub stars on 9 Dec 2026">★ 4.7k</a>
-<h3 class="l"><a href="https://github.com/buresdv/Cork">buresdv/Cork</a> at commit 441c8b2</h3>
-<p class="n"><em>Cork is a Mac app that installs and updates your other apps through Homebrew, a popular tool for installing software on a Mac.</em></p>
-<h4 class="r">A Mac setup can hang with no way out</h4>
+<a class="j" href="https://github.com/signalapp/Signal-iOS" title="12,373 GitHub stars on 14 Dec 2026">★ 12k</a>
+<h3 class="l"><a href="https://github.com/signalapp/Signal-iOS">signalapp/Signal-iOS</a> at commit bfac545</h3>
+<p class="n"><em>Signal is a private messenger, and this is its iPhone app.</em></p>
+<h4 class="r">Very long messages are cut off without a warning</h4>
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">An IT administrator sets up a new Mac by importing a saved list of 60 apps into Cork. One of the apps no longer exists. The import window keeps showing progress all evening and cannot be closed, although the import stopped long ago.</p>
-<p class="e"><a href="https://github.com/buresdv/Cork/blob/441c8b286696/Cork/Views/Start%20Page/Start%20Page.swift#L224">Start Page.swift, line 224</a></p>
+<p class="d">A journalist pastes the written record of a two-hour interview into a chat and sends it. Signal sends only about the first 65,000 characters. Neither side is told, and the editor takes the shortened text for the whole interview.</p>
+<p class="e"><a href="https://github.com/signalapp/Signal-iOS/blob/bfac545b7c9c/SignalServiceKit/Messages/Attachments/V2/ContentValidation/AttachmentContentValidatorImpl.swift#L243">AttachmentContentValidatorImpl.swift, line 243</a></p>
+<pre class="a"><code>// Trim to the max length for oversize text.
+<mark>// TODO: throw a user-visible error if we pass this threshold; for now silently truncate.</mark>
+<mark>let oversizedTextData = Data(messageBody.text.trimToUtf8ByteCount(OWSMediaUtils.kMaxOversizeTextMessageSendSizeBytes).utf8)</mark>
+</code></pre>
+<p class="e"><a href="https://github.com/signalapp/Signal-iOS/blob/bfac545b7c9c/Signal/ConversationView/ConversationViewController+ConversationInputToolbarDelegate.swift#L120">ConversationViewController+ConversationInputToolbarDelegate.swift, line 120</a></p>
+<pre class="a"><code><mark>guard !messageBody.text.isEmpty else {</mark>
+    return
+}
+</code></pre>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">One of the 60 apps no longer exists. Cork closes the progress window and reports that the import failed.</p>
-<p class="t"><strong>The fix:</strong> Wrap the call in <code>do</code>/<code>catch</code>, dismiss the sheet and show the <code>.malformedBrewfile</code> alert, as the import from the menu already does.</p>
+<p class="d">The journalist sends the same record. Signal reports that the message is too long, so it can be sent in two parts.</p>
+<p class="t"><strong>The fix:</strong> Check the length before sending. If the text is over <code>kMaxOversizeTextMessageSendSizeBytes</code> (64 KB), show an alert and do not send it.</p>
+<pre class="a"><code>guard !messageBody.text.isEmpty else {
+    return
+}
+
+<mark>guard messageBody.text.utf8.count &#60;= OWSMediaUtils.kMaxOversizeTextMessageSendSizeBytes else {</mark>
+<mark>    OWSActionSheets.showActionSheet(message: OWSLocalizedString(&#34;MESSAGE_TOO_LONG&#34;, comment: &#34;Shown when a message is too long to send.&#34;))</mark>
+<mark>    return</mark>
+<mark>}</mark>
+</code></pre>
 </section>
 </div>
+<p class="u">AGPL-3.0 licence</p>
 </div>
 </div>
 </div>
