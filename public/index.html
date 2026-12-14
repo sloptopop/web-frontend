@@ -323,7 +323,7 @@
 <li><label class="h" for="demo-all-2"><span class="m">Open WebUI</span><span class="q">Deleted documents can stay searchable by the AI</span></label></li>
 <li><label class="h" for="demo-all-3"><span class="m">Bagisto</span><span class="q">One returned item can be refunded twice</span></label></li>
 <li><label class="h" for="demo-all-4"><span class="m">1Panel</span><span class="q">One typo in a config file can take every application offline</span></label></li>
-<li><label class="h" for="demo-all-5"><span class="m">freeCodeCamp</span><span class="q">Signing out can leave the account signed in</span></label></li>
+<li><label class="h" for="demo-all-5"><span class="m">Bitwarden</span><span class="q">Deleted accounts can keep being charged</span></label></li>
 </ul>
 <div class="B">
 <div class="i k" id="panel-all-1">
@@ -475,6 +475,70 @@ $refundData = $this-&#62;prepareRefundDataFromRmaItem($rma);
 </div>
 <p class="u">GPL-3.0 licence</p> </div>
 <div class="i k" id="panel-all-5">
+<a class="j" href="https://github.com/bitwarden/server" title="20,817 GitHub stars on 9 Dec 2026">★ 21k</a>
+<h3 class="l"><a href="https://github.com/bitwarden/server">bitwarden/server</a> at commit ad9e0a8</h3>
+<p class="n"><em>Bitwarden is an app that keeps people&#39;s passwords safe.</em></p>
+<h4 class="r">Deleted accounts can keep being charged</h4>
+<div class="s">
+<section class="c o">
+<h4 class="b">Before</h4>
+<p class="d">A customer pays for a Bitwarden plan by card and deletes the account while the payment provider has an outage. The account is deleted, but the subscription is not cancelled. A year later the card is charged again, and the customer can no longer sign in to cancel.</p>
+<p class="e"><a href="https://github.com/bitwarden/server/blob/ad9e0a8c8d83/src/Core/Services/Implementations/UserService.cs#L291">UserService.cs, line 291</a></p>
+<pre class="a"><code>try
+{
+    await _subscriberService.CancelSubscription(
+        user,
+        cancelImmediately: false,
+        offboardingSurveyResponse: new OffboardingSurveyResponse { UserId = user.Id });
+}
+<mark>catch (GatewayException) { }</mark>
+<mark>catch (BillingException) { }</mark>
+</code></pre>
+</section>
+<section class="c p">
+<h4 class="b">After</h4>
+<p class="d">The customer deletes the account during the same outage. Bitwarden reports that the subscription could not be cancelled and keeps the account, so the cancellation can be retried.</p>
+<p class="t"><strong>The fix:</strong> Return a failed <code>IdentityResult</code> and keep the account when the <code>BillingException</code> comes from a Stripe error other than 404 Not Found; a plan that is already inactive is only logged. The user then sees that the plan could not be cancelled.</p>
+<pre class="a"><code>try
+{
+    await _subscriberService.CancelSubscription(
+        user,
+        cancelImmediately: false,
+        offboardingSurveyResponse: new OffboardingSurveyResponse { UserId = user.Id });
+}
+<mark>catch (BillingException e) when (e.InnerException is Stripe.StripeException { HttpStatusCode: not System.Net.HttpStatusCode.NotFound })</mark>
+<mark>{</mark>
+<mark>    return IdentityResult.Failed(new IdentityError</mark>
+<mark>    {</mark>
+<mark>        Description = &#34;Your plan could not be cancelled, so your account was not deleted. Please try again later.&#34;,</mark>
+<mark>    });</mark>
+<mark>}</mark>
+<mark>catch (BillingException)</mark>
+<mark>{</mark>
+<mark>    Logger.LogInformation(&#34;The plan of user {userId} was already inactive.&#34;, user.Id);</mark>
+<mark>}</mark>
+</code></pre>
+</section>
+</div>
+<p class="u">AGPL-3.0 licence</p>
+</div>
+</div>
+</div>
+<div class="w" data-lang="node">
+<input class="f g" type="radio" name="demo-node" id="demo-node-1" checked>
+<input class="f g" type="radio" name="demo-node" id="demo-node-2">
+<input class="f g" type="radio" name="demo-node" id="demo-node-3">
+<input class="f g" type="radio" name="demo-node" id="demo-node-4">
+<input class="f g" type="radio" name="demo-node" id="demo-node-5">
+<ul class="x" aria-label="Problems, the worst first">
+<li><label class="h" for="demo-node-1"><span class="m">freeCodeCamp</span><span class="q">Signing out can leave the account signed in</span></label></li>
+<li><label class="h" for="demo-node-2"><span class="m">shadcn/ui</span><span class="q">Setup can delete every other tool connected to your AI editor</span></label></li>
+<li><label class="h" for="demo-node-3"><span class="m">Firecrawl</span><span class="q">Your application may never learn that a crawl finished</span></label></li>
+<li><label class="h" for="demo-node-4"><span class="m">Cal.com</span><span class="q">Meeting webhooks can be cut off before they reach your other systems</span></label></li>
+<li><label class="h" for="demo-node-5"><span class="m">Visual Studio Code</span><span class="q">A public preview link can turn private when the app restarts</span></label></li>
+</ul>
+<div class="B">
+<div class="i k" id="panel-node-1">
 <a class="j" href="https://github.com/freeCodeCamp/freeCodeCamp" title="460,119 GitHub stars on 9 Dec 2026">★ 460k</a>
 <h3 class="l"><a href="https://github.com/freeCodeCamp/freeCodeCamp">freeCodeCamp/freeCodeCamp</a> at commit 1c0f04a</h3>
 <p class="n"><em>freeCodeCamp is a free website where millions of people learn to code.</em></p>
@@ -516,23 +580,7 @@ void fetch(`${apiLocation}/signout`, {
 </section>
 </div>
 <p class="u">BSD-3-Clause licence</p> </div>
-</div>
-</div>
-<div class="w" data-lang="node">
-<input class="f g" type="radio" name="demo-node" id="demo-node-1" checked>
-<input class="f g" type="radio" name="demo-node" id="demo-node-2">
-<input class="f g" type="radio" name="demo-node" id="demo-node-3">
-<input class="f g" type="radio" name="demo-node" id="demo-node-4">
-<input class="f g" type="radio" name="demo-node" id="demo-node-5">
-<ul class="x" aria-label="Problems, the worst first">
-<li><label class="h" for="demo-node-1"><span class="m">shadcn/ui</span><span class="q">Setup can delete every other tool connected to your AI editor</span></label></li>
-<li><label class="h" for="demo-node-2"><span class="m">freeCodeCamp</span><span class="q">Signing out can leave the account signed in</span></label></li>
-<li><label class="h" for="demo-node-3"><span class="m">Visual Studio Code</span><span class="q">A public preview link can turn private when the app restarts</span></label></li>
-<li><label class="h" for="demo-node-4"><span class="m">Cal.com</span><span class="q">Meeting webhooks can be cut off before they reach your other systems</span></label></li>
-<li><label class="h" for="demo-node-5"><span class="m">Firecrawl</span><span class="q">Your application may never learn that a crawl finished</span></label></li>
-</ul>
-<div class="B">
-<div class="i k" id="panel-node-1">
+<div class="i k" id="panel-node-2">
 <a class="j" href="https://github.com/shadcn-ui/ui" title="130,342 GitHub stars on 9 Dec 2026">★ 130k</a>
 <h3 class="l"><a href="https://github.com/shadcn-ui/ui">shadcn-ui/ui</a> at commit 6d83e15</h3>
 <p class="n"><em>shadcn/ui gives people ready-made buttons, forms and menus for their websites.</em></p>
@@ -560,79 +608,34 @@ void fetch(`${apiLocation}/signout`, {
 </section>
 </div>
 <p class="u">MIT licence</p> </div>
-<div class="i k" id="panel-node-2">
-<a class="j" href="https://github.com/freeCodeCamp/freeCodeCamp" title="460,119 GitHub stars on 9 Dec 2026">★ 460k</a>
-<h3 class="l"><a href="https://github.com/freeCodeCamp/freeCodeCamp">freeCodeCamp/freeCodeCamp</a> at commit 1c0f04a</h3>
-<p class="n"><em>freeCodeCamp is a free website where millions of people learn to code.</em></p>
-<h4 class="r">Signing out can leave the account signed in</h4>
-<div class="s">
-<section class="c o">
-<h4 class="b">Before</h4>
-<p class="d">A learner signs out on a shared library computer while the network is unstable, and leaves. The sign-out request never reaches the server, but the page treats the failure as success and shows no warning. The next person at that computer finds the account still open, with the learner&#39;s name and progress.</p>
-<p class="e"><a href="https://github.com/freeCodeCamp/freeCodeCamp/blob/1c0f04ab502a/client/src/components/signout-modal/index.tsx#L45">index.tsx, line 45</a></p>
-<pre class="a"><code><mark>closeSignoutModal();</mark>
-callGA({ event: &#39;sign_out&#39;, user_id: undefined });
-const redirect = () =&#62; {
-  window.location.href = pathAfterSignout(window.location.pathname);
-};
-void fetch(`${apiLocation}/signout`, {
-  method: &#39;GET&#39;,
-<mark>  credentials: &#39;include&#39;</mark>
-})
-  .then(redirect)
-<mark>  .catch(redirect);</mark>
-</code></pre>
-</section>
-<section class="c p">
-<h4 class="b">After</h4>
-<p class="d">The learner signs out on the same unstable network. After ten seconds the page reports that signing out failed, so it can be retried before leaving.</p>
-<p class="t"><strong>The fix:</strong> Abort the request after 10 seconds and show an error alert when it fails, instead of redirecting as if it had worked.</p>
-<pre class="a"><code>callGA({ event: &#39;sign_out&#39;, user_id: undefined });
-const redirect = () =&#62; {
-  window.location.href = pathAfterSignout(window.location.pathname);
-};
-void fetch(`${apiLocation}/signout`, {
-  method: &#39;GET&#39;,
-<mark>  credentials: &#39;include&#39;,</mark>
-<mark>  signal: AbortSignal.timeout(10000)</mark>
-})
-  .then(redirect)
-<mark>  .catch(() =&#62; alert(t(&#39;flash.generic-error&#39;)));</mark>
-</code></pre>
-</section>
-</div>
-<p class="u">BSD-3-Clause licence</p> </div>
 <div class="i k" id="panel-node-3">
-<a class="j" href="https://github.com/microsoft/vscode" title="195,577 GitHub stars on 14 Dec 2026">★ 196k</a>
-<h3 class="l"><a href="https://github.com/microsoft/vscode">microsoft/vscode</a> at commit 11df998</h3>
-<p class="n"><em>Visual Studio Code is a code editor. It can also work on a computer in the cloud and share a preview of the app being built there through a link.</em></p>
-<h4 class="r">A public preview link can turn private when the app restarts</h4>
+<a class="j" href="https://github.com/firecrawl/firecrawl" title="218,582 GitHub stars on 9 Dec 2026">★ 219k</a>
+<h3 class="l"><a href="https://github.com/firecrawl/firecrawl">firecrawl/firecrawl</a> at commit 6e27121</h3>
+<p class="n"><em>Firecrawl reads websites and hands their content to apps and AI assistants.</em></p>
+<h4 class="r">Your application may never learn that a crawl finished</h4>
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">A developer builds an online shop on a cloud machine, makes its preview public and sends the link to a customer. The shop is restarted to show a change. Visual Studio Code shares the preview again under the same name, but no longer as public, and the customer&#39;s link can stop opening.</p>
-<p class="e"><a href="https://github.com/microsoft/vscode/blob/11df9987a893/src/vs/workbench/services/remote/common/tunnelModel.ts#L773">tunnelModel.ts, line 773</a></p>
-<pre class="a"><code>if (updateProps) {
-  tunnelProperties.name = updateProps.name ?? tunnelProperties.name;
-  tunnelProperties.local = ((&#39;local&#39; in updateProps) ? updateProps.local : ((&#39;localPort&#39; in updateProps) ? updateProps.localPort : undefined)) ?? tunnelProperties.local;
-<mark>  tunnelProperties.privacy = tunnelProperties.privacy;</mark>
-}
+<p class="d">A retailer runs a nightly competitor-price crawl on its own Firecrawl. When the crawl finishes, Firecrawl sends a single webhook to the retailer&#39;s application. The application is restarting at that moment and misses it, and Firecrawl never retries. The new prices are never loaded, and the store opens with yesterday&#39;s.</p>
+<p class="e"><a href="https://github.com/firecrawl/firecrawl/blob/6e271214211e/apps/api/src/services/webhook/delivery.ts#L119">delivery.ts, line 119</a></p>
+<pre class="a"><code><mark>delivery.catch(() =&#62; {});</mark>
 </code></pre>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The shop is restarted to show a change. The preview is public again, and the customer&#39;s link opens.</p>
-<p class="t"><strong>The fix:</strong> Restore <code>privacy</code> from the stored properties in <code>updateProps</code>, as the lines above already do for the name and the local port, instead of assigning the value to itself.</p>
-<pre class="a"><code>if (updateProps) {
-  tunnelProperties.name = updateProps.name ?? tunnelProperties.name;
-  tunnelProperties.local = ((&#39;local&#39; in updateProps) ? updateProps.local : ((&#39;localPort&#39; in updateProps) ? updateProps.localPort : undefined)) ?? tunnelProperties.local;
-<mark>  tunnelProperties.privacy = (&#39;privacy&#39; in updateProps ? updateProps.privacy : undefined) ?? tunnelProperties.privacy;</mark>
-}
+<p class="d">The application restarts at the same moment. Firecrawl retries the webhook seconds later, and the store opens with current prices.</p>
+<p class="t"><strong>The fix:</strong> When a delivery fails, try again after 10, 20, 40 and 80 seconds, so an app that is down for a moment still gets the message.</p>
+<pre class="a"><code><mark>const sendAgain = (delayMs: number) =&#62; {</mark>
+<mark>  if (delayMs &#62; 80_000) return;</mark>
+<mark>  setTimeout(() =&#62; {</mark>
+<mark>    this.deliver(payload, scrapeId).catch(() =&#62; sendAgain(delayMs * 2));</mark>
+<mark>  }, delayMs);</mark>
+<mark>};</mark>
+<mark>delivery.catch(() =&#62; sendAgain(10_000));</mark>
 </code></pre>
 </section>
 </div>
-<p class="u">MIT licence</p>
-</div>
+<p class="u">AGPL-3.0 licence</p> </div>
 <div class="i k" id="panel-node-4">
 <a class="j" href="https://github.com/calcom/cal.diy" title="50,701 GitHub stars on 9 Dec 2026">★ 51k</a>
 <h3 class="l"><a href="https://github.com/calcom/cal.diy">calcom/cal.diy</a> at commit ae027bb</h3>
@@ -663,33 +666,36 @@ void fetch(`${apiLocation}/signout`, {
 </div>
 <p class="u">MIT licence</p> </div>
 <div class="i k" id="panel-node-5">
-<a class="j" href="https://github.com/firecrawl/firecrawl" title="218,582 GitHub stars on 9 Dec 2026">★ 219k</a>
-<h3 class="l"><a href="https://github.com/firecrawl/firecrawl">firecrawl/firecrawl</a> at commit 6e27121</h3>
-<p class="n"><em>Firecrawl reads websites and hands their content to apps and AI assistants.</em></p>
-<h4 class="r">Your application may never learn that a crawl finished</h4>
+<a class="j" href="https://github.com/microsoft/vscode" title="195,577 GitHub stars on 14 Dec 2026">★ 196k</a>
+<h3 class="l"><a href="https://github.com/microsoft/vscode">microsoft/vscode</a> at commit 11df998</h3>
+<p class="n"><em>Visual Studio Code is a code editor. It can also work on a computer in the cloud and share a preview of the app being built there through a link.</em></p>
+<h4 class="r">A public preview link can turn private when the app restarts</h4>
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">A retailer runs a nightly competitor-price crawl on its own Firecrawl. When the crawl finishes, Firecrawl sends a single webhook to the retailer&#39;s application. The application is restarting at that moment and misses it, and Firecrawl never retries. The new prices are never loaded, and the store opens with yesterday&#39;s.</p>
-<p class="e"><a href="https://github.com/firecrawl/firecrawl/blob/6e271214211e/apps/api/src/services/webhook/delivery.ts#L119">delivery.ts, line 119</a></p>
-<pre class="a"><code><mark>delivery.catch(() =&#62; {});</mark>
+<p class="d">A developer builds an online shop on a cloud machine, makes its preview public and sends the link to a customer. The shop is restarted to show a change. Visual Studio Code shares the preview again under the same name, but no longer as public, and the customer&#39;s link can stop opening.</p>
+<p class="e"><a href="https://github.com/microsoft/vscode/blob/11df9987a893/src/vs/workbench/services/remote/common/tunnelModel.ts#L773">tunnelModel.ts, line 773</a></p>
+<pre class="a"><code>if (updateProps) {
+  tunnelProperties.name = updateProps.name ?? tunnelProperties.name;
+  tunnelProperties.local = ((&#39;local&#39; in updateProps) ? updateProps.local : ((&#39;localPort&#39; in updateProps) ? updateProps.localPort : undefined)) ?? tunnelProperties.local;
+<mark>  tunnelProperties.privacy = tunnelProperties.privacy;</mark>
+}
 </code></pre>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The application restarts at the same moment. Firecrawl retries the webhook seconds later, and the store opens with current prices.</p>
-<p class="t"><strong>The fix:</strong> When a delivery fails, try again after 10, 20, 40 and 80 seconds, so an app that is down for a moment still gets the message.</p>
-<pre class="a"><code><mark>const sendAgain = (delayMs: number) =&#62; {</mark>
-<mark>  if (delayMs &#62; 80_000) return;</mark>
-<mark>  setTimeout(() =&#62; {</mark>
-<mark>    this.deliver(payload, scrapeId).catch(() =&#62; sendAgain(delayMs * 2));</mark>
-<mark>  }, delayMs);</mark>
-<mark>};</mark>
-<mark>delivery.catch(() =&#62; sendAgain(10_000));</mark>
+<p class="d">The shop is restarted to show a change. The preview is public again, and the customer&#39;s link opens.</p>
+<p class="t"><strong>The fix:</strong> Restore <code>privacy</code> from the stored properties in <code>updateProps</code>, as the lines above already do for the name and the local port, instead of assigning the value to itself.</p>
+<pre class="a"><code>if (updateProps) {
+  tunnelProperties.name = updateProps.name ?? tunnelProperties.name;
+  tunnelProperties.local = ((&#39;local&#39; in updateProps) ? updateProps.local : ((&#39;localPort&#39; in updateProps) ? updateProps.localPort : undefined)) ?? tunnelProperties.local;
+<mark>  tunnelProperties.privacy = (&#39;privacy&#39; in updateProps ? updateProps.privacy : undefined) ?? tunnelProperties.privacy;</mark>
+}
 </code></pre>
 </section>
 </div>
-<p class="u">AGPL-3.0 licence</p> </div>
+<p class="u">MIT licence</p>
+</div>
 </div>
 </div>
 <div class="w" data-lang="python">
@@ -701,8 +707,8 @@ void fetch(`${apiLocation}/signout`, {
 <ul class="x" aria-label="Problems, the worst first">
 <li><label class="h" for="demo-python-1"><span class="m">Open WebUI</span><span class="q">Deleted documents can stay searchable by the AI</span></label></li>
 <li><label class="h" for="demo-python-2"><span class="m">Prowler</span><span class="q">A security check can say &#34;passed&#34; for projects it never looked at</span></label></li>
-<li><label class="h" for="demo-python-3"><span class="m">MarkItDown</span><span class="q">One unsupported formula removes every formula from a document</span></label></li>
-<li><label class="h" for="demo-python-4"><span class="m">Dify</span><span class="q">One invalid email address blocks an entire approval</span></label></li>
+<li><label class="h" for="demo-python-3"><span class="m">Dify</span><span class="q">One invalid email address blocks an entire approval</span></label></li>
+<li><label class="h" for="demo-python-4"><span class="m">MarkItDown</span><span class="q">One unsupported formula removes every formula from a document</span></label></li>
 <li><label class="h" for="demo-python-5"><span class="m">ComfyUI</span><span class="q">The updater reports Done when the update failed</span></label></li>
 </ul>
 <div class="B">
@@ -785,32 +791,6 @@ except Exception:
 </div>
 <p class="u">Apache-2.0 licence</p> </div>
 <div class="i k" id="panel-python-3">
-<a class="j" href="https://github.com/microsoft/markitdown" title="200,573 GitHub stars on 9 Dec 2026">★ 201k</a>
-<h3 class="l"><a href="https://github.com/microsoft/markitdown">microsoft/markitdown</a> at commit 06dd724</h3>
-<p class="n"><em>MarkItDown turns Word, PDF and other files into plain text that an AI can read.</em></p>
-<h4 class="r">One unsupported formula removes every formula from a document</h4>
-<div class="s">
-<section class="c o">
-<h4 class="b">Before</h4>
-<p class="d">A team converts a Word report to text for an AI review. One formula uses a construct MarkItDown cannot convert. Instead of skipping that formula, the conversion drops all of them, and the AI reviews a report with no formulas.</p>
-<p class="e"><a href="https://github.com/microsoft/markitdown/blob/06dd724d5ea9/packages/markitdown/src/markitdown/converter_utils/docx/pre_process.py#L53">pre_process.py, line 53</a></p>
-<pre class="a"><code><mark>latex = oMath2Latex(math_element).latex</mark>
-<mark>return latex</mark>
-</code></pre>
-</section>
-<section class="c p">
-<h4 class="b">After</h4>
-<p class="d">The unsupported formula is marked as unreadable. Every other formula reaches the AI intact.</p>
-<p class="t"><strong>The fix:</strong> Wrap the <code>oMath2Latex()</code> call in <code>_convert_omath_to_latex()</code> in a <code>try</code>, so a formula that cannot be converted becomes <code>\text{unreadable formula}</code> and all the others are still converted.</p>
-<pre class="a"><code><mark>try:</mark>
-<mark>    return oMath2Latex(math_element).latex</mark>
-<mark>except Exception:</mark>
-<mark>    return r&#34;\text{unreadable formula}&#34;</mark>
-</code></pre>
-</section>
-</div>
-<p class="u">MIT licence</p> </div>
-<div class="i k" id="panel-python-4">
 <a class="j" href="https://github.com/langgenius/dify" title="162,733 GitHub stars on 9 Dec 2026">★ 163k</a>
 <h3 class="l"><a href="https://github.com/langgenius/dify">langgenius/dify</a> at commit 839f4e0</h3>
 <p class="n"><em>Dify is a tool for building AI apps, which can pause and ask people for approval by email.</em></p>
@@ -858,6 +838,32 @@ except Exception:
 </div>
 <p class="u"><a href="https://github.com/langgenius/dify/blob/839f4e0eb14c/LICENSE">Dify Open Source License</a> (Apache-2.0 with additional conditions)</p>
 </div>
+<div class="i k" id="panel-python-4">
+<a class="j" href="https://github.com/microsoft/markitdown" title="200,573 GitHub stars on 9 Dec 2026">★ 201k</a>
+<h3 class="l"><a href="https://github.com/microsoft/markitdown">microsoft/markitdown</a> at commit 06dd724</h3>
+<p class="n"><em>MarkItDown turns Word, PDF and other files into plain text that an AI can read.</em></p>
+<h4 class="r">One unsupported formula removes every formula from a document</h4>
+<div class="s">
+<section class="c o">
+<h4 class="b">Before</h4>
+<p class="d">A team converts a Word report to text for an AI review. One formula uses a construct MarkItDown cannot convert. Instead of skipping that formula, the conversion drops all of them, and the AI reviews a report with no formulas.</p>
+<p class="e"><a href="https://github.com/microsoft/markitdown/blob/06dd724d5ea9/packages/markitdown/src/markitdown/converter_utils/docx/pre_process.py#L53">pre_process.py, line 53</a></p>
+<pre class="a"><code><mark>latex = oMath2Latex(math_element).latex</mark>
+<mark>return latex</mark>
+</code></pre>
+</section>
+<section class="c p">
+<h4 class="b">After</h4>
+<p class="d">The unsupported formula is marked as unreadable. Every other formula reaches the AI intact.</p>
+<p class="t"><strong>The fix:</strong> Wrap the <code>oMath2Latex()</code> call in <code>_convert_omath_to_latex()</code> in a <code>try</code>, so a formula that cannot be converted becomes <code>\text{unreadable formula}</code> and all the others are still converted.</p>
+<pre class="a"><code><mark>try:</mark>
+<mark>    return oMath2Latex(math_element).latex</mark>
+<mark>except Exception:</mark>
+<mark>    return r&#34;\text{unreadable formula}&#34;</mark>
+</code></pre>
+</section>
+</div>
+<p class="u">MIT licence</p> </div>
 <div class="i k" id="panel-python-5">
 <a class="j" href="https://github.com/Comfy-Org/ComfyUI" title="150,641 GitHub stars on 9 Dec 2026">★ 151k</a>
 <h3 class="l"><a href="https://github.com/Comfy-Org/ComfyUI">Comfy-Org/ComfyUI</a> at commit 9e7bef5</h3>
@@ -1106,8 +1112,8 @@ except Exception:
 <li><label class="h" for="demo-java-1"><span class="m">XXL-JOB</span><span class="q">A cleanup job can wipe the production database</span></label></li>
 <li><label class="h" for="demo-java-2"><span class="m">Conductor</span><span class="q">Refunds can run through an unfinished workflow version</span></label></li>
 <li><label class="h" for="demo-java-3"><span class="m">JeecgBoot</span><span class="q">The AI can keep quoting a deleted file</span></label></li>
-<li><label class="h" for="demo-java-4"><span class="m">Ghidra</span><span class="q">Merging two analysts&#39; work can silently drop part of it</span></label></li>
-<li><label class="h" for="demo-java-5"><span class="m">Kestra</span><span class="q">A job you cancel can keep running</span></label></li>
+<li><label class="h" for="demo-java-4"><span class="m">Kestra</span><span class="q">A job you cancel can keep running</span></label></li>
+<li><label class="h" for="demo-java-5"><span class="m">Ghidra</span><span class="q">Merging two analysts&#39; work can silently drop part of it</span></label></li>
 </ul>
 <div class="B">
 <div class="i k" id="panel-java-1">
@@ -1212,32 +1218,6 @@ except Exception:
 </div>
 <p class="u">Apache-2.0 licence</p> </div>
 <div class="i k" id="panel-java-4">
-<a class="j" href="https://github.com/NationalSecurityAgency/ghidra" title="102,569 GitHub stars on 9 Dec 2026">★ 103k</a>
-<h3 class="l"><a href="https://github.com/NationalSecurityAgency/ghidra">NationalSecurityAgency/ghidra</a> at commit 30daeb9</h3>
-<p class="n"><em>Ghidra helps security teams take apart an unknown program, such as a virus, to understand what it does.</em></p>
-<h4 class="r">Merging two analysts&#39; work can silently drop part of it</h4>
-<div class="s">
-<section class="c o">
-<h4 class="b">Before</h4>
-<p class="d">Two analysts work on the same malware sample in a shared Ghidra project. One extends a shared data type and checks it in first. The other, still on the shorter version, applies that type at a new place and marks the URL right after it as a string. When their work is merged, the string marking can be lost without any warning.</p>
-<p class="e"><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564/Ghidra/Features/Base/src/main/java/ghidra/app/merge/listing/CodeUnitMerger.java#L811">CodeUnitMerger.java, line 811</a></p>
-<pre class="a"><code>catch (CodeUnitInsertionException exc) {
-}
-</code></pre>
-</section>
-<section class="c p">
-<h4 class="b">After</h4>
-<p class="d">The marking still conflicts with the longer data type. Ghidra now leaves an error bookmark at that address, so the analyst can find it and mark the URL again.</p>
-<p class="t"><strong>The fix:</strong> In that <code>catch</code>, set an error bookmark &#34;Could not put back&#34; at the item&#39;s address, so every dropped item can be found.</p>
-<pre class="a"><code>catch (CodeUnitInsertionException exc) {
-<mark>	resultPgm.getBookmarkManager().setBookmark(cu.getMinAddress(), BookmarkType.ERROR,</mark>
-<mark>		&#34;Merge&#34;, &#34;Could not put back: &#34; + cu);</mark>
-}
-</code></pre>
-</section>
-</div>
-<p class="u">Apache-2.0 licence</p> </div>
-<div class="i k" id="panel-java-5">
 <a class="j" href="https://github.com/kestra-io/kestra" title="30,490 GitHub stars on 9 Dec 2026">★ 30k</a>
 <h3 class="l"><a href="https://github.com/kestra-io/kestra">kestra-io/kestra</a> at commit a08126a</h3>
 <p class="n"><em>Kestra runs a company&#39;s automatic jobs, such as reports, data imports and mailings.</em></p>
@@ -1264,6 +1244,32 @@ except Exception:
 <pre class="a"><code><mark>} catch (Exception e) {</mark>
 <mark>    logger.error(&#34;Unable to clean up container &#39;{}&#39;, it may still be running.&#34;, containerId, e);</mark>
 } finally {
+</code></pre>
+</section>
+</div>
+<p class="u">Apache-2.0 licence</p> </div>
+<div class="i k" id="panel-java-5">
+<a class="j" href="https://github.com/NationalSecurityAgency/ghidra" title="102,569 GitHub stars on 9 Dec 2026">★ 103k</a>
+<h3 class="l"><a href="https://github.com/NationalSecurityAgency/ghidra">NationalSecurityAgency/ghidra</a> at commit 30daeb9</h3>
+<p class="n"><em>Ghidra helps security teams take apart an unknown program, such as a virus, to understand what it does.</em></p>
+<h4 class="r">Merging two analysts&#39; work can silently drop part of it</h4>
+<div class="s">
+<section class="c o">
+<h4 class="b">Before</h4>
+<p class="d">Two analysts work on the same malware sample in a shared Ghidra project. One extends a shared data type and checks it in first. The other, still on the shorter version, applies that type at a new place and marks the URL right after it as a string. When their work is merged, the string marking can be lost without any warning.</p>
+<p class="e"><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564/Ghidra/Features/Base/src/main/java/ghidra/app/merge/listing/CodeUnitMerger.java#L811">CodeUnitMerger.java, line 811</a></p>
+<pre class="a"><code>catch (CodeUnitInsertionException exc) {
+}
+</code></pre>
+</section>
+<section class="c p">
+<h4 class="b">After</h4>
+<p class="d">The marking still conflicts with the longer data type. Ghidra now leaves an error bookmark at that address, so the analyst can find it and mark the URL again.</p>
+<p class="t"><strong>The fix:</strong> In that <code>catch</code>, set an error bookmark &#34;Could not put back&#34; at the item&#39;s address, so every dropped item can be found.</p>
+<pre class="a"><code>catch (CodeUnitInsertionException exc) {
+<mark>	resultPgm.getBookmarkManager().setBookmark(cu.getMinAddress(), BookmarkType.ERROR,</mark>
+<mark>		&#34;Merge&#34;, &#34;Could not put back: &#34; + cu);</mark>
+}
 </code></pre>
 </section>
 </div>
@@ -1610,9 +1616,9 @@ $refundData = $this-&#62;prepareRefundDataFromRmaItem($rma);
 <input class="f g" type="radio" name="demo-ruby" id="demo-ruby-4">
 <ul class="x" aria-label="Problems, the worst first">
 <li><label class="h" for="demo-ruby-1"><span class="m">Chatwoot</span><span class="q">Recordings of customer calls can be lost</span></label></li>
-<li><label class="h" for="demo-ruby-2"><span class="m">DocuSeal</span><span class="q">A percent sign in a file name can break an upload link</span></label></li>
+<li><label class="h" for="demo-ruby-2"><span class="m">OpenProject</span><span class="q">A dropped connection can cost you the whole budget you typed in</span></label></li>
 <li><label class="h" for="demo-ruby-3"><span class="m">Forem</span><span class="q">The Block button can silently do nothing</span></label></li>
-<li><label class="h" for="demo-ruby-4"><span class="m">OpenProject</span><span class="q">A dropped connection can cost you the whole budget you typed in</span></label></li>
+<li><label class="h" for="demo-ruby-4"><span class="m">DocuSeal</span><span class="q">A percent sign in a file name can break an upload link</span></label></li>
 </ul>
 <div class="B">
 <div class="i k" id="panel-ruby-1">
@@ -1651,27 +1657,35 @@ $refundData = $this-&#62;prepareRefundDataFromRmaItem($rma);
 <p class="u">MIT licence</p>
 </div>
 <div class="i k" id="panel-ruby-2">
-<a class="j" href="https://github.com/docusealco/docuseal" title="19,303 GitHub stars on 9 Dec 2026">★ 19k</a>
-<h3 class="l"><a href="https://github.com/docusealco/docuseal">docusealco/docuseal</a> at commit 50e7ff7</h3>
-<p class="n"><em>DocuSeal is an app for sending contracts and signing them online.</em></p>
-<h4 class="r">A percent sign in a file name can break an upload link</h4>
+<a class="j" href="https://github.com/opf/openproject" title="18,121 GitHub stars on 9 Dec 2026">★ 18k</a>
+<h3 class="l"><a href="https://github.com/opf/openproject">opf/openproject</a> at commit c27b3a5</h3>
+<p class="n"><em>OpenProject is where teams plan projects, budgets and working hours.</em></p>
+<h4 class="r">A dropped connection can cost you the whole budget you typed in</h4>
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">A company&#39;s internal tool has a link that opens each offer in DocuSeal, and it works for months. Then the link for &#34;Offer 20% off.pdf&#34; fails with only &#34;Unable to upload file.&#34; The percent sign is the cause, and the link works only after the file is renamed.</p>
-<p class="e"><a href="https://github.com/docusealco/docuseal/blob/50e7ff77b789/app/controllers/templates_uploads_controller.rb#L66">templates_uploads_controller.rb, line 66</a></p>
-<pre class="a"><code><mark>filename = URI.decode_www_form_component(params[:filename]).tr(&#39;/&#39;, &#39;-&#39;) if params[:filename].present?</mark>
+<p class="d">A project manager enters 30 budget lines and the connection drops. When hours, units, a person or a cost type change, OpenProject recalculates the cost of that line and disables Save until the server answers. The request fails, Save stays disabled, and nothing explains that only another successful change enables it again. The manager reloads the page, and all 30 lines are lost.</p>
+<p class="e"><a href="https://github.com/opf/openproject/blob/c27b3a51230c/frontend/src/stimulus/controllers/dynamic/costs/budget-subform.controller.ts#L72">budget-subform.controller.ts, line 72</a></p>
+<pre class="a"><code><mark>void this.refreshRow(id);</mark>
+</code></pre>
+<p class="e"><a href="https://github.com/opf/openproject/blob/c27b3a51230c/frontend/src/stimulus/controllers/dynamic/costs/budget-subform.controller.ts#L101">budget-subform.controller.ts, line 101</a></p>
+<pre class="a"><code>const response = await fetch(this.updateUrlValue, {
+  method: &#39;POST&#39;,
 </code></pre>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The same link is opened. DocuSeal loads the file like any other offer, ready to prepare for signature.</p>
-<p class="t"><strong>The fix:</strong> Use <code>params[:filename]</code> as Rails delivers it, already decoded, without decoding it a second time. Links to files with a percent sign in the name then work like any other.</p>
-<pre class="a"><code><mark>filename = params[:filename].tr(&#39;/&#39;, &#39;-&#39;) if params[:filename].present?</mark>
+<p class="d">The connection drops in the same way, and Save is enabled again within ten seconds. Once the connection returns, the budget is saved with all 30 lines.</p>
+<p class="t"><strong>The fix:</strong> Re-enable the form in a <code>.finally()</code> after <code>refreshRow()</code>, and abort the cost request after 10 seconds with <code>AbortSignal.timeout(10000)</code>.</p>
+<pre class="a"><code><mark>void this.refreshRow(id).finally(() =&#62; this.enableForm());</mark>
+</code></pre>
+<pre class="a"><code>const response = await fetch(this.updateUrlValue, {
+<mark>  signal: AbortSignal.timeout(10000),</mark>
+  method: &#39;POST&#39;,
 </code></pre>
 </section>
 </div>
-<p class="u">AGPL-3.0 licence</p> </div>
+<p class="u">GPL-3.0 licence</p> </div>
 <div class="i k" id="panel-ruby-3">
 <a class="j" href="https://github.com/forem/forem" title="22,841 GitHub stars on 9 Dec 2026">★ 23k</a>
 <h3 class="l"><a href="https://github.com/forem/forem">forem/forem</a> at commit 4b7be9b</h3>
@@ -1721,35 +1735,27 @@ fetch(`/user_blocks/${profileUserId}`)
 </div>
 <p class="u">AGPL-3.0 licence</p> </div>
 <div class="i k" id="panel-ruby-4">
-<a class="j" href="https://github.com/opf/openproject" title="18,121 GitHub stars on 9 Dec 2026">★ 18k</a>
-<h3 class="l"><a href="https://github.com/opf/openproject">opf/openproject</a> at commit c27b3a5</h3>
-<p class="n"><em>OpenProject is where teams plan projects, budgets and working hours.</em></p>
-<h4 class="r">A dropped connection can cost you the whole budget you typed in</h4>
+<a class="j" href="https://github.com/docusealco/docuseal" title="19,303 GitHub stars on 9 Dec 2026">★ 19k</a>
+<h3 class="l"><a href="https://github.com/docusealco/docuseal">docusealco/docuseal</a> at commit 50e7ff7</h3>
+<p class="n"><em>DocuSeal is an app for sending contracts and signing them online.</em></p>
+<h4 class="r">A percent sign in a file name can break an upload link</h4>
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">A project manager enters 30 budget lines and the connection drops. When hours, units, a person or a cost type change, OpenProject recalculates the cost of that line and disables Save until the server answers. The request fails, Save stays disabled, and nothing explains that only another successful change enables it again. The manager reloads the page, and all 30 lines are lost.</p>
-<p class="e"><a href="https://github.com/opf/openproject/blob/c27b3a51230c/frontend/src/stimulus/controllers/dynamic/costs/budget-subform.controller.ts#L72">budget-subform.controller.ts, line 72</a></p>
-<pre class="a"><code><mark>void this.refreshRow(id);</mark>
-</code></pre>
-<p class="e"><a href="https://github.com/opf/openproject/blob/c27b3a51230c/frontend/src/stimulus/controllers/dynamic/costs/budget-subform.controller.ts#L101">budget-subform.controller.ts, line 101</a></p>
-<pre class="a"><code>const response = await fetch(this.updateUrlValue, {
-  method: &#39;POST&#39;,
+<p class="d">A company&#39;s internal tool has a link that opens each offer in DocuSeal, and it works for months. Then the link for &#34;Offer 20% off.pdf&#34; fails with only &#34;Unable to upload file.&#34; The percent sign is the cause, and the link works only after the file is renamed.</p>
+<p class="e"><a href="https://github.com/docusealco/docuseal/blob/50e7ff77b789/app/controllers/templates_uploads_controller.rb#L66">templates_uploads_controller.rb, line 66</a></p>
+<pre class="a"><code><mark>filename = URI.decode_www_form_component(params[:filename]).tr(&#39;/&#39;, &#39;-&#39;) if params[:filename].present?</mark>
 </code></pre>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The connection drops in the same way, and Save is enabled again within ten seconds. Once the connection returns, the budget is saved with all 30 lines.</p>
-<p class="t"><strong>The fix:</strong> Re-enable the form in a <code>.finally()</code> after <code>refreshRow()</code>, and abort the cost request after 10 seconds with <code>AbortSignal.timeout(10000)</code>.</p>
-<pre class="a"><code><mark>void this.refreshRow(id).finally(() =&#62; this.enableForm());</mark>
-</code></pre>
-<pre class="a"><code>const response = await fetch(this.updateUrlValue, {
-<mark>  signal: AbortSignal.timeout(10000),</mark>
-  method: &#39;POST&#39;,
+<p class="d">The same link is opened. DocuSeal loads the file like any other offer, ready to prepare for signature.</p>
+<p class="t"><strong>The fix:</strong> Use <code>params[:filename]</code> as Rails delivers it, already decoded, without decoding it a second time. Links to files with a percent sign in the name then work like any other.</p>
+<pre class="a"><code><mark>filename = params[:filename].tr(&#39;/&#39;, &#39;-&#39;) if params[:filename].present?</mark>
 </code></pre>
 </section>
 </div>
-<p class="u">GPL-3.0 licence</p> </div>
+<p class="u">AGPL-3.0 licence</p> </div>
 </div>
 </div>
 <div class="w" data-lang="swift">
@@ -1762,8 +1768,8 @@ fetch(`/user_blocks/${profileUserId}`)
 <li><label class="h" for="demo-swift-1"><span class="m">Code App</span><span class="q">Save can fail without telling you</span></label></li>
 <li><label class="h" for="demo-swift-2"><span class="m">Damus</span><span class="q">Signed-out devices keep receiving notifications</span></label></li>
 <li><label class="h" for="demo-swift-3"><span class="m">CodexBar</span><span class="q">AI spending can be reported lower than it is</span></label></li>
-<li><label class="h" for="demo-swift-4"><span class="m">Mastodon for iPhone</span><span class="q">Notification filters may never be saved</span></label></li>
-<li><label class="h" for="demo-swift-5"><span class="m">Signal for iPhone</span><span class="q">Very long messages are cut off without a warning</span></label></li>
+<li><label class="h" for="demo-swift-4"><span class="m">Signal for iPhone</span><span class="q">Very long messages are cut off without a warning</span></label></li>
+<li><label class="h" for="demo-swift-5"><span class="m">Mastodon for iPhone</span><span class="q">Notification filters may never be saved</span></label></li>
 </ul>
 <div class="B">
 <div class="i k" id="panel-swift-1">
@@ -1850,6 +1856,43 @@ fetch(`/user_blocks/${profileUserId}`)
 </div>
 <p class="u">MIT licence</p> </div>
 <div class="i k" id="panel-swift-4">
+<a class="j" href="https://github.com/signalapp/Signal-iOS" title="12,373 GitHub stars on 14 Dec 2026">★ 12k</a>
+<h3 class="l"><a href="https://github.com/signalapp/Signal-iOS">signalapp/Signal-iOS</a> at commit bfac545</h3>
+<p class="n"><em>Signal is a private messenger, and this is its iPhone app.</em></p>
+<h4 class="r">Very long messages are cut off without a warning</h4>
+<div class="s">
+<section class="c o">
+<h4 class="b">Before</h4>
+<p class="d">A journalist pastes the written record of a two-hour interview into a chat and sends it. Signal sends only about the first 65,000 characters. Neither side is told, and the editor takes the shortened text for the whole interview.</p>
+<p class="e"><a href="https://github.com/signalapp/Signal-iOS/blob/bfac545b7c9c/SignalServiceKit/Messages/Attachments/V2/ContentValidation/AttachmentContentValidatorImpl.swift#L243">AttachmentContentValidatorImpl.swift, line 243</a></p>
+<pre class="a"><code>// Trim to the max length for oversize text.
+<mark>// TODO: throw a user-visible error if we pass this threshold; for now silently truncate.</mark>
+<mark>let oversizedTextData = Data(messageBody.text.trimToUtf8ByteCount(OWSMediaUtils.kMaxOversizeTextMessageSendSizeBytes).utf8)</mark>
+</code></pre>
+<p class="e"><a href="https://github.com/signalapp/Signal-iOS/blob/bfac545b7c9c/Signal/ConversationView/ConversationViewController+ConversationInputToolbarDelegate.swift#L120">ConversationViewController+ConversationInputToolbarDelegate.swift, line 120</a></p>
+<pre class="a"><code><mark>guard !messageBody.text.isEmpty else {</mark>
+    return
+}
+</code></pre>
+</section>
+<section class="c p">
+<h4 class="b">After</h4>
+<p class="d">The journalist sends the same record. Signal reports that the message is too long, so it can be sent in two parts.</p>
+<p class="t"><strong>The fix:</strong> Check the length before sending. If the text is over <code>kMaxOversizeTextMessageSendSizeBytes</code> (64 KB), show an alert and do not send it.</p>
+<pre class="a"><code>guard !messageBody.text.isEmpty else {
+    return
+}
+
+<mark>guard messageBody.text.utf8.count &#60;= OWSMediaUtils.kMaxOversizeTextMessageSendSizeBytes else {</mark>
+<mark>    OWSActionSheets.showActionSheet(message: OWSLocalizedString(&#34;MESSAGE_TOO_LONG&#34;, comment: &#34;Shown when a message is too long to send.&#34;))</mark>
+<mark>    return</mark>
+<mark>}</mark>
+</code></pre>
+</section>
+</div>
+<p class="u">AGPL-3.0 licence</p>
+</div>
+<div class="i k" id="panel-swift-5">
 <a class="j" href="https://github.com/mastodon/mastodon-ios" title="2,287 GitHub stars on 9 Dec 2026">★ 2.3k</a>
 <h3 class="l"><a href="https://github.com/mastodon/mastodon-ios">mastodon/mastodon-ios</a> at commit 02f1b4e</h3>
 <p class="n"><em>Mastodon is a social network without ads, and this is its official iPhone app.</em></p>
@@ -1889,43 +1932,6 @@ fetch(`/user_blocks/${profileUserId}`)
 </section>
 </div>
 <p class="u">GPL-3.0 licence</p> </div>
-<div class="i k" id="panel-swift-5">
-<a class="j" href="https://github.com/signalapp/Signal-iOS" title="12,373 GitHub stars on 14 Dec 2026">★ 12k</a>
-<h3 class="l"><a href="https://github.com/signalapp/Signal-iOS">signalapp/Signal-iOS</a> at commit bfac545</h3>
-<p class="n"><em>Signal is a private messenger, and this is its iPhone app.</em></p>
-<h4 class="r">Very long messages are cut off without a warning</h4>
-<div class="s">
-<section class="c o">
-<h4 class="b">Before</h4>
-<p class="d">A journalist pastes the written record of a two-hour interview into a chat and sends it. Signal sends only about the first 65,000 characters. Neither side is told, and the editor takes the shortened text for the whole interview.</p>
-<p class="e"><a href="https://github.com/signalapp/Signal-iOS/blob/bfac545b7c9c/SignalServiceKit/Messages/Attachments/V2/ContentValidation/AttachmentContentValidatorImpl.swift#L243">AttachmentContentValidatorImpl.swift, line 243</a></p>
-<pre class="a"><code>// Trim to the max length for oversize text.
-<mark>// TODO: throw a user-visible error if we pass this threshold; for now silently truncate.</mark>
-<mark>let oversizedTextData = Data(messageBody.text.trimToUtf8ByteCount(OWSMediaUtils.kMaxOversizeTextMessageSendSizeBytes).utf8)</mark>
-</code></pre>
-<p class="e"><a href="https://github.com/signalapp/Signal-iOS/blob/bfac545b7c9c/Signal/ConversationView/ConversationViewController+ConversationInputToolbarDelegate.swift#L120">ConversationViewController+ConversationInputToolbarDelegate.swift, line 120</a></p>
-<pre class="a"><code><mark>guard !messageBody.text.isEmpty else {</mark>
-    return
-}
-</code></pre>
-</section>
-<section class="c p">
-<h4 class="b">After</h4>
-<p class="d">The journalist sends the same record. Signal reports that the message is too long, so it can be sent in two parts.</p>
-<p class="t"><strong>The fix:</strong> Check the length before sending. If the text is over <code>kMaxOversizeTextMessageSendSizeBytes</code> (64 KB), show an alert and do not send it.</p>
-<pre class="a"><code>guard !messageBody.text.isEmpty else {
-    return
-}
-
-<mark>guard messageBody.text.utf8.count &#60;= OWSMediaUtils.kMaxOversizeTextMessageSendSizeBytes else {</mark>
-<mark>    OWSActionSheets.showActionSheet(message: OWSLocalizedString(&#34;MESSAGE_TOO_LONG&#34;, comment: &#34;Shown when a message is too long to send.&#34;))</mark>
-<mark>    return</mark>
-<mark>}</mark>
-</code></pre>
-</section>
-</div>
-<p class="u">AGPL-3.0 licence</p>
-</div>
 </div>
 </div>
 <div class="w" data-lang="cpp">
@@ -1933,66 +1939,12 @@ fetch(`/user_blocks/${profileUserId}`)
 <input class="f g" type="radio" name="demo-cpp" id="demo-cpp-2">
 <input class="f g" type="radio" name="demo-cpp" id="demo-cpp-3">
 <ul class="x" aria-label="Problems, the worst first">
-<li><label class="h" for="demo-cpp-1"><span class="m">Sigil</span><span class="q">Edits made in another program can be lost on save</span></label></li>
+<li><label class="h" for="demo-cpp-1"><span class="m">Godot</span><span class="q">A dropped connection freezes a web game&#39;s loading screen</span></label></li>
 <li><label class="h" for="demo-cpp-2"><span class="m">OpenRCT2</span><span class="q">One typo can erase a game server&#39;s user roles</span></label></li>
-<li><label class="h" for="demo-cpp-3"><span class="m">Godot</span><span class="q">A dropped connection freezes a web game&#39;s loading screen</span></label></li>
+<li><label class="h" for="demo-cpp-3"><span class="m">Sigil</span><span class="q">Edits made in another program can be lost on save</span></label></li>
 </ul>
 <div class="B">
 <div class="i k" id="panel-cpp-1">
-<a class="j" href="https://github.com/Sigil-Ebook/Sigil" title="7,090 GitHub stars on 9 Dec 2026">★ 7.1k</a>
-<h3 class="l"><a href="https://github.com/Sigil-Ebook/Sigil">Sigil-Ebook/Sigil</a> at commit 3608d36</h3>
-<p class="n"><em>Sigil is a free app that writers use to make and edit e-books.</em></p>
-<h4 class="r">Edits made in another program can be lost on save</h4>
-<div class="s">
-<section class="c o">
-<h4 class="b">Before</h4>
-<p class="d">Sigil reloads a chapter when another program changes it. An editor corrects 40 typos in chapter 3 in an external editor and saves. At that moment another process, such as a virus scanner, still holds the file, so Sigil cannot read it. The book is saved in Sigil, and all 40 typos are back.</p>
-<p class="e"><a href="https://github.com/Sigil-Ebook/Sigil/blob/3608d366731b/src/ResourceObjects/HTMLResource.cpp#L73">HTMLResource.cpp, line 73</a></p>
-<pre class="a"><code>} catch (CannotOpenFile&#38;) {
-<mark>    //</mark>
-}
-</code></pre>
-</section>
-<section class="c p">
-<h4 class="b">After</h4>
-<p class="d">The same 40 corrections are made. Sigil reports that it could not read chapter 3, the chapter is saved again, and the book keeps the corrections.</p>
-<p class="t"><strong>The fix:</strong> In that <code>catch</code>, show a warning that the chapter was changed but could not be read and should be saved again in the other program. The user then knows that Sigil still holds the old text.</p>
-<pre class="a"><code>} catch (CannotOpenFile&#38;) {
-<mark>    Utility::DisplayStdWarningDialog(tr(&#34;%1 was changed but could not be read. Save it again in the other program.&#34;).arg(ShortPathName()));</mark>
-}
-</code></pre>
-</section>
-</div>
-<p class="u">GPL-3.0 licence</p> </div>
-<div class="i k" id="panel-cpp-2">
-<a class="j" href="https://github.com/OpenRCT2/OpenRCT2" title="16,673 GitHub stars on 9 Dec 2026">★ 17k</a>
-<h3 class="l"><a href="https://github.com/OpenRCT2/OpenRCT2">OpenRCT2/OpenRCT2</a> at commit 28f1585</h3>
-<p class="n"><em>OpenRCT2 is a free remake of the game RollerCoaster Tycoon 2 that friends can play together online on a shared server.</em></p>
-<h4 class="r">One typo can erase a game server&#39;s user roles</h4>
-<div class="s">
-<section class="c o">
-<h4 class="b">Before</h4>
-<p class="d">A community server keeps a user file that assigns roles such as moderator. The operator edits it by hand to add a moderator, misses a comma and restarts the server. The file is replaced by one containing only the operator, and every role assigned to the 40 regular players is gone.</p>
-<p class="e"><a href="https://github.com/OpenRCT2/OpenRCT2/blob/28f1585c394b/src/openrct2/network/NetworkUser.cpp#L110">NetworkUser.cpp, line 110</a></p>
-<pre class="a"><code><mark>catch (const std::exception&#38;)</mark>
-{
-}
-</code></pre>
-</section>
-<section class="c p">
-<h4 class="b">After</h4>
-<p class="d">The same typo is made and the server restarted. It reports that the user file is invalid and leaves the file unchanged.</p>
-<p class="t"><strong>The fix:</strong> When <code>save</code> cannot read the existing file, log that the file was not saved because it has a mistake, and return without writing. The hand-edited file stays as it is, so the comma can be fixed.</p>
-<pre class="a"><code><mark>catch (const std::exception&#38; ex)</mark>
-{
-<mark>    Console::Error::WriteLine(&#34;%s was not saved, it has a mistake. %s&#34;, path.c_str(), ex.what());</mark>
-<mark>    return;</mark>
-}
-</code></pre>
-</section>
-</div>
-<p class="u">GPL-3.0 licence</p> </div>
-<div class="i k" id="panel-cpp-3">
 <a class="j" href="https://github.com/godotengine/godot" title="121,835 GitHub stars on 9 Dec 2026">★ 122k</a>
 <h3 class="l"><a href="https://github.com/godotengine/godot">godotengine/godot</a> at commit 52535d7</h3>
 <p class="n"><em>Godot is a free tool for making games, including games you play in the browser.</em></p>
@@ -2035,6 +1987,60 @@ fetch(`/user_blocks/${profileUserId}`)
 </section>
 </div>
 <p class="u">MIT licence</p> </div>
+<div class="i k" id="panel-cpp-2">
+<a class="j" href="https://github.com/OpenRCT2/OpenRCT2" title="16,673 GitHub stars on 9 Dec 2026">★ 17k</a>
+<h3 class="l"><a href="https://github.com/OpenRCT2/OpenRCT2">OpenRCT2/OpenRCT2</a> at commit 28f1585</h3>
+<p class="n"><em>OpenRCT2 is a free remake of the game RollerCoaster Tycoon 2 that friends can play together online on a shared server.</em></p>
+<h4 class="r">One typo can erase a game server&#39;s user roles</h4>
+<div class="s">
+<section class="c o">
+<h4 class="b">Before</h4>
+<p class="d">A community server keeps a user file that assigns roles such as moderator. The operator edits it by hand to add a moderator, misses a comma and restarts the server. The file is replaced by one containing only the operator, and every role assigned to the 40 regular players is gone.</p>
+<p class="e"><a href="https://github.com/OpenRCT2/OpenRCT2/blob/28f1585c394b/src/openrct2/network/NetworkUser.cpp#L110">NetworkUser.cpp, line 110</a></p>
+<pre class="a"><code><mark>catch (const std::exception&#38;)</mark>
+{
+}
+</code></pre>
+</section>
+<section class="c p">
+<h4 class="b">After</h4>
+<p class="d">The same typo is made and the server restarted. It reports that the user file is invalid and leaves the file unchanged.</p>
+<p class="t"><strong>The fix:</strong> When <code>save</code> cannot read the existing file, log that the file was not saved because it has a mistake, and return without writing. The hand-edited file stays as it is, so the comma can be fixed.</p>
+<pre class="a"><code><mark>catch (const std::exception&#38; ex)</mark>
+{
+<mark>    Console::Error::WriteLine(&#34;%s was not saved, it has a mistake. %s&#34;, path.c_str(), ex.what());</mark>
+<mark>    return;</mark>
+}
+</code></pre>
+</section>
+</div>
+<p class="u">GPL-3.0 licence</p> </div>
+<div class="i k" id="panel-cpp-3">
+<a class="j" href="https://github.com/Sigil-Ebook/Sigil" title="7,090 GitHub stars on 9 Dec 2026">★ 7.1k</a>
+<h3 class="l"><a href="https://github.com/Sigil-Ebook/Sigil">Sigil-Ebook/Sigil</a> at commit 3608d36</h3>
+<p class="n"><em>Sigil is a free app that writers use to make and edit e-books.</em></p>
+<h4 class="r">Edits made in another program can be lost on save</h4>
+<div class="s">
+<section class="c o">
+<h4 class="b">Before</h4>
+<p class="d">Sigil reloads a chapter when another program changes it. An editor corrects 40 typos in chapter 3 in an external editor and saves. At that moment another process, such as a virus scanner, still holds the file, so Sigil cannot read it. The book is saved in Sigil, and all 40 typos are back.</p>
+<p class="e"><a href="https://github.com/Sigil-Ebook/Sigil/blob/3608d366731b/src/ResourceObjects/HTMLResource.cpp#L73">HTMLResource.cpp, line 73</a></p>
+<pre class="a"><code>} catch (CannotOpenFile&#38;) {
+<mark>    //</mark>
+}
+</code></pre>
+</section>
+<section class="c p">
+<h4 class="b">After</h4>
+<p class="d">The same 40 corrections are made. Sigil reports that it could not read chapter 3, the chapter is saved again, and the book keeps the corrections.</p>
+<p class="t"><strong>The fix:</strong> In that <code>catch</code>, show a warning that the chapter was changed but could not be read and should be saved again in the other program. The user then knows that Sigil still holds the old text.</p>
+<pre class="a"><code>} catch (CannotOpenFile&#38;) {
+<mark>    Utility::DisplayStdWarningDialog(tr(&#34;%1 was changed but could not be read. Save it again in the other program.&#34;).arg(ShortPathName()));</mark>
+}
+</code></pre>
+</section>
+</div>
+<p class="u">GPL-3.0 licence</p> </div>
 </div>
 </div>
 </div>
