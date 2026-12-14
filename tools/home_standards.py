@@ -9,7 +9,9 @@ overview public/compliance.html, so every number comes from the data
     frameworks; a pick that is not in the catalogue, or has no points, is left
     out, never invented, and so is one with nothing in Free or Detect.
 Card labels are cumulative per plan (each plan includes the ones below), bar
-segments exclusive, as the home cards always were. Run, then
+segments exclusive, as the home cards always were. The overview's points that
+are "Detect, coming" are claimed by no plan yet, so a card counts them only
+where everything counts, in Enterprise. Run, then
 node tools/home_critical.mjs to rebuild public/index.html.
     python3 -I tools/home_standards.py [--check]"""
 import html
@@ -42,6 +44,8 @@ def read_catalogue(text):
             continue
         nums = [int(x.replace(",", "")) for x in re.findall(r'<td class="num">([\d,]+)', cells)]
         unit = re.search(r'cover__unit">([^<]+)', cells)
+        if len(nums) == 6:  # points, Free, Detect, "Detect, coming", Transform, Enterprise
+            nums = nums[:3] + [nums[4], nums[5] + nums[3]]
         frameworks += 1
         if len(nums) == 5 and unit:
             points += nums[0]
