@@ -9,12 +9,12 @@
 
 
 <title>Bugs in Visual Studio Code: what our code scan found</title>
-<meta name="description" content="What a code scan of Visual Studio Code (microsoft/vscode) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta name="description" content="What a code scan of Visual Studio Code (microsoft/vscode) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <link rel="canonical" href="https://sloptopop.dev/results/microsoft__vscode">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sloptopop">
 <meta property="og:title" content="Bugs in Visual Studio Code: what our code scan found">
-<meta property="og:description" content="What a code scan of Visual Studio Code (microsoft/vscode) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta property="og:description" content="What a code scan of Visual Studio Code (microsoft/vscode) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <meta property="og:url" content="https://sloptopop.dev/results/microsoft__vscode">
 <meta property="og:image" content="https://sloptopop.dev/assets/share.png">
 <meta property="og:image:type" content="image/png">
@@ -5035,105 +5035,72 @@ body {
   </div>
 
   <h2 class="projects__name" id="noticed">What the scan noticed</h2>
-  <p>The scan noticed 14,428 issues of 85 kinds. Here are 9 varied examples, most serious first. A machine noticed them, so some may not be real problems.</p>
-  <h3>Fix now</h3>
-  <p class="fineprint for-beginner">Someone could steal data, spend money or break the app.</p>
-  <ol class="projects">
-    <li class="project">
-      <div class="story" id="secrets-committed">
-        <h4 class="story__title">A password or key is saved in your code <span class="pill">1 of 35 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Anyone who can see the project can use it to reach your accounts or data. Deleting the line does not help, because old versions still hold it.</p>
-        <p><strong>What to do:</strong> Create a new key at the provider and switch off the old one. Then read the key from a setting outside the code.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/microsoft/vscode/blob/11df9987a8938fbd8f04dd9c0a96c94ba3f1c0c4/extensions/copilot/src/platform/telemetry/node/azureInsights.ts#L14">extensions/copilot/src/platform/telemetry/node/azureInsights.ts:14</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="tls-verification-disabled">
-        <h4 class="story__title">The app does not check who it is talking to <span class="pill">1 of 3 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Someone on the network can pretend to be the other side and read or change the data, such as passwords or payments, without anyone noticing.</p>
-        <p><strong>What to do:</strong> Switch the check back on. If it fails, fix the certificate or trust that one certificate.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/microsoft/vscode/blob/11df9987a8938fbd8f04dd9c0a96c94ba3f1c0c4/src/vs/platform/localTranscription/node/localTranscriptionService.ts#L391">src/vs/platform/localTranscription/node/localTranscriptionService.ts:391</a></li>
-        </ul>
-      </div>
-    </li>
-  </ol>
+  <p>The scan noticed 14,428 issues of 85 kinds. A machine noticed them, so some may not be real problems. Here are 6 of them, each read in the project's source, most serious first.</p>
   <h3>Fix soon</h3>
-  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="deps-circular">
-        <h4 class="story__title">Files depend on each other in a circle <span class="pill">1 of 52 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Each change is harder and the files cannot be split. In Python, JavaScript, TypeScript, Ruby and PHP the app can also fail as it starts. Often it works for now.</p>
-        <p><strong>What to do:</strong> Move the part that both need into a new file, and let both use that file.</p>
+      <div class="story" id="agent-as10-missing-timeout">
+        <h4 class="story__title">Signing in can wait forever if the server never answers</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The command line tool sets no time limit when it contacts the login service. If that service accepts the connection but never replies, sign-in or token renewal just hangs.</p>
+        <p><strong>What to do:</strong> Set a time limit for login requests, for example 30 seconds. The code around them already handles failed requests.</p>
         <ul class="story__file">
-<li><a href="https://github.com/microsoft/vscode/blob/11df9987a8938fbd8f04dd9c0a96c94ba3f1c0c4/.vscode/extensions/vscode-selfhost-test-provider/src/coverageProvider.ts#L8">.vscode/extensions/vscode-selfhost-test-provider/src/coverageProvider.ts:8</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="types-disabled">
-        <h4 class="story__title">Type checking is switched off <span class="pill">1 of 19 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Simple mistakes, such as text where a number belongs, are not caught early and can show up as errors for your users.</p>
-        <p><strong>What to do:</strong> Turn strict checking on and fix the errors that appear. Doing it one file at a time is fine.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/microsoft/vscode/blob/11df9987a8938fbd8f04dd9c0a96c94ba3f1c0c4/extensions/typescript-language-features/test-workspace/tsconfig.json">extensions/typescript-language-features/test-workspace/tsconfig.json</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="tests-no-coverage-floor">
-        <h4 class="story__title">Nothing stops test coverage from dropping <span class="pill">1 of 3 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> More code can go untested over time without anyone deciding it, so bugs reach users in parts that nobody checks any more.</p>
-        <p><strong>What to do:</strong> Set a lowest allowed value in your test settings, starting at today&#39;s level.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/microsoft/vscode/blob/11df9987a8938fbd8f04dd9c0a96c94ba3f1c0c4/cli/Cargo.toml">cli/Cargo.toml</a></li>
+<li><a href="https://github.com/microsoft/vscode/blob/11df9987a8938fbd8f04dd9c0a96c94ba3f1c0c4/cli/src/auth.rs#L432">cli/src/auth.rs:432</a></li>
         </ul>
       </div>
     </li>
   </ol>
   <h3>Before it grows</h3>
-  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="agent-as07-any-type">
-        <h4 class="story__title">Type checking is switched off for a value <span class="pill">1 of 5,091 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Mistakes such as treating a price as text are no longer caught early, so a customer can see a wrong total or an error page instead.</p>
-        <p><strong>What to do:</strong> Give the value its real type. If you do not know it, use &#34;unknown&#34; and check the value before using it.</p>
+      <div class="story" id="arch-duplicate-across-units">
+        <h4 class="story__title">The same cache code exists twice, for CSS and for HTML</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The CSS and HTML helpers each have their own copy of this file, and only one import line differs. A fix made in one copy does not reach the other.</p>
+        <p><strong>What to do:</strong> Move the cache into one small shared module that both helpers use. Let each helper pass in its own document type.</p>
         <ul class="story__file">
-<li><a href="https://github.com/microsoft/vscode/blob/11df9987a8938fbd8f04dd9c0a96c94ba3f1c0c4/.vscode/extensions/vscode-selfhost-test-provider/src/streamSplitter.ts#L34">.vscode/extensions/vscode-selfhost-test-provider/src/streamSplitter.ts:34</a></li>
+<li><a href="https://github.com/microsoft/vscode/blob/11df9987a8938fbd8f04dd9c0a96c94ba3f1c0c4/extensions/css-language-features/server/src/languageModelCache.ts#L14">extensions/css-language-features/server/src/languageModelCache.ts:14</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="complexity-no-useless-escape-in-regex">
-        <h4 class="story__title">A text has a backslash it does not need <span class="pill">1 of 631 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
-        <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
+      <div class="story" id="deps-circular">
+        <h4 class="story__title">Two Emmet files depend on each other in a circle</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The file that reads documents needs the helper file, and the helper file needs it back. It works today, but neither can be moved or reused without the other.</p>
+        <p><strong>What to do:</strong> Move the small style sheet check into its own file and let both files use it from there. The helper file will still need the document reader, but the reader will no longer need the helper file, so the circle is gone.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/microsoft/vscode/blob/11df9987a8938fbd8f04dd9c0a96c94ba3f1c0c4/extensions/emmet/src/parseDocument.ts#L10">extensions/emmet/src/parseDocument.ts:10</a></li>
+        </ul>
+      </div>
+    </li>
+  </ol>
+  <h3>Good to know</h3>
+  <ol class="projects">
+    <li class="project">
+      <div class="story" id="errors-swallowed">
+        <h4 class="story__title">Cancelling and a real error look the same in Move View</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> When you close the list of views, the code treats that as an error and silently ignores it. A real error while building that list would be ignored the same way, with no message or log entry.</p>
+        <p><strong>What to do:</strong> Treat closing the list as a normal result. Then log any other error instead of dropping it.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/microsoft/vscode/blob/11df9987a8938fbd8f04dd9c0a96c94ba3f1c0c4/src/vs/workbench/browser/actions/layoutActions.ts#L885">src/vs/workbench/browser/actions/layoutActions.ts:885</a></li>
+        </ul>
+      </div>
+    </li>
+    <li class="project">
+      <div class="story" id="tests-no-coverage-floor">
+        <h4 class="story__title">The checks do not measure how much of the command line tool is tested</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The automatic checks run this tool&#39;s tests, but do not measure how much of the code they reach. If new code arrives without tests, these checks will not point it out.</p>
+        <p><strong>What to do:</strong> Measure test coverage in the automatic checks first. Then use that first result as the lowest allowed value.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/microsoft/vscode/blob/11df9987a8938fbd8f04dd9c0a96c94ba3f1c0c4/cli/Cargo.toml#L1">cli/Cargo.toml:1</a></li>
+        </ul>
+      </div>
+    </li>
+    <li class="project">
+      <div class="story" id="analyzer-finding">
+        <h4 class="story__title">A search pattern has a backslash it does not need</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The pattern works correctly, so nothing is broken. The extra backslash only makes it a little harder to read.</p>
+        <p><strong>What to do:</strong> Remove the backslash before the ~ sign. The pattern will match exactly the same text.</p>
         <ul class="story__file">
 <li><a href="https://github.com/microsoft/vscode/blob/11df9987a8938fbd8f04dd9c0a96c94ba3f1c0c4/.eslint-plugin-local/code-import-patterns.ts#L208">.eslint-plugin-local/code-import-patterns.ts:208</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="performance-no-accumulating-spread">
-        <h4 class="story__title">A list is copied again and again, slowing the app <span class="pill">1 of 528 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> The app could feel slow with a lot of data. With little data you may never notice.</p>
-        <p><strong>What to do:</strong> Open each place and start with code that runs often.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/microsoft/vscode/blob/11df9987a8938fbd8f04dd9c0a96c94ba3f1c0c4/.vscode/extensions/vscode-selfhost-test-provider/src/testOutputScanner.ts#L349">.vscode/extensions/vscode-selfhost-test-provider/src/testOutputScanner.ts:349</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="quality-no-primitive-wrappers">
-        <h4 class="story__title">A simple value is wrapped and comparisons go wrong <span class="pill">1 of 78 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
-        <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/microsoft/vscode/blob/11df9987a8938fbd8f04dd9c0a96c94ba3f1c0c4/extensions/copilot/src/extension/prompt/common/intents.ts#L65">extensions/copilot/src/extension/prompt/common/intents.ts:65</a></li>
         </ul>
       </div>
     </li>

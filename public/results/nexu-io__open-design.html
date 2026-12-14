@@ -9,12 +9,12 @@
 
 
 <title>Bugs in Open Design: what our code scan found · sloptopop</title>
-<meta name="description" content="What a code scan of Open Design (nexu-io/open-design) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta name="description" content="What a code scan of Open Design (nexu-io/open-design) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <link rel="canonical" href="https://sloptopop.dev/results/nexu-io__open-design">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sloptopop">
 <meta property="og:title" content="Bugs in Open Design: what our code scan found">
-<meta property="og:description" content="What a code scan of Open Design (nexu-io/open-design) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta property="og:description" content="What a code scan of Open Design (nexu-io/open-design) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <meta property="og:url" content="https://sloptopop.dev/results/nexu-io__open-design">
 <meta property="og:image" content="https://sloptopop.dev/assets/share.png">
 <meta property="og:image:type" content="image/png">
@@ -5017,7 +5017,7 @@ body {
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said for-beginner">On a Windows laptop, you delete a client&#39;s secret presentation project while its file is still open in PowerPoint. The project disappears from the list, but its files stay on the laptop. Later you lend the laptop to a colleague.</p>
+            <p class="turn__said for-beginner">On a Windows laptop, you delete a client&#39;s secret presentation project while its file is still open in PowerPoint. The project disappears from the list and no error is shown, but the open file stays on the laptop. Later you lend the laptop to a colleague.</p>
             <p class="story__file"><a href="https://github.com/nexu-io/open-design/blob/de4359c6ee6b4f36f9585b7d6c146e26ccb7f2bf/apps/daemon/src/routes/project/index.ts#L5682" rel="noopener noreferrer">index.ts, line 5682</a></p>
             <pre class="turn__code"><code>dbDeleteProject(db, req.params.id);
 <mark>await removeProjectDir(PROJECTS_DIR, req.params.id).catch(() =&#62; {});</mark>
@@ -5025,7 +5025,7 @@ body {
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said for-beginner">You delete the secret presentation while it is still open in PowerPoint. The app tells you it failed and the project stays on your list, so you close PowerPoint and delete it for good.</p>
+            <p class="turn__said for-beginner">You delete the secret presentation while it is still open in PowerPoint. The app tells you it failed and the project stays on your list, so you close PowerPoint and delete it again, this time for good.</p>
             <p class="turn__fix"><strong>The fix:</strong> Await <code>removeProjectDir()</code> before <code>dbDeleteProject()</code>, so a failed removal ends the request with an error and the project stays in the list.</p>
             <pre class="turn__code"><code><mark>await removeProjectDir(PROJECTS_DIR, req.params.id);</mark>
 dbDeleteProject(db, req.params.id);
@@ -5037,105 +5037,49 @@ dbDeleteProject(db, req.params.id);
   </div>
 
   <h2 class="projects__name" id="noticed">What the scan noticed</h2>
-  <p>The scan noticed 2,093 issues of 19 kinds. Here are 9 varied examples, most serious first. A machine noticed them, so some may not be real problems.</p>
-  <h3>Fix now</h3>
-  <p class="fineprint for-beginner">Someone could steal data, spend money or break the app.</p>
-  <ol class="projects">
-    <li class="project">
-      <div class="story" id="secrets-committed">
-        <h4 class="story__title">A password or key is saved in your code <span class="pill">1 of 5 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Anyone who can see the project can use it to reach your accounts or data. Deleting the line does not help, because old versions still hold it.</p>
-        <p><strong>What to do:</strong> Create a new key at the provider and switch off the old one. Then read the key from a setting outside the code.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/nexu-io/open-design/blob/de4359c6ee6b4f36f9585b7d6c146e26ccb7f2bf/tools/release/tests/channel-prepare.test.ts#L479">tools/release/tests/channel-prepare.test.ts:479</a></li>
-        </ul>
-      </div>
-    </li>
-  </ol>
-  <h3>Fix soon</h3>
-  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
+  <p>The scan noticed 2,093 issues of 19 kinds. A machine noticed them, so some may not be real problems. Here are 4 of them, each read in the project's source, most serious first.</p>
+  <h3>Before it grows</h3>
   <ol class="projects">
     <li class="project">
       <div class="story" id="types-disabled">
-        <h4 class="story__title">Type checking is switched off <span class="pill">1 of 44 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Simple mistakes, such as text where a number belongs, are not caught early and can show up as errors for your users.</p>
-        <p><strong>What to do:</strong> Turn strict checking on and fix the errors that appear. Doing it one file at a time is fine.</p>
+        <h4 class="story__title">Type checking is switched off for the file that manages AI runs</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> This file creates, saves and finishes each AI run. The project&#39;s type check skips it, so a misspelled field or a missing value here is only noticed if a test or a real run hits it.</p>
+        <p><strong>What to do:</strong> Describe what a run contains as a type and use it in the functions of this file, a few at a time. Then remove the line that switches the check off and fix the errors that remain.</p>
         <ul class="story__file">
-<li><a href="https://github.com/nexu-io/open-design/blob/de4359c6ee6b4f36f9585b7d6c146e26ccb7f2bf/apps/daemon/src/agents.ts#L1">apps/daemon/src/agents.ts:1</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="deps-unpinned">
-        <h4 class="story__title">A package version is not fixed <span class="pill">1 of 10 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A new release can break your app overnight, and a hijacked one can add harmful code that reads your data. A list of exact versions lowers this.</p>
-        <p><strong>What to do:</strong> Write the exact version, and save the lockfile with your code.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/nexu-io/open-design/blob/de4359c6ee6b4f36f9585b7d6c146e26ccb7f2bf/packages/dsh-runtime/package.json#L49">packages/dsh-runtime/package.json:49</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="ci-nonblocking-checks">
-        <h4 class="story__title">A failing check does not stop a bad change <span class="pill">1 of 9 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Checks find errors that are then ignored, so broken code can go live, and the failures pile up until nobody reads them any more.</p>
-        <p><strong>What to do:</strong> Remove the setting that ignores failures, such as &#34;continue-on-error&#34; or &#34;|| true&#34;, and fix what then fails.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/nexu-io/open-design/blob/de4359c6ee6b4f36f9585b7d6c146e26ccb7f2bf/.github/workflows/ci.yml#L636">.github/workflows/ci.yml:636</a></li>
+<li><a href="https://github.com/nexu-io/open-design/blob/de4359c6ee6b4f36f9585b7d6c146e26ccb7f2bf/apps/daemon/src/runtimes/runs.ts#L1">apps/daemon/src/runtimes/runs.ts:1</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
       <div class="story" id="deps-circular">
-        <h4 class="story__title">Files depend on each other in a circle <span class="pill">1 of 3 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Each change is harder and the files cannot be split. In Python, JavaScript, TypeScript, Ruby and PHP the app can also fail as it starts. Often it works for now.</p>
-        <p><strong>What to do:</strong> Move the part that both need into a new file, and let both use that file.</p>
+        <h4 class="story__title">The settings window and the main app file need each other</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The settings window borrows one small helper from the main app file, which itself loads the settings window. It works today, but the window cannot be reused or tested without loading the whole app.</p>
+        <p><strong>What to do:</strong> Move that helper, and the one it relies on, into their own small file. Let both sides use that file.</p>
         <ul class="story__file">
-<li><a href="https://github.com/nexu-io/open-design/blob/de4359c6ee6b4f36f9585b7d6c146e26ccb7f2bf/apps/web/src/App.tsx#L45">apps/web/src/App.tsx:45</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="hook-missing">
-        <h4 class="story__title">No checks run before you upload code <span class="pill">1 place</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Broken code can be uploaded before anyone runs the tests, so others build on top of it. If checks run after the upload, the risk is small.</p>
-        <p><strong>What to do:</strong> Add a pre-push hook (a small script Git runs) that starts your tests.</p>
-        <ul class="story__file">
-<li>missing: .githooks/pre-push</li>
+<li><a href="https://github.com/nexu-io/open-design/blob/de4359c6ee6b4f36f9585b7d6c146e26ccb7f2bf/apps/web/src/components/SettingsDialog.tsx#L215">apps/web/src/components/SettingsDialog.tsx:215</a></li>
         </ul>
       </div>
     </li>
   </ol>
-  <h3>Before it grows</h3>
-  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
+  <h3>Good to know</h3>
   <ol class="projects">
     <li class="project">
+      <div class="story" id="agent-as10-missing-timeout">
+        <h4 class="story__title">Switching workspace has no time limit in the browser</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The app&#39;s local server limits its own online lookups, so this request normally ends by itself. If that server stalls, clicks on other workspaces do nothing until the request ends or the page is reloaded.</p>
+        <p><strong>What to do:</strong> Give the request a time limit in the browser that is longer than the server&#39;s own limits. When it runs out, show a short message, check which workspace is active and let the user try again.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/nexu-io/open-design/blob/de4359c6ee6b4f36f9585b7d6c146e26ccb7f2bf/apps/web/src/components/EntryNavRail.tsx#L2153">apps/web/src/components/EntryNavRail.tsx:2153</a></li>
+        </ul>
+      </div>
+    </li>
+    <li class="project">
       <div class="story" id="agent-as07-any-type">
-        <h4 class="story__title">Type checking is switched off for a value <span class="pill">1 of 1,493 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Mistakes such as treating a price as text are no longer caught early, so a customer can see a wrong total or an error page instead.</p>
-        <p><strong>What to do:</strong> Give the value its real type. If you do not know it, use &#34;unknown&#34; and check the value before using it.</p>
+        <h4 class="story__title">Type checking is switched off for an AI agent&#39;s tool settings</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> This step turns a list of name and value settings into the form some AI agents expect, with type checking off for each entry. Settings users add are checked earlier, but if a later code change misspelled a field here, it would quietly become empty text.</p>
+        <p><strong>What to do:</strong> Treat each entry as unknown and check that its name and value are both text before using it. Skip or report entries that do not fit.</p>
         <ul class="story__file">
 <li><a href="https://github.com/nexu-io/open-design/blob/de4359c6ee6b4f36f9585b7d6c146e26ccb7f2bf/apps/daemon/src/agent-protocol/acp/session-params.ts#L73">apps/daemon/src/agent-protocol/acp/session-params.ts:73</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="errors-swallowed">
-        <h4 class="story__title">An error is thrown away <span class="pill">1 of 235 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A failure looks like success, so the app goes on with wrong or missing data, such as an unsent invoice. It can be harmless for an optional step.</p>
-        <p><strong>What to do:</strong> Deal with the error, pass it on, or write it to your app&#39;s log (without personal data).</p>
-        <ul class="story__file">
-<li><a href="https://github.com/nexu-io/open-design/blob/de4359c6ee6b4f36f9585b7d6c146e26ccb7f2bf/apps/daemon/src/agent-protocol/acp/models.ts#L247">apps/daemon/src/agent-protocol/acp/models.ts:247</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="agent-as10-missing-timeout">
-        <h4 class="story__title">A network call without a time limit <span class="pill">1 of 208 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> If that service hangs, requests wait without end, and when enough pile up the whole app can stop answering, for example during a busy sale.</p>
-        <p><strong>What to do:</strong> Set a time limit, for example 10 seconds, and decide what should happen when it runs out.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/nexu-io/open-design/blob/de4359c6ee6b4f36f9585b7d6c146e26ccb7f2bf/.claude/skills/od-contribute/install.sh#L44">.claude/skills/od-contribute/install.sh:44</a></li>
         </ul>
       </div>
     </li>

@@ -9,12 +9,12 @@
 
 
 <title>Bugs in Documenso: what our code scan found · sloptopop</title>
-<meta name="description" content="What a code scan of Documenso (documenso/documenso) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta name="description" content="What a code scan of Documenso (documenso/documenso) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <link rel="canonical" href="https://sloptopop.dev/results/documenso__documenso">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sloptopop">
 <meta property="og:title" content="Bugs in Documenso: what our code scan found">
-<meta property="og:description" content="What a code scan of Documenso (documenso/documenso) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta property="og:description" content="What a code scan of Documenso (documenso/documenso) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <meta property="og:url" content="https://sloptopop.dev/results/documenso__documenso">
 <meta property="og:image" content="https://sloptopop.dev/assets/share.png">
 <meta property="og:image:type" content="image/png">
@@ -5032,101 +5032,102 @@ body {
   </div>
 
   <h2 class="projects__name" id="noticed">What the scan noticed</h2>
-  <p>The scan noticed 7,463 issues of 180 kinds. Here are 9 varied examples, most serious first. A machine noticed them, so some may not be real problems. Places marked <span class="badge">check this</span> come from checks that are often wrong: we show them anyway, because a false alarm is better than a miss.</p>
+  <p>The scan noticed 7,463 issues of 180 kinds. A machine noticed them, so some may not be real problems. Here are 9 of them, each read in the project's source, most serious first.</p>
   <h3>Fix soon</h3>
-  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="agent-as03-swallowed-error">
-        <h4 class="story__title">The app hides an error <span class="pill">1 of 124 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A failure may go unnoticed, for example a save that failed while the app says it worked.</p>
-        <p><strong>What to do:</strong> Tell the person that it failed, and write the error to your app&#39;s log.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/documenso/documenso/blob/d95266f575cc37c1b1e154273ff474c680b41ed4/apps/remix/app/components/dialogs/template-direct-link-dialog.tsx#L430">apps/remix/app/components/dialogs/template-direct-link-dialog.tsx:430</a> <span class="badge">check this</span></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
       <div class="story" id="db-multi-write-no-tx">
-        <h4 class="story__title">Several database changes that are not tied together <span class="pill">1 of 35 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A save could stop half-way, for example money taken from one account but not added to the other.</p>
-        <p><strong>What to do:</strong> Put the writes in one transaction, so that either all of them happen or none.</p>
+        <h4 class="story__title">A new document and its signing checks are saved in separate steps</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The document is created first, and the access and signing checks the caller asked for are saved afterwards. If that later step fails, the document already exists without those requested checks.</p>
+        <p><strong>What to do:</strong> Save the requested checks in the same all-or-nothing database step that creates the document. Then a failure leaves no half-finished document behind.</p>
         <ul class="story__file">
-<li><a href="https://github.com/documenso/documenso/blob/d95266f575cc37c1b1e154273ff474c680b41ed4/packages/api/v1/implementation.ts#L840">packages/api/v1/implementation.ts:840</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/documenso/documenso/blob/d95266f575cc37c1b1e154273ff474c680b41ed4/packages/api/v1/implementation.ts#L840">packages/api/v1/implementation.ts:840</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="arch-threat-model-missing">
-        <h4 class="story__title">There are no notes on how this service could be attacked <span class="pill">1 place</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> An obvious weak spot, such as an open admin page, can be missed because nobody looked for it on purpose, until an attacker finds it first.</p>
-        <p><strong>What to do:</strong> Write a short document: who could attack, what they might want, and what stops them. Keep it with the code.</p>
+      <div class="story" id="js-response-unchecked">
+        <h4 class="story__title">An error from the statistics service can be shown as real numbers</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The code never checks whether the statistics service answered with an error. An error message sent as data can become a chart entry with the value 0, and that answer may be cached for an hour.</p>
+        <p><strong>What to do:</strong> Check that the request succeeded before using the answer. If it failed, return an error that is not cached.</p>
         <ul class="story__file">
-<li><a href="https://github.com/documenso/documenso/tree/d95266f575cc37c1b1e154273ff474c680b41ed4">the whole project</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/documenso/documenso/blob/d95266f575cc37c1b1e154273ff474c680b41ed4/apps/openpage-api/app/community/total-stars/route.ts#L6">apps/openpage-api/app/community/total-stars/route.ts:6</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="tests-no-coverage-floor">
-        <h4 class="story__title">Nothing stops test coverage from dropping <span class="pill">1 place</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> More code can go untested over time without anyone deciding it, so bugs reach users in parts that nobody checks any more.</p>
-        <p><strong>What to do:</strong> Set a lowest allowed value in your test settings, starting at today&#39;s level.</p>
+      <div class="story" id="agent-as10-missing-timeout">
+        <h4 class="story__title">The &#34;are you human&#34; check has no time limit of its own</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The server asks an outside service whether the visitor passed the check. If that service accepts the request but does not answer, the visitor can be left waiting a long time before seeing an error.</p>
+        <p><strong>What to do:</strong> Give this request a short time limit, for example five seconds. The existing error handling can then tell the visitor that the check failed.</p>
         <ul class="story__file">
-<li><a href="https://github.com/documenso/documenso/blob/d95266f575cc37c1b1e154273ff474c680b41ed4/package.json">package.json</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/documenso/documenso/blob/d95266f575cc37c1b1e154273ff474c680b41ed4/packages/lib/server-only/captcha/verify-captcha.ts#L59">packages/lib/server-only/captcha/verify-captcha.ts:59</a></li>
         </ul>
       </div>
     </li>
   </ol>
   <h3>Before it grows</h3>
-  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="smell-duplicated-code">
-        <h4 class="story__title">The same code is copied in several places <span class="pill">1 of 1,691 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A fix in one copy does not reach the others, so the same bug can come back from another place, and the copies drift apart with each change.</p>
-        <p><strong>What to do:</strong> Put the shared lines in one function and use it in each place.</p>
+      <div class="story" id="arch-duplicate-across-units">
+        <h4 class="story__title">The same sign-up statistic is calculated in two places</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> Two parts of the project each hold their own copy of the database query that counts signers who later created an account. If only one copy is changed, the two can report different numbers.</p>
+        <p><strong>What to do:</strong> Keep the query in one shared function. Let each part only format the result the way it needs.</p>
         <ul class="story__file">
-<li><a href="https://github.com/documenso/documenso/blob/d95266f575cc37c1b1e154273ff474c680b41ed4/apps/docs/src/app/global.css#L30">apps/docs/src/app/global.css:30</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/documenso/documenso/blob/d95266f575cc37c1b1e154273ff474c680b41ed4/apps/openpage-api/lib/growth/get-signer-conversion.ts#L6">apps/openpage-api/lib/growth/get-signer-conversion.ts:6</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="quality-prefer-nullish-coalescing-java-script">
-        <h4 class="story__title">Zero or empty text is replaced by the default <span class="pill">1 of 125 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> This line could be clearer, safer or simpler; the message below says what to change.</p>
-        <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
+      <div class="story" id="smell-duplicated-code">
+        <h4 class="story__title">Team access rules are repeated for most document statuses</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The list of ways a document can belong to a team is written out again for seven statuses, with small differences. A change to the common part must be made in each block, and one is easy to miss.</p>
+        <p><strong>What to do:</strong> Move the repeated list into one small helper function, like the visibility and deleted checks already next to it. Pass in only the recipient rule that differs for each status.</p>
         <ul class="story__file">
-<li><a href="https://github.com/documenso/documenso/blob/d95266f575cc37c1b1e154273ff474c680b41ed4/apps/remix/app/components/dialogs/template-bulk-send-dialog.tsx#L81">apps/remix/app/components/dialogs/template-bulk-send-dialog.tsx:81</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/documenso/documenso/blob/d95266f575cc37c1b1e154273ff474c680b41ed4/packages/lib/server-only/document/find-documents.ts#L374">packages/lib/server-only/document/find-documents.ts:374</a></li>
+        </ul>
+      </div>
+    </li>
+    <li class="project">
+      <div class="story" id="smell-long-function">
+        <h4 class="story__title">The command menu is one function of more than 500 lines</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> Most of the command menu lives in a single very long function. Anyone changing one part has to find their way through all of it.</p>
+        <p><strong>What to do:</strong> Move separate parts, such as the search and the result lists, into smaller pieces. The theme and language parts of this menu are already split out that way.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/documenso/documenso/blob/d95266f575cc37c1b1e154273ff474c680b41ed4/apps/remix/app/components/general/app-command-menu.tsx#L71">apps/remix/app/components/general/app-command-menu.tsx:71</a></li>
+        </ul>
+      </div>
+    </li>
+  </ol>
+  <h3>Good to know</h3>
+  <ol class="projects">
+    <li class="project">
+      <div class="story" id="agent-as03-swallowed-error">
+        <h4 class="story__title">A failed role lookup looks like a missing permission</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> When someone cancels a document, any error while looking up their team role is treated as &#34;no role&#34;. If the database fails at that moment, the server answers &#34;Not allowed&#34; to a team manager who does not own the document, which hides the real cause.</p>
+        <p><strong>What to do:</strong> Treat only &#34;no role found&#34; as a missing permission. Let other errors through, so the real cause is visible.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/documenso/documenso/blob/d95266f575cc37c1b1e154273ff474c680b41ed4/packages/lib/server-only/document/cancel-document.ts#L60">packages/lib/server-only/document/cancel-document.ts:60</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
       <div class="story" id="iac-action-unpinned">
-        <h4 class="story__title">An automation uses code that its owner can swap <span class="pill">1 of 33 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> An outside automation step could be swapped for different code without you noticing.</p>
-        <p><strong>What to do:</strong> Replace the name with the full commit ID (a fixed fingerprint) and note the version next to it.</p>
+        <h4 class="story__title">An automation uses code that its owner can swap</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> This build step uses an outside building block by a version name that can be moved to different code. The code that runs could change without any change in this project.</p>
+        <p><strong>What to do:</strong> Replace the version name with the full commit ID, a fixed fingerprint. Note the version next to it so updates stay easy.</p>
         <ul class="story__file">
 <li><a href="https://github.com/documenso/documenso/blob/d95266f575cc37c1b1e154273ff474c680b41ed4/.github/actions/node-install/action.yml#L11">.github/actions/node-install/action.yml:11</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="accessibility-use-button-type">
-        <h4 class="story__title">A button may send the form by accident <span class="pill">1 of 30 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Some visitors may be unable to use this part, for example people who use a keyboard or screen reader.</p>
-        <p><strong>What to do:</strong> Open each place and add what is missing, such as a label or a text description.</p>
+      <div class="story" id="logic-input-longer-than-column">
+        <h4 class="story__title">The admin name check allows more text than the database can store</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> When an admin edits a recipient, this check accepts a name of any length, but the database stores at most 255 characters. A longer name gets past the check and is only refused when saving.</p>
+        <p><strong>What to do:</strong> Add the same limit of 255 characters to this check. The admin can then get a clear message about the length.</p>
         <ul class="story__file">
-<li><a href="https://github.com/documenso/documenso/blob/d95266f575cc37c1b1e154273ff474c680b41ed4/apps/docs/src/components/ai/page-actions.tsx#L46">apps/docs/src/components/ai/page-actions.tsx:46</a> <span class="badge">check this</span></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="performance-no-accumulating-spread">
-        <h4 class="story__title">A list is copied again and again, slowing the app <span class="pill">1 of 5 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> The app could feel slow with a lot of data. With little data you may never notice.</p>
-        <p><strong>What to do:</strong> Open each place and start with code that runs often.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/documenso/documenso/blob/d95266f575cc37c1b1e154273ff474c680b41ed4/apps/remix/app/components/dialogs/email-transport-update-dialog.tsx#L82">apps/remix/app/components/dialogs/email-transport-update-dialog.tsx:82</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/documenso/documenso/blob/d95266f575cc37c1b1e154273ff474c680b41ed4/packages/trpc/server/admin-router/update-recipient.types.ts#L6">packages/trpc/server/admin-router/update-recipient.types.ts:6</a></li>
         </ul>
       </div>
     </li>

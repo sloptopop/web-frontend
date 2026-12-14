@@ -5006,7 +5006,7 @@ body {
     <h1 id="fix-title"><code>deps.layering</code></h1>
     <p><strong>What it means.</strong> A module imports the module that contains it: a Rust <code>super::</code> import, a JavaScript import of an <code>index.*</code> barrel in its own or a parent directory, a Python import of its own package&#39;s <code>__init__.py</code>.</p>
     <p><strong>Why it matters.</strong> The dependency points upward, which invites cycles.</p>
-    <p><strong>What to do.</strong> Move the shared item into a lower module that both the parent and this module import.</p>
+    <p><strong>What to do.</strong> If the parent only passes the item on from another module, import that module directly. If the item is defined in the parent itself, move it into a lower module that both the parent and this module import.</p>
     <p><strong>Automatic fix.</strong> None yet.</p>
   </div>
 
@@ -5030,15 +5030,6 @@ body {
 </code></pre>
   </article>
   <article class="fix fix--found">
-    <p class="fix__source"><a href="https://github.com/rtk-ai/rtk/blob/16a20a2ea25ddb9996393e4285abc3b3d0f7e5b4/engine/src/pipeline/builtins.rs#L1" rel="noopener noreferrer">rtk-ai/rtk · engine/src/pipeline/builtins.rs:1</a> <span class="fix__meta">Rust · @ 16a20a2 · Apache-2.0 licence · warning</span></p>
-    <pre class="code code--slop" tabindex="0" aria-label="engine/src/pipeline/builtins.rs, finding on line 1"><code><span class="ln ln--finding" data-n="1" data-note="deps.layering"><span class="ln__code"><mark class="finding">use super::schema::{self, PipelineFile};</mark></span></span>
-<span class="ln" data-n="2"><span class="ln__code">use std::collections::BTreeMap;</span></span>
-<span class="ln" data-n="3"><span class="ln__code">use std::sync::OnceLock;</span></span>
-<span class="ln" data-n="4"><span class="ln__code"></span></span>
-<span class="ln" data-n="5"><span class="ln__code">pub const RTK_DEFAULT: &#38;str = &#34;rtk:default&#34;;</span></span>
-</code></pre>
-  </article>
-  <article class="fix fix--found">
     <p class="fix__source"><a href="https://github.com/TserenTserenov/FMT-exocortex-template/blob/1e673ddb8f0a16d178083799f8b202c20e9929c2/guide-kit/generator/llm_backends/anthropic.py#L16" rel="noopener noreferrer">TserenTserenov/FMT-exocortex-template · guide-kit/generator/llm_backends/anthropic.py:16</a> <span class="fix__meta">Python · @ 1e673dd · MIT licence · warning</span></p>
     <pre class="code code--slop" tabindex="0" aria-label="guide-kit/generator/llm_backends/anthropic.py, finding on line 16"><code><span class="ln" data-n="12"><span class="ln__code">import urllib.error</span></span>
 <span class="ln" data-n="13"><span class="ln__code">import urllib.request</span></span>
@@ -5053,6 +5044,8 @@ body {
   </article>
   <article class="fix fix--found">
     <p class="fix__source"><a href="https://github.com/EvoMap/evolver/blob/31b0691acd97ba18878019312e646f1f2d970d43/src/atp/cli.js#L151" rel="noopener noreferrer">EvoMap/evolver · src/atp/cli.js:151</a> <span class="fix__meta">JavaScript · @ 31b0691 · GPL-3.0 licence · warning</span></p>
+    <p><code>index.js</code> requires <code>cli.js</code>, and <code>runBuy</code> in <code>cli.js</code> requires <code>index.js</code> back, so the two files form a cycle. It causes no failure here, because the second <code>require</code> runs only when the command does. Nothing has to be moved: <code>runBuy</code> needs only <code>consumerAgent</code>, which already has its own file, so it can require <code>./consumerAgent</code> directly and keep the <code>deps.atp</code> option. <code>runOrders</code> (line 200) and <code>runVerify</code> (line 238) require <code>index.js</code> the same way; the cycle between the two files is gone only once they too require the file they need directly (<code>./hubClient</code> and <code>./consumerAgent</code>).</p>
+    <p>It is like phoning head office to be put through to a colleague at the next desk. It works, but asking the colleague directly is simpler.</p>
     <pre class="code code--slop" tabindex="0" aria-label="src/atp/cli.js, finding on line 151"><code><span class="ln" data-n="147"><span class="ln__code">  return { ok: true, opts: { sub } };</span></span>
 <span class="ln" data-n="148"><span class="ln__code">}</span></span>
 <span class="ln" data-n="149"><span class="ln__code"></span></span>

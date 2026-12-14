@@ -9,12 +9,12 @@
 
 
 <title>Bugs in frp: what our code scan found · sloptopop</title>
-<meta name="description" content="What a code scan of frp (fatedier/frp) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta name="description" content="What a code scan of frp (fatedier/frp) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <link rel="canonical" href="https://sloptopop.dev/results/fatedier__frp">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sloptopop">
 <meta property="og:title" content="Bugs in frp: what our code scan found">
-<meta property="og:description" content="What a code scan of frp (fatedier/frp) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta property="og:description" content="What a code scan of frp (fatedier/frp) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <meta property="og:url" content="https://sloptopop.dev/results/fatedier__frp">
 <meta property="og:image" content="https://sloptopop.dev/assets/share.png">
 <meta property="og:image:type" content="image/png">
@@ -5044,105 +5044,52 @@ body {
   </div>
 
   <h2 class="projects__name" id="noticed">What the scan noticed</h2>
-  <p>The scan noticed 64 issues of 11 kinds. Here are 9 varied examples, most serious first. A machine noticed them, so some may not be real problems.</p>
-  <h3>Fix now</h3>
-  <p class="fineprint for-beginner">Someone could steal data, spend money or break the app.</p>
-  <ol class="projects">
-    <li class="project">
-      <div class="story" id="tls-verification-disabled">
-        <h4 class="story__title">The app does not check who it is talking to <span class="pill">1 of 2 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Someone on the network can pretend to be the other side and read or change the data, such as passwords or payments, without anyone noticing.</p>
-        <p><strong>What to do:</strong> Switch the check back on. If it fails, fix the certificate or trust that one certificate.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/fatedier/frp/blob/7ec6ac82f2cb51c2090922f2c040df6418c3eab5/pkg/plugin/client/http2https.go#L45">pkg/plugin/client/http2https.go:45</a></li>
-        </ul>
-      </div>
-    </li>
-  </ol>
+  <p>The scan noticed 64 issues of 11 kinds. A machine noticed them, so some may not be real problems. Here are 4 of them, each read in the project's source, most serious first.</p>
   <h3>Fix soon</h3>
-  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="tests-no-coverage-floor">
-        <h4 class="story__title">Nothing stops test coverage from dropping <span class="pill">1 of 2 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> More code can go untested over time without anyone deciding it, so bugs reach users in parts that nobody checks any more.</p>
-        <p><strong>What to do:</strong> Set a lowest allowed value in your test settings, starting at today&#39;s level.</p>
+      <div class="story" id="agent-as10-missing-timeout">
+        <h4 class="story__title">A call to your own approval service has no time limit</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> You can connect your own service to frp, for example to approve new visitors. If it accepts the request but never answers, frp keeps waiting and those visitors stay stuck.</p>
+        <p><strong>What to do:</strong> Give the call a time limit, for example 10 seconds, best as a setting. frp already refuses the request when the call fails, so a timeout would be handled too.</p>
         <ul class="story__file">
-<li><a href="https://github.com/fatedier/frp/blob/7ec6ac82f2cb51c2090922f2c040df6418c3eab5/go.mod">go.mod</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="types-disabled">
-        <h4 class="story__title">Type checking is switched off <span class="pill">1 of 2 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Simple mistakes, such as text where a number belongs, are not caught early and can show up as errors for your users.</p>
-        <p><strong>What to do:</strong> Turn strict checking on and fix the errors that appear. Doing it one file at a time is fine.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/fatedier/frp/blob/7ec6ac82f2cb51c2090922f2c040df6418c3eab5/web/frpc/components.d.ts#L2">web/frpc/components.d.ts:2</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="hook-missing">
-        <h4 class="story__title">No checks run before you upload code <span class="pill">1 place</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Broken code can be uploaded before anyone runs the tests, so others build on top of it. If checks run after the upload, the risk is small.</p>
-        <p><strong>What to do:</strong> Add a pre-push hook (a small script Git runs) that starts your tests.</p>
-        <ul class="story__file">
-<li>missing: .githooks/pre-push</li>
+<li><a href="https://github.com/fatedier/frp/blob/7ec6ac82f2cb51c2090922f2c040df6418c3eab5/pkg/plugin/server/http.go#L50">pkg/plugin/server/http.go:50</a></li>
         </ul>
       </div>
     </li>
   </ol>
   <h3>Before it grows</h3>
-  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="agent-as07-any-type">
-        <h4 class="story__title">Type checking is switched off for a value <span class="pill">1 of 40 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Mistakes such as treating a price as text are no longer caught early, so a customer can see a wrong total or an error page instead.</p>
-        <p><strong>What to do:</strong> Give the value its real type. If you do not know it, use &#34;unknown&#34; and check the value before using it.</p>
+        <h4 class="story__title">Type checking is switched off where proxy details are copied</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> This code copies about ten proxy values, such as traffic and status, from an input marked &#34;any&#34;. If a field name is misspelled here, or renamed elsewhere in the dashboard code, the build gives no warning and the page can show an empty or wrong value.</p>
+        <p><strong>What to do:</strong> Use the type the project already has for this data instead of &#34;any&#34;. Then the build reports a wrong name for most of these fields; the nested settings need their own type to be checked too.</p>
         <ul class="story__file">
-<li><a href="https://github.com/fatedier/frp/blob/7ec6ac82f2cb51c2090922f2c040df6418c3eab5/web/frpc/src/api/http.ts#L44">web/frpc/src/api/http.ts:44</a></li>
+<li><a href="https://github.com/fatedier/frp/blob/7ec6ac82f2cb51c2090922f2c040df6418c3eab5/web/frps/src/utils/proxy.ts#L27">web/frps/src/utils/proxy.ts:27</a></li>
+        </ul>
+      </div>
+    </li>
+  </ol>
+  <h3>Good to know</h3>
+  <ol class="projects">
+    <li class="project">
+      <div class="story" id="tests-no-coverage-floor">
+        <h4 class="story__title">A drop in test coverage is not flagged</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The test run prints how much of the code is tested, but no step compares that number with a minimum. New code without tests can go unnoticed.</p>
+        <p><strong>What to do:</strong> Save the coverage result during the test run and add a step that fails when the total falls below today&#39;s level.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/fatedier/frp/blob/7ec6ac82f2cb51c2090922f2c040df6418c3eab5/Makefile#L49">Makefile:49</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="agent-as10-missing-timeout">
-        <h4 class="story__title">A network call without a time limit <span class="pill">1 of 9 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> If that service hangs, requests wait without end, and when enough pile up the whole app can stop answering, for example during a busy sale.</p>
-        <p><strong>What to do:</strong> Set a time limit, for example 10 seconds, and decide what should happen when it runs out.</p>
+      <div class="story" id="toolchain-unpinned">
+        <h4 class="story__title">The web folder does not say which Node.js version it needs</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The automated builds choose their Node.js version themselves, but the web folder does not name one. A contributor with another version can get install or build errors that others do not see.</p>
+        <p><strong>What to do:</strong> Add a small version file or an &#34;engines&#34; entry that names Node.js 22, the version the release builds already use.</p>
         <ul class="story__file">
-<li><a href="https://github.com/fatedier/frp/blob/7ec6ac82f2cb51c2090922f2c040df6418c3eab5/hack/download.sh#L15">hack/download.sh:15</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="arch-hub-dependency">
-        <h4 class="story__title">One part that everything depends on <span class="pill">1 of 4 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A change here spreads to many parts at once, so one small fix can break pages far away, and every change needs more testing.</p>
-        <p><strong>What to do:</strong> Split it into smaller parts, or let other code use only the small piece it needs.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/fatedier/frp/blob/7ec6ac82f2cb51c2090922f2c040df6418c3eab5/pkg/config/v1/validation/auth.go">pkg/config/v1/validation/auth.go</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="arch-rules-missing">
-        <h4 class="story__title">Nothing enforces how the parts of the project may connect <span class="pill">1 place</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks today, but each change can tangle the parts a little more, until a small fix needs changes everywhere and breaks things.</p>
-        <p><strong>What to do:</strong> Write down which parts may use which, as a test that runs on every change.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/fatedier/frp/tree/7ec6ac82f2cb51c2090922f2c040df6418c3eab5">the whole project</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="arch-threat-model-missing">
-        <h4 class="story__title">There are no notes on how this service could be attacked <span class="pill">1 place</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> An obvious weak spot, such as an open admin page, can be missed because nobody looked for it on purpose, until an attacker finds it first.</p>
-        <p><strong>What to do:</strong> Write a short document: who could attack, what they might want, and what stops them. Keep it with the code.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/fatedier/frp/tree/7ec6ac82f2cb51c2090922f2c040df6418c3eab5">the whole project</a></li>
+<li><a href="https://github.com/fatedier/frp/blob/7ec6ac82f2cb51c2090922f2c040df6418c3eab5/web/package.json#L1">web/package.json:1</a></li>
         </ul>
       </div>
     </li>

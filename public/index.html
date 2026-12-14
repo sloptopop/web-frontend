@@ -319,7 +319,7 @@
 <input class="f g" type="radio" name="demo-all" id="demo-all-5">
 <ul class="x" aria-label="Problems, the worst first">
 <li><label class="h" for="demo-all-1"><span class="m">XXL-JOB</span><span class="q">A cleanup job can wipe the production database</span></label></li>
-<li><label class="h" for="demo-all-2"><span class="m">Open WebUI</span><span class="q">Deleted documents stay searchable by the AI</span></label></li>
+<li><label class="h" for="demo-all-2"><span class="m">Open WebUI</span><span class="q">Deleted documents can stay searchable by the AI</span></label></li>
 <li><label class="h" for="demo-all-3"><span class="m">Bagisto</span><span class="q">One returned item can be refunded twice</span></label></li>
 <li><label class="h" for="demo-all-4"><span class="m">frp</span><span class="q">A short rush of visitors can take every secure website offline until a restart</span></label></li>
 <li><label class="h" for="demo-all-5"><span class="m">freeCodeCamp</span><span class="q">Signing out can leave the account signed in</span></label></li>
@@ -368,11 +368,11 @@
 <a class="j" href="https://github.com/open-webui/open-webui" title="160,623 GitHub stars on 9 Dec 2026">★ 161k</a>
 <h3 class="l"><a href="https://github.com/open-webui/open-webui">open-webui/open-webui</a> at commit 926f826</h3>
 <p class="n"><em>Open WebUI is a ChatGPT-style app for companies.</em></p>
-<h4 class="r">Deleted documents stay searchable by the AI</h4>
+<h4 class="r">Deleted documents can stay searchable by the AI</h4>
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">Your company&#39;s AI assistant answers from the documents in a synced folder. A salary list is added by mistake, deleted and synced again. The sync reports success, but the list&#39;s text is never removed from the AI&#39;s search index. A week later an employee asks the AI about pay, and it answers from the salary list.</p>
+<p class="d">Your company&#39;s AI assistant answers from the documents in a synced folder. A salary list is added by mistake, deleted and synced again. At that moment the AI&#39;s search index is briefly unavailable, so the list&#39;s text is not removed. The sync still reports success and never tries again. A week later an employee asks the AI about pay, and it can answer from the salary list.</p>
 <p class="e"><a href="https://github.com/open-webui/open-webui/blob/926f826eaef6/backend/open_webui/routers/knowledge.py#L2113">knowledge.py, line 2113</a></p>
 <pre class="a"><code><mark>await Knowledges.remove_file_from_knowledge_by_id(id, file_id, db=db)</mark>
 
@@ -399,7 +399,7 @@ try:
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The salary list is deleted and synced again. If the AI can still find it, the sync reports an error and the next sync removes it.</p>
+<p class="d">The salary list is deleted and synced again. If the search index is unavailable at that moment, the sync reports an error, and the next sync tries the removal again.</p>
 <p class="t"><strong>The fix:</strong> Delete the search entries first, return an error if that fails, and unlink the file only afterwards; the Chroma <code>delete()</code> now ignores only a missing collection (<code>NotFoundError</code>). A failed removal then shows an error and is tried again on the next sync.</p>
 <pre class="a"><code>try:
     await ASYNC_VECTOR_DB_CLIENT.delete(collection_name=id, filter={&#x27;file_id&#x27;: file_id})
@@ -426,19 +426,25 @@ except Exception:
 <section class="c o">
 <h4 class="b">Before</h4>
 <p class="d">A customer buys two lamps and sends one back. Anna, who works at the shop, refunds it in the morning. Her colleague Ben opened the same return before that, and in the afternoon he presses &#34;Refund&#34; on his old page. The shop records a second refund. If the customer paid with the shop&#39;s PayPal button, the shop also asks PayPal to send the money again, so the customer is paid back for both lamps and keeps one.</p>
-<p class="e"><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb42641/packages/Webkul/Admin/src/Http/Controllers/Sales/RMA/RequestController.php#L363">RequestController.php, line 363</a></p>
-<pre class="a"><code><mark>$rma = $this-&#62;rmaRepository-&#62;findOrFail($id);</mark>
+<p class="e"><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb42641/packages/Webkul/Admin/src/Http/Controllers/Sales/RMA/RequestController.php#L430">RequestController.php, line 430</a></p>
+<pre class="a"><code>DB::beginTransaction();
+
+<mark>$refundData = $this-&#62;prepareRefundDataFromRmaItem($rma);</mark>
 </code></pre>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
 <p class="d">Ben sees that this return was already refunded, and no second refund is made.</p>
-<p class="t"><strong>The fix:</strong> In <code>updateStatus</code>, lock the return, read its current status and refuse the refund when the item was already refunded.</p>
-<pre class="a"><code><mark>$rma = $this-&#62;rmaRepository-&#62;getModel()-&#62;newQuery()-&#62;lockForUpdate()-&#62;findOrFail($id);</mark>
-<mark></mark>
-<mark>if (in_array((int) $rma-&#62;rma_status_id, [DefaultRMAStatusEnum::RECEIVED_PACKAGE-&#62;value, DefaultRMAStatusEnum::SOLVED-&#62;value], true)) {</mark>
-<mark>    return new JsonResponse([&#39;message&#39; =&#62; &#39;This return was already refunded.&#39;], 409);</mark>
+<p class="t"><strong>The fix:</strong> In <code>handleReceivedPackage</code>, lock the return inside the transaction, read its current status and stop with an error when the item was already refunded.</p>
+<pre class="a"><code>DB::beginTransaction();
+
+<mark>$rma = $rma-&#62;newQuery()-&#62;lockForUpdate()-&#62;findOrFail($rma-&#62;id);</mark>
+<mark>if ((int) $rma-&#62;rma_status_id === DefaultRMAStatusEnum::RECEIVED_PACKAGE-&#62;value) {</mark>
+<mark>    throw new \Exception(&#39;This return was already refunded.&#39;);</mark>
 <mark>}</mark>
+
+$refundData = $this-&#62;prepareRefundDataFromRmaItem($rma);
+
 </code></pre>
 </section>
 </div>
@@ -532,7 +538,7 @@ void fetch(`${apiLocation}/signout`, {
 <li><label class="h" for="demo-node-1"><span class="m">shadcn/ui</span><span class="q">Setup can delete every other tool connected to your AI editor</span></label></li>
 <li><label class="h" for="demo-node-2"><span class="m">freeCodeCamp</span><span class="q">Signing out can leave the account signed in</span></label></li>
 <li><label class="h" for="demo-node-3"><span class="m">Visual Studio Code</span><span class="q">A public preview link can turn private when the app restarts</span></label></li>
-<li><label class="h" for="demo-node-4"><span class="m">Cal.com</span><span class="q">A busy minute can delay or drop webhooks to your other systems</span></label></li>
+<li><label class="h" for="demo-node-4"><span class="m">Cal.com</span><span class="q">Meeting webhooks can be cut off before they reach your other systems</span></label></li>
 <li><label class="h" for="demo-node-5"><span class="m">Firecrawl</span><span class="q">Your application may never learn that a crawl finished</span></label></li>
 </ul>
 <div class="B">
@@ -641,34 +647,27 @@ void fetch(`${apiLocation}/signout`, {
 <a class="j" href="https://github.com/calcom/cal.diy" title="50,701 GitHub stars on 9 Dec 2026">★ 51k</a>
 <h3 class="l"><a href="https://github.com/calcom/cal.diy">calcom/cal.diy</a> at commit ae027bb</h3>
 <p class="n"><em>Cal.com is a booking app: people pick a free time, and the meeting lands in your calendar.</em></p>
-<h4 class="r">A busy minute can delay or drop webhooks to your other systems</h4>
+<h4 class="r">Meeting webhooks can be cut off before they reach your other systems</h4>
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">Cal.com sends scheduled webhooks to your other systems, such as the CRM, around each meeting. At 9:00 on Monday thousands of meetings start at once, and Cal.com fires every webhook at the same moment without waiting for them. The CRM receives some late and others not at all.</p>
-<p class="e"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e69/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L78">handleWebhookScheduledTriggers.ts, line 78</a></p>
-<pre class="a"><code><mark>// clean finished job</mark>
-<mark>await prisma.webhookScheduledTriggers.delete({</mark>
-<mark>  where: {</mark>
-<mark>    id: job.id,</mark>
-<mark>  },</mark>
-<mark>});</mark>
-</code></pre>
-<p class="e"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e69/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L40">handleWebhookScheduledTriggers.ts, line 40</a></p>
-<pre class="a"><code>for (const job of jobsToRun) {
-</code></pre>
+<p class="d">Cal.com can tell your other systems, such as the CRM, when a meeting starts or ends. The job that sends these webhooks starts each request and removes it from the list, but does not wait for the requests to finish. On serverless hosting, which can pause a program once it has answered, the last ones can arrive late or not at all. The CRM then never learns that the 9:00 meeting started.</p>
+<p class="e"><a href="https://github.com/calcom/cal.diy/blob/ae027bb70e69/packages/features/webhooks/lib/handleWebhookScheduledTriggers.ts#L86">handleWebhookScheduledTriggers.ts, line 86</a></p>
+<pre class="a"><code>  // clean finished job
+  await prisma.webhookScheduledTriggers.delete({
+    where: {
+      id: job.id,
+    },
+  });
+}
+
+<mark>Promise.allSettled(fetchPromises);</mark></code></pre>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">At 9:00 on Monday the webhooks go out 20 at a time. Cal.com keeps up, and the CRM receives every meeting.</p>
-<p class="t"><strong>The fix:</strong> Claim each job by deleting it first, send at most 20 requests at a time with a 10-second timeout, and await every batch before the handler returns.</p>
-<pre class="a"><code><mark>if (fetchPromises.length === 20) {</mark>
-<mark>  await Promise.allSettled(fetchPromises.splice(0));</mark>
-<mark>}</mark>
-</code></pre>
-<pre class="a"><code>for (const job of jobsToRun) {
-<mark>  const { count } = await prisma.webhookScheduledTriggers.deleteMany({ where: { id: job.id } });</mark>
-<mark>  if (count === 0) continue;</mark>
+<p class="d">The job stays open until every request has finished or failed, so the message about the 9:00 meeting is no longer cut off because the job ended first.</p>
+<p class="t"><strong>The fix:</strong> Put <code>await</code> before <code>Promise.allSettled</code>, so the handler returns only after all requests have settled. A request that fails is still only logged, not sent again; that would need a separate retry.</p>
+<pre class="a"><code><mark>await Promise.allSettled(fetchPromises);</mark>
 </code></pre>
 </section>
 </div>
@@ -710,7 +709,7 @@ void fetch(`${apiLocation}/signout`, {
 <input class="f g" type="radio" name="demo-python" id="demo-python-4">
 <input class="f g" type="radio" name="demo-python" id="demo-python-5">
 <ul class="x" aria-label="Problems, the worst first">
-<li><label class="h" for="demo-python-1"><span class="m">Open WebUI</span><span class="q">Deleted documents stay searchable by the AI</span></label></li>
+<li><label class="h" for="demo-python-1"><span class="m">Open WebUI</span><span class="q">Deleted documents can stay searchable by the AI</span></label></li>
 <li><label class="h" for="demo-python-2"><span class="m">Prowler</span><span class="q">A security check can say &#34;passed&#34; for projects it never looked at</span></label></li>
 <li><label class="h" for="demo-python-3"><span class="m">MarkItDown</span><span class="q">One unsupported formula removes every formula from a document</span></label></li>
 <li><label class="h" for="demo-python-4"><span class="m">Dify</span><span class="q">One invalid email address blocks an entire approval</span></label></li>
@@ -721,11 +720,11 @@ void fetch(`${apiLocation}/signout`, {
 <a class="j" href="https://github.com/open-webui/open-webui" title="160,623 GitHub stars on 9 Dec 2026">★ 161k</a>
 <h3 class="l"><a href="https://github.com/open-webui/open-webui">open-webui/open-webui</a> at commit 926f826</h3>
 <p class="n"><em>Open WebUI is a ChatGPT-style app for companies.</em></p>
-<h4 class="r">Deleted documents stay searchable by the AI</h4>
+<h4 class="r">Deleted documents can stay searchable by the AI</h4>
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">Your company&#39;s AI assistant answers from the documents in a synced folder. A salary list is added by mistake, deleted and synced again. The sync reports success, but the list&#39;s text is never removed from the AI&#39;s search index. A week later an employee asks the AI about pay, and it answers from the salary list.</p>
+<p class="d">Your company&#39;s AI assistant answers from the documents in a synced folder. A salary list is added by mistake, deleted and synced again. At that moment the AI&#39;s search index is briefly unavailable, so the list&#39;s text is not removed. The sync still reports success and never tries again. A week later an employee asks the AI about pay, and it can answer from the salary list.</p>
 <p class="e"><a href="https://github.com/open-webui/open-webui/blob/926f826eaef6/backend/open_webui/routers/knowledge.py#L2113">knowledge.py, line 2113</a></p>
 <pre class="a"><code><mark>await Knowledges.remove_file_from_knowledge_by_id(id, file_id, db=db)</mark>
 
@@ -752,7 +751,7 @@ try:
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The salary list is deleted and synced again. If the AI can still find it, the sync reports an error and the next sync removes it.</p>
+<p class="d">The salary list is deleted and synced again. If the search index is unavailable at that moment, the sync reports an error, and the next sync tries the removal again.</p>
 <p class="t"><strong>The fix:</strong> Delete the search entries first, return an error if that fails, and unlink the file only afterwards; the Chroma <code>delete()</code> now ignores only a missing collection (<code>NotFoundError</code>). A failed removal then shows an error and is tried again on the next sync.</p>
 <pre class="a"><code>try:
     await ASYNC_VECTOR_DB_CLIENT.delete(collection_name=id, filter={&#x27;file_id&#x27;: file_id})
@@ -829,7 +828,7 @@ except Exception:
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">A refund workflow pauses and emails three managers an approval form. The first manager has left the company, and the mail server rejects the address. The other two never receive the email, and the customer&#39;s refund waits indefinitely.</p>
+<p class="d">A refund workflow pauses and emails three managers an approval form. The first manager has left the company, and the mail server rejects the address. The other two never receive the email, and the customer&#39;s refund sits unapproved until the request times out.</p>
 <p class="e"><a href="https://github.com/langgenius/dify/blob/839f4e0eb14c/api/services/human_input_form_delivery_provider.py#L244">human_input_form_delivery_provider.py, line 244</a></p>
 <pre class="a"><code>for recipient in recipients:
     form_link = _build_form_link(recipient.token)
@@ -1046,7 +1045,7 @@ go v.handle(conn)
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">A company shares files through AList, which combines several cloud storages. After a restart, one OneDrive share accepts the connection but never responds. AList waits on it indefinitely, and every user sees &#34;Loading storage, please wait&#34;, even for the storages that work.</p>
+<p class="d">A company shares files through AList, which combines several cloud storages. After a restart, one password-protected OneDrive share accepts the connection but never responds. AList waits on it indefinitely, and every user sees &#34;Loading storage, please wait&#34;, even for the storages that work.</p>
 <p class="e"><a href="https://github.com/AlistGo/alist/blob/92e745360766/drivers/onedrive_sharelink/util.go#L38">util.go, line 38</a></p>
 <pre class="a"><code><mark>resp, err := http.Get(link)</mark>
 </code></pre>
@@ -1057,8 +1056,8 @@ go v.handle(conn)
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The same OneDrive share does not respond. AList gives up after 30 seconds, and users can open every other storage.</p>
-<p class="t"><strong>The fix:</strong> Give both requests of the OneDrive share-link driver an HTTP client with <code>base.DefaultTimeout</code>. A server that does not answer then makes only that one drive fail, and the other drives load.</p>
+<p class="d">The same password-protected share does not respond. AList gives up after 30 seconds, and users can open every other storage.</p>
+<p class="t"><strong>The fix:</strong> Give both password sign-in requests of the OneDrive share-link driver an HTTP client with <code>base.DefaultTimeout</code>. If the server does not answer, only that drive fails, and the other drives load. Shares without a password use a separate client with a 48-hour limit, which should be shortened too.</p>
 <pre class="a"><code><mark>pageClient := &#38;http.Client{Timeout: base.DefaultTimeout}</mark>
 <mark>resp, err := pageClient.Get(link)</mark>
 </code></pre>
@@ -1096,8 +1095,8 @@ go v.handle(conn)
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The sign-in renewal hangs on the same Monday. ZeroClaw abandons it after a minute, and the nightly backup runs as scheduled.</p>
-<p class="t"><strong>The fix:</strong> Build the sign-in client with <code>.timeout(Duration::from_secs(60))</code>, so a refresh without an answer fails after a minute.</p>
+<p class="d">The sign-in renewal hangs on the same Monday. ZeroClaw tries three times, a minute each, then gives up on that report. The nightly backup runs as scheduled.</p>
+<p class="t"><strong>The fix:</strong> Build the sign-in client with <code>.timeout(Duration::from_secs(60))</code>, so each refresh attempt without an answer fails after a minute.</p>
 <pre class="a"><code><mark>client: reqwest::Client::builder()</mark>
 <mark>    .timeout(Duration::from_secs(60))</mark>
 <mark>    .build()</mark>
@@ -1127,7 +1126,7 @@ go v.handle(conn)
 <section class="c p">
 <h4 class="b">After</h4>
 <p class="d">The final check detects the same double charge. The test now fails, and the release is blocked.</p>
-<p class="t"><strong>The fix:</strong> Rethrow the hook&#39;s error as a failing &#34;afterEach&#34; step of the test, in both places where hooks run, so the test fails as it does in Node.js.</p>
+<p class="t"><strong>The fix:</strong> Rethrow the hook&#39;s error as a failing &#34;afterEach&#34; step of the test, in all three places where Deno ignores it (two for tests inside <code>describe()</code>, one for tests outside), so the test fails as it does in Node.js.</p>
 <pre class="a"><code>try {
   await runInTestContext(
     suiteCtx,
@@ -1150,31 +1149,31 @@ go v.handle(conn)
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">Vibe Kanban has two servers, the main server and a relay that forwards connections, and each decides on its own whether a session is still valid. A developer tightens the sign-out rules, for example to also end idle sessions, but updates only the main server. The relay keeps accepting those sessions, so a user who was signed out can still get in.</p>
-<p class="e"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0/crates/relay-tunnel/src/server_bin/auth.rs#L180">auth.rs, line 180</a></p>
-<pre class="a"><code><mark>if session.revoked_at.is_some() {</mark>
+<p class="d">Two Vibe Kanban servers check sign-ins: the main server and a relay that forwards connections. Each has its own check for idle sessions and its own copy of the limit, 365 days. A developer shortens the limit to 30 days, but updates only the main server. When someone uses a relay link after 60 days without activity, the relay still accepts the session and forwards the request, although the main server would have ended that session.</p>
+<p class="e"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0/crates/relay-tunnel/src/server_bin/auth.rs#L185">auth.rs, line 185</a></p>
+<pre class="a"><code><mark>if session.inactivity_duration(Utc::now()) &#62; MAX_SESSION_INACTIVITY_DURATION {</mark>
 </code></pre>
-<p class="e"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0/crates/remote/src/auth/middleware.rs#L118">middleware.rs, line 118</a></p>
-<pre class="a"><code><mark>if session.revoked_at.is_some() {</mark>
+<p class="e"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0/crates/remote/src/auth/middleware.rs#L123">middleware.rs, line 123</a></p>
+<pre class="a"><code><mark>if session.inactivity_duration(Utc::now()) &#62; MAX_SESSION_INACTIVITY_DURATION {</mark>
 </code></pre>
-<p class="e"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0/crates/api-types/src/auth.rs#L23">auth.rs, line 23</a></p>
-<pre class="a"><code>pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duration {
+<p class="e"><a href="https://github.com/BloopAI/vibe-kanban/blob/d5cbb5380fa0/crates/api-types/src/auth.rs#L18">auth.rs, line 18</a></p>
+<pre class="a"><code>impl AuthSession {
 </code></pre>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The sign-out rules are defined in one place and both servers enforce them. A signed-out user stays signed out.</p>
-<p class="t"><strong>The fix:</strong> Add one <code>is_signed_out()</code> method to the session type in <code>crates/api-types/src/auth.rs</code> and call it in all five places instead of checking <code>revoked_at</code> directly. A change to what counts as signed out is then made once and applies everywhere.</p>
-<pre class="a"><code><mark>if session.is_signed_out() {</mark>
+<p class="d">The idle limit and its check are defined in one place, and both servers use them. With the limit at 30 days, the relay also turns away the old link.</p>
+<p class="t"><strong>The fix:</strong> Move the limit into the shared session type in <code>crates/api-types/src/auth.rs</code> , add one <code>is_idle_too_long()</code> method there, and call it in all three places that check for idle sessions. Remove the two separate copies of the limit. Each place still ends the idle session itself, as it does today.</p>
+<pre class="a"><code><mark>if session.is_idle_too_long(Utc::now()) {</mark>
 </code></pre>
-<pre class="a"><code><mark>if session.is_signed_out() {</mark>
+<pre class="a"><code><mark>if session.is_idle_too_long(Utc::now()) {</mark>
 </code></pre>
-<pre class="a"><code><mark>pub fn is_signed_out(&#38;self) -&#62; bool {</mark>
-<mark>    self.revoked_at.is_some()</mark>
-<mark>}</mark>
+<pre class="a"><code>impl AuthSession {
+<mark>    const MAX_INACTIVITY: Duration = Duration::days(365);</mark>
 <mark></mark>
-pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duration {
-</code></pre>
+<mark>    pub fn is_idle_too_long(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; bool {</mark>
+<mark>        self.inactivity_duration(now) &#62; Self::MAX_INACTIVITY</mark>
+<mark>    }</mark></code></pre>
 </section>
 </div>
 <p class="u">Apache-2.0 licence</p> </div>
@@ -1241,7 +1240,7 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">A retailer defines its refund process in Conductor, and every saved change becomes a new version. The refund job requests version &#34;v1&#34;. Conductor cannot parse &#34;v1&#34; as a number and silently uses the latest version instead. That goes unnoticed while only one version exists. Then a colleague saves an unfinished version 2, and the next 500 refunds run through it.</p>
+<p class="d">A retailer&#39;s batch job uses a Conductor dynamic fork to start one refund workflow per refund, and the team saves larger changes as new versions. The fork asks for version &#34;v1&#34;. Conductor cannot parse &#34;v1&#34; as a number and silently uses the latest version instead. That goes unnoticed while only one version exists. Then a colleague saves an unfinished version 2, and the next batch of 500 refunds runs through it.</p>
 <p class="e"><a href="https://github.com/conductor-oss/conductor/blob/fc69f0a5f17d/core/src/main/java/com/netflix/conductor/core/execution/mapper/ForkJoinDynamicTaskMapper.java#L426">ForkJoinDynamicTaskMapper.java, line 426</a></p>
 <pre class="a"><code><mark>try {</mark>
 <mark>    forkSubWorkflowVersion = Integer.parseInt(forkSubWorkflowVersionStr);</mark>
@@ -1251,7 +1250,7 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The refund job requests &#34;v1&#34; again. Conductor rejects it as an invalid version, and no refund runs through the unfinished workflow.</p>
+<p class="d">The fork asks for &#34;v1&#34; again. Conductor rejects it as an invalid version, and no refund runs through the unfinished workflow.</p>
 <p class="t"><strong>The fix:</strong> When a version is given but is not a whole number, throw a <code>TerminateWorkflowException</code> that names the bad value, so the job stops with a clear error. An empty version still means the latest.</p>
 <pre class="a"><code><mark>if (StringUtils.isNotBlank(forkSubWorkflowVersionStr)) {</mark>
 <mark>    try {</mark>
@@ -1303,7 +1302,7 @@ pub fn inactivity_duration(&#38;self, now: DateTime&#60;Utc&#62;) -&#62; Duratio
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">Two analysts work on the same malware sample in a shared Ghidra project. One extends a shared data type; the other marks a URL as a string right next to a place that uses it. When their work is merged, the string marking can be lost without any warning.</p>
+<p class="d">Two analysts work on the same malware sample in a shared Ghidra project. One extends a shared data type and checks it in first. The other, still on the shorter version, applies that type at a new place and marks the URL right after it as a string. When their work is merged, the string marking can be lost without any warning.</p>
 <p class="e"><a href="https://github.com/NationalSecurityAgency/ghidra/blob/30daeb956564/Ghidra/Features/Base/src/main/java/ghidra/app/merge/listing/CodeUnitMerger.java#L811">CodeUnitMerger.java, line 811</a></p>
 <pre class="a"><code>catch (CodeUnitInsertionException exc) {
 }
@@ -1526,7 +1525,7 @@ var pictureBinary = await LoadPictureBinaryAsync(picture, !isStoreInDb);
 <input class="f g" type="radio" name="demo-php" id="demo-php-5">
 <ul class="x" aria-label="Problems, the worst first">
 <li><label class="h" for="demo-php-1"><span class="m">Bagisto</span><span class="q">One returned item can be refunded twice</span></label></li>
-<li><label class="h" for="demo-php-2"><span class="m">Coolify</span><span class="q">Every hosted site can go offline without an alert</span></label></li>
+<li><label class="h" for="demo-php-2"><span class="m">Coolify</span><span class="q">Every site on a server can go offline without an alert</span></label></li>
 <li><label class="h" for="demo-php-3"><span class="m">Krayin CRM</span><span class="q">The CRM confirms emails that were never sent</span></label></li>
 <li><label class="h" for="demo-php-4"><span class="m">Matomo</span><span class="q">Visitor data can remain after you remove a plugin</span></label></li>
 <li><label class="h" for="demo-php-5"><span class="m">Snipe-IT</span><span class="q">Staff can suddenly lose single sign-on</span></label></li>
@@ -1541,19 +1540,25 @@ var pictureBinary = await LoadPictureBinaryAsync(picture, !isStoreInDb);
 <section class="c o">
 <h4 class="b">Before</h4>
 <p class="d">A customer buys two lamps and sends one back. Anna, who works at the shop, refunds it in the morning. Her colleague Ben opened the same return before that, and in the afternoon he presses &#34;Refund&#34; on his old page. The shop records a second refund. If the customer paid with the shop&#39;s PayPal button, the shop also asks PayPal to send the money again, so the customer is paid back for both lamps and keeps one.</p>
-<p class="e"><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb42641/packages/Webkul/Admin/src/Http/Controllers/Sales/RMA/RequestController.php#L363">RequestController.php, line 363</a></p>
-<pre class="a"><code><mark>$rma = $this-&#62;rmaRepository-&#62;findOrFail($id);</mark>
+<p class="e"><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb42641/packages/Webkul/Admin/src/Http/Controllers/Sales/RMA/RequestController.php#L430">RequestController.php, line 430</a></p>
+<pre class="a"><code>DB::beginTransaction();
+
+<mark>$refundData = $this-&#62;prepareRefundDataFromRmaItem($rma);</mark>
 </code></pre>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
 <p class="d">Ben sees that this return was already refunded, and no second refund is made.</p>
-<p class="t"><strong>The fix:</strong> In <code>updateStatus</code>, lock the return, read its current status and refuse the refund when the item was already refunded.</p>
-<pre class="a"><code><mark>$rma = $this-&#62;rmaRepository-&#62;getModel()-&#62;newQuery()-&#62;lockForUpdate()-&#62;findOrFail($id);</mark>
-<mark></mark>
-<mark>if (in_array((int) $rma-&#62;rma_status_id, [DefaultRMAStatusEnum::RECEIVED_PACKAGE-&#62;value, DefaultRMAStatusEnum::SOLVED-&#62;value], true)) {</mark>
-<mark>    return new JsonResponse([&#39;message&#39; =&#62; &#39;This return was already refunded.&#39;], 409);</mark>
+<p class="t"><strong>The fix:</strong> In <code>handleReceivedPackage</code>, lock the return inside the transaction, read its current status and stop with an error when the item was already refunded.</p>
+<pre class="a"><code>DB::beginTransaction();
+
+<mark>$rma = $rma-&#62;newQuery()-&#62;lockForUpdate()-&#62;findOrFail($rma-&#62;id);</mark>
+<mark>if ((int) $rma-&#62;rma_status_id === DefaultRMAStatusEnum::RECEIVED_PACKAGE-&#62;value) {</mark>
+<mark>    throw new \Exception(&#39;This return was already refunded.&#39;);</mark>
 <mark>}</mark>
+
+$refundData = $this-&#62;prepareRefundDataFromRmaItem($rma);
+
 </code></pre>
 </section>
 </div>
@@ -1562,7 +1567,7 @@ var pictureBinary = await LoadPictureBinaryAsync(picture, !isStoreInDb);
 <a class="j" href="https://github.com/coollabsio/coolify" title="68,104 GitHub stars on 9 Dec 2026">★ 68k</a>
 <h3 class="l"><a href="https://github.com/coollabsio/coolify">coollabsio/coolify</a> at commit c0e7dd7</h3>
 <p class="n"><em>Coolify is an app people use to put their own websites and apps online.</em></p>
-<h4 class="r">Every hosted site can go offline without an alert</h4>
+<h4 class="r">Every site on a server can go offline without an alert</h4>
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
@@ -1574,12 +1579,10 @@ var pictureBinary = await LoadPictureBinaryAsync(picture, !isStoreInDb);
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The proxy stops and cannot be restarted. Coolify alerts the team immediately with the reason, before customers notice.</p>
-<p class="t"><strong>The fix:</strong> In that <code>catch</code>, notify the server&#39;s team with the reason the restart failed, at most once a day per server.</p>
+<p class="d">The proxy stops and cannot be restarted. Coolify alerts the team with the reason, by email or chat, whichever they have set up for alerts.</p>
+<p class="t"><strong>The fix:</strong> Add a <code>ProxyStartFailed</code> notification, built like the existing <code>DockerCleanupFailed</code>: it supports email and every chat channel and is sent at most once a day per server. Send it in that <code>catch</code>with the reason the restart failed.</p>
 <pre class="a"><code>} catch (\Throwable $e) {
-<mark>    if (NotificationThrottle::claim($this-&#62;server, &#39;proxy-start-failed&#39;, now()-&#62;subDay())) {</mark>
-<mark>        $this-&#62;server-&#62;team?-&#62;notify(new GeneralNotification(&#34;The proxy on {$this-&#62;server-&#62;name} could not be started: {$e-&#62;getMessage()}&#34;, success: false));</mark>
-<mark>    }</mark>
+<mark>    $this-&#62;server-&#62;team?-&#62;notify(new ProxyStartFailed($this-&#62;server, $e-&#62;getMessage()));</mark>
 }
 </code></pre>
 </section>
@@ -1602,7 +1605,7 @@ var pictureBinary = await LoadPictureBinaryAsync(picture, !isStoreInDb);
 <section class="c p">
 <h4 class="b">After</h4>
 <p class="d">The mail service fails for the same minute. The CRM shows that the email was not sent, the rep sends it again, and the client receives the offer.</p>
-<p class="t"><strong>The fix:</strong> Report the exception and answer with a &#34;sending failed&#34; message (status 500 for AJAX requests) instead of the success message. The user then sees that the email did not go out.</p>
+<p class="t"><strong>The fix:</strong> Report the exception and answer with an error (status 500 for AJAX requests) instead of the success message. throwResponse() sends that answer from the lead page too: its controller calls this method and expects email data in the reply, so a plain return would crash there with a general error. Add the new text create-failed, &#34;Email could not be sent.&#34;, to the language files. Sending a saved draft (line 247) needs the same change.</p>
 <pre class="a"><code>} catch (Exception $e) {
 <mark>    report($e);</mark>
 <mark></mark>
@@ -1610,9 +1613,11 @@ var pictureBinary = await LoadPictureBinaryAsync(picture, !isStoreInDb);
 <mark></mark>
 <mark>    $message = trans(&#39;admin::app.mail.create-failed&#39;);</mark>
 <mark></mark>
-<mark>    return request()-&#62;ajax()</mark>
+<mark>    $response = request()-&#62;ajax()</mark>
 <mark>        ? response()-&#62;json([&#39;message&#39; =&#62; $message], 500)</mark>
 <mark>        : redirect()-&#62;back()-&#62;with(&#39;error&#39;, $message);</mark>
+<mark></mark>
+<mark>    $response-&#62;throwResponse();</mark>
 }
 </code></pre>
 </section>
@@ -1688,7 +1693,7 @@ var pictureBinary = await LoadPictureBinaryAsync(picture, !isStoreInDb);
 <input class="f g" type="radio" name="demo-ruby" id="demo-ruby-4">
 <ul class="x" aria-label="Problems, the worst first">
 <li><label class="h" for="demo-ruby-1"><span class="m">Chatwoot</span><span class="q">Recordings of customer calls can be lost</span></label></li>
-<li><label class="h" for="demo-ruby-2"><span class="m">DocuSeal</span><span class="q">A percent sign in a file name blocks a contract</span></label></li>
+<li><label class="h" for="demo-ruby-2"><span class="m">DocuSeal</span><span class="q">A percent sign in a file name can break an upload link</span></label></li>
 <li><label class="h" for="demo-ruby-3"><span class="m">Forem</span><span class="q">The Block button can silently do nothing</span></label></li>
 <li><label class="h" for="demo-ruby-4"><span class="m">OpenProject</span><span class="q">A dropped connection can cost you the whole budget you typed in</span></label></li>
 </ul>
@@ -1732,19 +1737,19 @@ var pictureBinary = await LoadPictureBinaryAsync(picture, !isStoreInDb);
 <a class="j" href="https://github.com/docusealco/docuseal" title="19,303 GitHub stars on 9 Dec 2026">★ 19k</a>
 <h3 class="l"><a href="https://github.com/docusealco/docuseal">docusealco/docuseal</a> at commit 50e7ff7</h3>
 <p class="n"><em>DocuSeal is an app for sending contracts and signing them online.</em></p>
-<h4 class="r">A percent sign in a file name blocks a contract</h4>
+<h4 class="r">A percent sign in a file name can break an upload link</h4>
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">A company&#39;s internal tool sends offers to DocuSeal for signature, and it works for months. Then a file named &#34;Offer 20% off.pdf&#34; fails with only &#34;cannot upload the file&#34;. The percent sign is the cause, and the offer goes through only after the file is renamed.</p>
+<p class="d">A company&#39;s internal tool has a link that opens each offer in DocuSeal, and it works for months. Then the link for &#34;Offer 20% off.pdf&#34; fails with only &#34;Unable to upload file.&#34; The percent sign is the cause, and the link works only after the file is renamed.</p>
 <p class="e"><a href="https://github.com/docusealco/docuseal/blob/50e7ff77b789/app/controllers/templates_uploads_controller.rb#L66">templates_uploads_controller.rb, line 66</a></p>
 <pre class="a"><code><mark>filename = URI.decode_www_form_component(params[:filename]).tr(&#39;/&#39;, &#39;-&#39;) if params[:filename].present?</mark>
 </code></pre>
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The same file is sent. DocuSeal opens it like any other offer, ready for signature.</p>
-<p class="t"><strong>The fix:</strong> Use <code>params[:filename]</code> as Rails delivers it, already decoded, without decoding it a second time. Names with a percent sign then upload like any other.</p>
+<p class="d">The same link is opened. DocuSeal loads the file like any other offer, ready to prepare for signature.</p>
+<p class="t"><strong>The fix:</strong> Use <code>params[:filename]</code> as Rails delivers it, already decoded, without decoding it a second time. Links to files with a percent sign in the name then work like any other.</p>
 <pre class="a"><code><mark>filename = params[:filename].tr(&#39;/&#39;, &#39;-&#39;) if params[:filename].present?</mark>
 </code></pre>
 </section>
@@ -1774,10 +1779,17 @@ var pictureBinary = await LoadPictureBinaryAsync(picture, !isStoreInDb);
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The user clicks Block over the same slow connection. The block takes effect immediately, and the harasser can no longer comment.</p>
-<p class="t"><strong>The fix:</strong> Attach the <code>block</code> handler at once, swap it for <code>unblock</code> when the answer says you already block the user, abort the request after 10 seconds, and report a failure to Honeybadger, an error tracker.</p>
-<pre class="a"><code><mark>blockButton.addEventListener(&#39;click&#39;, block, { once: true });</mark>
-<mark>fetch(`/user_blocks/${profileUserId}`, { signal: AbortSignal.timeout(10000) })</mark>
+<p class="d">The user clicks Block over the same slow connection. The page asks for confirmation at once and sends the block. When the server has saved it, the harasser can no longer comment on the user&#39;s posts.</p>
+<p class="t"><strong>The fix:</strong> Attach the <code>block</code> handler at once, swap it for <code>unblock</code> when the answer says you already block the user, and report a failed check to Honeybadger, an error tracker. An early click can come before the page has its security token, so <code>block</code> sends its request with the project&#39;s own <code>request</code> helper from <code>@utilities/http</code>, which waits for it.</p>
+<pre class="a"><code><mark>// in block(), instead of fetch; the handlers after it stay</mark>
+<mark>request(&#39;/user_blocks&#39;, {</mark>
+<mark>  method: &#39;POST&#39;,</mark>
+<mark>  body: { user_block: { blocked_id: profileUserId } },</mark>
+<mark>})</mark>
+
+// when the page loads
+<mark>blockButton.addEventListener(&#39;click&#39;, block, { once: true });</mark>
+fetch(`/user_blocks/${profileUserId}`)
   .then((response) =&#62; response.json())
   .then((response) =&#62; {
     if (response.result === &#39;blocking&#39;) {
@@ -1799,7 +1811,7 @@ var pictureBinary = await LoadPictureBinaryAsync(picture, !isStoreInDb);
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">A project manager enters 30 budget lines and the connection drops. After every change OpenProject recalculates the totals and disables Save until the server answers. The recalculation fails, Save stays disabled, and nothing explains how to enable it again. The page is reloaded, and all 30 lines are lost.</p>
+<p class="d">A project manager enters 30 budget lines and the connection drops. When hours, units, a person or a cost type change, OpenProject recalculates the cost of that line and disables Save until the server answers. The request fails, Save stays disabled, and nothing explains that only another successful change enables it again. The manager reloads the page, and all 30 lines are lost.</p>
 <p class="e"><a href="https://github.com/opf/openproject/blob/c27b3a51230c/frontend/src/stimulus/controllers/dynamic/costs/budget-subform.controller.ts#L72">budget-subform.controller.ts, line 72</a></p>
 <pre class="a"><code><mark>void this.refreshRow(id);</mark>
 </code></pre>
@@ -1811,7 +1823,7 @@ var pictureBinary = await LoadPictureBinaryAsync(picture, !isStoreInDb);
 <section class="c p">
 <h4 class="b">After</h4>
 <p class="d">The connection drops in the same way, and Save is enabled again within ten seconds. Once the connection returns, the budget is saved with all 30 lines.</p>
-<p class="t"><strong>The fix:</strong> Re-enable the form in a <code>.finally()</code> after <code>refreshRow()</code>, and abort the totals request after 10 seconds with <code>AbortSignal.timeout(10000)</code>.</p>
+<p class="t"><strong>The fix:</strong> Re-enable the form in a <code>.finally()</code> after <code>refreshRow()</code>, and abort the cost request after 10 seconds with <code>AbortSignal.timeout(10000)</code>.</p>
 <pre class="a"><code><mark>void this.refreshRow(id).finally(() =&#62; this.enableForm());</mark>
 </code></pre>
 <pre class="a"><code>const response = await fetch(this.updateUrlValue, {
@@ -1855,7 +1867,7 @@ var pictureBinary = await LoadPictureBinaryAsync(picture, !isStoreInDb);
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The developer chooses Save after the connection has dropped. The app reports that saving failed, and the file stays open until the server is reachable again.</p>
+<p class="d">The developer chooses Save after the connection has dropped. The app reports that saving failed. The file is still open, so the developer knows the work is not saved and can copy it or try again.</p>
 <p class="t"><strong>The fix:</strong> Catch the error from <code>saveTextEditor()</code> and show it with <code>notificationManager.showErrorMessage()</code>, as the normal save command already does.</p>
 <pre class="a"><code>Task {
 <mark>    do {</mark>
@@ -1877,7 +1889,7 @@ var pictureBinary = await LoadPictureBinaryAsync(picture, !isStoreInDb);
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">Damus delivers notifications through a push server to every device a user is signed in on. A user signs out on an old iPhone that is offline and hands the device over. The sign-out cannot reach the push server and is never retried. Once the phone is online, the user&#39;s private replies keep appearing on it.</p>
+<p class="d">Damus delivers notifications through a push server to every device a user is signed in on. A user signs out on an old iPhone that is offline and hands the device over. The sign-out cannot reach the push server and is never retried. Once the phone is online, public replies to the user and alerts about new private messages keep appearing on it.</p>
 <p class="e"><a href="https://github.com/damus-io/damus/blob/4a94f666d7e1/damus/Core/Storage/DamusState.swift#L198">DamusState.swift, line 198</a></p>
 <pre class="a"><code>Task {
 <mark>    try await self.push_notification_client.revoke_token()</mark>
@@ -1886,14 +1898,11 @@ var pictureBinary = await LoadPictureBinaryAsync(picture, !isStoreInDb);
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The user signs out on the offline iPhone. The device itself stops accepting Damus notifications, and nothing more appears on it.</p>
-<p class="t"><strong>The fix:</strong> When <code>revoke_token()</code> throws, call <code>unregisterForRemoteNotifications()</code>, so the phone itself stops taking notifications even though the push server was not told.</p>
+<p class="d">The user signs out on the offline iPhone. The device itself stops accepting Damus notifications, and none appear on it while nobody is signed in.</p>
+<p class="t"><strong>The fix:</strong> Call <code>unregisterForRemoteNotifications()</code> on every sign-out, before <code>revoke_token()</code>, so the phone itself stops taking notifications even when the push server cannot be told. Damus already registers again at the next sign-in.</p>
 <pre class="a"><code>Task {
-<mark>    do {</mark>
-<mark>        try await self.push_notification_client.revoke_token()</mark>
-<mark>    } catch {</mark>
-<mark>        await this_app.unregisterForRemoteNotifications()</mark>
-<mark>    }</mark>
+<mark>    await this_app.unregisterForRemoteNotifications()</mark>
+    try await self.push_notification_client.revoke_token()
 }
 </code></pre>
 </section>
@@ -1931,7 +1940,7 @@ var pictureBinary = await LoadPictureBinaryAsync(picture, !isStoreInDb);
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">A user is being harassed through private messages and sets the app to filter messages from strangers. The connection drops as the settings page closes, and saving fails silently. The messages keep arriving, while the user believes the filter is active.</p>
+<p class="d">A user is being harassed in mentions by strangers and sets the app to filter notifications from people they don&#39;t follow. The connection drops as the settings page closes, and saving fails silently. The notifications keep arriving, while the user believes the filter is active.</p>
 <p class="e"><a href="https://github.com/mastodon/mastodon-ios/blob/02f1b4eb307e/Mastodon/Scene/Notification/Notification%20Filtering/NotificationPolicyView.swift#L53">NotificationPolicyView.swift, line 53</a></p>
 <pre class="a"><code>@State var menuAnchor: CGPoint?
 </code></pre>
@@ -1954,7 +1963,7 @@ var pictureBinary = await LoadPictureBinaryAsync(picture, !isStoreInDb);
 <mark>        let updatedPolicy = try await viewModel.saveChanges()</mark>
 <mark>        viewModel.didDismissView?(updatedPolicy)</mark>
 <mark>    } catch {</mark>
-<mark>        let alertController = UIAlertController(title: nil, message: error.localizedDescription, preferredStyle: .alert)</mark>
+<mark>        let alertController = UIAlertController(title: &#34;Notification filters were not saved&#34;, message: error.localizedDescription, preferredStyle: .alert)</mark>
 <mark>        alertController.addAction(UIAlertAction(title: L10n.Common.Controls.Actions.ok, style: .default))</mark>
 <mark>        _ = sceneCoordinator?.present(scene: .alertController(alertController: alertController), from: nil, transition: .alertController(animated: true, completion: nil))</mark>
 <mark>    }</mark>
@@ -2074,7 +2083,7 @@ var pictureBinary = await LoadPictureBinaryAsync(picture, !isStoreInDb);
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">A studio publishes its game for the web. A customer opens it on a mobile connection, and the loading bar fills while the game files download. The connection drops at 60 percent. The bar stays there with no error and no retry, and the customer leaves.</p>
+<p class="d">A studio publishes its game for the web. A customer opens it on a mobile connection, and the loading bar fills while the game data file downloads. The connection drops at 60 percent. The bar stays there with no error and no retry, and the customer leaves.</p>
 <p class="e"><a href="https://github.com/godotengine/godot/blob/52535d7ab253/platform/web/js/engine/preloader.js#L35">preloader.js, line 35</a></p>
 <pre class="a"><code><mark>return fetch(file).then(function (response) {</mark>
 </code></pre>
@@ -2086,8 +2095,8 @@ var pictureBinary = await LoadPictureBinaryAsync(picture, !isStoreInDb);
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The connection drops at 60 percent. Within a minute the game retries the download or tells the customer that it could not load.</p>
-<p class="t"><strong>The fix:</strong> Abort a download whose progress has not moved for 30 seconds and pass stream errors on with <code>controller.error</code>, so the existing retries start.</p>
+<p class="d">The connection drops at 60 percent of the game data file. Within a minute the game starts that download again. If every retry fails, the customer is told that the game could not load.</p>
+<p class="t"><strong>The fix:</strong> Abort a download whose progress has not moved for 30 seconds and pass stream errors on with <code>controller.error</code>, so the existing retries start for the game data file (<code>.pck</code>). The engine file (<code>.wasm</code>) is handed over before its download ends, so it needs its own retry as well.</p>
 <pre class="a"><code><mark>const status = tracker[file];</mark>
 <mark>const download = new AbortController();</mark>
 <mark>let loaded = -1;</mark>

@@ -9,12 +9,12 @@
 
 
 <title>Bugs in Transformers: what our code scan found · sloptopop</title>
-<meta name="description" content="What a code scan of Transformers (huggingface/transformers) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta name="description" content="What a code scan of Transformers (huggingface/transformers) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <link rel="canonical" href="https://sloptopop.dev/results/huggingface__transformers">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sloptopop">
 <meta property="og:title" content="Bugs in Transformers: what our code scan found">
-<meta property="og:description" content="What a code scan of Transformers (huggingface/transformers) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta property="og:description" content="What a code scan of Transformers (huggingface/transformers) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <meta property="og:url" content="https://sloptopop.dev/results/huggingface__transformers">
 <meta property="og:image" content="https://sloptopop.dev/assets/share.png">
 <meta property="og:image:type" content="image/png">
@@ -5036,105 +5036,89 @@ def _get_conv1d_layers(self, module):
   </div>
 
   <h2 class="projects__name" id="noticed">What the scan noticed</h2>
-  <p>The scan noticed 20,049 issues of 106 kinds. Here are 9 varied examples, most serious first. A machine noticed them, so some may not be real problems. Places marked <span class="badge">check this</span> come from checks that are often wrong: we show them anyway, because a false alarm is better than a miss.</p>
-  <h3>Fix soon</h3>
-  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
+  <p>The scan noticed 20,049 issues of 106 kinds. A machine noticed them, so some may not be real problems. Here are 8 of them, each read in the project's source, most serious first.</p>
+  <h3>Before it grows</h3>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="security-pytorch-load">
-        <h4 class="story__title">A downloaded AI model could run harmful code <span class="pill">1 of 6,091 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
-        <p><strong>What to do:</strong> Open each place and use a safer form of the code there.</p>
+      <div class="story" id="smell-dead-code">
+        <h4 class="story__title">Old switched-off code is still in the file</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> These lines are for a decoder mode that this model refuses to start in. They do nothing, but readers still have to work out whether they matter.</p>
+        <p><strong>What to do:</strong> Delete the switched-off lines. The project&#39;s history keeps them if they are ever needed.</p>
         <ul class="story__file">
-<li><a href="https://github.com/huggingface/transformers/blob/97e37b7e73f6daa9079d079adb68508af580c235/src/transformers/models/glm4v/convert_glm4v_mgt_weights_to_hf.py#L322">src/transformers/models/glm4v/convert_glm4v_mgt_weights_to_hf.py:322</a></li>
+<li><a href="https://github.com/huggingface/transformers/blob/97e37b7e73f6daa9079d079adb68508af580c235/src/transformers/models/xlm/modeling_xlm.py#L722">src/transformers/models/xlm/modeling_xlm.py:722</a></li>
         </ul>
       </div>
     </li>
-    <li class="project">
-      <div class="story" id="agent-as09-insecure-default">
-        <h4 class="story__title">A risky shortcut in security-related code <span class="pill">1 of 18 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> If outside input reaches it, an attacker can read customer data, crack passwords or run commands. It is harmless if only fixed text gets there.</p>
-        <p><strong>What to do:</strong> Use the safe form: pass values separately from the query, use a strong password hash (a one-way scramble), and list the websites you allow.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/huggingface/transformers/blob/97e37b7e73f6daa9079d079adb68508af580c235/src/transformers/models/hubert/convert_distilhubert_original_s3prl_checkpoint_to_pytorch.py#L161">src/transformers/models/hubert/convert_distilhubert_original_s3prl_checkpoint_to_pytorch.py:161</a></li>
-        </ul>
-      </div>
-    </li>
+  </ol>
+  <h3>Good to know</h3>
+  <ol class="projects">
     <li class="project">
       <div class="story" id="ci-nonblocking-checks">
-        <h4 class="story__title">A failing check does not stop a bad change <span class="pill">1 of 9 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Checks find errors that are then ignored, so broken code can go live, and the failures pile up until nobody reads them any more.</p>
-        <p><strong>What to do:</strong> Remove the setting that ignores failures, such as &#34;continue-on-error&#34; or &#34;|| true&#34;, and fix what then fails.</p>
+        <h4 class="story__title">A failed build of the test images does not fail the run</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> This nightly job builds the images that many of the project&#39;s tests run in. If one build fails, the run as a whole still counts as successful, so it is easy to miss that tests are still using an older image.</p>
+        <p><strong>What to do:</strong> Remove the setting that ignores failures, so a failed build marks the run as failed. Turn off &#34;fail-fast&#34; at the same time, so one failed image does not cancel the others.</p>
         <ul class="story__file">
 <li><a href="https://github.com/huggingface/transformers/blob/97e37b7e73f6daa9079d079adb68508af580c235/.github/workflows/build-ci-docker-images.yml#L38">.github/workflows/build-ci-docker-images.yml:38</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="deps-circular">
-        <h4 class="story__title">Files depend on each other in a circle <span class="pill">1 place</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Each change is harder and the files cannot be split. In Python, JavaScript, TypeScript, Ruby and PHP the app can also fail as it starts. Often it works for now.</p>
-        <p><strong>What to do:</strong> Move the part that both need into a new file, and let both use that file.</p>
+      <div class="story" id="agent-as10-mutable-default">
+        <h4 class="story__title">Separate settings objects share the same default list</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> Each settings object made without its own values gets the very same list. We found no code that changes this list today, but a later in-place change would show up in the other objects too.</p>
+        <p><strong>What to do:</strong> Use None as the default and create a new list inside the function when no value is given. Do the same for the two other list defaults next to it.</p>
         <ul class="story__file">
-<li><a href="https://github.com/huggingface/transformers/blob/97e37b7e73f6daa9079d079adb68508af580c235/src/transformers/utils/__init__.py#L77">src/transformers/utils/__init__.py:77</a></li>
-        </ul>
-      </div>
-    </li>
-  </ol>
-  <h3>Before it grows</h3>
-  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
-  <ol class="projects">
-    <li class="project">
-      <div class="story" id="correctness-get-attr-with-constant">
-        <h4 class="story__title">A property is read or set in a roundabout way <span class="pill">1 of 241 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> The app could give a wrong result or an error.</p>
-        <p><strong>What to do:</strong> Open each place and check that the line does what you want.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/huggingface/transformers/blob/97e37b7e73f6daa9079d079adb68508af580c235/src/transformers/dynamic_module_utils.py#L662">src/transformers/dynamic_module_utils.py:662</a></li>
+<li><a href="https://github.com/huggingface/transformers/blob/97e37b7e73f6daa9079d079adb68508af580c235/src/transformers/utils/quantization_config.py#L950">src/transformers/utils/quantization_config.py:950</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="errors-raise-vanilla-class">
-        <h4 class="story__title">An error is too general to tell what went wrong <span class="pill">1 of 72 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A failure could go unnoticed, or the app could stop.</p>
-        <p><strong>What to do:</strong> Make sure each error is dealt with, passed on or recorded.</p>
+      <div class="story" id="analyzer-finding">
+        <h4 class="story__title">An error uses a very general type</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> Code that calls this cannot catch only this case; it would have to catch almost every other error too. The message also mentions only the Unigram type, although BPE files are accepted here as well.</p>
+        <p><strong>What to do:</strong> Raise a more specific error, such as ValueError. In the message, name the model type that was found and the two supported ones, Unigram and BPE.</p>
         <ul class="story__file">
 <li><a href="https://github.com/huggingface/transformers/blob/97e37b7e73f6daa9079d079adb68508af580c235/src/transformers/convert_slow_tokenizer.py#L772">src/transformers/convert_slow_tokenizer.py:772</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="complexity-no-useless-string-raw">
-        <h4 class="story__title">A text is put together in a hard-to-read way <span class="pill">1 of 59 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
-        <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
+      <div class="story" id="deps-circular">
+        <h4 class="story__title">Two files depend on each other in a circle</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> This works today only because the version number is set before the second file is loaded. Moving that load above it would break startup.</p>
+        <p><strong>What to do:</strong> Let the second file take the version number directly from the main package. No new file is needed.</p>
         <ul class="story__file">
-<li><a href="https://github.com/huggingface/transformers/blob/97e37b7e73f6daa9079d079adb68508af580c235/.circleci/create_circleci_config.py#L158">.circleci/create_circleci_config.py:158</a></li>
+<li><a href="https://github.com/huggingface/transformers/blob/97e37b7e73f6daa9079d079adb68508af580c235/src/transformers/utils/__init__.py#L77">src/transformers/utils/__init__.py:77</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="quality-duplicate-union-member">
-        <h4 class="story__title">A type repeats itself for no reason <span class="pill">1 of 47 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
-        <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
+      <div class="story" id="agent-as10-missing-timeout">
+        <h4 class="story__title">A download in a setup script has no time limit</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> This script downloads an installer while an image is being built. If the download stalls, the script itself never gives up, so the build can hang.</p>
+        <p><strong>What to do:</strong> Give the download command a limit for connecting and a limit for the whole download. Then a stalled download ends with an error.</p>
         <ul class="story__file">
-<li><a href="https://github.com/huggingface/transformers/blob/97e37b7e73f6daa9079d079adb68508af580c235/src/transformers/models/aya_vision/modular_aya_vision.py#L115">src/transformers/models/aya_vision/modular_aya_vision.py:115</a></li>
+<li><a href="https://github.com/huggingface/transformers/blob/97e37b7e73f6daa9079d079adb68508af580c235/docker/gpu-common/install-python.sh#L8">docker/gpu-common/install-python.sh:8</a></li>
         </ul>
       </div>
     </li>
-  </ol>
-  <h3>Good to know</h3>
-  <p class="fineprint for-beginner">Small things, and ones we are not sure of yet: look before you decide.</p>
-  <ol class="projects">
     <li class="project">
-      <div class="story" id="style-unsorted-imports">
-        <h4 class="story__title">A list of names or loaded files is not sorted <span class="pill">1 of 3,286 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks.</p>
-        <p><strong>What to do:</strong> Let your formatter fix it, or leave it if you do not mind.</p>
+      <div class="story" id="tests-no-coverage-floor">
+        <h4 class="story__title">No minimum is set for how much code the tests cover</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The settings for measuring test coverage contain no lower limit. If someone measures coverage and it has dropped, these settings will not flag it.</p>
+        <p><strong>What to do:</strong> Measure coverage on a run of the full test suite and set a minimum just below the result. Check it only on full runs, because runs with just some of the tests would fall below it.</p>
         <ul class="story__file">
-<li><a href="https://github.com/huggingface/transformers/blob/97e37b7e73f6daa9079d079adb68508af580c235/.github/actions/vllm-ci-setup/evict_page_cache.py#L15">.github/actions/vllm-ci-setup/evict_page_cache.py:15</a></li>
+<li><a href="https://github.com/huggingface/transformers/blob/97e37b7e73f6daa9079d079adb68508af580c235/pyproject.toml#L8">pyproject.toml:8</a></li>
+        </ul>
+      </div>
+    </li>
+    <li class="project">
+      <div class="story" id="agent-as07-suppression">
+        <h4 class="story__title">A type warning is switched off without saying why</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The note on this line does not say which warning it hides or why. The project&#39;s automatic type check does not list this file today, but if it is added later, the note could also hide a new type mistake on this line.</p>
+        <p><strong>What to do:</strong> Run the type checker on this file without the note. If a warning appears, name that exact warning in the note and add a short reason; if not, remove the note.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/huggingface/transformers/blob/97e37b7e73f6daa9079d079adb68508af580c235/src/transformers/configuration_utils.py#L157">src/transformers/configuration_utils.py:157</a></li>
         </ul>
       </div>
     </li>

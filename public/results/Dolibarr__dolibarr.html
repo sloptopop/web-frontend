@@ -9,12 +9,12 @@
 
 
 <title>Bugs in Dolibarr: what our code scan found · sloptopop</title>
-<meta name="description" content="What a code scan of Dolibarr (Dolibarr/dolibarr) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta name="description" content="What a code scan of Dolibarr (Dolibarr/dolibarr) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <link rel="canonical" href="https://sloptopop.dev/results/Dolibarr__dolibarr">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sloptopop">
 <meta property="og:title" content="Bugs in Dolibarr: what our code scan found">
-<meta property="og:description" content="What a code scan of Dolibarr (Dolibarr/dolibarr) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta property="og:description" content="What a code scan of Dolibarr (Dolibarr/dolibarr) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <meta property="og:url" content="https://sloptopop.dev/results/Dolibarr__dolibarr">
 <meta property="og:image" content="https://sloptopop.dev/assets/share.png">
 <meta property="og:image:type" content="image/png">
@@ -5033,101 +5033,82 @@ body {
   </div>
 
   <h2 class="projects__name" id="noticed">What the scan noticed</h2>
-  <p>The scan noticed 40,904 issues of 198 kinds. Here are 9 varied examples, most serious first. A machine noticed them, so some may not be real problems. Places marked <span class="badge">check this</span> come from checks that are often wrong: we show them anyway, because a false alarm is better than a miss.</p>
+  <p>The scan noticed 40,904 issues of 198 kinds. A machine noticed them, so some may not be real problems. Here are 7 of them, each read in the project's source, most serious first.</p>
   <h3>Fix soon</h3>
-  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="agent-as03-swallowed-error">
-        <h4 class="story__title">The app hides an error <span class="pill">1 of 750 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A failure may go unnoticed, for example a save that failed while the app says it worked.</p>
-        <p><strong>What to do:</strong> Tell the person that it failed, and write the error to your app&#39;s log.</p>
+      <div class="story" id="job-concurrent-run">
+        <h4 class="story__title">A background job can be started again while it is still running</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The manual run button starts the job without checking whether it is already running. Two copies could then work at the same time and do the same work twice.</p>
+        <p><strong>What to do:</strong> Before a manual start, check whether the job is marked as running. If it is, tell the administrator and do not start a second copy.</p>
         <ul class="story__file">
-<li><a href="https://github.com/Dolibarr/dolibarr/blob/82ef9fdbd4c0127aad5c98582165cca7465ee977/htdocs/adherents/admin/member.php#L334">htdocs/adherents/admin/member.php:334</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/Dolibarr/dolibarr/blob/82ef9fdbd4c0127aad5c98582165cca7465ee977/htdocs/cron/card.php#L72">htdocs/cron/card.php:72</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="lockfile-missing">
-        <h4 class="story__title">Nothing records the exact package versions you use <span class="pill">1 of 5 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Each install can get different versions, so the app breaks at random on a new server, or pulls in a harmful release that reads your data.</p>
-        <p><strong>What to do:</strong> Let your package manager create the lockfile (for example &#34;npm install&#34;) and save it with your code.</p>
+      <div class="story" id="agent-as10-missing-timeout">
+        <h4 class="story__title">The AI chat can stay locked while waiting for an answer</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The chat&#39;s text box is locked while the assistant creates a link to a page. The code sets no time limit, so if the server hangs, the box stays locked until the browser gives up or the page is reloaded.</p>
+        <p><strong>What to do:</strong> Set a time limit for this request. When it is reached, show an error and unlock the text box.</p>
         <ul class="story__file">
-<li>missing: htdocs/includes/ace/package-lock.json <span class="badge">check this</span></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="data-identity-not-unique">
-        <h4 class="story__title">Emails, usernames or similar fields can repeat <span class="pill">1 place</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Two people could share one email or username, for example Anna and anna counted as different.</p>
-        <p><strong>What to do:</strong> Add a unique rule in the database that ignores capital letters. Clean up existing copies first.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/Dolibarr/dolibarr/blob/82ef9fdbd4c0127aad5c98582165cca7465ee977/htdocs/install/mysql/migration/10.0.0-11.0.0.sql#L54">htdocs/install/mysql/migration/10.0.0-11.0.0.sql:54</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/Dolibarr/dolibarr/blob/82ef9fdbd4c0127aad5c98582165cca7465ee977/htdocs/ai/js/ai_assistant.js#L3134">htdocs/ai/js/ai_assistant.js:3134</a></li>
         </ul>
       </div>
     </li>
   </ol>
   <h3>Before it grows</h3>
-  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="smell-duplicated-code">
-        <h4 class="story__title">The same code is copied in several places <span class="pill">1 of 17,584 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A fix in one copy does not reach the others, so the same bug can come back from another place, and the copies drift apart with each change.</p>
-        <p><strong>What to do:</strong> Put the shared lines in one function and use it in each place.</p>
+      <div class="story" id="smell-long-function">
+        <h4 class="story__title">Almost all browser code of the AI chat sits in one 3,400-line function</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> Voice input, chat history, commands and result display all share one huge block of code. A change to one part is harder to check, because the other parts can use the same values.</p>
+        <p><strong>What to do:</strong> Move one area at a time into its own file, for example voice input first. Pass in only the values and actions that area needs, such as sending the spoken text to the chat.</p>
         <ul class="story__file">
-<li><a href="https://github.com/Dolibarr/dolibarr/blob/82ef9fdbd4c0127aad5c98582165cca7465ee977/htdocs/accountancy/admin/account.php#L5">htdocs/accountancy/admin/account.php:5</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/Dolibarr/dolibarr/blob/82ef9fdbd4c0127aad5c98582165cca7465ee977/htdocs/ai/js/ai_assistant.js#L24">htdocs/ai/js/ai_assistant.js:24</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="quality-call-argument-line">
-        <h4 class="story__title">The line layout makes the code do something unexpected <span class="pill">1 of 693 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> This line could be clearer, safer or simpler; the message below says what to change.</p>
-        <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
+      <div class="story" id="design-duplicated-wrapper">
+        <h4 class="story__title">Three monthly statistics functions are almost the same code</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> Counting documents, adding up amounts and working out averages per month use nearly identical code. A fix to the month labels in one must be repeated by hand in the other two.</p>
+        <p><strong>What to do:</strong> Put the shared steps into one helper function that all three use. Keep only the rounding of the amounts separate.</p>
         <ul class="story__file">
-<li><a href="https://github.com/Dolibarr/dolibarr/blob/82ef9fdbd4c0127aad5c98582165cca7465ee977/htdocs/ai/js/ai_assistant.js#L1484">htdocs/ai/js/ai_assistant.js:1484</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/Dolibarr/dolibarr/blob/82ef9fdbd4c0127aad5c98582165cca7465ee977/htdocs/core/class/stats.class.php#L506">htdocs/core/class/stats.class.php:506</a></li>
+        </ul>
+      </div>
+    </li>
+  </ol>
+  <h3>Good to know</h3>
+  <ol class="projects">
+    <li class="project">
+      <div class="story" id="js-response-unchecked">
+        <h4 class="story__title">A moved note may not be saved, and the user is not told</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> After someone drags a note, a failed save is only written to the browser&#39;s hidden log. The note looks moved, but may be back in its old place after a reload.</p>
+        <p><strong>What to do:</strong> When saving the new place fails, also show the user an error message. Resizing a note already does this, so the same message can be reused.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/Dolibarr/dolibarr/blob/82ef9fdbd4c0127aad5c98582165cca7465ee977/htdocs/quickmemo/js/QuickMemo.js#L1559">htdocs/quickmemo/js/QuickMemo.js:1559</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="design-global-accessor">
-        <h4 class="story__title">Code reaches for a shared global value <span class="pill">1 of 90 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Hidden shared values could make code hard to test and change in surprising ways.</p>
-        <p><strong>What to do:</strong> Pass the value in as an input.</p>
+      <div class="story" id="smell-variable-shadowing">
+        <h4 class="story__title">The same name means two different things in the AI chat code</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> In most of this code, &#34;container&#34; means the whole chat window, but in this function it means a single message. Someone editing it could easily mix up the two.</p>
+        <p><strong>What to do:</strong> Give the value in this function its own name, such as &#34;messageElement&#34;.</p>
         <ul class="story__file">
-<li><a href="https://github.com/Dolibarr/dolibarr/blob/82ef9fdbd4c0127aad5c98582165cca7465ee977/htdocs/includes/maximebf/debugbar/src/DebugBar/DataCollector/MessagesCollector.php#L62">htdocs/includes/maximebf/debugbar/src/DebugBar/DataCollector/MessagesCollector.php:62</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/Dolibarr/dolibarr/blob/82ef9fdbd4c0127aad5c98582165cca7465ee977/htdocs/ai/js/ai_assistant.js#L3335">htdocs/ai/js/ai_assistant.js:3335</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="errors-swallowed">
-        <h4 class="story__title">An error is thrown away <span class="pill">1 of 78 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A failure looks like success, so the app goes on with wrong or missing data, such as an unsent invoice. It can be harmless for an optional step.</p>
-        <p><strong>What to do:</strong> Deal with the error, pass it on, or write it to your app&#39;s log (without personal data).</p>
+      <div class="story" id="smell-dead-code">
+        <h4 class="story__title">The AI chat looks up a page element it never uses</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The code finds the area around the upload button and stores it, but nothing uses it afterwards. It does no harm, but readers may search for a purpose that is not there.</p>
+        <p><strong>What to do:</strong> Remove this one line.</p>
         <ul class="story__file">
-<li><a href="https://github.com/Dolibarr/dolibarr/blob/82ef9fdbd4c0127aad5c98582165cca7465ee977/htdocs/ai/admin/custom_prompt.php#L661">htdocs/ai/admin/custom_prompt.php:661</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="style-use-shorthand-function-type">
-        <h4 class="story__title">A function&#39;s type is written in a needlessly long way <span class="pill">1 of 2 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> The code may be harder to read, such as names or layout unlike the rest of the project.</p>
-        <p><strong>What to do:</strong> Let your formatter fix it, or leave it if you do not mind.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/Dolibarr/dolibarr/blob/82ef9fdbd4c0127aad5c98582165cca7465ee977/htdocs/includes/ace/ace.d.ts#L722">htdocs/includes/ace/ace.d.ts:722</a> <span class="badge">check this</span></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="performance-no-accumulating-spread">
-        <h4 class="story__title">A list is copied again and again, slowing the app <span class="pill">1 place</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> The app could feel slow with a lot of data. With little data you may never notice.</p>
-        <p><strong>What to do:</strong> Open each place and start with code that runs often.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/Dolibarr/dolibarr/blob/82ef9fdbd4c0127aad5c98582165cca7465ee977/htdocs/quickmemo/js/QuickMemo.js#L2994">htdocs/quickmemo/js/QuickMemo.js:2994</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/Dolibarr/dolibarr/blob/82ef9fdbd4c0127aad5c98582165cca7465ee977/htdocs/ai/js/ai_assistant.js#L59">htdocs/ai/js/ai_assistant.js:59</a></li>
         </ul>
       </div>
     </li>

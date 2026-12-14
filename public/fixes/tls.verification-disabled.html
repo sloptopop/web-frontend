@@ -5017,20 +5017,10 @@ body {
   <h2>Real detections, by language</h2>
   <p>Where sloptopop found this issue in a public repository: the line it points at, at the commit it was found on.</p>
   <article class="fix fix--found">
-    <p class="fix__source"><a href="https://github.com/xerj-org/xerj/blob/45dc66b0e804e0ffd95b7c24f0126b5dd8326420/engine/crates/xerj-autoindex/src/esclient.rs#L908" rel="noopener noreferrer">xerj-org/xerj · engine/crates/xerj-autoindex/src/esclient.rs:908</a> <span class="fix__meta">Rust · @ 45dc66b · Apache-2.0 licence · error</span></p>
-    <pre class="code code--slop" tabindex="0" aria-label="engine/crates/xerj-autoindex/src/esclient.rs, finding on line 908"><code><span class="ln" data-n="904"><span class="ln__code">        retry_max_delay: Duration,</span></span>
-<span class="ln" data-n="905"><span class="ln__code">    ) -&#62; Result&#60;Self&#62; {</span></span>
-<span class="ln" data-n="906"><span class="ln__code">        let http = reqwest::blocking::Client::builder()</span></span>
-<span class="ln" data-n="907"><span class="ln__code">            .timeout(Duration::from_secs(300))</span></span>
-<span class="ln ln--finding" data-n="908" data-note="tls.verification-disabled"><span class="ln__code"><mark class="finding">            .danger_accept_invalid_certs(true)</mark></span></span>
-<span class="ln" data-n="909"><span class="ln__code">            .build()</span></span>
-<span class="ln" data-n="910"><span class="ln__code">            .context(&#34;build http client&#34;)?;</span></span>
-<span class="ln" data-n="911"><span class="ln__code">        Ok(Es {</span></span>
-<span class="ln" data-n="912"><span class="ln__code">            base: url.trim_end_matches(&#39;/&#39;).to_string(),</span></span>
-</code></pre>
-  </article>
-  <article class="fix fix--found">
     <p class="fix__source"><a href="https://github.com/vxcontrol/pentagi/blob/843dfeb4bfc809c09d1bc5022e567c602d8fc9dd/backend/pkg/observability/langfuse/client.go#L292" rel="noopener noreferrer">vxcontrol/pentagi · backend/pkg/observability/langfuse/client.go:292</a> <span class="fix__meta">Go · @ 843dfeb · MIT licence · error</span></p>
+    <p><strong>The fallback HTTP client skips certificate verification.</strong> <code>NewClient</code> uses this client only when the caller does not pass one with <code>WithHTTPClient</code>. PentAGI itself always passes its own, in <a href="https://github.com/vxcontrol/pentagi/blob/843dfeb4bfc809c09d1bc5022e567c602d8fc9dd/backend/pkg/observability/lfclient.go#L90" rel="noopener noreferrer">lfclient.go:90</a>, which verifies certificates unless <code>EXTERNAL_SSL_INSECURE</code> is turned on. So the application does not use this line today. “Error” is the level of the issue type in general; here it is a risk for later. A future caller that leaves the option out would send the Langfuse keys without checking who receives them.</p>
+    <p>It is like a spare key box that opens with any code. Nobody uses it today, but the first person who does will think it is locked.</p>
+    <p><strong>The fix here:</strong> remove the marked line and the <code>crypto/tls</code> import, which nothing else in this file uses. Go then verifies certificates by default. A server with an internal certificate still works by passing a client that trusts it, as <code>lfclient.go</code> already does.</p>
     <pre class="code code--slop" tabindex="0" aria-label="backend/pkg/observability/langfuse/client.go, finding on line 292"><code><span class="ln" data-n="288"><span class="ln__code">			Transport: &#38;http.Transport{</span></span>
 <span class="ln" data-n="289"><span class="ln__code">				MaxIdleConns:        5,</span></span>
 <span class="ln" data-n="290"><span class="ln__code">				IdleConnTimeout:     30 * time.Second,</span></span>
@@ -5040,45 +5030,6 @@ body {
 <span class="ln" data-n="294"><span class="ln__code">		},</span></span>
 <span class="ln" data-n="295"><span class="ln__code">	}</span></span>
 <span class="ln" data-n="296"><span class="ln__code">	for _, opt := range opts {</span></span>
-</code></pre>
-  </article>
-  <article class="fix fix--found">
-    <p class="fix__source"><a href="https://github.com/edmozley/freeitsm/blob/8cdac637cb3fb002b1f1c2c50d14d62747d830e6/api/system/debug-tools/D009_guarded_paths.php#L108" rel="noopener noreferrer">edmozley/freeitsm · api/system/debug-tools/D009_guarded_paths.php:108</a> <span class="fix__meta">PHP · @ 8cdac63 · MIT licence · error</span></p>
-    <pre class="code code--slop" tabindex="0" aria-label="api/system/debug-tools/D009_guarded_paths.php, finding on line 108"><code><span class="ln" data-n="104"><span class="ln__code">    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);</span></span>
-<span class="ln" data-n="105"><span class="ln__code">    // Self-signed certificates are normal on an internal hostname, and this</span></span>
-<span class="ln" data-n="106"><span class="ln__code">    // request never leaves the machine. Verifying here would turn a perfectly</span></span>
-<span class="ln" data-n="107"><span class="ln__code">    // guarded install into an untestable one.</span></span>
-<span class="ln ln--finding" data-n="108" data-note="tls.verification-disabled"><span class="ln__code"><mark class="finding">    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);</mark></span></span>
-<span class="ln" data-n="109"><span class="ln__code">    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);</span></span>
-<span class="ln" data-n="110"><span class="ln__code">    curl_setopt($ch, CURLOPT_USERAGENT, &#39;FreeITSM-D009&#39;);</span></span>
-<span class="ln" data-n="111"><span class="ln__code">    curl_exec($ch);</span></span>
-<span class="ln" data-n="112"><span class="ln__code">    $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);</span></span>
-</code></pre>
-  </article>
-  <article class="fix fix--found">
-    <p class="fix__source"><a href="https://github.com/silverstein/minutes/blob/b62c37d70c166bec7a179362acfae520c8da4288/scripts/seal_apple_speech_worker_hash.py#L63" rel="noopener noreferrer">silverstein/minutes · scripts/seal_apple_speech_worker_hash.py:63</a> <span class="fix__meta">Python · @ b62c37d · MIT licence · error</span></p>
-    <pre class="code code--slop" tabindex="0" aria-label="scripts/seal_apple_speech_worker_hash.py, finding on line 63"><code><span class="ln" data-n="59"><span class="ln__code">    cdhash = &#34;00112233445566778899aabbccddeeff00112233&#34;</span></span>
-<span class="ln" data-n="60"><span class="ln__code">    with tempfile.TemporaryDirectory() as directory:</span></span>
-<span class="ln" data-n="61"><span class="ln__code">        executable = pathlib.Path(directory) / &#34;Minutes&#34;</span></span>
-<span class="ln" data-n="62"><span class="ln__code">        executable.write_bytes(b&#34;prefix&#34; + PLACEHOLDER + b&#34;suffix&#34;)</span></span>
-<span class="ln ln--finding" data-n="63" data-note="tls.verification-disabled"><span class="ln__code"><mark class="finding">        seal(executable, cdhash, verify=False)</mark></span></span>
-<span class="ln" data-n="64"><span class="ln__code">        seal(executable, cdhash, verify=True)</span></span>
-<span class="ln" data-n="65"><span class="ln__code">        duplicate = pathlib.Path(directory) / &#34;Duplicate&#34;</span></span>
-<span class="ln" data-n="66"><span class="ln__code">        duplicate.write_bytes(PLACEHOLDER + PLACEHOLDER)</span></span>
-<span class="ln" data-n="67"><span class="ln__code">        try:</span></span>
-</code></pre>
-  </article>
-  <article class="fix fix--found">
-    <p class="fix__source"><a href="https://github.com/weiesky/cc-viewer/blob/ec440163c0702f493609216e1ff0d7af801fa47e/packages/app/server/interceptor.js#L958" rel="noopener noreferrer">weiesky/cc-viewer · packages/app/server/interceptor.js:958</a> <span class="fix__meta">JavaScript · @ ec44016 · MIT licence · error</span></p>
-    <pre class="code code--slop" tabindex="0" aria-label="packages/app/server/interceptor.js, finding on line 958"><code><span class="ln" data-n="954"><span class="ln__code">        &#39;Content-Length&#39;: Buffer.byteLength(payload),</span></span>
-<span class="ln" data-n="955"><span class="ln__code">        &#39;x-cc-viewer-internal&#39;: &#39;1&#39;,</span></span>
-<span class="ln" data-n="956"><span class="ln__code">      },</span></span>
-<span class="ln" data-n="957"><span class="ln__code">      timeout: 500,</span></span>
-<span class="ln ln--finding" data-n="958" data-note="tls.verification-disabled"><span class="ln__code"><mark class="finding">      rejectUnauthorized: false,</mark></span></span>
-<span class="ln" data-n="959"><span class="ln__code">    }, (res) =&#62; {</span></span>
-<span class="ln" data-n="960"><span class="ln__code">      // 413 = payload too large → notify caller to stop sending further chunks</span></span>
-<span class="ln" data-n="961"><span class="ln__code">      if (onDone) onDone(res.statusCode !== 413);</span></span>
-<span class="ln" data-n="962"><span class="ln__code">      res.resume(); // drain</span></span>
 </code></pre>
   </article>
   <h2>Standards with controls for this issue type</h2>

@@ -9,12 +9,12 @@
 
 
 <title>Bugs in Immich: what our code scan found · sloptopop</title>
-<meta name="description" content="What a code scan of Immich (immich-app/immich) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta name="description" content="What a code scan of Immich (immich-app/immich) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <link rel="canonical" href="https://sloptopop.dev/results/immich-app__immich">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sloptopop">
 <meta property="og:title" content="Bugs in Immich: what our code scan found">
-<meta property="og:description" content="What a code scan of Immich (immich-app/immich) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta property="og:description" content="What a code scan of Immich (immich-app/immich) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <meta property="og:url" content="https://sloptopop.dev/results/immich-app__immich">
 <meta property="og:image" content="https://sloptopop.dev/assets/share.png">
 <meta property="og:image:type" content="image/png">
@@ -5035,105 +5035,62 @@ body {
   </div>
 
   <h2 class="projects__name" id="noticed">What the scan noticed</h2>
-  <p>The scan noticed 3,407 issues of 107 kinds. Here are 9 varied examples, most serious first. A machine noticed them, so some may not be real problems.</p>
-  <h3>Fix now</h3>
-  <p class="fineprint for-beginner">Someone could steal data, spend money or break the app.</p>
-  <ol class="projects">
-    <li class="project">
-      <div class="story" id="secrets-committed">
-        <h4 class="story__title">A password or key is saved in your code <span class="pill">1 of 8 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Anyone who can see the project can use it to reach your accounts or data. Deleting the line does not help, because old versions still hold it.</p>
-        <p><strong>What to do:</strong> Create a new key at the provider and switch off the old one. Then read the key from a setting outside the code.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/immich-app/immich/blob/d7d96d45909bf6efc7625317806e6124dcfd5ada/packages/e2e-auth-server/test-keys.ts#L1">packages/e2e-auth-server/test-keys.ts:1</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="sql-js-built-query">
-        <h4 class="story__title">An attacker could read or change your database <span class="pill">1 of 4 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A query could be slow, wrong or open to misuse.</p>
-        <p><strong>What to do:</strong> Follow the exact message, and pass values separately from the query.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/immich-app/immich/blob/d7d96d45909bf6efc7625317806e6124dcfd5ada/server/src/schema/migrations/1746636476623-DropExtraIndexes.ts#L6">server/src/schema/migrations/1746636476623-DropExtraIndexes.ts:6</a></li>
-        </ul>
-      </div>
-    </li>
-  </ol>
+  <p>The scan noticed 3,407 issues of 107 kinds. A machine noticed them, so some may not be real problems. Here are 5 of them, each read in the project's source, most serious first.</p>
   <h3>Fix soon</h3>
-  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="performance-slow-regex">
-        <h4 class="story__title">One crafted text can freeze your app <span class="pill">1 of 9 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> The app could feel slow with a lot of data. With little data you may never notice.</p>
-        <p><strong>What to do:</strong> Open each place and start with code that runs often.</p>
+      <div class="story" id="errors-swallowed">
+        <h4 class="story__title">A server error can look like being signed out</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> If loading the user&#39;s details or preferences fails when the app opens, the error is dropped here. The app then treats a signed-in person as signed out and sends them to the sign-in page.</p>
+        <p><strong>What to do:</strong> Send people to the sign-in page only when the server says their session is no longer valid. For other errors, show a message and offer to try again.</p>
         <ul class="story__file">
-<li><a href="https://github.com/immich-app/immich/blob/d7d96d45909bf6efc7625317806e6124dcfd5ada/server/src/utils/replace-template-tags.ts#L22">server/src/utils/replace-template-tags.ts:22</a></li>
+<li><a href="https://github.com/immich-app/immich/blob/d7d96d45909bf6efc7625317806e6124dcfd5ada/web/src/lib/managers/auth-manager.svelte.ts#L96">web/src/lib/managers/auth-manager.svelte.ts:96</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="deps-circular">
-        <h4 class="story__title">Files depend on each other in a circle <span class="pill">1 of 6 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Each change is harder and the files cannot be split. In Python, JavaScript, TypeScript, Ruby and PHP the app can also fail as it starts. Often it works for now.</p>
-        <p><strong>What to do:</strong> Move the part that both need into a new file, and let both use that file.</p>
+      <div class="story" id="ci-nonblocking-checks">
+        <h4 class="story__title">A check for missing database changes can pass after a crash</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> This step creates a file for any missing database change, and a later step fails if a new file appears. If this step crashes before writing a file, no file appears and that check passes.</p>
+        <p><strong>What to do:</strong> Remove the setting that lets this step continue after an error. The tool already finishes normally when there is nothing to create, so only real errors would stop the check.</p>
         <ul class="story__file">
-<li><a href="https://github.com/immich-app/immich/blob/d7d96d45909bf6efc7625317806e6124dcfd5ada/native/crates/codecs/src/avif.rs#L16">native/crates/codecs/src/avif.rs:16</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="tests-no-coverage-floor">
-        <h4 class="story__title">Nothing stops test coverage from dropping <span class="pill">1 of 4 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> More code can go untested over time without anyone deciding it, so bugs reach users in parts that nobody checks any more.</p>
-        <p><strong>What to do:</strong> Set a lowest allowed value in your test settings, starting at today&#39;s level.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/immich-app/immich/blob/d7d96d45909bf6efc7625317806e6124dcfd5ada/machine-learning/pyproject.toml">machine-learning/pyproject.toml</a></li>
+<li><a href="https://github.com/immich-app/immich/blob/d7d96d45909bf6efc7625317806e6124dcfd5ada/.github/workflows/test.yml#L1094">.github/workflows/test.yml:1094</a></li>
         </ul>
       </div>
     </li>
   </ol>
   <h3>Before it grows</h3>
-  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="style-use-export-type">
-        <h4 class="story__title">A type is written in a confusing way <span class="pill">1 of 1,475 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks.</p>
-        <p><strong>What to do:</strong> Let your formatter fix it, or leave it if you do not mind.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/immich-app/immich/blob/d7d96d45909bf6efc7625317806e6124dcfd5ada/e2e/playwright.config.ts#L1">e2e/playwright.config.ts:1</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
       <div class="story" id="agent-as07-any-type">
-        <h4 class="story__title">Type checking is switched off for a value <span class="pill">1 of 421 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Mistakes such as treating a price as text are no longer caught early, so a customer can see a wrong total or an error page instead.</p>
-        <p><strong>What to do:</strong> Give the value its real type. If you do not know it, use &#34;unknown&#34; and check the value before using it.</p>
+        <h4 class="story__title">Type checking is switched off for a plugin&#39;s settings</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The description of a plugin&#39;s settings is passed on here as &#34;anything&#34;. If its shape changes later, the automatic type check will not warn at this spot.</p>
+        <p><strong>What to do:</strong> Describe the real shape in the response definition, where a note already says it needs fixing. Then remove the &#34;anything&#34; marker here.</p>
         <ul class="story__file">
-<li><a href="https://github.com/immich-app/immich/blob/d7d96d45909bf6efc7625317806e6124dcfd5ada/e2e/src/responses.ts#L4">e2e/src/responses.ts:4</a></li>
+<li><a href="https://github.com/immich-app/immich/blob/d7d96d45909bf6efc7625317806e6124dcfd5ada/server/src/dtos/plugin.dto.ts#L148">server/src/dtos/plugin.dto.ts:148</a></li>
+        </ul>
+      </div>
+    </li>
+  </ol>
+  <h3>Good to know</h3>
+  <ol class="projects">
+    <li class="project">
+      <div class="story" id="types-disabled">
+        <h4 class="story__title">The type check stays silent about packages it cannot find</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> This setting covers every package in the machine-learning service. If a package is missing or its name is misspelled, the type check says nothing and stops checking what comes from it.</p>
+        <p><strong>What to do:</strong> Allow this only for named packages that have no type information or are installed only for certain hardware. Keep the warning on for all others.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/immich-app/immich/blob/d7d96d45909bf6efc7625317806e6124dcfd5ada/machine-learning/pyproject.toml#L110">machine-learning/pyproject.toml:110</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="correctness-future-rewritable-type-annotation">
-        <h4 class="story__title">A type is written in an old way <span class="pill">1 of 169 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> The app could give a wrong result or an error.</p>
-        <p><strong>What to do:</strong> Open each place and check that the line does what you want.</p>
+      <div class="story" id="tests-no-coverage-floor">
+        <h4 class="story__title">A drop in test coverage does not raise an alarm</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The automatic checks print how much of the machine-learning service is tested, but they never fail when that number drops. A drop is easy to miss.</p>
+        <p><strong>What to do:</strong> Set a lowest allowed value in the test settings, starting at today&#39;s level. Raise it when more tests are added.</p>
         <ul class="story__file">
-<li><a href="https://github.com/immich-app/immich/blob/d7d96d45909bf6efc7625317806e6124dcfd5ada/machine-learning/ann/export/run.py#L16">machine-learning/ann/export/run.py:16</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="complexity-no-banned-types">
-        <h4 class="story__title">A value can be anything, so mistakes aren&#39;t noticed <span class="pill">1 of 6 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
-        <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/immich-app/immich/blob/d7d96d45909bf6efc7625317806e6124dcfd5ada/packages/sdk/src/fetch-client.ts#L2254">packages/sdk/src/fetch-client.ts:2254</a></li>
+<li><a href="https://github.com/immich-app/immich/blob/d7d96d45909bf6efc7625317806e6124dcfd5ada/machine-learning/pyproject.toml#L1">machine-learning/pyproject.toml:1</a></li>
         </ul>
       </div>
     </li>

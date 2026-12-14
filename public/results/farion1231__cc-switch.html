@@ -9,12 +9,12 @@
 
 
 <title>Bugs in CC Switch: what our code scan found · sloptopop</title>
-<meta name="description" content="What a code scan of CC Switch (farion1231/cc-switch) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta name="description" content="What a code scan of CC Switch (farion1231/cc-switch) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <link rel="canonical" href="https://sloptopop.dev/results/farion1231__cc-switch">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sloptopop">
 <meta property="og:title" content="Bugs in CC Switch: what our code scan found">
-<meta property="og:description" content="What a code scan of CC Switch (farion1231/cc-switch) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta property="og:description" content="What a code scan of CC Switch (farion1231/cc-switch) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <meta property="og:url" content="https://sloptopop.dev/results/farion1231__cc-switch">
 <meta property="og:image" content="https://sloptopop.dev/assets/share.png">
 <meta property="og:image:type" content="image/png">
@@ -5040,105 +5040,69 @@ body {
   </div>
 
   <h2 class="projects__name" id="noticed">What the scan noticed</h2>
-  <p>The scan noticed 2,906 issues of 76 kinds. Here are 9 varied examples, most serious first. A machine noticed them, so some may not be real problems.</p>
-  <h3>Fix now</h3>
-  <p class="fineprint for-beginner">Someone could steal data, spend money or break the app.</p>
+  <p>The scan noticed 2,906 issues of 76 kinds. A machine noticed them, so some may not be real problems. Here are 6 of them, each read in the project's source, most serious first.</p>
+  <h3>Before it grows</h3>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="secrets-committed">
-        <h4 class="story__title">A password or key is saved in your code <span class="pill">1 of 26 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Anyone who can see the project can use it to reach your accounts or data. Deleting the line does not help, because old versions still hold it.</p>
-        <p><strong>What to do:</strong> Create a new key at the provider and switch off the old one. Then read the key from a setting outside the code.</p>
+      <div class="story" id="agent-as07-suppression">
+        <h4 class="story__title">A warning about too many inputs is switched off</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> This function takes 17 separate values, and it ignores one of them, a time limit. The three time limits are all plain numbers, so two could be swapped by mistake without any warning.</p>
+        <p><strong>What to do:</strong> Remove the time limit this function ignores, and group related values under clear names, such as the time limits, the session details and the settings. Once only a few inputs are left, the warning can be switched back on.</p>
         <ul class="story__file">
-<li><a href="https://github.com/farion1231/cc-switch/blob/7c67cd13c1b87a8ceb0bbe0a1dfec2104df412fa/src-tauri/src/proxy/upstream_pool.rs#L1367">src-tauri/src/proxy/upstream_pool.rs:1367</a></li>
-        </ul>
-      </div>
-    </li>
-  </ol>
-  <h3>Fix soon</h3>
-  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
-  <ol class="projects">
-    <li class="project">
-      <div class="story" id="performance-slow-regex">
-        <h4 class="story__title">One crafted text can freeze your app <span class="pill">1 of 68 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> The app could feel slow with a lot of data. With little data you may never notice.</p>
-        <p><strong>What to do:</strong> Open each place and start with code that runs often.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/farion1231/cc-switch/blob/7c67cd13c1b87a8ceb0bbe0a1dfec2104df412fa/src/components/apps/useToolManagement.ts#L77">src/components/apps/useToolManagement.ts:77</a></li>
+<li><a href="https://github.com/farion1231/cc-switch/blob/7c67cd13c1b87a8ceb0bbe0a1dfec2104df412fa/src-tauri/src/proxy/forwarder.rs#L329">src-tauri/src/proxy/forwarder.rs:329</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
       <div class="story" id="deps-circular">
-        <h4 class="story__title">Files depend on each other in a circle <span class="pill">1 of 11 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Each change is harder and the files cannot be split. In Python, JavaScript, TypeScript, Ruby and PHP the app can also fail as it starts. Often it works for now.</p>
-        <p><strong>What to do:</strong> Move the part that both need into a new file, and let both use that file.</p>
+        <h4 class="story__title">Two screen files need each other</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The file for usage limits uses the file for their details, and that one takes its text colours back from the first. It works today, but neither can be moved or reused alone.</p>
+        <p><strong>What to do:</strong> Move the shared list of text colours into a small file of its own. Let both files use that one.</p>
         <ul class="story__file">
-<li><a href="https://github.com/farion1231/cc-switch/blob/7c67cd13c1b87a8ceb0bbe0a1dfec2104df412fa/src-tauri/src/agy_config.rs#L798">src-tauri/src/agy_config.rs:798</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="ci-nonblocking-checks">
-        <h4 class="story__title">A failing check does not stop a bad change <span class="pill">1 of 2 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Checks find errors that are then ignored, so broken code can go live, and the failures pile up until nobody reads them any more.</p>
-        <p><strong>What to do:</strong> Remove the setting that ignores failures, such as &#34;continue-on-error&#34; or &#34;|| true&#34;, and fix what then fails.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/farion1231/cc-switch/blob/7c67cd13c1b87a8ceb0bbe0a1dfec2104df412fa/.github/workflows/release.yml#L796">.github/workflows/release.yml:796</a></li>
+<li><a href="https://github.com/farion1231/cc-switch/blob/7c67cd13c1b87a8ceb0bbe0a1dfec2104df412fa/src/components/quota/QuotaBreakdown.tsx#L9">src/components/quota/QuotaBreakdown.tsx:9</a></li>
         </ul>
       </div>
     </li>
   </ol>
-  <h3>Before it grows</h3>
-  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
+  <h3>Good to know</h3>
   <ol class="projects">
     <li class="project">
       <div class="story" id="agent-as07-any-type">
-        <h4 class="story__title">Type checking is switched off for a value <span class="pill">1 of 185 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Mistakes such as treating a price as text are no longer caught early, so a customer can see a wrong total or an error page instead.</p>
-        <p><strong>What to do:</strong> Give the value its real type. If you do not know it, use &#34;unknown&#34; and check the value before using it.</p>
+        <h4 class="story__title">Release notes of a new version are read under a wrong name</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The update check asks for &#34;notes&#34;, but the update tool calls this field &#34;body&#34;, so the About page leaves the text out after an online check. Little is lost today, because the release setup only puts a short line like &#34;Release&#34; plus the version there.</p>
+        <p><strong>What to do:</strong> Remove the &#34;any&#34; from the update result, so the type check shows the wrong name. Then read the notes from &#34;body&#34;.</p>
         <ul class="story__file">
-<li><a href="https://github.com/farion1231/cc-switch/blob/7c67cd13c1b87a8ceb0bbe0a1dfec2104df412fa/src/components/UsageScriptModal.tsx#L194">src/components/UsageScriptModal.tsx:194</a></li>
+<li><a href="https://github.com/farion1231/cc-switch/blob/7c67cd13c1b87a8ceb0bbe0a1dfec2104df412fa/src/lib/updater.ts#L64">src/lib/updater.ts:64</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="correctness-use-iterable-callback-return">
-        <h4 class="story__title">A list step forgets to give back its result <span class="pill">1 of 73 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> The app could give a wrong result or an error.</p>
-        <p><strong>What to do:</strong> Open each place and check that the line does what you want.</p>
+      <div class="story" id="errors-swallowed">
+        <h4 class="story__title">If a documentation link fails to open, nobody is told</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> When the link in a tool server&#39;s menu cannot be opened, for example because the address is not valid, the error is dropped. The user clicks and nothing happens.</p>
+        <p><strong>What to do:</strong> Show a short message that the link could not be opened. The app already does this for website links elsewhere.</p>
         <ul class="story__file">
-<li><a href="https://github.com/farion1231/cc-switch/blob/7c67cd13c1b87a8ceb0bbe0a1dfec2104df412fa/deplink.html#L2241">deplink.html:2241</a></li>
+<li><a href="https://github.com/farion1231/cc-switch/blob/7c67cd13c1b87a8ceb0bbe0a1dfec2104df412fa/src/components/mcp/UnifiedMcpPanel.tsx#L579">src/components/mcp/UnifiedMcpPanel.tsx:579</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="quality-jsx-key">
-        <h4 class="story__title">List items on screen can mix up after a change <span class="pill">1 of 31 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
-        <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
+      <div class="story" id="agent-as10-missing-timeout">
+        <h4 class="story__title">The backup connection drops the normal settings</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> If the normal setup for connections to your own computer fails, the backup will probably fail the same way and crash that request. If it does work, it has no 10-minute default limit and no longer skips a proxy.</p>
+        <p><strong>What to do:</strong> Return a clear error when the normal setup fails, instead of switching to a plain connection. Let the code that asked for the connection handle that error.</p>
         <ul class="story__file">
-<li><a href="https://github.com/farion1231/cc-switch/blob/7c67cd13c1b87a8ceb0bbe0a1dfec2104df412fa/src/components/OnboardingTour.tsx#L835">src/components/OnboardingTour.tsx:835</a></li>
+<li><a href="https://github.com/farion1231/cc-switch/blob/7c67cd13c1b87a8ceb0bbe0a1dfec2104df412fa/src-tauri/src/proxy/http_client.rs#L265">src-tauri/src/proxy/http_client.rs:265</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="accessibility-use-key-with-mouse-events">
-        <h4 class="story__title">Something works by mouse only, not by keyboard <span class="pill">1 of 13 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Some visitors could be unable to read or use this part.</p>
-        <p><strong>What to do:</strong> Open each place and add what is missing, such as a label or a text description.</p>
+      <div class="story" id="tests-no-coverage-floor">
+        <h4 class="story__title">No automatic warning when less of the interface code is tested</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The automatic checks run many interface tests, but do not measure how much of the code they reach. If new interface code arrives without tests, no check points it out, so a reviewer has to spot it.</p>
+        <p><strong>What to do:</strong> Measure how much interface code the tests reach, and combine the results, because the automatic checks split the tests into several parts. Use today&#39;s level as the minimum and raise it over time.</p>
         <ul class="story__file">
-<li><a href="https://github.com/farion1231/cc-switch/blob/7c67cd13c1b87a8ceb0bbe0a1dfec2104df412fa/src/components/mcp/UnifiedMcpPanel.tsx#L924">src/components/mcp/UnifiedMcpPanel.tsx:924</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="complexity-no-unstable-nested-components">
-        <h4 class="story__title">A part of the screen forgets what was typed <span class="pill">1 of 4 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
-        <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/farion1231/cc-switch/blob/7c67cd13c1b87a8ceb0bbe0a1dfec2104df412fa/src/components/DeepLinkImportDialog.tsx#L386">src/components/DeepLinkImportDialog.tsx:386</a></li>
+<li><a href="https://github.com/farion1231/cc-switch/blob/7c67cd13c1b87a8ceb0bbe0a1dfec2104df412fa/package.json#L16">package.json:16</a></li>
         </ul>
       </div>
     </li>

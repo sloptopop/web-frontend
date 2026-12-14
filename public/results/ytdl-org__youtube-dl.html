@@ -9,12 +9,12 @@
 
 
 <title>Bugs in youtube-dl: what our code scan found · sloptopop</title>
-<meta name="description" content="What a code scan of youtube-dl (ytdl-org/youtube-dl) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta name="description" content="What a code scan of youtube-dl (ytdl-org/youtube-dl) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <link rel="canonical" href="https://sloptopop.dev/results/ytdl-org__youtube-dl">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sloptopop">
 <meta property="og:title" content="Bugs in youtube-dl: what our code scan found">
-<meta property="og:description" content="What a code scan of youtube-dl (ytdl-org/youtube-dl) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta property="og:description" content="What a code scan of youtube-dl (ytdl-org/youtube-dl) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <meta property="og:url" content="https://sloptopop.dev/results/ytdl-org__youtube-dl">
 <meta property="og:image" content="https://sloptopop.dev/assets/share.png">
 <meta property="og:image:type" content="image/png">
@@ -5038,105 +5038,59 @@ body {
   </div>
 
   <h2 class="projects__name" id="noticed">What the scan noticed</h2>
-  <p>The scan noticed 95 issues of 16 kinds. Here are 9 varied examples, most serious first. A machine noticed them, so some may not be real problems.</p>
-  <h3>Fix now</h3>
-  <p class="fineprint for-beginner">Someone could steal data, spend money or break the app.</p>
-  <ol class="projects">
-    <li class="project">
-      <div class="story" id="crypto-weak-algorithm">
-        <h4 class="story__title">Data is protected with an outdated method <span class="pill">1 of 5 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Someone who gets the data can read or forge it, such as a stored password or a signed invoice. It matters less if nothing secret is protected.</p>
-        <p><strong>What to do:</strong> Switch to a current method, such as AES-GCM for encrypting or Argon2 for passwords, and plan how to convert old data.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/ytdl-org/youtube-dl/blob/41b8560994f9c9a6d1591cd48e0b5d768634b100/youtube_dl/extractor/nexx.py#L358">youtube_dl/extractor/nexx.py:358</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="secrets-committed">
-        <h4 class="story__title">A password or key is saved in your code <span class="pill">1 of 5 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Anyone who can see the project can use it to reach your accounts or data. Deleting the line does not help, because old versions still hold it.</p>
-        <p><strong>What to do:</strong> Create a new key at the provider and switch off the old one. Then read the key from a setting outside the code.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/ytdl-org/youtube-dl/blob/41b8560994f9c9a6d1591cd48e0b5d768634b100/test/testcert.pem#L1">test/testcert.pem:1</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="tls-weak-protocol">
-        <h4 class="story__title">An outdated form of secure connection is allowed <span class="pill">1 of 2 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Someone on the network can use its known weak spots to read or change data on the way, such as passwords or personal details.</p>
-        <p><strong>What to do:</strong> Allow only TLS 1.2 or newer.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/ytdl-org/youtube-dl/blob/41b8560994f9c9a6d1591cd48e0b5d768634b100/youtube_dl/utils.py#L2388">youtube_dl/utils.py:2388</a></li>
-        </ul>
-      </div>
-    </li>
-  </ol>
-  <h3>Fix soon</h3>
-  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
-  <ol class="projects">
-    <li class="project">
-      <div class="story" id="hook-missing">
-        <h4 class="story__title">No checks run before you upload code <span class="pill">1 place</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Broken code can be uploaded before anyone runs the tests, so others build on top of it. If checks run after the upload, the risk is small.</p>
-        <p><strong>What to do:</strong> Add a pre-push hook (a small script Git runs) that starts your tests.</p>
-        <ul class="story__file">
-<li>missing: .githooks/pre-push</li>
-        </ul>
-      </div>
-    </li>
-  </ol>
+  <p>The scan noticed 95 issues of 16 kinds. A machine noticed them, so some may not be real problems. Here are 5 of them, each read in the project's source, most serious first.</p>
   <h3>Before it grows</h3>
-  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="agent-as10-mutable-default">
-        <h4 class="story__title">A default value that is shared between calls <span class="pill">1 of 43 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Data from one call can leak into the next, so one customer&#39;s items can show up in another&#39;s basket. It is harmless if the value never changes.</p>
-        <p><strong>What to do:</strong> Use None as the default, and create the list or dictionary inside the function.</p>
+      <div class="story" id="deps-layering">
+        <h4 class="story__title">Two parts of the downloader need each other to load</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The Niconico downloader and the package that contains it load each other. This works today because one function is defined before the other parts are loaded; changing that order can stop the app from starting.</p>
+        <p><strong>What to do:</strong> Load the shared function inside the download step that uses it, instead of at the top of the file. Then the order no longer matters for this pair.</p>
         <ul class="story__file">
-<li><a href="https://github.com/ytdl-org/youtube-dl/blob/41b8560994f9c9a6d1591cd48e0b5d768634b100/youtube_dl/YoutubeDL.py#L544">youtube_dl/YoutubeDL.py:544</a></li>
+<li><a href="https://github.com/ytdl-org/youtube-dl/blob/41b8560994f9c9a6d1591cd48e0b5d768634b100/youtube_dl/downloader/niconico.py#L10">youtube_dl/downloader/niconico.py:10</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="agent-as10-missing-timeout">
-        <h4 class="story__title">A network call without a time limit <span class="pill">1 of 12 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> If that service hangs, requests wait without end, and when enough pile up the whole app can stop answering, for example during a busy sale.</p>
-        <p><strong>What to do:</strong> Set a time limit, for example 10 seconds, and decide what should happen when it runs out.</p>
+      <div class="story" id="arch-extract-module">
+        <h4 class="story__title">One helper file has grown to more than 6,800 lines</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> Subtitle conversion sits in the same file as secure connections, time parsing and many other unrelated helpers. That makes it harder to find and change one of them on its own.</p>
+        <p><strong>What to do:</strong> Move one topic at a time into its own file, for example the subtitle conversion. Keep the old names available so the rest of the code still works.</p>
         <ul class="story__file">
-<li><a href="https://github.com/ytdl-org/youtube-dl/blob/41b8560994f9c9a6d1591cd48e0b5d768634b100/devscripts/show-downloads-statistics.py#L26">devscripts/show-downloads-statistics.py:26</a></li>
+<li><a href="https://github.com/ytdl-org/youtube-dl/blob/41b8560994f9c9a6d1591cd48e0b5d768634b100/youtube_dl/utils.py#L4970">youtube_dl/utils.py:4970</a></li>
         </ul>
       </div>
     </li>
+  </ol>
+  <h3>Good to know</h3>
+  <ol class="projects">
     <li class="project">
-      <div class="story" id="arch-module-internals-access">
-        <h4 class="story__title">Code reaches into the private parts of another module <span class="pill">1 of 7 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> When that part changes its insides, this code can break without warning, for example a checkout that stops after an unrelated update.</p>
-        <p><strong>What to do:</strong> Use what the module offers to other code. If something is missing, add it there.</p>
+      <div class="story" id="agent-as07-suppression">
+        <h4 class="story__title">Code checks are switched off for a whole file</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The project checks its code style automatically, but this long list of supported sites is skipped completely. One entry, the RTVE live one, is listed twice on the same line; that is harmless, but the check cannot point it out.</p>
+        <p><strong>What to do:</strong> Switch off only the warning about unused names, which this list needs, and keep the other checks on. Then remove the repeated entry.</p>
         <ul class="story__file">
-<li><a href="https://github.com/ytdl-org/youtube-dl/blob/41b8560994f9c9a6d1591cd48e0b5d768634b100/devscripts/create-github-release.py#L16">devscripts/create-github-release.py:16</a></li>
+<li><a href="https://github.com/ytdl-org/youtube-dl/blob/41b8560994f9c9a6d1591cd48e0b5d768634b100/youtube_dl/extractor/extractors.py#L1">youtube_dl/extractor/extractors.py:1</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
       <div class="story" id="errors-swallowed">
-        <h4 class="story__title">An error is thrown away <span class="pill">1 of 6 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A failure looks like success, so the app goes on with wrong or missing data, such as an unsent invoice. It can be harmless for an optional step.</p>
-        <p><strong>What to do:</strong> Deal with the error, pass it on, or write it to your app&#39;s log (without personal data).</p>
+        <h4 class="story__title">You are not told when a video&#39;s file date cannot be set</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> After a download, the app tries to give the file the date reported by the website. If that fails, the video is still saved, but the date is not changed and no message appears.</p>
+        <p><strong>What to do:</strong> Show a short warning and carry on. The step that runs after downloads already does this when it cannot set a date.</p>
         <ul class="story__file">
-<li><a href="https://github.com/ytdl-org/youtube-dl/blob/41b8560994f9c9a6d1591cd48e0b5d768634b100/devscripts/buildserver.py#L283">devscripts/buildserver.py:283</a></li>
+<li><a href="https://github.com/ytdl-org/youtube-dl/blob/41b8560994f9c9a6d1591cd48e0b5d768634b100/youtube_dl/downloader/common.py#L234">youtube_dl/downloader/common.py:234</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="deps-layering">
-        <h4 class="story__title">A file depends on the folder that contains it <span class="pill">1 of 2 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> It can lead to files that need each other in a circle, so later changes get harder and the app can fail to start. Usually nothing breaks today.</p>
-        <p><strong>What to do:</strong> Move the shared piece into its own file, and use it from both places.</p>
+      <div class="story" id="agent-as10-missing-timeout">
+        <h4 class="story__title">A statistics script can wait forever for GitHub</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> If GitHub stops answering, this small script for the project&#39;s own download numbers can hang until someone stops it by hand. The video downloader itself is not affected.</p>
+        <p><strong>What to do:</strong> Give the request a time limit, for example 30 seconds. When it runs out, stop with a clear message.</p>
         <ul class="story__file">
-<li><a href="https://github.com/ytdl-org/youtube-dl/blob/41b8560994f9c9a6d1591cd48e0b5d768634b100/youtube_dl/downloader/niconico.py#L10">youtube_dl/downloader/niconico.py:10</a></li>
+<li><a href="https://github.com/ytdl-org/youtube-dl/blob/41b8560994f9c9a6d1591cd48e0b5d768634b100/devscripts/show-downloads-statistics.py#L26">devscripts/show-downloads-statistics.py:26</a></li>
         </ul>
       </div>
     </li>

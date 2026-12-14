@@ -9,12 +9,12 @@
 
 
 <title>Bugs in Ghost: what our code scan found · sloptopop</title>
-<meta name="description" content="What a code scan of Ghost (TryGhost/Ghost) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta name="description" content="What a code scan of Ghost (TryGhost/Ghost) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <link rel="canonical" href="https://sloptopop.dev/results/TryGhost__Ghost">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sloptopop">
 <meta property="og:title" content="Bugs in Ghost: what our code scan found">
-<meta property="og:description" content="What a code scan of Ghost (TryGhost/Ghost) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta property="og:description" content="What a code scan of Ghost (TryGhost/Ghost) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <meta property="og:url" content="https://sloptopop.dev/results/TryGhost__Ghost">
 <meta property="og:image" content="https://sloptopop.dev/assets/share.png">
 <meta property="og:image:type" content="image/png">
@@ -5017,13 +5017,13 @@ body {
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said for-beginner">A magazine has four administrators and sends its email through its own mail server. One of them has left, and her address no longer exists, but her Ghost account is still active. Ghost sends out a critical alert, and the mail server refuses her address at once. The administrators after her on the list get no email. They only learn of the alert when they next open the admin page.</p>
+            <p class="turn__said for-beginner">A magazine has four administrators and sends its email through its own mail server. One of them works in Ghost every day, but the email address on her account no longer exists. Ghost sends out a critical alert, starting with whoever used Ghost last, and the mail server refuses her address at once. The administrators who have been away longer come after her and get no email. They only learn of the alert when they next open the admin page.</p>
             <p class="story__file"><a href="https://github.com/TryGhost/Ghost/blob/162668e6414fbd16ed3cf30df2989dd2a33e3fc8/ghost/core/server/services/notifications/notification-email.ts#L61" rel="noopener noreferrer">notification-email.ts, line 61</a></p>
             <p class="story__file"><a href="https://github.com/TryGhost/Ghost/blob/162668e6414fbd16ed3cf30df2989dd2a33e3fc8/ghost/core/server/services/update-check/update-check-service.js#L316" rel="noopener noreferrer">update-check-service.js, line 316</a></p>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said for-beginner">The old address is noted in the log, and the other three administrators get the alert.</p>
+            <p class="turn__said for-beginner">The refused address is noted in the log, and the other three administrators get the alert.</p>
             <p class="turn__fix"><strong>The fix:</strong> Catch and log the error for each recipient inside the loop, then go on with the next one.</p>
           </section>
         </div>
@@ -5032,101 +5032,92 @@ body {
   </div>
 
   <h2 class="projects__name" id="noticed">What the scan noticed</h2>
-  <p>The scan noticed 95,103 issues of 272 kinds. Here are 9 varied examples, most serious first. A machine noticed them, so some may not be real problems. Places marked <span class="badge">check this</span> come from checks that are often wrong: we show them anyway, because a false alarm is better than a miss.</p>
+  <p>The scan noticed 95,103 issues of 272 kinds. A machine noticed them, so some may not be real problems. Here are 8 of them, each read in the project's source, most serious first.</p>
   <h3>Fix soon</h3>
-  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="agent-as03-swallowed-error">
-        <h4 class="story__title">The app hides an error <span class="pill">1 of 254 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A failure may go unnoticed, for example a save that failed while the app says it worked.</p>
-        <p><strong>What to do:</strong> Tell the person that it failed, and write the error to your app&#39;s log.</p>
+      <div class="story" id="js-response-unchecked">
+        <h4 class="story__title">One failed request leaves the site search stuck loading</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> If the server answers with an error while the search loads its posts, the code treats that answer as a normal list and stops. The visitor then sees a loading sign and no results until the page is reloaded.</p>
+        <p><strong>What to do:</strong> Check that the server said the request worked before using the answer. If it failed, carry on with an empty list, as the code already does when the connection breaks.</p>
         <ul class="story__file">
-<li><a href="https://github.com/TryGhost/Ghost/blob/162668e6414fbd16ed3cf30df2989dd2a33e3fc8/.github/hooks/pre-commit.bash#L126">.github/hooks/pre-commit.bash:126</a> <span class="badge">check this</span></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="types-disabled">
-        <h4 class="story__title">Type checking is switched off <span class="pill">1 of 72 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Simple mistakes, such as text where a number belongs, are not caught early and can show up as errors for your users.</p>
-        <p><strong>What to do:</strong> Turn strict checking on and fix the errors that appear. Doing it one file at a time is fine.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/TryGhost/Ghost/blob/162668e6414fbd16ed3cf30df2989dd2a33e3fc8/clients/activitypub/src/api/activitypub.ts#L4">clients/activitypub/src/api/activitypub.ts:4</a> <span class="badge">check this</span></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="ci-nonblocking-checks">
-        <h4 class="story__title">A failing check does not stop a bad change <span class="pill">1 of 4 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Checks find errors that are then ignored, so broken code can go live, and the failures pile up until nobody reads them any more.</p>
-        <p><strong>What to do:</strong> Remove the setting that ignores failures, such as &#34;continue-on-error&#34; or &#34;|| true&#34;, and fix what then fails.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/TryGhost/Ghost/blob/162668e6414fbd16ed3cf30df2989dd2a33e3fc8/.github/workflows/ci.yml#L1174">.github/workflows/ci.yml:1174</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/TryGhost/Ghost/blob/162668e6414fbd16ed3cf30df2989dd2a33e3fc8/clients/sodo-search/src/search-index.ts#L150">clients/sodo-search/src/search-index.ts:150</a></li>
         </ul>
       </div>
     </li>
   </ol>
   <h3>Before it grows</h3>
-  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="smell-duplicated-code">
-        <h4 class="story__title">The same code is copied in several places <span class="pill">1 of 5,328 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A fix in one copy does not reach the others, so the same bug can come back from another place, and the copies drift apart with each change.</p>
-        <p><strong>What to do:</strong> Put the shared lines in one function and use it in each place.</p>
+      <div class="story" id="react-component-inside-render">
+        <h4 class="story__title">The billing row is rebuilt each time the account section redraws</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> This part of the screen is defined inside another part, so each redraw throws it away and builds a new one. Someone using the keyboard can lose their place on the billing row when that happens.</p>
+        <p><strong>What to do:</strong> Move the billing row out to the top level of the file and hand it the values it needs. The same goes for the other small parts defined beside it.</p>
         <ul class="story__file">
-<li><a href="https://github.com/TryGhost/Ghost/blob/162668e6414fbd16ed3cf30df2989dd2a33e3fc8/clients/activitypub/public/styles/reader.css#L168">clients/activitypub/public/styles/reader.css:168</a> <span class="badge">check this</span></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="style-no-non-null-assertion">
-        <h4 class="story__title">The code assumes a value is there <span class="pill">1 of 1,282 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> The code may be harder to read, such as names or layout unlike the rest of the project.</p>
-        <p><strong>What to do:</strong> Let your formatter fix it, or leave it if you do not mind.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/TryGhost/Ghost/blob/162668e6414fbd16ed3cf30df2989dd2a33e3fc8/clients/activitypub/src/views/feed/feed.tsx#L25">clients/activitypub/src/views/feed/feed.tsx:25</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/TryGhost/Ghost/blob/162668e6414fbd16ed3cf30df2989dd2a33e3fc8/clients/portal/src/components/pages/AccountHomePage/components/paid-account-actions.jsx#L168">clients/portal/src/components/pages/AccountHomePage/components/paid-account-actions.jsx:168</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
       <div class="story" id="design-duplicated-types">
-        <h4 class="story__title">The same data description is written in several files <span class="pill">1 of 319 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Copies of the same data description could drift apart, for example one gains a field the others lack.</p>
-        <p><strong>What to do:</strong> Keep it in one file and import it everywhere else.</p>
+        <h4 class="story__title">The same email statistics are described by hand in two places</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The server and the admin screen each keep their own copy of the list of email statistics. If one copy changes, nothing points out that the other no longer matches.</p>
+        <p><strong>What to do:</strong> Keep the description in one shared place and let both sides use it.</p>
         <ul class="story__file">
-<li><a href="https://github.com/TryGhost/Ghost/blob/162668e6414fbd16ed3cf30df2989dd2a33e3fc8/clients/admin-x-framework/src/api/automations.ts#L45">clients/admin-x-framework/src/api/automations.ts:45</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/TryGhost/Ghost/blob/162668e6414fbd16ed3cf30df2989dd2a33e3fc8/clients/admin-x-framework/src/api/automations.ts#L45">clients/admin-x-framework/src/api/automations.ts:45</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="accessibility-no-svg-without-title">
-        <h4 class="story__title">A picture has no text for people who cannot see <span class="pill">1 of 234 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Some visitors could be unable to read or use this part.</p>
-        <p><strong>What to do:</strong> Open each place and add what is missing, such as a label or a text description.</p>
+      <div class="story" id="types-disabled">
+        <h4 class="story__title">The description of a social account accepts anything</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The type for an account on the social network is set to &#34;anything goes&#34;. A mistyped or missing field on it is not caught while the code is being written.</p>
+        <p><strong>What to do:</strong> Replace &#34;anything goes&#34; with a real list of fields, starting from the account description this file already imports. Then do the same for the activity type next to it.</p>
         <ul class="story__file">
-<li><a href="https://github.com/TryGhost/Ghost/blob/162668e6414fbd16ed3cf30df2989dd2a33e3fc8/clients/activitypub/src/components/feed/feed-item.tsx#L474">clients/activitypub/src/components/feed/feed-item.tsx:474</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/TryGhost/Ghost/blob/162668e6414fbd16ed3cf30df2989dd2a33e3fc8/clients/activitypub/src/api/activitypub.ts#L4">clients/activitypub/src/api/activitypub.ts:4</a></li>
+        </ul>
+      </div>
+    </li>
+  </ol>
+  <h3>Good to know</h3>
+  <ol class="projects">
+    <li class="project">
+      <div class="story" id="agent-as10-missing-timeout">
+        <h4 class="story__title">The billing button can keep loading when the server is slow</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> When a member clicks the button to manage billing, the code sets no limit on how long it waits for an answer. If none comes, the button stays in its loading state until the browser gives up or the member reloads the page.</p>
+        <p><strong>What to do:</strong> Set a time limit on both requests behind this button, for example 15 seconds each, and add a clear message for when time runs out. The error handling already there then makes the button clickable again so the member can retry.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/TryGhost/Ghost/blob/162668e6414fbd16ed3cf30df2989dd2a33e3fc8/clients/portal/src/data-attributes.js#L405">clients/portal/src/data-attributes.js:405</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="quality-no-loop-func-java-script">
-        <h4 class="story__title">Functions made in a loop may share the last value <span class="pill">1 of 216 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> This line could be clearer, safer or simpler; the message below says what to change.</p>
-        <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
+      <div class="story" id="data-stale-write-overwrites">
+        <h4 class="story__title">Two moderators at once can leave a deleted comment pinned</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The code checks that a comment is not deleted, then pins it in a separate step. If someone deletes it between the two steps, it ends up both deleted and pinned, which the code means to forbid, though public readers do not see it as pinned.</p>
+        <p><strong>What to do:</strong> Do the check and the change in one database transaction that locks the comment. A delete and a pin arriving together then wait for each other, so a deleted comment is never pinned.</p>
         <ul class="story__file">
-<li><a href="https://github.com/TryGhost/Ghost/blob/162668e6414fbd16ed3cf30df2989dd2a33e3fc8/clients/activitypub/src/utils/content-formatters.ts#L144">clients/activitypub/src/utils/content-formatters.ts:144</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/TryGhost/Ghost/blob/162668e6414fbd16ed3cf30df2989dd2a33e3fc8/ghost/core/server/services/comments/comments-service.js#L643">ghost/core/server/services/comments/comments-service.js:643</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="performance-no-accumulating-spread">
-        <h4 class="story__title">A list is copied again and again, slowing the app <span class="pill">1 of 77 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> The app could feel slow with a lot of data. With little data you may never notice.</p>
-        <p><strong>What to do:</strong> Open each place and start with code that runs often.</p>
+      <div class="story" id="accessibility-use-alt-text">
+        <h4 class="story__title">A picture in the inbox has no text for people who cannot see</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> When a post has several pictures, the small preview in the inbox has no description. Someone using a screen reader is not told what it shows.</p>
+        <p><strong>What to do:</strong> Add a text description to the preview, using the picture&#39;s name as other pictures in this file do. If it is only decoration, give it an empty description so screen readers skip it.</p>
         <ul class="story__file">
-<li><a href="https://github.com/TryGhost/Ghost/blob/162668e6414fbd16ed3cf30df2989dd2a33e3fc8/clients/activitypub/src/lib/feature-flags.tsx#L61">clients/activitypub/src/lib/feature-flags.tsx:61</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/TryGhost/Ghost/blob/162668e6414fbd16ed3cf30df2989dd2a33e3fc8/clients/activitypub/src/components/feed/feed-item.tsx#L474">clients/activitypub/src/components/feed/feed-item.tsx:474</a></li>
+        </ul>
+      </div>
+    </li>
+    <li class="project">
+      <div class="story" id="smell-dead-code">
+        <h4 class="story__title">Four files are loaded but only mentioned in comments</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The email service loads four other files that its running code never uses; their names appear only in comments. A reader may think the service creates these parts itself, while it is handed them from outside.</p>
+        <p><strong>What to do:</strong> Remove the four loading lines and point to the types from the comments instead, as this file already does for another service.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/TryGhost/Ghost/blob/162668e6414fbd16ed3cf30df2989dd2a33e3fc8/ghost/core/server/services/email-service/email-service.js#L17">ghost/core/server/services/email-service/email-service.js:17</a></li>
         </ul>
       </div>
     </li>

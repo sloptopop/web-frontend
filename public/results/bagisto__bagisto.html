@@ -9,12 +9,12 @@
 
 
 <title>Bugs in Bagisto: what our code scan found · sloptopop</title>
-<meta name="description" content="What a code scan of Bagisto (bagisto/bagisto) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta name="description" content="What a code scan of Bagisto (bagisto/bagisto) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <link rel="canonical" href="https://sloptopop.dev/results/bagisto__bagisto">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sloptopop">
 <meta property="og:title" content="Bugs in Bagisto: what our code scan found">
-<meta property="og:description" content="What a code scan of Bagisto (bagisto/bagisto) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta property="og:description" content="What a code scan of Bagisto (bagisto/bagisto) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <meta property="og:url" content="https://sloptopop.dev/results/bagisto__bagisto">
 <meta property="og:image" content="https://sloptopop.dev/assets/share.png">
 <meta property="og:image:type" content="image/png">
@@ -5025,7 +5025,7 @@ body {
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said for-beginner">Ben sees that this return was already refunded, and no second refund is made.</p>
-            <p class="turn__fix"><strong>The fix:</strong> In <code>updateStatus</code>, lock the return, read its current status and refuse the refund when the item was already refunded.</p>
+            <p class="turn__fix"><strong>The fix:</strong> In <code>handleReceivedPackage</code>, lock the return inside the transaction, read its current status and stop with an error when the item was already refunded.</p>
           </section>
         </div>
         <p class="story__source">MIT licence</p>
@@ -5033,105 +5033,82 @@ body {
   </div>
 
   <h2 class="projects__name" id="noticed">What the scan noticed</h2>
-  <p>The scan noticed 8,974 issues of 92 kinds. Here are 9 varied examples, most serious first. A machine noticed them, so some may not be real problems. Places marked <span class="badge">check this</span> come from checks that are often wrong: we show them anyway, because a false alarm is better than a miss.</p>
+  <p>The scan noticed 8,974 issues of 92 kinds. A machine noticed them, so some may not be real problems. Here are 7 of them, each read in the project's source, most serious first.</p>
   <h3>Fix soon</h3>
-  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="agent-as03-swallowed-error">
-        <h4 class="story__title">The app hides an error <span class="pill">1 of 2,566 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A failure may go unnoticed, for example a save that failed while the app says it worked.</p>
-        <p><strong>What to do:</strong> Tell the person that it failed, and write the error to your app&#39;s log.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb4264143e4d899aedf704699c3f84bf172/docker/production/shared/db/mariadb/engine.sh#L46">docker/production/shared/db/mariadb/engine.sh:46</a> <span class="badge">check this</span></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
       <div class="story" id="errors-swallowed">
-        <h4 class="story__title">An error is thrown away <span class="pill">1 of 113 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A failure looks like success, so the app goes on with wrong or missing data, such as an unsent invoice. It can be harmless for an optional step.</p>
-        <p><strong>What to do:</strong> Deal with the error, pass it on, or write it to your app&#39;s log (without personal data).</p>
+        <h4 class="story__title">If the checkout cannot load, the customer is told nothing</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> When the first request for the cart fails, the checkout page keeps showing its loading placeholder. The customer sees no message and no way to try again.</p>
+        <p><strong>What to do:</strong> When the request fails, show a short message and a &#34;Try again&#34; button.</p>
         <ul class="story__file">
-<li><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb4264143e4d899aedf704699c3f84bf172/packages/Webkul/Admin/src/Http/Controllers/Catalog/AttributeController.php#L234">packages/Webkul/Admin/src/Http/Controllers/Catalog/AttributeController.php:234</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="deps-unpinned">
-        <h4 class="story__title">A package version is not fixed <span class="pill">1 of 5 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A new release can break your app overnight, and a hijacked one can add harmful code that reads your data. A list of exact versions lowers this.</p>
-        <p><strong>What to do:</strong> Write the exact version, and save the lockfile with your code.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb4264143e4d899aedf704699c3f84bf172/packages/Webkul/Attribute/composer.json#L11">packages/Webkul/Attribute/composer.json:11</a> <span class="badge">check this</span></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="tests-no-coverage-floor">
-        <h4 class="story__title">Nothing stops test coverage from dropping <span class="pill">1 of 2 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> More code can go untested over time without anyone deciding it, so bugs reach users in parts that nobody checks any more.</p>
-        <p><strong>What to do:</strong> Set a lowest allowed value in your test settings, starting at today&#39;s level.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb4264143e4d899aedf704699c3f84bf172/composer.json">composer.json</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb4264143e4d899aedf704699c3f84bf172/packages/Webkul/Shop/src/Resources/views/checkout/onepage/index.blade.php#L225">packages/Webkul/Shop/src/Resources/views/checkout/onepage/index.blade.php:225</a></li>
         </ul>
       </div>
     </li>
   </ol>
   <h3>Before it grows</h3>
-  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="smell-duplicated-code">
-        <h4 class="story__title">The same code is copied in several places <span class="pill">1 of 2,387 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A fix in one copy does not reach the others, so the same bug can come back from another place, and the copies drift apart with each change.</p>
-        <p><strong>What to do:</strong> Put the shared lines in one function and use it in each place.</p>
+      <div class="story" id="design-long-constructor">
+        <h4 class="story__title">The product import needs 20 helpers before it can start</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> One very large class handles many parts of a product import, such as prices, pictures, stock, bundles and bookings. Each part has its own functions, but changing or testing one still means working in a class that needs all 20 helpers.</p>
+        <p><strong>What to do:</strong> Move one part at a time, for example bookings or bundles, into its own smaller class with only the helpers it needs.</p>
         <ul class="story__file">
-<li><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb4264143e4d899aedf704699c3f84bf172/app/Providers/AppServiceProvider.php#L12">app/Providers/AppServiceProvider.php:12</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb4264143e4d899aedf704699c3f84bf172/packages/Webkul/DataTransfer/src/Helpers/Importers/Product/Importer.php#L247">packages/Webkul/DataTransfer/src/Helpers/Importers/Product/Importer.php:247</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="accessibility-no-svg-without-title">
-        <h4 class="story__title">A picture has no text for people who cannot see <span class="pill">1 of 55 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Some visitors could be unable to read or use this part.</p>
-        <p><strong>What to do:</strong> Open each place and add what is missing, such as a label or a text description.</p>
+      <div class="story" id="arch-duplicate-across-units">
+        <h4 class="story__title">The same button is kept as two identical copies</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The installer and the admin area each have their own copy of the same button with a loading spinner. A fix in one copy does not reach the other.</p>
+        <p><strong>What to do:</strong> Keep one shared button and use it in both places. If the installer must stay separate, add a note in each copy that points to the other.</p>
         <ul class="story__file">
-<li><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb4264143e4d899aedf704699c3f84bf172/packages/Webkul/Admin/src/Resources/assets/images/average-orders.svg#L1">packages/Webkul/Admin/src/Resources/assets/images/average-orders.svg:1</a> <span class="badge">check this</span></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="performance-container-image-bigger-than-needs-be">
-        <h4 class="story__title">A container image is bigger than it needs to be <span class="pill">1 of 9 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> The code may do extra work, for example repeating the same calculation, which could slow things down.</p>
-        <p><strong>What to do:</strong> Open each place and start with code that runs often.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb4264143e4d899aedf704699c3f84bf172/docker/production/apache/Dockerfile#L34">docker/production/apache/Dockerfile:34</a> <span class="badge">check this</span></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="quality-block-empty-and-does-nothing">
-        <h4 class="story__title">A block is empty and does nothing <span class="pill">1 place</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> This line could be clearer, safer or simpler; the message below says what to change.</p>
-        <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb4264143e4d899aedf704699c3f84bf172/packages/Webkul/Payment/src/Payment/Payment.php#L34">packages/Webkul/Payment/src/Payment/Payment.php:34</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb4264143e4d899aedf704699c3f84bf172/packages/Webkul/Installer/src/Resources/views/components/button/index.blade.php#L1">packages/Webkul/Installer/src/Resources/views/components/button/index.blade.php:1</a></li>
         </ul>
       </div>
     </li>
   </ol>
   <h3>Good to know</h3>
-  <p class="fineprint for-beginner">Small things, and ones we are not sure of yet: look before you decide.</p>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="style-use-export-type">
-        <h4 class="story__title">A type is written in a confusing way <span class="pill">1 of 56 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks.</p>
-        <p><strong>What to do:</strong> Let your formatter fix it, or leave it if you do not mind.</p>
+      <div class="story" id="perf-lazy-relation-in-loop">
+        <h4 class="story__title">Each email campaign looks up its event separately</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The daily campaign job asks the database again for the event and the customer group of every campaign. With many active campaigns, that adds up to many small requests.</p>
+        <p><strong>What to do:</strong> Load the events and customer groups together with the campaigns, in the same step that fetches the list.</p>
         <ul class="story__file">
-<li><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb4264143e4d899aedf704699c3f84bf172/packages/Webkul/Admin/tests/e2e-pw/pages/admin/auth/LoginPage.ts#L1">packages/Webkul/Admin/tests/e2e-pw/pages/admin/auth/LoginPage.ts:1</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb4264143e4d899aedf704699c3f84bf172/packages/Webkul/Marketing/src/Helpers/Campaign.php#L42">packages/Webkul/Marketing/src/Helpers/Campaign.php:42</a></li>
+        </ul>
+      </div>
+    </li>
+    <li class="project">
+      <div class="story" id="analyzer-finding">
+        <h4 class="story__title">The ready-made server image may carry extra packages</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The install step also adds packages that are only recommended, not required. That can make the image larger to download and leave more packages to keep updated.</p>
+        <p><strong>What to do:</strong> Add --no-install-recommends to the install commands and list any recommended package you really need. Then rebuild the image and test it.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb4264143e4d899aedf704699c3f84bf172/docker/production/apache/Dockerfile#L34">docker/production/apache/Dockerfile:34</a></li>
+        </ul>
+      </div>
+    </li>
+    <li class="project">
+      <div class="story" id="tests-no-coverage-floor">
+        <h4 class="story__title">The automatic test run does not measure how much code is tested</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The tests run on every push and pull request, but this run does not record how much of the code they reach. If that share drops, this run will not show it.</p>
+        <p><strong>What to do:</strong> Measure the share once in one of the automatic runs. Then let that run fail when the share falls below that level.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb4264143e4d899aedf704699c3f84bf172/.github/workflows/pest-tests.yml#L147">.github/workflows/pest-tests.yml:147</a></li>
+        </ul>
+      </div>
+    </li>
+    <li class="project">
+      <div class="story" id="mf-i18n-key-defined-not-used">
+        <h4 class="story__title">A translated refund error message is never used</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The text &#34;Unable to create refund for this order.&#34; is stored here, but no code in the project asks for this entry. It is still kept in all 23 admin language files.</p>
+        <p><strong>What to do:</strong> Delete this entry from all admin language files. Failed refunds for returns already use other messages, such as &#34;Refund failed.&#34;, so nothing is lost.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/bagisto/bagisto/blob/b3eb7fb4264143e4d899aedf704699c3f84bf172/packages/Webkul/Admin/src/Resources/lang/en/app.php#L1057">packages/Webkul/Admin/src/Resources/lang/en/app.php:1057</a></li>
         </ul>
       </div>
     </li>

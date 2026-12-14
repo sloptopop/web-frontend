@@ -5277,24 +5277,18 @@ body {
     except Exception:  # noqa: BLE001 — one bad page shouldn&#39;t kill the import
         continue
 </code></pre>
-            <p class="story__file"><a href="https://github.com/debpalash/VoiceStudio/blob/b7ee3d1f6c3e944f0549d7ea14052e15e7aa40e4/backend/services/longform_import.py#L675" rel="noopener noreferrer">longform_import.py, line 675</a></p>
-            <pre class="turn__code"><code><mark>return chapterize_plaintext(&#34;\n\n&#34;.join(parts))</mark>
-</code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said for-beginner">Page 212 still cannot be read, but the imported text now begins with a note saying so, and the page is added before recording.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Note &#34;Page N could not be read.&#34; for every page that failed and put those lines at the start of the imported text.</p>
+            <p class="turn__said for-beginner">Page 212 still cannot be read and is still left out, but the app&#39;s log now names it. The publisher can look there and add the page before recording.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Write the number of every page that failed to the app&#39;s log. A fuller fix would also return those numbers with the imported text, so the app can show a warning on screen.</p>
             <pre class="turn__code"><code>parts: list[str] = []
-<mark>missing: list[str] = []</mark>
 <mark>for number, page in enumerate(pages, start=1):</mark>
     try:
         text = page.extract_text() or &#34;&#34;
     except Exception:  # noqa: BLE001 — one bad page shouldn&#39;t kill the import
-<mark>        missing.append(f&#34;Page {number} could not be read.&#34;)</mark>
+<mark>        logger.warning(&#34;PDF page %d could not be read; skipping it&#34;, number, exc_info=True)</mark>
         continue
-</code></pre>
-            <pre class="turn__code"><code><mark>return chapterize_plaintext(&#34;\n\n&#34;.join(missing + parts))</mark>
 </code></pre>
           </section>
         </div>
@@ -5469,16 +5463,16 @@ resp, err := makeRequestWithRetry(ctx, http.MethodGet, requestURL, headers, nil,
             <span class="project__rank">9</span>
             <span class="project__name"><a href="https://github.com/react/react" rel="noopener noreferrer">React</a></span>
             <span class="project__facts">253k stars · TypeScript</span>
-            <span class="project__title">The mistake checker can skip a whole file without saying so</span>
+            <span class="project__title">React&#39;s newer code checks can skip a whole file without saying so</span>
           </summary>
           <div class="story">
         <h3 class="story__title"><a href="https://github.com/react/react" rel="noopener noreferrer">react/react</a> at commit 6a4aab5</h3>
         <p class="story__what"><em>React is what a large share of websites and apps use to draw their screens. Its team also provides automatic checks that point out mistakes in React code.</em></p>
-        <h4 class="story__risk">The mistake checker can skip a whole file without saying so</h4>
+        <h4 class="story__risk">React&#39;s newer code checks can skip a whole file without saying so</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said for-beginner">Your team runs React&#39;s code checks on every change, to catch mistakes before they go live. Your AI writes a page that marks a class with &#34;@observer&#34;, a label some libraries use. The newer React checks cannot read that page, so they skip it entirely without a word. The check passes and you think the page is fine.</p>
+            <p class="turn__said for-beginner">Your team runs React&#39;s code checks on every change, to catch mistakes before they go live. Your AI writes a page with two parts: a function component and, beside it, a class marked &#34;@observer&#34;, a label some libraries use. The newer React checks cannot read that label, so they skip the whole page without a word. Only the older checks still run. They pass, and you think the page is fine.</p>
             <p class="story__file"><a href="https://github.com/react/react/blob/6a4aab55647bed92567edd127b0deb5ff72b1e20/packages/eslint-plugin-react-hooks/src/shared/RunReactCompiler.ts#L234" rel="noopener noreferrer">RunReactCompiler.ts, line 234</a></p>
             <pre class="turn__code"><code><mark>} catch {</mark>
 <mark>  /* empty */</mark>
@@ -5492,14 +5486,14 @@ resp, err := makeRequestWithRetry(ctx, http.MethodGet, requestURL, headers, nil,
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said for-beginner">You see a note that this page was skipped and why. You know that it still needs a closer look.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Replace both empty <code>catch</code> blocks with a <code>console.warn</code> naming the file whose React Compiler checks were skipped and why.</p>
+            <p class="turn__said for-beginner">The check results include a note that the newer checks skipped this page, and why. You know that it still needs a closer look.</p>
+            <p class="turn__fix"><strong>The fix:</strong> In both <code>catch</code> blocks, keep the parse error in a new <code>parseError</code> field of the result, which is <code>null</code> when the file can be read. One rule, such as <code>unsupported-syntax</code>, then reports it once per file with <code>context.report</code>.</p>
             <pre class="turn__code"><code><mark>} catch (err) {</mark>
-<mark>  console.warn(`React Compiler checks skipped for ${filename}: ${err}`);</mark>
+<mark>  results.parseError = err;</mark>
 }
 </code></pre>
             <pre class="turn__code"><code><mark>} catch (err) {</mark>
-<mark>  console.warn(`React Compiler checks skipped for ${filename}: ${err}`);</mark>
+<mark>  results.parseError = err;</mark>
 }
 </code></pre>
           </section>
@@ -5577,8 +5571,8 @@ resp, err := makeRequestWithRetry(ctx, http.MethodGet, requestURL, headers, nil,
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said for-beginner">Spec Kit says which function it left out and what is missing. He installs that part, and the workflow runs.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Replace both <code>pass</code> branches with one <code>warnings.warn</code> that names the skipped package and the error.</p>
+            <p class="turn__said for-beginner">Spec Kit says which function package it left out and what is missing. He installs that part, and the workflow runs.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Keep the documented skip, but replace both <code>pass</code> branches with one <code>warnings.warn</code> that names the package and the error. Add <code>import warnings</code> at the top of the file.</p>
             <pre class="turn__code"><code><mark>except Exception as exc:</mark>
 <mark>    warnings.warn(f&#34;Skipped workflow functions of &#39;{manifest.id}&#39;: {exc}&#34;, stacklevel=2)</mark>
 </code></pre>
@@ -5604,14 +5598,14 @@ resp, err := makeRequestWithRetry(ctx, http.MethodGet, requestURL, headers, nil,
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said for-beginner">You run the AI on one computer and open its chat page on your laptop. Before the page shows anything, it checks with the AI computer. The connection to that computer hangs, so the check never ends. You look at an empty page, although your old chats are saved in this browser.</p>
+            <p class="turn__said for-beginner">You run the AI on one computer and open its chat page on your laptop. Before the page shows anything, it checks with the AI computer. That computer stops responding during the check, and the check has no time limit. You look at an empty page, and nothing tells you what it is waiting for.</p>
             <p class="story__file"><a href="https://github.com/ggml-org/llama.cpp/blob/f727eab9afb29fbf6a8a0f1aed30c369a1949bbc/ui/apps/chat/src/lib/utils/api-key-validation.ts#L31" rel="noopener noreferrer">api-key-validation.ts, line 31</a></p>
             <pre class="turn__code"><code><mark>const response = await fetch(serverUrl(&#39;/props&#39;), { headers });</mark>
 </code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said for-beginner">After 5 seconds the app stops waiting and opens. You can read your old chats while the connection is down.</p>
+            <p class="turn__said for-beginner">After 5 seconds the app stops waiting for the check and opens. It shows that it is still connecting to the server, so you know where the problem is.</p>
             <p class="turn__fix"><strong>The fix:</strong> Abort the <code>/props</code> request after 5 seconds with <code>AbortSignal.timeout(5000)</code>; the existing <code>catch</code> then logs it and the app opens.</p>
             <pre class="turn__code"><code><mark>const response = await fetch(serverUrl(&#39;/props&#39;), { headers, signal: AbortSignal.timeout(5000) });</mark>
 </code></pre>
@@ -5628,16 +5622,16 @@ resp, err := makeRequestWithRetry(ctx, http.MethodGet, requestURL, headers, nil,
             <span class="project__rank">44</span>
             <span class="project__name"><a href="https://github.com/openai/codex" rel="noopener noreferrer">Codex</a></span>
             <span class="project__facts">138k stars · Python</span>
-            <span class="project__title">An AI job you stopped can start another round</span>
+            <span class="project__title">A cancelled AI goal can start another round</span>
           </summary>
           <div class="story">
         <h3 class="story__title"><a href="https://github.com/openai/codex" rel="noopener noreferrer">openai/codex</a> at commit 09219a1</h3>
         <p class="story__what"><em>Codex is an AI that writes and changes code for you, and other apps can build on it.</em></p>
-        <h4 class="story__risk">An AI job you stopped can start another round</h4>
+        <h4 class="story__risk">A cancelled AI goal can start another round</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said for-beginner">Your app gives Codex a big clean-up goal, which the AI works on in rounds, and cancels it right away. Pausing the goal fails without a word, the AI can begin another round anyway, and that round can use up more of your paid limit.</p>
+            <p class="turn__said for-beginner">Codex&#39;s Python toolkit has internal code, not offered in its public functions, for big goals that the AI works on in rounds. When this code cancels a goal and the pause fails, the error is dropped. The goal can stay active, so the AI can begin another round. It is like cancelling a cleaner by a text that never arrives: nobody tells you, and the cleaner may come again.</p>
             <p class="story__file"><a href="https://github.com/openai/codex/blob/09219a1a28d5d4514cbe09f97d9f41594f6014e4/sdk/python/src/openai_codex/client.py#L575" rel="noopener noreferrer">client.py, line 575</a></p>
             <pre class="turn__code"><code>    self.pause_goal(state.thread_id)
 except Exception:
@@ -5646,7 +5640,7 @@ except Exception:
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said for-beginner">Pausing fails, and your app&#39;s log now says that the job could not be paused. You know that you have to stop it again.</p>
+            <p class="turn__said for-beginner">Pausing can still fail, but the log now says which goal could not be paused. The developer knows that it may still be active and can stop it again.</p>
             <p class="turn__fix"><strong>The fix:</strong> Add a logger to <code>client.py</code> and log a warning with the thread id and the error when <code>pause_goal()</code> fails, instead of passing silently.</p>
             <pre class="turn__code"><code>    self.pause_goal(state.thread_id)
 except Exception:
@@ -5701,16 +5695,16 @@ except Exception:
             <span class="project__rank">54</span>
             <span class="project__name"><a href="https://github.com/pbakaus/impeccable" rel="noopener noreferrer">Impeccable</a></span>
             <span class="project__facts">126k stars · JavaScript</span>
-            <span class="project__title">Signing in can wait forever for a window that never opens</span>
+            <span class="project__title">Signing in can hang on a window that never opens</span>
           </summary>
           <div class="story">
         <h3 class="story__title"><a href="https://github.com/pbakaus/impeccable" rel="noopener noreferrer">pbakaus/impeccable</a> at commit 1b869a1</h3>
         <p class="story__what"><em>Impeccable helps an AI improve the design of a website, and comes with a Chrome extension.</em></p>
-        <h4 class="story__risk">Signing in can wait forever for a window that never opens</h4>
+        <h4 class="story__risk">Signing in can hang on a window that never opens</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said for-beginner">You press &#34;Sign in with Pro&#34; in the extension. The button turns grey and you read &#34;Finish in the window Chrome opened&#34;. But the server got stuck at that moment, so no window ever opens. The button stays grey and you cannot try again.</p>
+            <p class="turn__said for-beginner">You press &#34;Sign in with Pro&#34; in the development build of the extension (the Chrome Web Store build has no sign-in yet). The button shows loading dots, stops responding, and you read &#34;Finish in the window Chrome opened.&#34; But the server got stuck at that moment, so no window opens. The button stays that way, with no error message, until Chrome gives up on the stuck request, which can take 30 seconds or more.</p>
             <p class="story__file"><a href="https://github.com/pbakaus/impeccable/blob/1b869a1e565a7e7961b5b1f7698a85e11700f84e/extension/account/session.js#L141" rel="noopener noreferrer">session.js, line 141</a></p>
             <pre class="turn__code"><code><mark>const answer = await fetch(metadataUrl(at), { headers: { accept: &#39;application/json&#39; }, credentials: &#39;omit&#39;, redirect: &#39;error&#39; });</mark>
 </code></pre>
@@ -5959,7 +5953,7 @@ subprocess.run(
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said for-beginner">Your shop&#39;s phone app is built with React Native. The shop remembers a customer&#39;s town, Zürich, in a cookie, a small note the app should send back with every request. Because of the &#34;ü&#34;, the Android app never sends it back, so the shop keeps asking for the town. You find no message that explains why.</p>
+            <p class="turn__said for-beginner">Your shop&#39;s phone app is built with React Native and shows one of the shop&#39;s web pages inside the app. That page remembers the customer&#39;s town, Zürich, in a cookie, a small note the app&#39;s own requests should carry too. Because of the &#34;ü&#34;, the Android app leaves it out, so the shop keeps asking for the town. You find no message that explains why.</p>
             <p class="story__file"><a href="https://github.com/react/react-native/blob/31ad1f3fe5ff2ac38a957e66744a0335ca01c6ea/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/modules/network/ReactCookieJarContainer.kt#L44" rel="noopener noreferrer">ReactCookieJarContainer.kt, line 44</a></p>
             <pre class="turn__code"><code><mark>} catch (ignored: IllegalArgumentException) {}</mark>
 </code></pre>
@@ -6051,12 +6045,12 @@ subprocess.run(
             <span class="project__rank">18</span>
             <span class="project__name"><a href="https://github.com/ohmyzsh/ohmyzsh" rel="noopener noreferrer">Oh My Zsh</a></span>
             <span class="project__facts">191k stars · Python</span>
-            <span class="project__title">One silent server can delay updates for other add-ons</span>
+            <span class="project__title">One stalled request can delay update checks for other add-ons</span>
           </summary>
           <div class="story">
         <h3 class="story__title"><a href="https://github.com/ohmyzsh/ohmyzsh" rel="noopener noreferrer">ohmyzsh/ohmyzsh</a> at commit c0bd15e</h3>
         <p class="story__what"><em>Oh My Zsh makes the text window that programmers type commands into nicer and faster to use.</em></p>
-        <h4 class="story__risk">One silent server can delay updates for other add-ons</h4>
+        <h4 class="story__risk">One stalled request can delay update checks for other add-ons</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
@@ -6196,14 +6190,14 @@ subprocess.run(
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said for-beginner">You open claude-mem&#39;s settings page to change something while its background program is stuck. The page keeps saying that it is loading, and there is no button to try again.</p>
+            <p class="turn__said for-beginner">You open claude-mem&#39;s settings page to change something. Its background program gets stuck just after the page has opened, before it has sent your settings. The page keeps saying that it is loading, and there is no button to try again.</p>
             <p class="story__file"><a href="https://github.com/thedotmack/claude-mem/blob/f57698919f0c3428e702493feb8d8e3826b29aec/src/ui/viewer/hooks/useSettings.ts#L128" rel="noopener noreferrer">useSettings.ts, line 128</a></p>
             <pre class="turn__code"><code><mark>const response = await fetch(API_ENDPOINTS.SETTINGS, { signal, cache: &#39;no-store&#39; });</mark>
 </code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said for-beginner">You open the settings while claude-mem is stuck. After ten seconds the page says that loading failed and shows a Retry button.</p>
+            <p class="turn__said for-beginner">claude-mem gets stuck in the same way, before it has sent your settings. After ten seconds the page says that loading failed and shows a Retry button.</p>
             <p class="turn__fix"><strong>The fix:</strong> Give the settings request a ten-second limit with <code>AbortSignal.timeout()</code> next to the existing signal, so a stalled request fails and the Retry button appears.</p>
             <pre class="turn__code"><code><mark>const response = await fetch(API_ENDPOINTS.SETTINGS, {</mark>
 <mark>  signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),</mark>
@@ -6232,7 +6226,7 @@ subprocess.run(
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said for-beginner">Each task in Paperclip shows the folder its agent works in, with a copy button next to it. You press the button and paste into your editor. The copy failed, but nothing told you, so what you paste is the text you copied an hour ago. You open the wrong folder.</p>
+            <p class="turn__said for-beginner">With isolated workspaces and the classic task view turned on, a task in Paperclip can show the folder its agent works in, with a copy button next to it. You press the button and paste into your editor. The copy failed, but nothing told you, so what you paste is the text you copied an hour ago. You open the wrong folder.</p>
             <p class="story__file"><a href="https://github.com/paperclipai/paperclip/blob/dc16c4736218f2963cdee8c768f097f2f60d3953/ui/src/components/IssueWorkspaceCard.tsx#L51" rel="noopener noreferrer">IssueWorkspaceCard.tsx, line 51</a></p>
             <pre class="turn__code"><code>const [copied, setCopied] = useState(false);
 </code></pre>
@@ -6349,16 +6343,16 @@ const [copied, setCopied] = useState(false);
             <span class="project__rank">83</span>
             <span class="project__name"><a href="https://github.com/localsend/localsend" rel="noopener noreferrer">LocalSend</a></span>
             <span class="project__facts">104k stars · Rust</span>
-            <span class="project__title">A fix to sending files may reach only some users</span>
+            <span class="project__title">A fix to the upload progress count may reach only some users</span>
           </summary>
           <div class="story">
         <h3 class="story__title"><a href="https://github.com/localsend/localsend" rel="noopener noreferrer">localsend/localsend</a> at commit 0b4639a</h3>
         <p class="story__what"><em>LocalSend sends photos and files between phones and computers that are near each other.</em></p>
-        <h4 class="story__risk">A fix to sending files may reach only some users</h4>
+        <h4 class="story__risk">A fix to the upload progress count may reach only some users</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said for-beginner">LocalSend can be used as an app or from a command line tool, and the step that sends a file exists twice, once for each. Somebody improves what happens when a photo cannot be read to the end. People who send from the command line do not get that fix, because nobody remembered the copy.</p>
+            <p class="turn__said for-beginner">LocalSend can be used as an app or from a command line tool. The small function that feeds a file into the upload and counts the bytes sent exists twice: in the shared library that the app uses, and again in the command line tool. Say the progress bar reaches the end too early while a long video is being sent, and somebody corrects the count in the library. People who send from the command line do not get that fix until the copy is changed too.</p>
             <p class="story__file"><a href="https://github.com/localsend/localsend/blob/0b4639adc39535ced99478feb5f634c5022332a8/cli/src/send_task.rs#L353" rel="noopener noreferrer">send_task.rs, line 353</a></p>
             <pre class="turn__code"><code><mark>let mut sent = 0u64;</mark>
 <mark>let stream = content.into_stream().map(move |chunk| {</mark>
@@ -6372,9 +6366,16 @@ const [copied, setCopied] = useState(false);
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said for-beginner">There is only one sending step. An improvement reaches everybody who sends a photo, in the app and on the command line.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Make the command line tool&#39;s <code>upload_body()</code> call <code>localsend::http::client::upload_body()</code> instead of repeating its code.</p>
-            <pre class="turn__code"><code><mark>localsend::http::client::upload_body(content, progress)</mark>
+            <p class="turn__said for-beginner">The function exists only once. A fix to the progress count reaches everybody who sends a video, in the app and on the command line.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Make <code>upload_body()</code> in <code>packages/core/src/http/client/mod.rs</code> public. Then delete the copy in <code>send_task.rs</code>, with the two imports only it uses, and import the library&#39;s function there. The line that calls it stays the same.</p>
+            <pre class="turn__code"><code>// packages/core/src/http/client/mod.rs
+<mark>pub fn upload_body(</mark>
+    content: model::transfer::FileContent,
+    progress: impl Fn(u64) + Send + &#39;static,
+) -&#62; reqwest::Body {
+
+// cli/src/send_task.rs
+<mark>use localsend::http::client::upload_body;</mark>
 </code></pre>
           </section>
         </div>
@@ -6490,33 +6491,37 @@ const [copied, setCopied] = useState(false);
             <span class="project__rank">89</span>
             <span class="project__name"><a href="https://github.com/OpenCut-app/OpenCut" rel="noopener noreferrer">OpenCut</a></span>
             <span class="project__facts">100k stars · TypeScript</span>
-            <span class="project__title">Another project&#39;s update can stop the editor from opening</span>
+            <span class="project__title">Another project&#39;s update can stop the web app from starting</span>
           </summary>
           <div class="story">
         <h3 class="story__title"><a href="https://github.com/OpenCut-app/OpenCut" rel="noopener noreferrer">OpenCut-app/OpenCut</a> at commit e668010</h3>
-        <p class="story__what"><em>OpenCut is a free video editor that runs in the browser.</em></p>
-        <h4 class="story__risk">Another project&#39;s update can stop the editor from opening</h4>
+        <p class="story__what"><em>OpenCut is a free video editor. This repository holds its rewrite, which is still in progress.</em></p>
+        <h4 class="story__risk">Another project&#39;s update can stop the web app from starting</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said for-beginner">OpenCut is built on packages made by other projects. A volunteer downloads the project to fix a button. One of those packages has had a new version since last week, and the editor page can fail to open, although nobody changed OpenCut.</p>
-            <p class="story__file"><a href="https://github.com/OpenCut-app/OpenCut/blob/e668010778568641babef2cc40be4703ae6916d6/apps/web/package.json#L23" rel="noopener noreferrer">package.json, line 23</a></p>
+            <p class="turn__said for-beginner">OpenCut&#39;s web app is built on packages made by other projects. Six of them are requested as <code>latest</code>, and no <code>bun.lock</code> file records which versions were used. A team member sets up the project on a new laptop and can get a newer version than the others have. If it does not fit the others, the web app can fail to start, although nobody changed OpenCut.</p>
+            <p class="story__file"><a href="https://github.com/OpenCut-app/OpenCut/blob/e668010778568641babef2cc40be4703ae6916d6/apps/web/package.json#L23" rel="noopener noreferrer">apps/web/package.json, lines 23 and 54</a></p>
             <pre class="turn__code"><code><mark>&#34;@tanstack/react-devtools&#34;: &#34;latest&#34;,</mark>
 <mark>&#34;@tanstack/react-router&#34;: &#34;latest&#34;,</mark>
 <mark>&#34;@tanstack/react-router-devtools&#34;: &#34;latest&#34;,</mark>
 <mark>&#34;@tanstack/react-router-ssr-query&#34;: &#34;latest&#34;,</mark>
 <mark>&#34;@tanstack/react-start&#34;: &#34;latest&#34;,</mark>
+…
+<mark>&#34;@tanstack/devtools-vite&#34;: &#34;latest&#34;,</mark>
 </code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said for-beginner">The volunteer gets the same versions of these building blocks as the team. The editor page opens, and he can fix the button.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Pin the five packages to exact versions that fit together, such as <code>@tanstack/react-start</code> 1.168.56 with <code>@tanstack/react-router</code> 1.170.38.</p>
+            <p class="turn__said for-beginner">The new laptop gets the same versions of these building blocks as the rest of the team. A new version comes in only when the team chooses it.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Pin the six packages to exact versions that fit together, such as <code>@tanstack/react-start</code> 1.168.56 with <code>@tanstack/react-router</code> 1.170.38. Then run <code>bun install</code> in <code>apps/web</code> and commit the <code>bun.lock</code> file it writes, which also fixes the versions of the web app&#39;s other packages.</p>
             <pre class="turn__code"><code><mark>&#34;@tanstack/react-devtools&#34;: &#34;0.10.12&#34;,</mark>
 <mark>&#34;@tanstack/react-router&#34;: &#34;1.170.38&#34;,</mark>
 <mark>&#34;@tanstack/react-router-devtools&#34;: &#34;1.167.2&#34;,</mark>
 <mark>&#34;@tanstack/react-router-ssr-query&#34;: &#34;1.167.3&#34;,</mark>
 <mark>&#34;@tanstack/react-start&#34;: &#34;1.168.56&#34;,</mark>
+…
+<mark>&#34;@tanstack/devtools-vite&#34;: &#34;0.8.5&#34;,</mark>
 </code></pre>
           </section>
         </div>
@@ -6583,14 +6588,14 @@ const [copied, setCopied] = useState(false);
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said for-beginner">The nvm team runs automatic tests on every proposed change. A volunteer sends a fix for installing Node on old Ubuntu. During the tests, an online service that supplies the test setup stalls on one request, so the test run hangs. The volunteer only learns six hours later that the tests never ran.</p>
+            <p class="turn__said for-beginner">The nvm team runs automatic tests on every proposed change. A volunteer sends a fix for installing Node on old Ubuntu. While one of the test jobs is being set up, the online service that supplies its test system stalls on one request, so that job hangs. The other jobs finish, but the volunteer only learns six hours later that this one never ran its tests.</p>
             <p class="story__file"><a href="https://github.com/nvm-sh/nvm/blob/a549731187a17d34f8ecdcf51870f43a669fe123/.github/scripts/docker-image.sh#L26" rel="noopener noreferrer">docker-image.sh, line 26</a></p>
             <pre class="turn__code"><code><mark>curl -fsSL --retry 5 --retry-all-errors -H &#34;Accept: ${ACCEPT}&#34; -o &#34;$2&#34; &#34;$1&#34;</mark>
 </code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said for-beginner">The stalled request is given up after a minute and asked again. The tests run and the volunteer sees the result the same morning.</p>
+            <p class="turn__said for-beginner">The stalled request is given up after a minute and asked again. This time it is answered, so every job runs its tests and the volunteer sees the full result the same morning.</p>
             <p class="turn__fix"><strong>The fix:</strong> Add <code>--connect-timeout 15 --max-time 60</code> to the curl call, so a stalled request fails within a minute and <code>--retry 5</code> asks again.</p>
             <pre class="turn__code"><code><mark>curl -fsSL --connect-timeout 15 --max-time 60 --retry 5 --retry-all-errors -H &#34;Accept: ${ACCEPT}&#34; -o &#34;$2&#34; &#34;$1&#34;</mark>
 </code></pre>
@@ -6607,12 +6612,12 @@ const [copied, setCopied] = useState(false);
             <span class="project__rank">100</span>
             <span class="project__name"><a href="https://github.com/puppeteer/puppeteer" rel="noopener noreferrer">Puppeteer</a></span>
             <span class="project__facts">96k stars · TypeScript</span>
-            <span class="project__title">Your test tool can switch to a new version on its own later</span>
+            <span class="project__title">A later package update can jump to a completely new version of your test tool</span>
           </summary>
           <div class="story">
         <h3 class="story__title"><a href="https://github.com/puppeteer/puppeteer" rel="noopener noreferrer">puppeteer/puppeteer</a> at commit 231e17c</h3>
         <p class="story__what"><em>Puppeteer lets a program use a web browser like a person would, for example to test a website automatically.</em></p>
-        <h4 class="story__risk">Your test tool can switch to a new version on its own later</h4>
+        <h4 class="story__risk">A later package update can jump to a completely new version of your test tool</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
@@ -6624,7 +6629,7 @@ const [copied, setCopied] = useState(false);
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
             <p class="turn__said for-beginner">You read that the version could not be found and that &#34;latest&#34; was written down. You put in the number yourself, and later updates hold no surprise.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Print a <code>console.warn</code> in the <code>catch</code> saying that the version could not be read and <code>&#34;latest&#34;</code> is used.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Print a <code>console.warn</code> in the <code>catch</code> saying that the version could not be read and <code>&#34;latest&#34;</code> is used. The <code>error</code> handler below it, for a failed connection, needs the same line.</p>
             <pre class="turn__code"><code>} catch {
 <mark>  console.warn(`Could not read the version of ${name}, using &#34;latest&#34;.`);</mark>
 </code></pre>
@@ -6641,24 +6646,24 @@ const [copied, setCopied] = useState(false);
             <span class="project__rank"></span>
             <span class="project__name"><a href="https://github.com/apache/airflow" rel="noopener noreferrer">Apache Airflow</a></span>
             <span class="project__facts">48k stars · Python</span>
-            <span class="project__title">Answer options with a % sign are lost from approval links</span>
+            <span class="project__title">Answer options with a % sign are lost from hand-built approval links</span>
           </summary>
           <div class="story">
         <h3 class="story__title"><a href="https://github.com/apache/airflow" rel="noopener noreferrer">apache/airflow</a> at commit 6c19e5b</h3>
         <p class="story__what"><em>Apache Airflow lets teams write, schedule and watch data workflows as code.</em></p>
-        <h4 class="story__risk">Answer options with a % sign are lost from approval links</h4>
+        <h4 class="story__risk">Answer options with a % sign are lost from hand-built approval links</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said for-beginner">A workflow stops and asks a manager to choose. The team&#39;s chat bot sends a link to the approval form with &#34;Approve 10% discount&#34; already selected, but the form opens with nothing selected and gives no sign that anything went wrong.</p>
+            <p class="turn__said for-beginner">A workflow stops and asks a manager to choose, with no default answer. The team&#39;s own chat bot builds a link to the approval form, with the answer to select written into it as a JSON list. The link asks for &#34;Approve 10% discount&#34;, but the form opens with nothing selected and gives no sign that anything went wrong.</p>
             <p class="story__file"><a href="https://github.com/apache/airflow/blob/6c19e5bfa3d5cbb9652684f5a31e4a50a76bae77/airflow-core/src/airflow/ui/src/utils/hitl.ts#L70" rel="noopener noreferrer">hitl.ts, line 70</a></p>
             <pre class="turn__code"><code><mark>const decoded = JSON.parse(decodeURIComponent(options)) as Array&#60;string&#62;;</mark>
 </code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said for-beginner">The manager opens the link from the chat bot and &#34;Approve 10% discount&#34; is already selected, as intended.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Pass the value from <code>searchParams.get(&#34;_options&#34;)</code> straight to <code>JSON.parse()</code>, because it is already decoded.</p>
+            <p class="turn__said for-beginner">The manager opens the link the chat bot built and &#34;Approve 10% discount&#34; is already selected, as intended.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Pass the value from <code>searchParams.get(&#34;_options&#34;)</code> straight to <code>JSON.parse()</code>, because it is already decoded. Links then need to URL-encode the list once, as usual.</p>
             <pre class="turn__code"><code><mark>const decoded = JSON.parse(options) as Array&#60;string&#62;;</mark>
 </code></pre>
           </section>

@@ -9,12 +9,12 @@
 
 
 <title>Bugs in Odysseus: what our code scan found · sloptopop</title>
-<meta name="description" content="What a code scan of Odysseus (odysseus-dev/odysseus) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta name="description" content="What a code scan of Odysseus (odysseus-dev/odysseus) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <link rel="canonical" href="https://sloptopop.dev/results/odysseus-dev__odysseus">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sloptopop">
 <meta property="og:title" content="Bugs in Odysseus: what our code scan found">
-<meta property="og:description" content="What a code scan of Odysseus (odysseus-dev/odysseus) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta property="og:description" content="What a code scan of Odysseus (odysseus-dev/odysseus) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <meta property="og:url" content="https://sloptopop.dev/results/odysseus-dev__odysseus">
 <meta property="og:image" content="https://sloptopop.dev/assets/share.png">
 <meta property="og:image:type" content="image/png">
@@ -5041,101 +5041,69 @@ body {
   </div>
 
   <h2 class="projects__name" id="noticed">What the scan noticed</h2>
-  <p>The scan noticed 3,413 issues of 24 kinds. Here are 9 varied examples, most serious first. A machine noticed them, so some may not be real problems.</p>
-  <h3>Fix soon</h3>
-  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
+  <p>The scan noticed 3,413 issues of 24 kinds. A machine noticed them, so some may not be real problems. Here are 6 of them, each read in the project's source, most serious first.</p>
+  <h3>Before it grows</h3>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="deps-unpinned">
-        <h4 class="story__title">A package version is not fixed <span class="pill">1 of 48 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A new release can break your app overnight, and a hijacked one can add harmful code that reads your data. A list of exact versions lowers this.</p>
-        <p><strong>What to do:</strong> Write the exact version, and save the lockfile with your code.</p>
+      <div class="story" id="arch-extract-module">
+        <h4 class="story__title">One function holds about 6,000 lines of email code</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> Listing mail, drafts, translation, scheduled mail and account settings all sit inside one setup function. That makes it harder to find the right part, and to see which parts share the same stored data and which stand alone.</p>
+        <p><strong>What to do:</strong> Move one topic at a time into its own file. The account settings and their connection test are a good first step, because they share almost nothing with the rest.</p>
         <ul class="story__file">
-<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/requirements-bootstrap.txt#L5">requirements-bootstrap.txt:5</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="ci-nonblocking-checks">
-        <h4 class="story__title">A failing check does not stop a bad change <span class="pill">1 of 4 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Checks find errors that are then ignored, so broken code can go live, and the failures pile up until nobody reads them any more.</p>
-        <p><strong>What to do:</strong> Remove the setting that ignores failures, such as &#34;continue-on-error&#34; or &#34;|| true&#34;, and fix what then fails.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/.github/workflows/ci.yml#L23">.github/workflows/ci.yml:23</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="deps-circular">
-        <h4 class="story__title">Files depend on each other in a circle <span class="pill">1 of 4 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Each change is harder and the files cannot be split. In Python, JavaScript, TypeScript, Ruby and PHP the app can also fail as it starts. Often it works for now.</p>
-        <p><strong>What to do:</strong> Move the part that both need into a new file, and let both use that file.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/scripts/_lib/cli.py#L7">scripts/_lib/cli.py:7</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="tests-no-coverage-floor">
-        <h4 class="story__title">Nothing stops test coverage from dropping <span class="pill">1 of 3 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> More code can go untested over time without anyone deciding it, so bugs reach users in parts that nobody checks any more.</p>
-        <p><strong>What to do:</strong> Set a lowest allowed value in your test settings, starting at today&#39;s level.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/package.json">package.json</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_routes.py#L7569">routes/email/email_routes.py:7569</a></li>
         </ul>
       </div>
     </li>
   </ol>
-  <h3>Before it grows</h3>
-  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
+  <h3>Good to know</h3>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="errors-swallowed">
-        <h4 class="story__title">An error is thrown away <span class="pill">1 of 1,849 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A failure looks like success, so the app goes on with wrong or missing data, such as an unsent invoice. It can be harmless for an optional step.</p>
-        <p><strong>What to do:</strong> Deal with the error, pass it on, or write it to your app&#39;s log (without personal data).</p>
+      <div class="story" id="deps-unpinned">
+        <h4 class="story__title">The encryption library has no fixed version</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The encryption library is listed by name only, so two installs on different days can get different versions. The project does this on purpose and says so in its setup guide, and it uses only a basic, long-stable part of this library, so a break is unlikely.</p>
+        <p><strong>What to do:</strong> If you need every install to be the same, save the exact versions you tested in a lock file, as the project&#39;s setup guide explains. Renew that file regularly, so security updates still arrive.</p>
         <ul class="story__file">
-<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/.github/scripts/coverage_decision.py#L447">.github/scripts/coverage_decision.py:447</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/requirements.txt#L48">requirements.txt:48</a></li>
+        </ul>
+      </div>
+    </li>
+    <li class="project">
+      <div class="story" id="errors-swallowed">
+        <h4 class="story__title">An unexpected error in the AI model lookup is ignored</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The lookup handles most failures itself, but any unexpected error that gets past it is dropped here without a log entry. If no other model is found, the reply only says that no AI model is set up, which can hide the real cause.</p>
+        <p><strong>What to do:</strong> Keep trying the other models, but write the unexpected error to the log as a warning. That way the real cause can be found later.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/email/email_routes.py#L6766">routes/email/email_routes.py:6766</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
       <div class="story" id="agent-as10-missing-timeout">
-        <h4 class="story__title">A network call without a time limit <span class="pill">1 of 860 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> If that service hangs, requests wait without end, and when enough pile up the whole app can stop answering, for example during a busy sale.</p>
-        <p><strong>What to do:</strong> Set a time limit, for example 10 seconds, and decide what should happen when it runs out.</p>
+        <h4 class="story__title">The vault login form sets no limit on how long it waits</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> If the server accepts the login request but does not answer, the form keeps showing &#34;Logging in...&#34;. The user cannot tell whether to wait or try again.</p>
+        <p><strong>What to do:</strong> Stop waiting after a set time, for example 30 seconds. Then show that the login took too long and can be tried again.</p>
         <ul class="story__file">
-<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/docker/build-realesrgan-wheels.sh#L37">docker/build-realesrgan-wheels.sh:37</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/static/js/settings/integrations/forms/vault.js#L82">static/js/settings/integrations/forms/vault.js:82</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="arch-module-internals-access">
-        <h4 class="story__title">Code reaches into the private parts of another module <span class="pill">1 of 377 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> When that part changes its insides, this code can break without warning, for example a checkout that stops after an unrelated update.</p>
-        <p><strong>What to do:</strong> Use what the module offers to other code. If something is missing, add it there.</p>
+      <div class="story" id="deep-load-risk">
+        <h4 class="story__title">Each submitted check-in is looked up separately</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> Saving the assistant&#39;s settings looks up each submitted check-in with its own database request. The assistant was built around three daily check-ins, so the extra work is small.</p>
+        <p><strong>What to do:</strong> Fetch all submitted check-ins with one request before the loop, keeping the same owner and assistant filters. Then pick each one from that result by its ID.</p>
         <ul class="story__file">
-<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/companion/pairing.py#L189">companion/pairing.py:189</a></li>
+<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/assistant_routes.py#L215">routes/assistant_routes.py:215</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
       <div class="story" id="agent-as07-suppression">
-        <h4 class="story__title">A warning is silenced without saying why <span class="pill">1 of 6 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> It also hides every new problem on that line, so a real bug can slip in later, and nobody knows whether the silencing is still needed.</p>
-        <p><strong>What to do:</strong> Fix the problem that is being hidden. If you must hide it, name the one warning and write the reason.</p>
+        <h4 class="story__title">A type warning is silenced without saying why</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> A comment tells type checkers to ignore this import but gives no reason. The same import elsewhere in this file has no such comment, so readers cannot tell whether it is needed.</p>
+        <p><strong>What to do:</strong> Remove the comment if no type checker needs it. Otherwise name the exact warning and note that this package is optional.</p>
         <ul class="story__file">
 <li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/routes/gallery/gallery_routes.py#L112">routes/gallery/gallery_routes.py:112</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="agent-as07-any-type">
-        <h4 class="story__title">Type checking is switched off for a value <span class="pill">1 of 5 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Mistakes such as treating a price as text are no longer caught early, so a customer can see a wrong total or an error page instead.</p>
-        <p><strong>What to do:</strong> Give the value its real type. If you do not know it, use &#34;unknown&#34; and check the value before using it.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/odysseus-dev/odysseus/blob/e3d13f40dadc60c6f717389b26ab9a6de9914919/tests/bombadil-spec.ts#L30">tests/bombadil-spec.ts:30</a></li>
         </ul>
       </div>
     </li>

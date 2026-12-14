@@ -5004,8 +5004,8 @@ body {
   <div class="lookup__head">
     <p class="eyebrow">Issue type · error</p>
     <h1 id="fix-title"><code>types.disabled</code></h1>
-    <p><strong>What it means.</strong> Type checking is switched off: <code>tsconfig.json</code> with <code>&#34;strict&#34;: false</code>, or with no <code>strict</code> and no <code>extends</code>; a <code>// @ts-nocheck</code> comment; Python type checking without <code>strict = true</code>.</p>
-    <p><strong>Why it matters.</strong> Type errors that the compiler would catch reach production instead.</p>
+    <p><strong>What it means.</strong> Type checking is switched off: <code>tsconfig.json</code> with <code>&#34;strict&#34;: false</code>, or, before TypeScript 6, with no <code>strict</code> and no <code>extends</code> (from version 6 <code>strict</code> is on by default); a <code>// @ts-nocheck</code> comment; Python type checking without <code>strict = true</code>.</p>
+    <p><strong>Why it matters.</strong> Type errors that the compiler would catch go unnoticed and, in code that ships, can reach production.</p>
     <p><strong>What to do.</strong> Turn strict checking on (<code>&#34;strict&#34;: true</code>, for Python <code>strict = true</code>), remove <code>@ts-nocheck</code>, and fix the errors that appear.</p>
     <p><strong>Automatic fix.</strong> None yet.</p>
   </div>
@@ -5018,6 +5018,9 @@ body {
   <p>Where sloptopop found this issue in a public repository: the line it points at, at the commit it was found on.</p>
   <article class="fix fix--found">
     <p class="fix__source"><a href="https://github.com/zllovesuki/git-on-cloudflare/blob/007a96eae94c8f562d223f81eb7548c8f7c38673/vitest.config.ts#L1" rel="noopener noreferrer">zllovesuki/git-on-cloudflare · vitest.config.ts:1</a> <span class="fix__meta">TypeScript · @ 007a96e · MIT licence · error</span></p>
+    <p><strong>Type checking is switched off for the test setup file.</strong> This file only sets up the tests and is not part of the published app, so the effect here is small, although the issue type is rated error. The project&#39;s <code>tsconfig.json</code> does set <code>&#34;strict&#34;: true</code>. The cost is that outdated settings go unnoticed: <code>singleWorker</code> and <code>isolatedStorage</code> further down are no longer options in the installed version of the Cloudflare test plugin (0.16.4), which ignores them.</p>
+    <p><strong>What to do here.</strong> Remove the comment and add <code>&#34;../vitest.config.ts&#34;</code> to <code>include</code> in <code>test/tsconfig.json</code>, because <code>npm run typecheck</code> does not read this file today. Then remove the two settings, and fix anything else the check reports.</p>
+    <p>It is like a switch on the wall that is no longer wired to anything. People keep setting it and believe it works, until someone checks the wiring.</p>
     <pre class="code code--slop" tabindex="0" aria-label="vitest.config.ts, finding on line 1"><code><span class="ln ln--finding" data-n="1" data-note="types.disabled"><span class="ln__code"><mark class="finding">// @ts-nocheck</mark></span></span>
 <span class="ln" data-n="2"><span class="ln__code">import { cloudflareTest } from &#34;@cloudflare/vitest-pool-workers&#34;;</span></span>
 <span class="ln" data-n="3"><span class="ln__code">import { readFileSync, existsSync } from &#34;node:fs&#34;;</span></span>

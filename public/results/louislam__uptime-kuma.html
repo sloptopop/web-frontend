@@ -9,12 +9,12 @@
 
 
 <title>Bugs in Uptime Kuma: what our code scan found · sloptopop</title>
-<meta name="description" content="What a code scan of Uptime Kuma (louislam/uptime-kuma) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta name="description" content="What a code scan of Uptime Kuma (louislam/uptime-kuma) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <link rel="canonical" href="https://sloptopop.dev/results/louislam__uptime-kuma">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sloptopop">
 <meta property="og:title" content="Bugs in Uptime Kuma: what our code scan found">
-<meta property="og:description" content="What a code scan of Uptime Kuma (louislam/uptime-kuma) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta property="og:description" content="What a code scan of Uptime Kuma (louislam/uptime-kuma) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <meta property="og:url" content="https://sloptopop.dev/results/louislam__uptime-kuma">
 <meta property="og:image" content="https://sloptopop.dev/assets/share.png">
 <meta property="og:image:type" content="image/png">
@@ -5033,101 +5033,102 @@ body {
   </div>
 
   <h2 class="projects__name" id="noticed">What the scan noticed</h2>
-  <p>The scan noticed 5,752 issues of 176 kinds. Here are 9 varied examples, most serious first. A machine noticed them, so some may not be real problems. Places marked <span class="badge">check this</span> come from checks that are often wrong: we show them anyway, because a false alarm is better than a miss.</p>
+  <p>The scan noticed 5,752 issues of 176 kinds. A machine noticed them, so some may not be real problems. Here are 9 of them, each read in the project's source, most serious first.</p>
   <h3>Fix soon</h3>
-  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="ci-nonblocking-checks">
-        <h4 class="story__title">A failing check does not stop a bad change <span class="pill">1 of 4 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Checks find errors that are then ignored, so broken code can go live, and the failures pile up until nobody reads them any more.</p>
-        <p><strong>What to do:</strong> Remove the setting that ignores failures, such as &#34;continue-on-error&#34; or &#34;|| true&#34;, and fix what then fails.</p>
+      <div class="story" id="agent-as10-missing-timeout">
+        <h4 class="story__title">The &#34;I am alive&#34; sender can wait forever for an answer</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> This small tool tells Uptime Kuma at regular intervals that a machine is alive. If the server accepts one message but never answers, the tool stops sending, and a healthy machine can be shown as down.</p>
+        <p><strong>What to do:</strong> Give each request a time limit, for example 30 seconds. After that the tool reports the error and tries again in the next round.</p>
         <ul class="story__file">
-<li><a href="https://github.com/louislam/uptime-kuma/blob/428b5080dc39d20b55eb9655aad92dbc93969740/.github/workflows/autofix.yml#L36">.github/workflows/autofix.yml:36</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/louislam/uptime-kuma/blob/428b5080dc39d20b55eb9655aad92dbc93969740/extra/uptime-kuma-push/uptime-kuma-push.go#L34">extra/uptime-kuma-push/uptime-kuma-push.go:34</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="data-identity-not-unique">
-        <h4 class="story__title">Emails, usernames or similar fields can repeat <span class="pill">1 place</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Two people could share one email or username, for example Anna and anna counted as different.</p>
-        <p><strong>What to do:</strong> Add a unique rule in the database that ignores capital letters. Clean up existing copies first.</p>
+      <div class="story" id="errors-swallowed">
+        <h4 class="story__title">A failed reset of certificate warnings leaves no trace</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> When a website gets a new certificate, the app clears its list of expiry warnings already sent. If that clearing fails, nobody is told, and a later warning for the new certificate can be skipped as already sent.</p>
+        <p><strong>What to do:</strong> Write the error to the log. Save the new certificate details only after the old list is cleared, so the app tries again at the next check.</p>
         <ul class="story__file">
-<li><a href="https://github.com/louislam/uptime-kuma/blob/428b5080dc39d20b55eb9655aad92dbc93969740/db/old_migrations/patch-proxy.sql#L11">db/old_migrations/patch-proxy.sql:11</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/louislam/uptime-kuma/blob/428b5080dc39d20b55eb9655aad92dbc93969740/server/model/monitor.js#L1359">server/model/monitor.js:1359</a></li>
+        </ul>
+      </div>
+    </li>
+    <li class="project">
+      <div class="story" id="agent-as03-swallowed-error">
+        <h4 class="story__title">A failed maintenance lookup looks like &#34;no maintenance&#34;</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> If loading the current maintenance notices fails, the public status page gets an empty list. Visitors then see no maintenance notice, and the log does not say why.</p>
+        <p><strong>What to do:</strong> Write the error to the log before returning the empty list. The page still loads, and the owner can find the cause.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/louislam/uptime-kuma/blob/428b5080dc39d20b55eb9655aad92dbc93969740/server/model/status_page.js#L589">server/model/status_page.js:589</a></li>
         </ul>
       </div>
     </li>
   </ol>
   <h3>Before it grows</h3>
-  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="mf-i18n-key-missing-in-locale">
-        <h4 class="story__title">A text is not translated into one language <span class="pill">1 of 377 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> One language could show a raw code or the wrong language, because its translation is missing.</p>
-        <p><strong>What to do:</strong> Add the text to that language file.</p>
+      <div class="story" id="deps-circular">
+        <h4 class="story__title">Two login files depend on each other</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The file that checks access uses the new login code, and the new login code calls the old login function kept in that first file. It works today, but the two files are harder to change or test separately.</p>
+        <p><strong>What to do:</strong> Move the old login function, which is only kept to bring over existing users, into its own small file. The new login code can use it from there, so the two files no longer need each other.</p>
         <ul class="story__file">
-<li><a href="https://github.com/louislam/uptime-kuma/blob/428b5080dc39d20b55eb9655aad92dbc93969740/src/lang/en.json#L90">src/lang/en.json:90</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/louislam/uptime-kuma/blob/428b5080dc39d20b55eb9655aad92dbc93969740/server/auth.ts#L9">server/auth.ts:9</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
       <div class="story" id="smell-duplicated-code">
-        <h4 class="story__title">The same code is copied in several places <span class="pill">1 of 235 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A fix in one copy does not reach the others, so the same bug can come back from another place, and the copies drift apart with each change.</p>
-        <p><strong>What to do:</strong> Put the shared lines in one function and use it in each place.</p>
+        <h4 class="story__title">The same alert title code exists in four places</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> Four notification services each have their own copy of the code that writes the &#34;Monitor Up&#34; or &#34;Monitor Down&#34; title. A change to that title must be made four times, or the alerts will differ.</p>
+        <p><strong>What to do:</strong> Put this code once in the shared base that all notification services already use. Then remove the four copies.</p>
         <ul class="story__file">
-<li><a href="https://github.com/louislam/uptime-kuma/blob/428b5080dc39d20b55eb9655aad92dbc93969740/db/knex_init_db.js#L248">db/knex_init_db.js:248</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/louislam/uptime-kuma/blob/428b5080dc39d20b55eb9655aad92dbc93969740/server/notification-providers/wpush.js#L39">server/notification-providers/wpush.js:39</a></li>
+        </ul>
+      </div>
+    </li>
+  </ol>
+  <h3>Good to know</h3>
+  <ol class="projects">
+    <li class="project">
+      <div class="story" id="js-plus-in-template">
+        <h4 class="story__title">Leftover code characters appear in an error message</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> When a gRPC check fails because of its keyword, the message contains stray quotes and plus signs around the server&#39;s answer. The check still works, but the message is harder to read.</p>
+        <p><strong>What to do:</strong> Remove the extra quotes and plus signs from the text, so only the answer stands between the brackets.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/louislam/uptime-kuma/blob/428b5080dc39d20b55eb9655aad92dbc93969740/server/monitor-types/grpc.js#L34">server/monitor-types/grpc.js:34</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="quality-no-promise-executor-return">
-        <h4 class="story__title">A result given back here is lost <span class="pill">1 of 75 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> This line could be clearer, safer or simpler; the message below says what to change.</p>
-        <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
+      <div class="story" id="ci-workflow-eol-runtime">
+        <h4 class="story__title">The nightly build uses a retired Node.js version</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The nightly job builds the web pages with Node.js 20, which no longer gets regular updates since April 2026. The project itself asks for version 26.2 or newer.</p>
+        <p><strong>What to do:</strong> Set this job to Node.js 26, as other jobs in the project already do.</p>
         <ul class="story__file">
-<li><a href="https://github.com/louislam/uptime-kuma/blob/428b5080dc39d20b55eb9655aad92dbc93969740/extra/deploy-demo-server.js#L5">extra/deploy-demo-server.js:5</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/louislam/uptime-kuma/blob/428b5080dc39d20b55eb9655aad92dbc93969740/.github/workflows/release-nightly.yml#L47">.github/workflows/release-nightly.yml:47</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="performance-no-accumulating-spread">
-        <h4 class="story__title">A list is copied again and again, slowing the app <span class="pill">1 of 4 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> The app could feel slow with a lot of data. With little data you may never notice.</p>
-        <p><strong>What to do:</strong> Open each place and start with code that runs often.</p>
+      <div class="story" id="ci-nonblocking-checks">
+        <h4 class="story__title">An automatic step calls a command that does not exist</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The &#34;Compile TypeScript&#34; step calls a project command that is not defined, so it fails every time. The job is told to continue after errors, so the step does nothing and this is easy to miss.</p>
+        <p><strong>What to do:</strong> Add the missing command to the project, or delete this step.</p>
         <ul class="story__file">
-<li><a href="https://github.com/louislam/uptime-kuma/blob/428b5080dc39d20b55eb9655aad92dbc93969740/server/proxy.js#L125">server/proxy.js:125</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/louislam/uptime-kuma/blob/428b5080dc39d20b55eb9655aad92dbc93969740/.github/workflows/autofix.yml#L48">.github/workflows/autofix.yml:48</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="iac-action-unpinned">
-        <h4 class="story__title">An automation uses code that its owner can swap <span class="pill">1 of 3 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> An outside automation step could be swapped for different code without you noticing.</p>
-        <p><strong>What to do:</strong> Replace the name with the full commit ID (a fixed fingerprint) and note the version next to it.</p>
+      <div class="story" id="mf-i18n-key-defined-not-used">
+        <h4 class="story__title">Translators work on texts that the app never shows</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The label &#34;360messenger Group ID&#34; is in the language files, but no screen uses it. It has already been translated into many languages without any effect for users.</p>
+        <p><strong>What to do:</strong> Remove the unused label from the language files, or use it on the 360messenger settings screen if it was meant to appear there.</p>
         <ul class="story__file">
-<li><a href="https://github.com/louislam/uptime-kuma/blob/428b5080dc39d20b55eb9655aad92dbc93969740/.github/workflows/duplicate-issues.yml#L32">.github/workflows/duplicate-issues.yml:32</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="agent-as07-suppression">
-        <h4 class="story__title">A warning is silenced without saying why <span class="pill">1 of 2 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> It also hides every new problem on that line, so a real bug can slip in later, and nobody knows whether the silencing is still needed.</p>
-        <p><strong>What to do:</strong> Fix the problem that is being hidden. If you must hide it, name the one warning and write the reason.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/louislam/uptime-kuma/blob/428b5080dc39d20b55eb9655aad92dbc93969740/extra/remove-2fa.mts#L6">extra/remove-2fa.mts:6</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="accessibility-no-svg-without-title">
-        <h4 class="story__title">A picture has no text for people who cannot see <span class="pill">1 place</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Some visitors could be unable to read or use this part.</p>
-        <p><strong>What to do:</strong> Open each place and add what is missing, such as a label or a text description.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/louislam/uptime-kuma/blob/428b5080dc39d20b55eb9655aad92dbc93969740/public/icon.svg#L1">public/icon.svg:1</a> <span class="badge">check this</span></li>
+<li><a href="https://github.com/louislam/uptime-kuma/blob/428b5080dc39d20b55eb9655aad92dbc93969740/src/lang/en.json#L1436">src/lang/en.json:1436</a></li>
         </ul>
       </div>
     </li>

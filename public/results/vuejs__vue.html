@@ -9,12 +9,12 @@
 
 
 <title>Bugs in Vue 2: what our code scan found · sloptopop</title>
-<meta name="description" content="What a code scan of Vue 2 (vuejs/vue) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta name="description" content="What a code scan of Vue 2 (vuejs/vue) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <link rel="canonical" href="https://sloptopop.dev/results/vuejs__vue">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sloptopop">
 <meta property="og:title" content="Bugs in Vue 2: what our code scan found">
-<meta property="og:description" content="What a code scan of Vue 2 (vuejs/vue) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta property="og:description" content="What a code scan of Vue 2 (vuejs/vue) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <meta property="og:url" content="https://sloptopop.dev/results/vuejs__vue">
 <meta property="og:image" content="https://sloptopop.dev/assets/share.png">
 <meta property="og:image:type" content="image/png">
@@ -5017,7 +5017,7 @@ body {
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said for-beginner">A community site lets members pick a custom look for their profile card, and the page is built on the server. One member saves a very long, odd-looking style value. Every time anyone opens that profile, the whole site stops answering for several seconds.</p>
+            <p class="turn__said for-beginner">A community site lets members pick a custom look for their profile card, and the page is built on the server. The site hands that look to Vue as style text. One member saves a style value of about 100,000 semicolons. The first time each server process builds that profile, it stops answering everyone for several seconds, and each new long value does it again.</p>
             <p class="story__file"><a href="https://github.com/vuejs/vue/blob/9e88707940088cb1f4cd7dd210c9168a50dc347c/src/platforms/web/util/style.ts#L7" rel="noopener noreferrer">style.ts, line 7</a></p>
           </section>
           <section class="turn turn--after">
@@ -5031,103 +5031,77 @@ body {
   </div>
 
   <h2 class="projects__name" id="noticed">What the scan noticed</h2>
-  <p>The scan noticed 801 issues of 14 kinds. Here are 9 varied examples, most serious first. A machine noticed them, so some may not be real problems.</p>
-  <h3>Fix soon</h3>
-  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
+  <p>The scan noticed 801 issues of 14 kinds. A machine noticed them, so some may not be real problems. Here are 7 of them, each read in the project's source, most serious first.</p>
+  <h3>Before it grows</h3>
   <ol class="projects">
     <li class="project">
       <div class="story" id="deps-circular">
-        <h4 class="story__title">Files depend on each other in a circle <span class="pill">1 of 4 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Each change is harder and the files cannot be split. In Python, JavaScript, TypeScript, Ruby and PHP the app can also fail as it starts. Often it works for now.</p>
-        <p><strong>What to do:</strong> Move the part that both need into a new file, and let both use that file.</p>
+        <h4 class="story__title">Two server-rendering files need each other to load</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> One file takes functions from the other, and the other takes fixed values back. It works today, but neither file can be loaded or moved on its own.</p>
+        <p><strong>What to do:</strong> Move the shared fixed values and their type into a small file of their own. Both files can then import from it, and the circle is gone.</p>
         <ul class="story__file">
-<li><a href="https://github.com/vuejs/vue/blob/9e88707940088cb1f4cd7dd210c9168a50dc347c/packages/compiler-sfc/src/templateCompilerModules/assetUrl.ts#L3">packages/compiler-sfc/src/templateCompilerModules/assetUrl.ts:3</a></li>
+<li><a href="https://github.com/vuejs/vue/blob/9e88707940088cb1f4cd7dd210c9168a50dc347c/packages/server-renderer/src/optimizing-compiler/codegen.ts#L21">packages/server-renderer/src/optimizing-compiler/codegen.ts:21</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="hook-missing">
-        <h4 class="story__title">No checks run before you upload code <span class="pill">1 place</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Broken code can be uploaded before anyone runs the tests, so others build on top of it. If checks run after the upload, the risk is small.</p>
-        <p><strong>What to do:</strong> Add a pre-push hook (a small script Git runs) that starts your tests.</p>
+      <div class="story" id="deps-layering">
+        <h4 class="story__title">A helper imports the main list that also imports it</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> This small style helper gets one function through the folder&#39;s main export list, and that list also loads this helper. It works today, but the helper is tied to everything on the list.</p>
+        <p><strong>What to do:</strong> Import the one function straight from the file that defines it. This is a one-line change.</p>
         <ul class="story__file">
-<li>missing: .githooks/pre-push</li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="tests-no-coverage-floor">
-        <h4 class="story__title">Nothing stops test coverage from dropping <span class="pill">1 place</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> More code can go untested over time without anyone deciding it, so bugs reach users in parts that nobody checks any more.</p>
-        <p><strong>What to do:</strong> Set a lowest allowed value in your test settings, starting at today&#39;s level.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/vuejs/vue/blob/9e88707940088cb1f4cd7dd210c9168a50dc347c/package.json">package.json</a></li>
-        </ul>
-      </div>
-    </li>
-  </ol>
-  <h3>Before it grows</h3>
-  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
-  <ol class="projects">
-    <li class="project">
-      <div class="story" id="agent-as07-any-type">
-        <h4 class="story__title">Type checking is switched off for a value <span class="pill">1 of 683 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Mistakes such as treating a price as text are no longer caught early, so a customer can see a wrong total or an error page instead.</p>
-        <p><strong>What to do:</strong> Give the value its real type. If you do not know it, use &#34;unknown&#34; and check the value before using it.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/vuejs/vue/blob/9e88707940088cb1f4cd7dd210c9168a50dc347c/packages/compiler-sfc/src/babelUtils.ts#L35">packages/compiler-sfc/src/babelUtils.ts:35</a></li>
+<li><a href="https://github.com/vuejs/vue/blob/9e88707940088cb1f4cd7dd210c9168a50dc347c/src/v3/sfc-helpers/useCssVars.ts#L1">src/v3/sfc-helpers/useCssVars.ts:1</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
       <div class="story" id="agent-as07-suppression">
-        <h4 class="story__title">A warning is silenced without saying why <span class="pill">1 of 83 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> It also hides every new problem on that line, so a real bug can slip in later, and nobody knows whether the silencing is still needed.</p>
-        <p><strong>What to do:</strong> Fix the problem that is being hidden. If you must hide it, name the one warning and write the reason.</p>
+        <h4 class="story__title">A type error is silenced without saying why</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The type checker&#39;s complaint about the next line is switched off, with no reason given. A new type mistake in that same call would be hidden too.</p>
+        <p><strong>What to do:</strong> Correct the type of the value passed in, so the silencing can go. If it has to stay, write the reason next to it.</p>
         <ul class="story__file">
-<li><a href="https://github.com/vuejs/vue/blob/9e88707940088cb1f4cd7dd210c9168a50dc347c/benchmarks/ssr/common.js#L3">benchmarks/ssr/common.js:3</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="arch-module-internals-access">
-        <h4 class="story__title">Code reaches into the private parts of another module <span class="pill">1 of 9 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> When that part changes its insides, this code can break without warning, for example a checkout that stops after an unrelated update.</p>
-        <p><strong>What to do:</strong> Use what the module offers to other code. If something is missing, add it there.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/vuejs/vue/blob/9e88707940088cb1f4cd7dd210c9168a50dc347c/packages/server-renderer/src/render.ts#L7">packages/server-renderer/src/render.ts:7</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="arch-hub-dependency">
-        <h4 class="story__title">One part that everything depends on <span class="pill">1 of 6 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A change here spreads to many parts at once, so one small fix can break pages far away, and every change needs more testing.</p>
-        <p><strong>What to do:</strong> Split it into smaller parts, or let other code use only the small piece it needs.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/vuejs/vue/blob/9e88707940088cb1f4cd7dd210c9168a50dc347c/packages/server-renderer/src">packages/server-renderer/src</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="errors-swallowed">
-        <h4 class="story__title">An error is thrown away <span class="pill">1 of 5 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A failure looks like success, so the app goes on with wrong or missing data, such as an unsent invoice. It can be harmless for an optional step.</p>
-        <p><strong>What to do:</strong> Deal with the error, pass it on, or write it to your app&#39;s log (without personal data).</p>
-        <ul class="story__file">
-<li><a href="https://github.com/vuejs/vue/blob/9e88707940088cb1f4cd7dd210c9168a50dc347c/packages/server-renderer/index.js#L3">packages/server-renderer/index.js:3</a></li>
+<li><a href="https://github.com/vuejs/vue/blob/9e88707940088cb1f4cd7dd210c9168a50dc347c/src/core/vdom/create-component.ts#L155">src/core/vdom/create-component.ts:155</a></li>
         </ul>
       </div>
     </li>
   </ol>
   <h3>Good to know</h3>
-  <p class="fineprint for-beginner">Small things, and ones we are not sure of yet: look before you decide.</p>
   <ol class="projects">
     <li class="project">
+      <div class="story" id="agent-as07-any-type">
+        <h4 class="story__title">An internal rendering step accepts inputs of any name and type</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> This internal step of server rendering accepts a bundle of values with any name and any type. If someone later misspells or forgets one while changing the code, the type check would not point it out here.</p>
+        <p><strong>What to do:</strong> Describe the expected values as a type that lists each name and what it holds. Use that type for this input instead of one that allows anything.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/vuejs/vue/blob/9e88707940088cb1f4cd7dd210c9168a50dc347c/packages/server-renderer/src/render-context.ts#L47">packages/server-renderer/src/render-context.ts:47</a></li>
+        </ul>
+      </div>
+    </li>
+    <li class="project">
+      <div class="story" id="tests-no-coverage-floor">
+        <h4 class="story__title">The unit tests do not measure how much code they cover</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The tests run, but nothing reports which parts of the code they never touch. A drop in coverage would go unnoticed.</p>
+        <p><strong>What to do:</strong> Turn on coverage measurement for the unit tests and look at the first result. Then set that level as the minimum.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/vuejs/vue/blob/9e88707940088cb1f4cd7dd210c9168a50dc347c/package.json#L51">package.json:51</a></li>
+        </ul>
+      </div>
+    </li>
+    <li class="project">
+      <div class="story" id="ci-gate-incomplete">
+        <h4 class="story__title">The automatic checks do not look at code formatting</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> Each proposed change is tested and type checked, but its formatting is not checked. Formatting only happens on the contributor&#39;s own computer, where that step can be skipped.</p>
+        <p><strong>What to do:</strong> Add one step that runs the project&#39;s existing formatter in check-only mode. It then reports unformatted files without changing them.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/vuejs/vue/blob/9e88707940088cb1f4cd7dd210c9168a50dc347c/.github/workflows/ci.yml#L90">.github/workflows/ci.yml:90</a></li>
+        </ul>
+      </div>
+    </li>
+    <li class="project">
       <div class="story" id="agent-as08-narrating-comment">
-        <h4 class="story__title">A comment that only repeats the code <span class="pill">1 of 4 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks, but when the code changes the comment stays, and the next developer or AI can trust the wrong explanation and add a bug.</p>
-        <p><strong>What to do:</strong> Delete it, or rewrite it to say why the code does this.</p>
+        <h4 class="story__title">A comment that only repeats the code</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The comment says that a return value is being set up, which the next line already shows. Nothing breaks, but it is one more line to read and keep up to date.</p>
+        <p><strong>What to do:</strong> Delete it, or say why the code starts with an empty address here.</p>
         <ul class="story__file">
 <li><a href="https://github.com/vuejs/vue/blob/9e88707940088cb1f4cd7dd210c9168a50dc347c/packages/compiler-sfc/src/templateCompilerModules/utils.ts#L65">packages/compiler-sfc/src/templateCompilerModules/utils.ts:65</a></li>
         </ul>

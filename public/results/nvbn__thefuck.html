@@ -9,12 +9,12 @@
 
 
 <title>Bugs in The Fuck: what our code scan found · sloptopop</title>
-<meta name="description" content="What a code scan of The Fuck (nvbn/thefuck) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta name="description" content="What a code scan of The Fuck (nvbn/thefuck) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <link rel="canonical" href="https://sloptopop.dev/results/nvbn__thefuck">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sloptopop">
 <meta property="og:title" content="Bugs in The Fuck: what our code scan found">
-<meta property="og:description" content="What a code scan of The Fuck (nvbn/thefuck) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta property="og:description" content="What a code scan of The Fuck (nvbn/thefuck) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <meta property="og:url" content="https://sloptopop.dev/results/nvbn__thefuck">
 <meta property="og:image" content="https://sloptopop.dev/assets/share.png">
 <meta property="og:image:type" content="image/png">
@@ -5031,103 +5031,47 @@ body {
   </div>
 
   <h2 class="projects__name" id="noticed">What the scan noticed</h2>
-  <p>The scan noticed 949 issues of 46 kinds. Here are 9 varied examples, most serious first. A machine noticed them, so some may not be real problems. Places marked <span class="badge">check this</span> come from checks that are often wrong: we show them anyway, because a false alarm is better than a miss.</p>
-  <h3>Fix soon</h3>
-  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
-  <ol class="projects">
-    <li class="project">
-      <div class="story" id="agent-as09-insecure-default">
-        <h4 class="story__title">A risky shortcut in security-related code <span class="pill">1 of 9 places</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> If outside input reaches it, an attacker can read customer data, crack passwords or run commands. It is harmless if only fixed text gets there.</p>
-        <p><strong>What to do:</strong> Use the safe form: pass values separately from the query, use a strong password hash (a one-way scramble), and list the websites you allow.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/nvbn/thefuck/blob/c7e7e1d884d3bb241ea6448f72a989434c2a35ec/release.py#L28">release.py:28</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="security-pickle">
-        <h4 class="story__title">Data from outside is turned into live objects, unchecked <span class="pill">1 of 2 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
-        <p><strong>What to do:</strong> Open each place and use a safer form of the code there.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/nvbn/thefuck/blob/c7e7e1d884d3bb241ea6448f72a989434c2a35ec/thefuck/utils.py#L217">thefuck/utils.py:217</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="deps-unpinned">
-        <h4 class="story__title">A package version is not fixed <span class="pill">1 of 11 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A new release can break your app overnight, and a hijacked one can add harmful code that reads your data. A list of exact versions lowers this.</p>
-        <p><strong>What to do:</strong> Write the exact version, and save the lockfile with your code.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/nvbn/thefuck/blob/c7e7e1d884d3bb241ea6448f72a989434c2a35ec/requirements.txt#L1">requirements.txt:1</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="hook-missing">
-        <h4 class="story__title">No checks run before you upload code <span class="pill">1 place</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Broken code can be uploaded before anyone runs the tests, so others build on top of it. If checks run after the upload, the risk is small.</p>
-        <p><strong>What to do:</strong> Add a pre-push hook (a small script Git runs) that starts your tests.</p>
-        <ul class="story__file">
-<li>missing: .githooks/pre-push</li>
-        </ul>
-      </div>
-    </li>
-  </ol>
+  <p>The scan noticed 949 issues of 46 kinds. A machine noticed them, so some may not be real problems. Here are 4 of them, each read in the project's source, most serious first.</p>
   <h3>Before it grows</h3>
-  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="modernize-regex-flag-alias">
-        <h4 class="story__title">Code is written in a needlessly long way <span class="pill">1 of 2 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
-        <p><strong>What to do:</strong> Use the newer form if your tests still pass.</p>
+      <div class="story" id="smell-duplicated-code">
+        <h4 class="story__title">The same small helper is written twice, for Windows and for Unix</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The helper that turns the home folder shortcut into a full path exists in both system files, together with the same import fallback. A change to one copy has to be repeated in the other.</p>
+        <p><strong>What to do:</strong> Move the helper and the import fallback into one shared file. Keep each system&#39;s own rule for when the helper is used.</p>
         <ul class="story__file">
-<li><a href="https://github.com/nvbn/thefuck/blob/c7e7e1d884d3bb241ea6448f72a989434c2a35ec/thefuck/rules/long_form_help.py#L9">thefuck/rules/long_form_help.py:9</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="errors-verbose-raise">
-        <h4 class="story__title">An error is passed on in a needlessly long way <span class="pill">1 place</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A failure could go unnoticed, or the app could stop.</p>
-        <p><strong>What to do:</strong> Make sure each error is dealt with, passed on or recorded.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/nvbn/thefuck/blob/c7e7e1d884d3bb241ea6448f72a989434c2a35ec/thefuck/specific/archlinux.py#L31">thefuck/specific/archlinux.py:31</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="quality-duplicate-code">
-        <h4 class="story__title">The same code exists in several places <span class="pill">1 place</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
-        <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/nvbn/thefuck/blob/c7e7e1d884d3bb241ea6448f72a989434c2a35ec/thefuck/system/win32.py#L1">thefuck/system/win32.py:1</a></li>
+<li><a href="https://github.com/nvbn/thefuck/blob/c7e7e1d884d3bb241ea6448f72a989434c2a35ec/thefuck/system/win32.py#L38">thefuck/system/win32.py:38</a></li>
         </ul>
       </div>
     </li>
   </ol>
   <h3>Good to know</h3>
-  <p class="fineprint for-beginner">Small things, and ones we are not sure of yet: look before you decide.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="smell-long-parameter-list">
-        <h4 class="story__title">A function that needs too many inputs <span class="pill">1 of 9 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Two values can be swapped by mistake without an error, such as width and height or two dates, and the wrong numbers are then saved.</p>
-        <p><strong>What to do:</strong> Group values that belong together into one object.</p>
+        <h4 class="story__title">Seven values are passed by order instead of by name</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The app creates each correction rule from seven values that are told apart only by their order. The order is right today, but if a later edit swapped the two yes/no settings, creating the rule would give no error and it could be switched on or skipped wrongly.</p>
+        <p><strong>What to do:</strong> Pass the values by name in the one place in the app that creates a rule. The order there then no longer matters.</p>
         <ul class="story__file">
 <li><a href="https://github.com/nvbn/thefuck/blob/c7e7e1d884d3bb241ea6448f72a989434c2a35ec/thefuck/types.py#L88">thefuck/types.py:88</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="complexity-boolean-chained-comparison">
-        <h4 class="story__title">A check is written in a needlessly long way <span class="pill">1 of 2 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
-        <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
+      <div class="story" id="errors-verbose-raise">
+        <h4 class="story__title">An error is passed on in a way that blurs where it started</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The error is passed on correctly, but by naming it again. On Python 2.7, which the project still supports, the error report then points to this line instead of the call that failed.</p>
+        <p><strong>What to do:</strong> Use the short form that passes the current error on unchanged. Everything else stays the same.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/nvbn/thefuck/blob/c7e7e1d884d3bb241ea6448f72a989434c2a35ec/thefuck/specific/archlinux.py#L31">thefuck/specific/archlinux.py:31</a></li>
+        </ul>
+      </div>
+    </li>
+    <li class="project">
+      <div class="story" id="quality-no-inverted-boolean-check">
+        <h4 class="story__title">A check says &#34;not equal&#34; the long way round</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken. The line asks whether a word starts with a dash and whether the word before it is in a short list, then flips both answers, so it takes a little longer to read.</p>
+        <p><strong>What to do:</strong> Ask directly whether the first character is different from a dash (!=) and whether the word before is not in the list (not in). The result stays the same.</p>
         <ul class="story__file">
 <li><a href="https://github.com/nvbn/thefuck/blob/c7e7e1d884d3bb241ea6448f72a989434c2a35ec/thefuck/rules/adb_unknown_command.py#L52">thefuck/rules/adb_unknown_command.py:52</a></li>
         </ul>

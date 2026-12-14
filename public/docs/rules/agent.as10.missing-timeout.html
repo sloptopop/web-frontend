@@ -8,12 +8,12 @@
 
 
 <title>A network call without a time limit: how to fix it</title>
-<meta name="description" content="The HTTP or network call sets no timeout, so if the other service hangs, this request and its thread or worker wait without end.">
+<meta name="description" content="The HTTP or network call sets no timeout, so if the other service hangs, this request and its thread or worker can wait far too long, or without end if nothing else stops them.">
 <link rel="canonical" href="https://sloptopop.dev/docs/rules/agent.as10.missing-timeout">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sloptopop">
 <meta property="og:title" content="A network call without a time limit: how to fix it">
-<meta property="og:description" content="The HTTP or network call sets no timeout, so if the other service hangs, this request and its thread or worker wait without end.">
+<meta property="og:description" content="The HTTP or network call sets no timeout, so if the other service hangs, this request and its thread or worker can wait far too long, or without end if nothing else stops them.">
 <meta property="og:url" content="https://sloptopop.dev/docs/rules/agent.as10.missing-timeout">
 <meta property="og:image" content="https://sloptopop.dev/assets/share.png">
 <meta property="og:image:type" content="image/png">
@@ -21,7 +21,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="sloptopop: catch AI slop before it ships">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://sloptopop.dev/","name":"Home","position":1},{"@type":"ListItem","item":"https://sloptopop.dev/docs","name":"Docs","position":2},{"@type":"ListItem","item":"https://sloptopop.dev/docs/detections","name":"What we detect","position":3},{"@type":"ListItem","item":"https://sloptopop.dev/docs/rules/agent.as10.missing-timeout","name":"A network call without a time limit","position":4}]},{"@type":"TechArticle","author":{"@type":"Organization","name":"sloptopop","url":"https://sloptopop.dev/"},"description":"The HTTP or network call sets no timeout, so if the other service hangs, this request and its thread or worker wait without end.","headline":"A network call without a time limit","image":"https://sloptopop.dev/assets/share.png","inLanguage":"en","publisher":{"@id":"https://sloptopop.dev/#org","@type":"Organization","legalName":"sloptopop LLC","logo":"https://sloptopop.dev/assets/apple-touch-icon.png","name":"sloptopop","url":"https://sloptopop.dev/"},"url":"https://sloptopop.dev/docs/rules/agent.as10.missing-timeout"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://sloptopop.dev/","name":"Home","position":1},{"@type":"ListItem","item":"https://sloptopop.dev/docs","name":"Docs","position":2},{"@type":"ListItem","item":"https://sloptopop.dev/docs/detections","name":"What we detect","position":3},{"@type":"ListItem","item":"https://sloptopop.dev/docs/rules/agent.as10.missing-timeout","name":"A network call without a time limit","position":4}]},{"@type":"TechArticle","author":{"@type":"Organization","name":"sloptopop","url":"https://sloptopop.dev/"},"description":"The HTTP or network call sets no timeout, so if the other service hangs, this request and its thread or worker can wait far too long, or without end if nothing else stops them.","headline":"A network call without a time limit","image":"https://sloptopop.dev/assets/share.png","inLanguage":"en","publisher":{"@id":"https://sloptopop.dev/#org","@type":"Organization","legalName":"sloptopop LLC","logo":"https://sloptopop.dev/assets/apple-touch-icon.png","name":"sloptopop","url":"https://sloptopop.dev/"},"url":"https://sloptopop.dev/docs/rules/agent.as10.missing-timeout"}]}</script>
 
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffd400">
@@ -5015,13 +5015,13 @@ body {
   <header class="docs-head">
     <p class="eyebrow">Tidiness</p>
     <h1 id="docs-title">A network call without a time limit</h1>
-    <p>The HTTP or network call sets no timeout, so if the other service hangs, this request and its thread or worker wait without end.</p>
+    <p>The HTTP or network call sets no timeout, so if the other service hangs, this request and its thread or worker can wait far too long, or without end if nothing else stops them.</p>
     <p class="docs-plans"><span class="docs-plan docs-plan--free">Free</span> <span class="docs-plan docs-plan--detect">Detect</span> <span>Called <code>agent.as10.missing-timeout</code> in your report file.</span></p>
   </header>
 
   <section class="docs-section for-beginner" id="why" aria-labelledby="why-title">
     <h2 id="why-title">Why it matters</h2>
-    <p>The app could hang forever if another service stops answering.</p>
+    <p>The app could hang if another service stops answering.</p>
   </section>
 
   <section class="docs-section" id="fix" aria-labelledby="fix-title">
@@ -5059,7 +5059,7 @@ def forecast(city):
   <section class="docs-section" id="example" aria-labelledby="example-title">
     <h2 id="example-title">A real example</h2>
     <p class="fix__source"><a href="https://github.com/miguelgrinberg/microblog/blob/a975ef64864354867c88e0ed3a17ba7d17dca752/app/translate.py#L18" rel="noopener noreferrer">miguelgrinberg/microblog · app/translate.py:18</a> <span class="fix__meta">Python · @ a975ef6 · MIT licence</span></p>
-    <p class="for-beginner">sloptopop found this in a public project and fixed it. Before, then after:</p>
+    <p class="for-beginner">sloptopop found this in a public project. Its default server setup stops a stuck worker after about 30 seconds, so the wait does end there, but the request is cut off without a clear message. Someone who asks for a post to be translated can sit watching a loading picture. With the fix, the app gives up after 10 seconds without an answer and says that the translation failed. Before, then after:</p>
     <div class="fix__pair">
       <pre class="code code--slop" tabindex="0" aria-label="app/translate.py before"><code><span class="ln" data-n="14"><span class="ln__code">    r = requests.post(</span></span>
 <span class="ln" data-n="15"><span class="ln__code">        &#39;https://api.cognitive.microsofttranslator.com&#39;</span></span>
@@ -5071,15 +5071,18 @@ def forecast(city):
 <span class="ln" data-n="21"><span class="ln__code">    return r.json()[0][&#39;translations&#39;][0][&#39;text&#39;]</span></span>
 <span class="ln" data-n="22"><span class="ln__code"></span></span>
 </code></pre>
-      <pre class="code code--pop" tabindex="0" aria-label="app/translate.py after"><code><span class="ln" data-n="14"><span class="ln__code">    r = requests.post(</span></span>
-<span class="ln" data-n="15"><span class="ln__code">        &#39;https://api.cognitive.microsofttranslator.com&#39;</span></span>
-<span class="ln" data-n="16"><span class="ln__code">        &#39;/translate?api-version=3.0&#38;from={}&#38;to={}&#39;.format(</span></span>
-<span class="ln" data-n="17"><span class="ln__code">            source_language, dest_language), headers=auth, json=[</span></span>
-<span class="ln ln--added" data-n="18"><span class="ln__code">                {&#39;Text&#39;: text}], timeout=30)</span></span>
-<span class="ln" data-n="19"><span class="ln__code">    if r.status_code != 200:</span></span>
-<span class="ln" data-n="20"><span class="ln__code">        return _(&#39;Error: the translation service failed.&#39;)</span></span>
-<span class="ln" data-n="21"><span class="ln__code">    return r.json()[0][&#39;translations&#39;][0][&#39;text&#39;]</span></span>
-<span class="ln" data-n="22"><span class="ln__code"></span></span>
+      <pre class="code code--pop" tabindex="0" aria-label="app/translate.py after"><code><span class="ln ln--added" data-n="14"><span class="ln__code">    try:</span></span>
+<span class="ln" data-n="15"><span class="ln__code">        r = requests.post(</span></span>
+<span class="ln" data-n="16"><span class="ln__code">            &#39;https://api.cognitive.microsofttranslator.com&#39;</span></span>
+<span class="ln" data-n="17"><span class="ln__code">            &#39;/translate?api-version=3.0&#38;from={}&#38;to={}&#39;.format(</span></span>
+<span class="ln" data-n="18"><span class="ln__code">                source_language, dest_language), headers=auth, json=[</span></span>
+<span class="ln ln--added" data-n="19"><span class="ln__code">                    {&#39;Text&#39;: text}], timeout=10)</span></span>
+<span class="ln ln--added" data-n="20"><span class="ln__code">    except requests.RequestException:</span></span>
+<span class="ln ln--added" data-n="21"><span class="ln__code">        return _(&#39;Error: the translation service failed.&#39;)</span></span>
+<span class="ln" data-n="22"><span class="ln__code">    if r.status_code != 200:</span></span>
+<span class="ln" data-n="23"><span class="ln__code">        return _(&#39;Error: the translation service failed.&#39;)</span></span>
+<span class="ln" data-n="24"><span class="ln__code">    return r.json()[0][&#39;translations&#39;][0][&#39;text&#39;]</span></span>
+<span class="ln" data-n="25"><span class="ln__code"></span></span>
 </code></pre>
     </div>
   </section>

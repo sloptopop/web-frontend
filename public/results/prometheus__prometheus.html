@@ -9,12 +9,12 @@
 
 
 <title>Bugs in Prometheus: what our code scan found · sloptopop</title>
-<meta name="description" content="What a code scan of Prometheus (prometheus/prometheus) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta name="description" content="What a code scan of Prometheus (prometheus/prometheus) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <link rel="canonical" href="https://sloptopop.dev/results/prometheus__prometheus">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sloptopop">
 <meta property="og:title" content="Bugs in Prometheus: what our code scan found">
-<meta property="og:description" content="What a code scan of Prometheus (prometheus/prometheus) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta property="og:description" content="What a code scan of Prometheus (prometheus/prometheus) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <meta property="og:url" content="https://sloptopop.dev/results/prometheus__prometheus">
 <meta property="og:image" content="https://sloptopop.dev/assets/share.png">
 <meta property="og:image:type" content="image/png">
@@ -5031,101 +5031,62 @@ body {
   </div>
 
   <h2 class="projects__name" id="noticed">What the scan noticed</h2>
-  <p>The scan noticed 830 issues of 73 kinds. Here are 9 varied examples, most serious first. A machine noticed them, so some may not be real problems.</p>
+  <p>The scan noticed 830 issues of 73 kinds. A machine noticed them, so some may not be real problems. Here are 5 of them, each read in the project's source, most serious first.</p>
   <h3>Fix soon</h3>
-  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="vuln-dependency">
-        <h4 class="story__title">A package you use has a known security problem <span class="pill">1 of 41 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Attackers can know about the weakness and look for apps that have it. Whether they can use it here depends on how your app uses the package.</p>
-        <p><strong>What to do:</strong> Update the package to a fixed version and run your tests. The exact message names the package.</p>
+      <div class="story" id="agent-as10-missing-timeout">
+        <h4 class="story__title">The debug command can wait forever for a stuck server</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The command collects debug data from a running server, with no limit on how long it waits for an answer. If that server accepts the request but never replies, the command hangs until someone stops it.</p>
+        <p><strong>What to do:</strong> Give these requests a time limit that is longer than the slowest normal collection. Then show a clear error when the limit is reached.</p>
         <ul class="story__file">
-<li><a href="https://github.com/prometheus/prometheus/blob/32c4e2758b40846b027f31b5d5aef8950cc31e3c/web/ui/react-app/pnpm-lock.yaml#L5514">web/ui/react-app/pnpm-lock.yaml:5514</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="hook-missing">
-        <h4 class="story__title">No checks run before you upload code <span class="pill">1 place</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Broken code can be uploaded before anyone runs the tests, so others build on top of it. If checks run after the upload, the risk is small.</p>
-        <p><strong>What to do:</strong> Add a pre-push hook (a small script Git runs) that starts your tests.</p>
-        <ul class="story__file">
-<li>missing: .githooks/pre-push</li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="layout-dependabot-location">
-        <h4 class="story__title">The automatic update settings are in the wrong folder <span class="pill">1 place</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> You get no update suggestions, including security fixes, so known weak spots in packages you use can stay open for months unnoticed.</p>
-        <p><strong>What to do:</strong> Move the file to &#34;.github/dependabot.yml&#34;.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/prometheus/prometheus/blob/32c4e2758b40846b027f31b5d5aef8950cc31e3c/scripts/dependabot.yml">scripts/dependabot.yml</a></li>
+<li><a href="https://github.com/prometheus/prometheus/blob/32c4e2758b40846b027f31b5d5aef8950cc31e3c/cmd/promtool/debug.go#L38">cmd/promtool/debug.go:38</a></li>
         </ul>
       </div>
     </li>
   </ol>
   <h3>Before it grows</h3>
-  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="style-use-export-type">
-        <h4 class="story__title">A type is written in a confusing way <span class="pill">1 of 275 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks.</p>
-        <p><strong>What to do:</strong> Let your formatter fix it, or leave it if you do not mind.</p>
+      <div class="story" id="smell-duplicated-code">
+        <h4 class="story__title">Chart code exists twice, and the two copies have drifted apart</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The new and the old web screens each keep their own copy of these histogram chart helpers. The new copy has a correction for the position of the zero line that the old copy does not have.</p>
+        <p><strong>What to do:</strong> While both screens exist, carry chart corrections over to both copies or let them share one. If the old screen is going away, removing it solves this too.</p>
         <ul class="story__file">
-<li><a href="https://github.com/prometheus/prometheus/blob/32c4e2758b40846b027f31b5d5aef8950cc31e3c/web/ui/mantine-ui/src/api/api.ts#L1">web/ui/mantine-ui/src/api/api.ts:1</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="quality-jsx-key">
-        <h4 class="story__title">List items on screen can mix up after a change <span class="pill">1 of 47 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
-        <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/prometheus/prometheus/blob/32c4e2758b40846b027f31b5d5aef8950cc31e3c/web/ui/mantine-ui/src/components/NotificationsIcon.tsx#L73">web/ui/mantine-ui/src/components/NotificationsIcon.tsx:73</a></li>
+<li><a href="https://github.com/prometheus/prometheus/blob/32c4e2758b40846b027f31b5d5aef8950cc31e3c/web/ui/mantine-ui/src/pages/query/HistogramHelpers.ts#L25">web/ui/mantine-ui/src/pages/query/HistogramHelpers.ts:25</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
       <div class="story" id="agent-as07-any-type">
-        <h4 class="story__title">Type checking is switched off for a value <span class="pill">1 of 26 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Mistakes such as treating a price as text are no longer caught early, so a customer can see a wrong total or an error page instead.</p>
-        <p><strong>What to do:</strong> Give the value its real type. If you do not know it, use &#34;unknown&#34; and check the value before using it.</p>
+        <h4 class="story__title">Type checking is switched off for the query editor&#39;s settings</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> A misspelled or wrongly typed setting passed to the query editor is not caught when the app is built. The query box could then break after an edit or a library upgrade.</p>
+        <p><strong>What to do:</strong> Name the type of the wrapped editor component instead of allowing anything. Remove the exception for the code checker if it still builds.</p>
         <ul class="story__file">
 <li><a href="https://github.com/prometheus/prometheus/blob/32c4e2758b40846b027f31b5d5aef8950cc31e3c/web/ui/mantine-ui/src/pages/query/ExpressionInput.tsx#L196">web/ui/mantine-ui/src/pages/query/ExpressionInput.tsx:196</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="complexity-no-unstable-nested-components">
-        <h4 class="story__title">A part of the screen forgets what was typed <span class="pill">1 of 13 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
-        <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
+      <div class="story" id="deps-circular">
+        <h4 class="story__title">Two screen files depend on each other</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The page uses the list, and the list points back to the page just to read one number, the display limit. It works today, but the list cannot be reused elsewhere without bringing the whole page along.</p>
+        <p><strong>What to do:</strong> Move the display limit into a small file of its own. Let both the page and the list read it from there.</p>
         <ul class="story__file">
-<li><a href="https://github.com/prometheus/prometheus/blob/32c4e2758b40846b027f31b5d5aef8950cc31e3c/web/ui/mantine-ui/src/App.tsx#L393">web/ui/mantine-ui/src/App.tsx:393</a></li>
+<li><a href="https://github.com/prometheus/prometheus/blob/32c4e2758b40846b027f31b5d5aef8950cc31e3c/web/ui/mantine-ui/src/pages/service-discovery/ServiceDiscoveryPage.tsx#L24">web/ui/mantine-ui/src/pages/service-discovery/ServiceDiscoveryPage.tsx:24</a></li>
         </ul>
       </div>
     </li>
+  </ol>
+  <h3>Good to know</h3>
+  <ol class="projects">
     <li class="project">
-      <div class="story" id="accessibility-use-key-with-mouse-events">
-        <h4 class="story__title">Something works by mouse only, not by keyboard <span class="pill">1 of 8 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Some visitors could be unable to read or use this part.</p>
-        <p><strong>What to do:</strong> Open each place and add what is missing, such as a label or a text description.</p>
+      <div class="story" id="analyzer-finding">
+        <h4 class="story__title">A click-to-filter shortcut works by mouse only</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> People who use only a keyboard cannot use the shortcut that filters by clicking a label value. They have to use the separate filter form instead.</p>
+        <p><strong>What to do:</strong> Make the clickable value a real button. It can then be reached with the Tab key and used with Enter or Space.</p>
         <ul class="story__file">
 <li><a href="https://github.com/prometheus/prometheus/blob/32c4e2758b40846b027f31b5d5aef8950cc31e3c/web/ui/mantine-ui/src/pages/query/MetricsExplorer/LabelsExplorer.tsx#L371">web/ui/mantine-ui/src/pages/query/MetricsExplorer/LabelsExplorer.tsx:371</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="correctness-use-iterable-callback-return">
-        <h4 class="story__title">A list step forgets to give back its result <span class="pill">1 of 6 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> The app could give a wrong result or an error.</p>
-        <p><strong>What to do:</strong> Open each place and check that the line does what you want.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/prometheus/prometheus/blob/32c4e2758b40846b027f31b5d5aef8950cc31e3c/web/ui/mantine-ui/src/pages/query/uPlotStackHelpers.ts#L95">web/ui/mantine-ui/src/pages/query/uPlotStackHelpers.ts:95</a></li>
         </ul>
       </div>
     </li>

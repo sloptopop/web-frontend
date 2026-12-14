@@ -9,12 +9,12 @@
 
 
 <title>Bugs in PyTorch: what our code scan found · sloptopop</title>
-<meta name="description" content="What a code scan of PyTorch (pytorch/pytorch) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta name="description" content="What a code scan of PyTorch (pytorch/pytorch) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <link rel="canonical" href="https://sloptopop.dev/results/pytorch__pytorch">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sloptopop">
 <meta property="og:title" content="Bugs in PyTorch: what our code scan found">
-<meta property="og:description" content="What a code scan of PyTorch (pytorch/pytorch) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta property="og:description" content="What a code scan of PyTorch (pytorch/pytorch) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <meta property="og:url" content="https://sloptopop.dev/results/pytorch__pytorch">
 <meta property="og:image" content="https://sloptopop.dev/assets/share.png">
 <meta property="og:image:type" content="image/png">
@@ -5030,105 +5030,62 @@ body {
   </div>
 
   <h2 class="projects__name" id="noticed">What the scan noticed</h2>
-  <p>The scan noticed 1,074 issues of 20 kinds. Here are 9 varied examples, most serious first. A machine noticed them, so some may not be real problems.</p>
+  <p>The scan noticed 1,074 issues of 20 kinds. A machine noticed them, so some may not be real problems. Here are 5 of them, each read in the project's source, most serious first.</p>
   <h3>Fix soon</h3>
-  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
+  <ol class="projects">
+    <li class="project">
+      <div class="story" id="errors-swallowed">
+        <h4 class="story__title">A failed calculation loses its error message</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> If this calculation step fails, the real reason is thrown away. The code then still tries to use the result that was never made, so the app can stop with no hint of the cause.</p>
+        <p><strong>What to do:</strong> Keep the error and stop before the missing result is used. Report the original reason to the caller as soon as it is safe to do so.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torch/csrc/jit/tensorexpr/external_functions.cpp#L1183">torch/csrc/jit/tensorexpr/external_functions.cpp:1183</a></li>
+        </ul>
+      </div>
+    </li>
+  </ol>
+  <h3>Before it grows</h3>
+  <ol class="projects">
+    <li class="project">
+      <div class="story" id="arch-god-component">
+        <h4 class="story__title">Many large compiler files still sit together in one folder</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> Some parts already have their own subfolders, but 87 Python files with about 4.7 million characters still sit side by side at the top level. The largest has over half a million characters, so it takes longer to find the right place and see what a change affects.</p>
+        <p><strong>What to do:</strong> Continue the grouping that already exists: move related files into subfolders one group at a time, and keep the old import names working. Split the largest file step by step along its separate tasks.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torch/_inductor#L1">torch/_inductor:1</a></li>
+        </ul>
+      </div>
+    </li>
+  </ol>
+  <h3>Good to know</h3>
   <ol class="projects">
     <li class="project">
       <div class="story" id="deps-unpinned">
-        <h4 class="story__title">A package version is not fixed <span class="pill">1 of 45 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A new release can break your app overnight, and a hijacked one can add harmful code that reads your data. A list of exact versions lowers this.</p>
-        <p><strong>What to do:</strong> Write the exact version, and save the lockfile with your code.</p>
+        <h4 class="story__title">A helper package for the test setup has no fixed version</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> This list fills the system image used to run the project&#39;s tests. When the image is rebuilt, it can pick up a newer release of this command-line helper package, and that could break a test run without any change to the project&#39;s own code.</p>
+        <p><strong>What to do:</strong> Write the exact version that was tested, as most other entries in this list already do. Then update it on purpose.</p>
         <ul class="story__file">
 <li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/.ci/docker/requirements-ci.txt#L23">.ci/docker/requirements-ci.txt:23</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="ci-nonblocking-checks">
-        <h4 class="story__title">A failing check does not stop a bad change <span class="pill">1 of 42 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Checks find errors that are then ignored, so broken code can go live, and the failures pile up until nobody reads them any more.</p>
-        <p><strong>What to do:</strong> Remove the setting that ignores failures, such as &#34;continue-on-error&#34; or &#34;|| true&#34;, and fix what then fails.</p>
+      <div class="story" id="agent-as10-missing-timeout">
+        <h4 class="story__title">A failure alert script can wait without a time limit</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> This script asks a status page which builds are failing. If that page accepts the request but never answers, the script keeps waiting and reports nothing.</p>
+        <p><strong>What to do:</strong> Set a time limit on the request, for example 30 seconds. The script then ends with a clear error instead of waiting.</p>
         <ul class="story__file">
-<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/.github/workflows/_build-triton-wheel-windows.yml#L42">.github/workflows/_build-triton-wheel-windows.yml:42</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="deps-circular">
-        <h4 class="story__title">Files depend on each other in a circle <span class="pill">1 of 26 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Each change is harder and the files cannot be split. In Python, JavaScript, TypeScript, Ruby and PHP the app can also fail as it starts. Often it works for now.</p>
-        <p><strong>What to do:</strong> Move the part that both need into a new file, and let both use that file.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torch/_dynamo/codegen.py#L44">torch/_dynamo/codegen.py:44</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="lockfile-missing">
-        <h4 class="story__title">Nothing records the exact package versions you use <span class="pill">1 of 2 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Each install can get different versions, so the app breaks at random on a new server, or pulls in a harmful release that reads your data.</p>
-        <p><strong>What to do:</strong> Let your package manager create the lockfile (for example &#34;npm install&#34;) and save it with your code.</p>
-        <ul class="story__file">
-<li>missing: android/gradle.lockfile</li>
-        </ul>
-      </div>
-    </li>
-  </ol>
-  <h3>Before it grows</h3>
-  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
-  <ol class="projects">
-    <li class="project">
-      <div class="story" id="arch-module-internals-access">
-        <h4 class="story__title">Code reaches into the private parts of another module <span class="pill">1 of 265 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> When that part changes its insides, this code can break without warning, for example a checkout that stops after an unrelated update.</p>
-        <p><strong>What to do:</strong> Use what the module offers to other code. If something is missing, add it there.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/.ci/pytorch/smoke_test/max_autotune.py#L7">.ci/pytorch/smoke_test/max_autotune.py:7</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/tools/alerts/create_alerts.py#L176">tools/alerts/create_alerts.py:176</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
       <div class="story" id="agent-as07-suppression">
-        <h4 class="story__title">A warning is silenced without saying why <span class="pill">1 of 211 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> It also hides every new problem on that line, so a real bug can slip in later, and nobody knows whether the silencing is still needed.</p>
-        <p><strong>What to do:</strong> Fix the problem that is being hidden. If you must hide it, name the one warning and write the reason.</p>
+        <h4 class="story__title">A code check is switched off without saying which one</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The note on this line tells the project&#39;s code style checker to skip the whole line, without naming a check or a reason. It was probably meant for a rule about unexplained numbers, which the project has since turned off everywhere.</p>
+        <p><strong>What to do:</strong> Remove the note and run the code checker again. If a warning still appears, put the note back with the name of that one check and a few words on why.</p>
         <ul class="story__file">
-<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/.github/scripts/runner_determinator.py#L1">.github/scripts/runner_determinator.py:1</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="errors-swallowed">
-        <h4 class="story__title">An error is thrown away <span class="pill">1 of 97 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A failure looks like success, so the app goes on with wrong or missing data, such as an unsent invoice. It can be harmless for an optional step.</p>
-        <p><strong>What to do:</strong> Deal with the error, pass it on, or write it to your app&#39;s log (without personal data).</p>
-        <ul class="story__file">
-<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/.ci/libtorch/extract_libtorch_from_wheel.py#L318">.ci/libtorch/extract_libtorch_from_wheel.py:318</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="agent-as10-missing-timeout">
-        <h4 class="story__title">A network call without a time limit <span class="pill">1 of 58 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> If that service hangs, requests wait without end, and when enough pile up the whole app can stop answering, for example during a busy sale.</p>
-        <p><strong>What to do:</strong> Set a time limit, for example 10 seconds, and decide what should happen when it runs out.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/.agents/skills/ci-metrics/gcx-wrapper.sh#L32">.agents/skills/ci-metrics/gcx-wrapper.sh:32</a></li>
-        </ul>
-      </div>
-    </li>
-  </ol>
-  <h3>Good to know</h3>
-  <p class="fineprint for-beginner">Small things, and ones we are not sure of yet: look before you decide.</p>
-  <ol class="projects">
-    <li class="project">
-      <div class="story" id="types-disabled">
-        <h4 class="story__title">Type checking is switched off <span class="pill">1 place</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Simple mistakes, such as text where a number belongs, are not caught early and can show up as errors for your users.</p>
-        <p><strong>What to do:</strong> Turn strict checking on and fix the errors that appear. Doing it one file at a time is fine.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/mypy.ini#L4">mypy.ini:4</a></li>
+<li><a href="https://github.com/pytorch/pytorch/blob/448f10fe115b46659bc2fd2ae60b0f90b6ee712a/torch/csrc/jit/tensorexpr/lowerings.cpp#L1039">torch/csrc/jit/tensorexpr/lowerings.cpp:1039</a></li>
         </ul>
       </div>
     </li>

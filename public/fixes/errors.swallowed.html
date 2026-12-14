@@ -5006,7 +5006,7 @@ body {
     <h1 id="fix-title"><code>errors.swallowed</code></h1>
     <p><strong>What it means.</strong> An error handler discards the error: an empty or comment-only <code>catch</code> block, an empty <code>.catch(() =&#62; {})</code> callback (JavaScript, TypeScript, Java, C#, Kotlin, C++, PHP), or a Python bare <code>except</code> (or <code>except Exception</code> / <code>BaseException</code>) whose only statement is <code>pass</code> or <code>...</code>.</p>
     <p><strong>Why it matters.</strong> A failure looks like success. Nobody is told, and the code carries on with missing or wrong data.</p>
-    <p><strong>What to do.</strong> Handle the error, propagate it, or log it with context through a server-side logger. Keep data out of the log message.</p>
+    <p><strong>What to do.</strong> Handle the error, propagate it, or log it with context through the project&#39;s own logger (on the server for web apps). Keep data out of the log message.</p>
     <p><strong>Automatic fix.</strong> Transformation for JavaScript and TypeScript: swallowed errors.</p>
   </div>
 
@@ -5017,33 +5017,10 @@ body {
   <h2>Real detections, by language</h2>
   <p>Where sloptopop found this issue in a public repository: the line it points at, at the commit it was found on.</p>
   <article class="fix fix--found">
-    <p class="fix__source"><a href="https://github.com/zllovesuki/git-on-cloudflare/blob/007a96eae94c8f562d223f81eb7548c8f7c38673/src/client/islands/theme-toggle.tsx#L47" rel="noopener noreferrer">zllovesuki/git-on-cloudflare · src/client/islands/theme-toggle.tsx:47</a> <span class="fix__meta">TypeScript · @ 007a96e · MIT licence · warning</span></p>
-    <pre class="code code--slop" tabindex="0" aria-label="src/client/islands/theme-toggle.tsx, finding on line 47"><code><span class="ln" data-n="43"><span class="ln__code">        setTheme(nextTheme);</span></span>
-<span class="ln" data-n="44"><span class="ln__code">        applyTheme(nextTheme);</span></span>
-<span class="ln" data-n="45"><span class="ln__code">        try {</span></span>
-<span class="ln" data-n="46"><span class="ln__code">          localStorage.setItem(&#34;theme&#34;, nextTheme);</span></span>
-<span class="ln ln--finding" data-n="47" data-note="errors.swallowed"><span class="ln__code"><mark class="finding">        } catch {}</mark></span></span>
-<span class="ln" data-n="48"><span class="ln__code">      }}</span></span>
-<span class="ln" data-n="49"><span class="ln__code">    &#62;</span></span>
-<span class="ln" data-n="50"><span class="ln__code">      &#60;Sun className=&#34;icon-light h-5 w-5&#34; aria-hidden=&#34;true&#34; /&#62;</span></span>
-<span class="ln" data-n="51"><span class="ln__code">      &#60;Moon className=&#34;icon-dark h-5 w-5&#34; aria-hidden=&#34;true&#34; /&#62;</span></span>
-</code></pre>
-  </article>
-  <article class="fix fix--found">
-    <p class="fix__source"><a href="https://github.com/sahat/hackathon-starter/blob/d7a20cce5e41f45f14eaf400af874f86817aea0d/public/js/theme.js#L50" rel="noopener noreferrer">sahat/hackathon-starter · public/js/theme.js:50</a> <span class="fix__meta">JavaScript · @ d7a20cc · MIT licence · warning</span></p>
-    <pre class="code code--slop" tabindex="0" aria-label="public/js/theme.js, finding on line 50"><code><span class="ln" data-n="46"><span class="ln__code"></span></span>
-<span class="ln" data-n="47"><span class="ln__code">  function writeStored(theme) {</span></span>
-<span class="ln" data-n="48"><span class="ln__code">    try {</span></span>
-<span class="ln" data-n="49"><span class="ln__code">      window.localStorage.setItem(STORAGE_KEY, theme);</span></span>
-<span class="ln ln--finding" data-n="50" data-note="errors.swallowed"><span class="ln__code"><mark class="finding">    } catch {</mark></span></span>
-<span class="ln" data-n="51"><span class="ln__code">      // Same fallback as readStored: no-op if storage is unavailable.</span></span>
-<span class="ln" data-n="52"><span class="ln__code">    }</span></span>
-<span class="ln" data-n="53"><span class="ln__code">  }</span></span>
-<span class="ln" data-n="54"><span class="ln__code"></span></span>
-</code></pre>
-  </article>
-  <article class="fix fix--found">
-    <p class="fix__source"><a href="https://github.com/Arman-Kudaibergenov/1c-ai-development-kit/blob/92d389edfb7a13c0799065e3865b9488ce019f2d/.claude/skills/web-publish/scripts/web-publish.py#L376" rel="noopener noreferrer">Arman-Kudaibergenov/1c-ai-development-kit · .claude/skills/web-publish/scripts/web-publish.py:376</a> <span class="fix__meta">Python · @ 92d389e · AGPL-3.0 licence · warning</span></p>
+    <p class="fix__source"><a href="https://github.com/Arman-Kudaibergenov/1c-ai-development-kit/blob/92d389edfb7a13c0799065e3865b9488ce019f2d/.claude/skills/web-publish/scripts/web-publish.py#L376" rel="noopener noreferrer">Arman-Kudaibergenov/1c-ai-development-kit · .claude/skills/web-publish/scripts/web-publish.py:376</a> <span class="fix__meta">Python · @ 92d389e · AGPL-3.0 licence</span></p>
+    <p><strong>The reason a diagnostic check failed is discarded.</strong> The script has already reported that Apache did not start, and it still ends with exit code 1, so the failure itself is not hidden. This block only runs <code>httpd -t</code>, Apache&#39;s configuration test, to help find the cause. If that test cannot run or takes longer than 10 seconds, <code>pass</code> drops the reason and the user is not told that the test gave no result. This is a minor point.</p>
+    <p>For example, a car will not start and the mechanic plugs in a tester. The tester fails too, but the mechanic does not mention it, so you do not know that this check is still missing.</p>
+    <p><strong>What to do here.</strong> This is a command-line script, so a short message is enough: use <code>except Exception as exc:</code> and replace <code>pass</code> with <code>print(f&#39;httpd -t: {type(exc).__name__}&#39;, file=sys.stderr)</code>. The script then goes on to show the Apache error log as before.</p>
     <pre class="code code--slop" tabindex="0" aria-label=".claude/skills/web-publish/scripts/web-publish.py, finding on line 376"><code><span class="ln" data-n="372"><span class="ln__code">            if test_output:</span></span>
 <span class="ln" data-n="373"><span class="ln__code">                print(&#39;--- httpd -t ---&#39;)</span></span>
 <span class="ln" data-n="374"><span class="ln__code">                for line in test_output.splitlines():</span></span>
@@ -5056,7 +5033,15 @@ body {
 </code></pre>
   </article>
   <article class="fix fix--found">
-    <p class="fix__source"><a href="https://github.com/gonzalezpazmonica/savia/blob/01ee49a015034353b13c83fa4f49e2fffd07cfeb/projects/savia-mobile-android/app/src/main/kotlin/com/savia/mobile/SaviaApp.kt#L53" rel="noopener noreferrer">gonzalezpazmonica/savia · projects/savia-mobile-android/app/src/main/kotlin/com/savia/mobile/SaviaApp.kt:53</a> <span class="fix__meta">Kotlin · @ 01ee49a · MIT licence · warning</span></p>
+    <p class="fix__source"><a href="https://github.com/gonzalezpazmonica/savia/blob/01ee49a015034353b13c83fa4f49e2fffd07cfeb/projects/savia-mobile-android/app/src/main/kotlin/com/savia/mobile/SaviaApp.kt#L53" rel="noopener noreferrer">gonzalezpazmonica/savia · projects/savia-mobile-android/app/src/main/kotlin/com/savia/mobile/SaviaApp.kt:53</a> <span class="fix__meta">Kotlin · @ 01ee49a · MIT licence · info</span></p>
+    <dl class="triage">
+      <dt>Here</dt>
+      <dd>This is a minor case. If saving <code>last_crash.log</code> fails, nothing records why the file is missing or incomplete. The crash itself is still written to the Android log and passed on to the default handler.</dd>
+      <dt>What to do</dt>
+      <dd>Change the marked line to <code>catch (e: Exception)</code> and call <code>Log.w(TAG, &#34;Could not write last_crash.log&#34;, e)</code> inside it. Do not rethrow, because this code is already handling a crash.</dd>
+      <dt>Everyday example</dt>
+      <dd>A shop reports a break-in by phone and also keeps a written copy. The pen runs out, and nobody notes why the copy is missing. The report itself still went through.</dd>
+    </dl>
     <pre class="code code--slop" tabindex="0" aria-label="projects/savia-mobile-android/app/src/main/kotlin/com/savia/mobile/SaviaApp.kt, finding on line 53"><code><span class="ln" data-n="49"><span class="ln__code">                            &#34;thread=${thread.name}\n&#34; +</span></span>
 <span class="ln" data-n="50"><span class="ln__code">                            &#34;exception=${throwable.javaClass.name}: ${throwable.message}\n&#34; +</span></span>
 <span class="ln" data-n="51"><span class="ln__code">                            &#34;stacktrace=\n$stackTrace&#34;</span></span>
@@ -5092,19 +5077,6 @@ body {
 <span class="ln" data-n="106"><span class="ln__code">    return false;</span></span>
 <span class="ln" data-n="107"><span class="ln__code">}</span></span>
 <span class="ln" data-n="108"><span class="ln__code"></span></span>
-</code></pre>
-  </article>
-  <article class="fix fix--found">
-    <p class="fix__source"><a href="https://github.com/erikdarlingdata/PerformanceMonitor/blob/10227c25d4c12af0f73eb8999f3d72552a02b1e1/Darling/Darling.Tests/CapturingAlertEndpoints.cs#L92" rel="noopener noreferrer">erikdarlingdata/PerformanceMonitor · Darling/Darling.Tests/CapturingAlertEndpoints.cs:92</a> <span class="fix__meta">C# · @ 10227c2 · MIT licence · info</span></p>
-    <pre class="code code--slop" tabindex="0" aria-label="Darling/Darling.Tests/CapturingAlertEndpoints.cs, finding on line 92"><code><span class="ln" data-n="88"><span class="ln__code">                await stream.WriteAsync(responseBody, _stop.Token);</span></span>
-<span class="ln" data-n="89"><span class="ln__code">                await stream.FlushAsync(_stop.Token);</span></span>
-<span class="ln" data-n="90"><span class="ln__code">            }</span></span>
-<span class="ln" data-n="91"><span class="ln__code">        }</span></span>
-<span class="ln ln--finding" data-n="92" data-note="errors.swallowed"><span class="ln__code"><mark class="finding">        catch (OperationCanceledException) { /* Dispose */ }</mark></span></span>
-<span class="ln" data-n="93"><span class="ln__code">        catch (System.Net.Sockets.SocketException) { /* listener stopped */ }</span></span>
-<span class="ln" data-n="94"><span class="ln__code">        catch (ObjectDisposedException) { /* listener stopped */ }</span></span>
-<span class="ln" data-n="95"><span class="ln__code">    }</span></span>
-<span class="ln" data-n="96"><span class="ln__code"></span></span>
 </code></pre>
   </article>
   <article class="fix fix--found">

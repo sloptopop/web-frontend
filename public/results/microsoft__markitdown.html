@@ -9,12 +9,12 @@
 
 
 <title>Bugs in MarkItDown: what our code scan found · sloptopop</title>
-<meta name="description" content="What a code scan of MarkItDown (microsoft/markitdown) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta name="description" content="What a code scan of MarkItDown (microsoft/markitdown) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <link rel="canonical" href="https://sloptopop.dev/results/microsoft__markitdown">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sloptopop">
 <meta property="og:title" content="Bugs in MarkItDown: what our code scan found">
-<meta property="og:description" content="What a code scan of MarkItDown (microsoft/markitdown) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta property="og:description" content="What a code scan of MarkItDown (microsoft/markitdown) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <meta property="og:url" content="https://sloptopop.dev/results/microsoft__markitdown">
 <meta property="og:image" content="https://sloptopop.dev/assets/share.png">
 <meta property="og:image:type" content="image/png">
@@ -5039,105 +5039,72 @@ body {
   </div>
 
   <h2 class="projects__name" id="noticed">What the scan noticed</h2>
-  <p>The scan noticed 47 issues of 12 kinds. Here are 9 varied examples, most serious first. A machine noticed them, so some may not be real problems.</p>
+  <p>The scan noticed 47 issues of 12 kinds. A machine noticed them, so some may not be real problems. Here are 6 of them, each read in the project's source, most serious first.</p>
   <h3>Fix soon</h3>
-  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="lockfile-missing">
-        <h4 class="story__title">Nothing records the exact package versions you use <span class="pill">1 of 4 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Each install can get different versions, so the app breaks at random on a new server, or pulls in a harmful release that reads your data.</p>
-        <p><strong>What to do:</strong> Let your package manager create the lockfile (for example &#34;npm install&#34;) and save it with your code.</p>
+      <div class="story" id="errors-swallowed">
+        <h4 class="story__title">Text in PDF images can go missing without a warning</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> If finding the images on a PDF page fails, the page is treated as if it had no images. The result can then lack the text in those images, and the user is not told.</p>
+        <p><strong>What to do:</strong> Keep converting the rest of the page, but show a warning that its images could not be read.</p>
         <ul class="story__file">
-<li>missing: packages/markitdown-mcp/uv.lock</li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="tests-no-coverage-floor">
-        <h4 class="story__title">Nothing stops test coverage from dropping <span class="pill">1 of 4 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> More code can go untested over time without anyone deciding it, so bugs reach users in parts that nobody checks any more.</p>
-        <p><strong>What to do:</strong> Set a lowest allowed value in your test settings, starting at today&#39;s level.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/microsoft/markitdown/blob/06dd724d5ea980f03a25de87a02f5d25c68addd3/packages/markitdown-mcp/pyproject.toml">packages/markitdown-mcp/pyproject.toml</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="deps-circular">
-        <h4 class="story__title">Files depend on each other in a circle <span class="pill">1 place</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Each change is harder and the files cannot be split. In Python, JavaScript, TypeScript, Ruby and PHP the app can also fail as it starts. Often it works for now.</p>
-        <p><strong>What to do:</strong> Move the part that both need into a new file, and let both use that file.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/microsoft/markitdown/blob/06dd724d5ea980f03a25de87a02f5d25c68addd3/packages/markitdown/src/markitdown/__init__.py#L6">packages/markitdown/src/markitdown/__init__.py:6</a></li>
+<li><a href="https://github.com/microsoft/markitdown/blob/06dd724d5ea980f03a25de87a02f5d25c68addd3/packages/markitdown-ocr/src/markitdown_ocr/_pdf_converter_with_ocr.py#L242">packages/markitdown-ocr/src/markitdown_ocr/_pdf_converter_with_ocr.py:242</a></li>
         </ul>
       </div>
     </li>
   </ol>
   <h3>Before it grows</h3>
-  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
   <ol class="projects">
     <li class="project">
       <div class="story" id="agent-as07-suppression">
-        <h4 class="story__title">A warning is silenced without saying why <span class="pill">1 of 14 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> It also hides every new problem on that line, so a real bug can slip in later, and nobody knows whether the silencing is still needed.</p>
-        <p><strong>What to do:</strong> Fix the problem that is being hidden. If you must hide it, name the one warning and write the reason.</p>
+        <h4 class="story__title">A code warning is silenced without saying why</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> This line calls a heading function that newer versions of the library it uses no longer have. Silencing every type warning here can hide that mismatch.</p>
+        <p><strong>What to do:</strong> Check whether this heading code is still used, then update or remove it. If a warning must stay silenced, name that one warning and write down the reason.</p>
         <ul class="story__file">
 <li><a href="https://github.com/microsoft/markitdown/blob/06dd724d5ea980f03a25de87a02f5d25c68addd3/packages/markitdown/src/markitdown/converters/_markdownify.py#L51">packages/markitdown/src/markitdown/converters/_markdownify.py:51</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="errors-swallowed">
-        <h4 class="story__title">An error is thrown away <span class="pill">1 of 9 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A failure looks like success, so the app goes on with wrong or missing data, such as an unsent invoice. It can be harmless for an optional step.</p>
-        <p><strong>What to do:</strong> Deal with the error, pass it on, or write it to your app&#39;s log (without personal data).</p>
+      <div class="story" id="deps-circular">
+        <h4 class="story__title">Two parts of the package need each other to start</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The package&#39;s start file loads the converters, and one converter reads the version number back from that start file. It works today only because the version is set first; swapping those two steps would stop the package from loading.</p>
+        <p><strong>What to do:</strong> Let that converter read the version number from the small file that already holds it. No new file is needed.</p>
         <ul class="story__file">
-<li><a href="https://github.com/microsoft/markitdown/blob/06dd724d5ea980f03a25de87a02f5d25c68addd3/packages/markitdown-ocr/src/markitdown_ocr/_pdf_converter_with_ocr.py#L242">packages/markitdown-ocr/src/markitdown_ocr/_pdf_converter_with_ocr.py:242</a></li>
+<li><a href="https://github.com/microsoft/markitdown/blob/06dd724d5ea980f03a25de87a02f5d25c68addd3/packages/markitdown/src/markitdown/__init__.py#L6">packages/markitdown/src/markitdown/__init__.py:6</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
       <div class="story" id="agent-as10-mutable-default">
-        <h4 class="story__title">A default value that is shared between calls <span class="pill">1 place</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Data from one call can leak into the next, so one customer&#39;s items can show up in another&#39;s basket. It is harmless if the value never changes.</p>
-        <p><strong>What to do:</strong> Use None as the default, and create the list or dictionary inside the function.</p>
+        <h4 class="story__title">Converters share one default list of file types</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> Every converter of this kind created without its own list of file types uses the same list. Nothing changes that list today, but if later code edits it for one converter, the others change too.</p>
+        <p><strong>What to do:</strong> Use no list as the default and build a fresh one for each converter, or use a list type that cannot be changed.</p>
         <ul class="story__file">
 <li><a href="https://github.com/microsoft/markitdown/blob/06dd724d5ea980f03a25de87a02f5d25c68addd3/packages/markitdown/src/markitdown/converters/_doc_intel_converter.py#L333">packages/markitdown/src/markitdown/converters/_doc_intel_converter.py:333</a></li>
         </ul>
       </div>
     </li>
-    <li class="project">
-      <div class="story" id="arch-rules-missing">
-        <h4 class="story__title">Nothing enforces how the parts of the project may connect <span class="pill">1 place</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks today, but each change can tangle the parts a little more, until a small fix needs changes everywhere and breaks things.</p>
-        <p><strong>What to do:</strong> Write down which parts may use which, as a test that runs on every change.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/microsoft/markitdown/tree/06dd724d5ea980f03a25de87a02f5d25c68addd3">the whole project</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="deps-layering">
-        <h4 class="story__title">A file depends on the folder that contains it <span class="pill">1 place</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> It can lead to files that need each other in a circle, so later changes get harder and the app can fail to start. Usually nothing breaks today.</p>
-        <p><strong>What to do:</strong> Move the shared piece into its own file, and use it from both places.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/microsoft/markitdown/blob/06dd724d5ea980f03a25de87a02f5d25c68addd3/packages/markitdown/src/markitdown/converters/_doc_intel_converter.py#L11">packages/markitdown/src/markitdown/converters/_doc_intel_converter.py:11</a></li>
-        </ul>
-      </div>
-    </li>
   </ol>
   <h3>Good to know</h3>
-  <p class="fineprint for-beginner">Small things, and ones we are not sure of yet: look before you decide.</p>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="agent-as08-narrating-comment">
-        <h4 class="story__title">A comment that only repeats the code <span class="pill">1 of 6 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks, but when the code changes the comment stays, and the next developer or AI can trust the wrong explanation and add a bug.</p>
-        <p><strong>What to do:</strong> Delete it, or rewrite it to say why the code does this.</p>
+      <div class="story" id="ci-gate-incomplete">
+        <h4 class="story__title">Type checks are set up but not run on proposed changes</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The project has a ready-made command that looks for mismatched data types in the code. The automatic checks on proposed changes do not run it, so such a mismatch can be missed unless someone runs it by hand.</p>
+        <p><strong>What to do:</strong> Run the existing type check on every proposed change too. If it reports old problems, fix those first or start with one package.</p>
         <ul class="story__file">
-<li><a href="https://github.com/microsoft/markitdown/blob/06dd724d5ea980f03a25de87a02f5d25c68addd3/packages/markitdown-sample-plugin/src/markitdown_sample_plugin/_plugin.py#L66">packages/markitdown-sample-plugin/src/markitdown_sample_plugin/_plugin.py:66</a></li>
+<li><a href="https://github.com/microsoft/markitdown/blob/06dd724d5ea980f03a25de87a02f5d25c68addd3/.github/workflows/pre-commit.yml#L20">.github/workflows/pre-commit.yml:20</a></li>
+        </ul>
+      </div>
+    </li>
+    <li class="project">
+      <div class="story" id="agent-as08-narrating-comment">
+        <h4 class="story__title">A comment only repeats the code below it</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> Nothing breaks. The comment says only what the next line already says, so it is one more line to read without learning anything.</p>
+        <p><strong>What to do:</strong> Delete the comment.</p>
+        <ul class="story__file">
+<li><a href="https://github.com/microsoft/markitdown/blob/06dd724d5ea980f03a25de87a02f5d25c68addd3/packages/markitdown/src/markitdown/converters/_audio_converter.py#L105">packages/markitdown/src/markitdown/converters/_audio_converter.py:105</a></li>
         </ul>
       </div>
     </li>

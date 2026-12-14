@@ -9,12 +9,12 @@
 
 
 <title>Bugs in Manim: what our code scan found · sloptopop</title>
-<meta name="description" content="What a code scan of Manim (3b1b/manim) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta name="description" content="What a code scan of Manim (3b1b/manim) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <link rel="canonical" href="https://sloptopop.dev/results/3b1b__manim">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sloptopop">
 <meta property="og:title" content="Bugs in Manim: what our code scan found">
-<meta property="og:description" content="What a code scan of Manim (3b1b/manim) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
+<meta property="og:description" content="What a code scan of Manim (3b1b/manim) found, in plain words: checked problems with their place in the code and the fix, and the totals.">
 <meta property="og:url" content="https://sloptopop.dev/results/3b1b__manim">
 <meta property="og:image" content="https://sloptopop.dev/assets/share.png">
 <meta property="og:image:type" content="image/png">
@@ -5040,101 +5040,89 @@ body {
   </div>
 
   <h2 class="projects__name" id="noticed">What the scan noticed</h2>
-  <p>The scan noticed 947 issues of 70 kinds. Here are 9 varied examples, most serious first. A machine noticed them, so some may not be real problems. Places marked <span class="badge">check this</span> come from checks that are often wrong: we show them anyway, because a false alarm is better than a miss.</p>
-  <h3>Fix soon</h3>
-  <p class="fineprint for-beginner">Could cause wrong results or stop the app in some cases.</p>
+  <p>The scan noticed 947 issues of 70 kinds. A machine noticed them, so some may not be real problems. Here are 8 of them, each read in the project's source, most serious first.</p>
+  <h3>Before it grows</h3>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="security-hardcoded-tmp-directory">
-        <h4 class="story__title">A temporary file sits where others can change it <span class="pill">1 of 4 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
-        <p><strong>What to do:</strong> Open each place and use a safer form of the code there.</p>
+      <div class="story" id="errors-swallowed">
+        <h4 class="story__title">Any error while comparing two listeners is silently ignored</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> This code checks whether two mouse or keyboard listeners are the same. If the check itself fails for any reason, it just answers &#34;not the same&#34; and leaves no trace of the mistake.</p>
+        <p><strong>What to do:</strong> First check that the other object is a listener at all. Then compare the two without hiding errors, so a real mistake becomes visible.</p>
         <ul class="story__file">
-<li><a href="https://github.com/3b1b/manim/blob/fafa083a4fb274bba9cabde0b6e2f50ba6da0622/tests/preview_window.py#L29">tests/preview_window.py:29</a></li>
+<li><a href="https://github.com/3b1b/manim/blob/fafa083a4fb274bba9cabde0b6e2f50ba6da0622/manimlib/event_handler/event_listner.py#L29">manimlib/event_handler/event_listner.py:29</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="security-exec-builtin">
-        <h4 class="story__title">Text is run as code, so attackers could run theirs <span class="pill">1 of 2 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> The risk depends on whether outside input can reach it.</p>
-        <p><strong>What to do:</strong> Open each place and use a safer form of the code there.</p>
+      <div class="story" id="deps-circular">
+        <h4 class="story__title">Two helper files each need the other one to load</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The file that knows the folders loads the file that handles files, and that one loads the first again. It works today, but changing how either one loads the other can cause an error at startup.</p>
+        <p><strong>What to do:</strong> Move the small function that creates a missing folder into a file of its own. Both files can then use it without needing each other.</p>
         <ul class="story__file">
-<li><a href="https://github.com/3b1b/manim/blob/fafa083a4fb274bba9cabde0b6e2f50ba6da0622/manimlib/extract_scene.py#L24">manimlib/extract_scene.py:24</a></li>
+<li><a href="https://github.com/3b1b/manim/blob/fafa083a4fb274bba9cabde0b6e2f50ba6da0622/manimlib/utils/directories.py#L10">manimlib/utils/directories.py:10</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="agent-as09-insecure-default">
-        <h4 class="story__title">A risky shortcut in security-related code <span class="pill">1 place</span> <span class="badge">check this</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> If outside input reaches it, an attacker can read customer data, crack passwords or run commands. It is harmless if only fixed text gets there.</p>
-        <p><strong>What to do:</strong> Use the safe form: pass values separately from the query, use a strong password hash (a one-way scramble), and list the websites you allow.</p>
+      <div class="story" id="agent-as10-mutable-default">
+        <h4 class="story__title">All on/off buttons share one set of default box settings</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The default size and fill settings are created once and shared by every button that does not bring its own. Nothing here changes them today, but code that edits them on one button would also change the defaults for later buttons.</p>
+        <p><strong>What to do:</strong> Use &#34;nothing given&#34; as the default and create a fresh set of settings inside each new button.</p>
         <ul class="story__file">
-<li><a href="https://github.com/3b1b/manim/blob/fafa083a4fb274bba9cabde0b6e2f50ba6da0622/manimlib/utils/sounds.py#L26">manimlib/utils/sounds.py:26</a></li>
+<li><a href="https://github.com/3b1b/manim/blob/fafa083a4fb274bba9cabde0b6e2f50ba6da0622/manimlib/mobject/interactive.py#L103">manimlib/mobject/interactive.py:103</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="deps-unpinned">
-        <h4 class="story__title">A package version is not fixed <span class="pill">1 of 35 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A new release can break your app overnight, and a hijacked one can add harmful code that reads your data. A list of exact versions lowers this.</p>
-        <p><strong>What to do:</strong> Write the exact version, and save the lockfile with your code.</p>
+      <div class="story" id="smell-long-function">
+        <h4 class="story__title">One function of 162 lines handles many steps of reading a text</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> It gathers the marked parts of a text, sorts them, matches their starts and ends, writes warnings and prepares the rebuilt text. These steps share many variables, so changing one means checking how the others use them.</p>
+        <p><strong>What to do:</strong> Split it into a few named steps, such as sorting the marked parts, matching their starts and ends, and rebuilding the text. Pass the needed values in and out, so each step can be tested alone.</p>
         <ul class="story__file">
-<li><a href="https://github.com/3b1b/manim/blob/fafa083a4fb274bba9cabde0b6e2f50ba6da0622/docs/requirements.txt#L4">docs/requirements.txt:4</a></li>
-        </ul>
-      </div>
-    </li>
-    <li class="project">
-      <div class="story" id="ci-missing">
-        <h4 class="story__title">No checks run automatically when the code changes <span class="pill">1 place</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A broken change can go live without anyone noticing, and customers find the bug first. Each unchecked change makes the next one riskier.</p>
-        <p><strong>What to do:</strong> Add a step that runs your tests on every change, for example a GitHub Actions workflow (a file GitHub runs for you).</p>
-        <ul class="story__file">
-<li><a href="https://github.com/3b1b/manim/blob/fafa083a4fb274bba9cabde0b6e2f50ba6da0622/.github/workflows/docs.yml">.github/workflows/docs.yml</a></li>
+<li><a href="https://github.com/3b1b/manim/blob/fafa083a4fb274bba9cabde0b6e2f50ba6da0622/manimlib/mobject/svg/string_mobject.py#L214">manimlib/mobject/svg/string_mobject.py:214</a></li>
         </ul>
       </div>
     </li>
   </ol>
-  <h3>Before it grows</h3>
-  <p class="fineprint for-beginner">Left alone, every later change gets slower, riskier and more costly.</p>
+  <h3>Good to know</h3>
   <ol class="projects">
     <li class="project">
-      <div class="story" id="errors-raise-vanilla-class">
-        <h4 class="story__title">An error is too general to tell what went wrong <span class="pill">1 of 33 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> A failure could go unnoticed, or the app could stop.</p>
-        <p><strong>What to do:</strong> Make sure each error is dealt with, passed on or recorded.</p>
+      <div class="story" id="deps-unpinned">
+        <h4 class="story__title">Building blocks are listed without an exact version</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> This line names matplotlib, which manim uses for ready-made colour scales, but gives no version. Two installs on different days can get different releases, and a release that changes or removes what manim uses could cause an error.</p>
+        <p><strong>What to do:</strong> Keep the open list, which is normal for a tool that others build on. Next to it, you could add a list of exact versions known to work together, for installs that must be repeatable.</p>
         <ul class="story__file">
-<li><a href="https://github.com/3b1b/manim/blob/fafa083a4fb274bba9cabde0b6e2f50ba6da0622/manimlib/animation/creation.py#L45">manimlib/animation/creation.py:45</a></li>
+<li><a href="https://github.com/3b1b/manim/blob/fafa083a4fb274bba9cabde0b6e2f50ba6da0622/requirements.txt#L12">requirements.txt:12</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="quality-redundant-numeric-union">
-        <h4 class="story__title">A type repeats itself for no reason <span class="pill">1 of 14 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Most cause no trouble by themselves. Some point to a real mistake.</p>
-        <p><strong>What to do:</strong> Open each place and decide whether it is a real mistake.</p>
+      <div class="story" id="agent-as05-unresolved-reference">
+        <h4 class="story__title">A type note uses a name that was never brought in</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> The notes that describe what this caching helper accepts use names the file never loads. The program still runs, but editors and type checkers cannot understand these notes and give less help.</p>
+        <p><strong>What to do:</strong> Load the two missing names, TypeVar and Callable, from Python&#39;s typing module in the block that is only used for type checking.</p>
         <ul class="story__file">
-<li><a href="https://github.com/3b1b/manim/blob/fafa083a4fb274bba9cabde0b6e2f50ba6da0622/manimlib/animation/numbers.py#L41">manimlib/animation/numbers.py:41</a></li>
+<li><a href="https://github.com/3b1b/manim/blob/fafa083a4fb274bba9cabde0b6e2f50ba6da0622/manimlib/utils/cache.py#L14">manimlib/utils/cache.py:14</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="modernize-regex-flag-alias">
-        <h4 class="story__title">Code is written in a needlessly long way <span class="pill">1 of 5 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken. Old forms may stop working in a later version.</p>
-        <p><strong>What to do:</strong> Use the newer form if your tests still pass.</p>
+      <div class="story" id="agent-as07-suppression">
+        <h4 class="story__title">A backup for old Python versions that can no longer be used</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> This line helps Python versions older than 3.8 and also tells type checkers to look away. The project now requires Python 3.10 or newer, so the backup is not needed any more.</p>
+        <p><strong>What to do:</strong> Remove the backup and keep only the normal import. The note that silences the type checker then goes away too.</p>
         <ul class="story__file">
-<li><a href="https://github.com/3b1b/manim/blob/fafa083a4fb274bba9cabde0b6e2f50ba6da0622/manimlib/mobject/svg/tex_mobject.py#L98">manimlib/mobject/svg/tex_mobject.py:98</a></li>
+<li><a href="https://github.com/3b1b/manim/blob/fafa083a4fb274bba9cabde0b6e2f50ba6da0622/manimlib/__init__.py#L4">manimlib/__init__.py:4</a></li>
         </ul>
       </div>
     </li>
     <li class="project">
-      <div class="story" id="complexity-no-useless-string-raw">
-        <h4 class="story__title">A text is put together in a hard-to-read way <span class="pill">1 of 4 places</span></h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> Nothing is broken by that alone, but mistakes hide more easily in it.</p>
-        <p><strong>What to do:</strong> Split the code into smaller pieces with clear names.</p>
+      <div class="story" id="smell-dead-code">
+        <h4 class="story__title">An old version of a line is left behind as a comment</h4>
+        <p class="for-beginner"><strong>Why it matters:</strong> This function spreads a range of colours over the parts of a drawing. A switched-off line above the real one picks the parts in another way, and nothing says why it was replaced.</p>
+        <p><strong>What to do:</strong> Delete the switched-off line, since the project history still has it. If the difference matters, replace it with one sentence that explains the choice.</p>
         <ul class="story__file">
-<li><a href="https://github.com/3b1b/manim/blob/fafa083a4fb274bba9cabde0b6e2f50ba6da0622/manimlib/mobject/svg/string_mobject.py#L390">manimlib/mobject/svg/string_mobject.py:390</a></li>
+<li><a href="https://github.com/3b1b/manim/blob/fafa083a4fb274bba9cabde0b6e2f50ba6da0622/manimlib/mobject/mobject.py#L1431">manimlib/mobject/mobject.py:1431</a></li>
         </ul>
       </div>
     </li>

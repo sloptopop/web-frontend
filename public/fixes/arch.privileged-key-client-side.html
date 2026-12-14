@@ -5018,6 +5018,9 @@ body {
   <p>Where sloptopop found this issue in a public repository: the line it points at, at the commit it was found on.</p>
   <article class="fix fix--found">
     <p class="fix__source"><a href="https://github.com/abi/screenshot-to-code/blob/a8139779f7c5ae231b7f2a86fa7f83ddc5f7badc/frontend/src/config.ts#L22" rel="noopener noreferrer">abi/screenshot-to-code · frontend/src/config.ts:22</a> <span class="fix__meta">TypeScript · @ a813977 · MIT licence · error</span></p>
+    <p><strong>Signup form secret built into the browser code.</strong> Vite copies every <code>VITE_</code> variable the app uses into the files sent to the browser. This one is not a service-role key: <code>TermsOfServiceDialog.tsx</code> sends it with the visitor&#39;s email to a signup form on another server. In a build where it is set, anyone who opens the site can read it and send their own requests to that form with it.</p>
+    <p>It is like printing the password for a guest list on the invitation: everyone who gets one can add any name they like, and the password no longer shows who was really invited.</p>
+    <p><strong>What to do here.</strong> Removing the prefix alone would leave the form without its secret. Send the email to the project&#39;s own backend, keep the secret there and let the backend pass the signup on, with a limit on how often it can be called. Then replace the secret, because earlier builds may contain it.</p>
     <pre class="code code--slop" tabindex="0" aria-label="frontend/src/config.ts, finding on line 22"><code><span class="ln" data-n="18"><span class="ln__code">export const HTTP_BACKEND_URL =</span></span>
 <span class="ln" data-n="19"><span class="ln__code">  import.meta.env.VITE_HTTP_BACKEND_URL || SAME_ORIGIN_HTTP;</span></span>
 <span class="ln" data-n="20"><span class="ln__code"></span></span>
