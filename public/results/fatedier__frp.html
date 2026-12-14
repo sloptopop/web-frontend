@@ -5013,30 +5013,17 @@ body {
     <div class="story">
         <h3 class="story__title"><a href="https://github.com/fatedier/frp" rel="noopener noreferrer">fatedier/frp</a> at commit 5a49907</h3>
         <p class="story__what"><em>frp makes a computer at home or in the office reachable from the internet.</em></p>
-        <h4 class="story__risk">A short rush of visitors can take every secure website offline until a restart</h4>
+        <h4 class="story__risk">A call to your own approval service has no time limit</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said for-beginner">A small company puts its shop and its booking page online through one frp server. After a TV report so many people visit at once that the server cannot take any more connections for a moment. The rush ends, but both sites stay offline: browsers keep loading and nothing appears. The server writes no error to its log, so nobody knows that it needs a restart.</p>
-            <p class="story__file"><a href="https://github.com/fatedier/frp/blob/5a499076f8e89fd98d1afe5749cff90d44db0b6f/pkg/util/vhost/vhost.go#L161" rel="noopener noreferrer">vhost.go, line 161</a></p>
-            <pre class="turn__code"><code>if err != nil {
-	return
-}
-</code></pre>
+            <p class="turn__said for-beginner">You can connect your own service to frp, for example to approve new visitors. If it accepts the request but never answers, frp keeps waiting and those visitors stay stuck.</p>
+            <p class="story__file"><a href="https://github.com/fatedier/frp/blob/5a499076f8e89fd98d1afe5749cff90d44db0b6f/pkg/plugin/server/http.go#L50" rel="noopener noreferrer">http.go, line 50</a></p>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said for-beginner">The server writes the problem to its log, waits a moment and tries again. Both sites are back as soon as the rush ends.</p>
-            <p class="turn__fix"><strong>The fix:</strong> In <code>Muxer.run</code>, wait a moment and try again when the error is temporary, as frp already does for its other connections.</p>
-            <pre class="turn__code"><code>if err != nil {
-<mark>	if temp, ok := err.(interface{ Temporary() bool }); ok &#38;&#38; temp.Temporary() {</mark>
-<mark>		log.Warnf(&#34;cannot accept a connection, trying again: %v&#34;, err)</mark>
-<mark>		time.Sleep(time.Second)</mark>
-<mark>		continue</mark>
-<mark>	}</mark>
-	return
-}
-</code></pre>
+            <p class="turn__said for-beginner">frp stops waiting after the time limit and refuses the request, as it already does when the call fails.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Give the call a time limit, for example 10 seconds, best as a setting. frp already refuses the request when the call fails, so a timeout would be handled too.</p>
           </section>
         </div>
         <p class="story__source">Apache-2.0 licence</p>
@@ -5044,20 +5031,7 @@ body {
   </div>
 
   <h2 class="projects__name" id="noticed">What the scan noticed</h2>
-  <p>The scan noticed 64 issues of 11 kinds. A machine noticed them, so some may not be real problems. Here are 4 of them, each read in the project's source, most serious first.</p>
-  <h3>Fix soon</h3>
-  <ol class="projects">
-    <li class="project">
-      <div class="story" id="agent-as10-missing-timeout">
-        <h4 class="story__title">A call to your own approval service has no time limit</h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> You can connect your own service to frp, for example to approve new visitors. If it accepts the request but never answers, frp keeps waiting and those visitors stay stuck.</p>
-        <p><strong>What to do:</strong> Give the call a time limit, for example 10 seconds, best as a setting. frp already refuses the request when the call fails, so a timeout would be handled too.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/fatedier/frp/blob/7ec6ac82f2cb51c2090922f2c040df6418c3eab5/pkg/plugin/server/http.go#L50">pkg/plugin/server/http.go:50</a></li>
-        </ul>
-      </div>
-    </li>
-  </ol>
+  <p>The scan noticed 64 issues of 11 kinds. A machine noticed them, so some may not be real problems. Here are 3 of them, each read in the project's source, most serious first.</p>
   <h3>Before it grows</h3>
   <ol class="projects">
     <li class="project">

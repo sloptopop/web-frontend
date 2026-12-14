@@ -327,7 +327,7 @@
           <li><label class="explorer__file" for="demo-all-1"><span class="explorer__dir">XXL-JOB</span><span class="explorer__name">A cleanup job can wipe the production database</span></label></li>
           <li><label class="explorer__file" for="demo-all-2"><span class="explorer__dir">Open WebUI</span><span class="explorer__name">Deleted documents can stay searchable by the AI</span></label></li>
           <li><label class="explorer__file" for="demo-all-3"><span class="explorer__dir">Bagisto</span><span class="explorer__name">One returned item can be refunded twice</span></label></li>
-          <li><label class="explorer__file" for="demo-all-4"><span class="explorer__dir">frp</span><span class="explorer__name">A short rush of visitors can take every secure website offline until a restart</span></label></li>
+          <li><label class="explorer__file" for="demo-all-4"><span class="explorer__dir">1Panel</span><span class="explorer__name">One typo in a config file can take every application offline</span></label></li>
           <li><label class="explorer__file" for="demo-all-5"><span class="explorer__dir">freeCodeCamp</span><span class="explorer__name">Signing out can leave the account signed in</span></label></li>
         </ul>
         <div class="explorer__panels">
@@ -456,40 +456,29 @@ $refundData = $this-&#62;prepareRefundDataFromRmaItem($rma);
         </div>
         <p class="story__source">MIT licence</p> </div>
           <div class="explorer__panel story" id="panel-all-4">
-        <a class="story__stars" href="https://github.com/fatedier/frp" title="111,206 GitHub stars on 13 Dec 2026">★ 111k</a>
-        <h3 class="story__title"><a href="https://github.com/fatedier/frp">fatedier/frp</a> at commit 5a49907</h3>
-        <p class="story__what"><em>frp makes a computer at home or in the office reachable from the internet.</em></p>
-        <h4 class="story__risk">A short rush of visitors can take every secure website offline until a restart</h4>
+        <a class="story__stars" href="https://github.com/1Panel-dev/1Panel" title="37,621 GitHub stars on 9 Dec 2026">★ 38k</a>
+        <h3 class="story__title"><a href="https://github.com/1Panel-dev/1Panel">1Panel-dev/1Panel</a> at commit 8b6c65f</h3>
+        <p class="story__what"><em>1Panel is a web control panel that people use to run websites and apps on a server, including the Docker containers the apps run in.</em></p>
+        <h4 class="story__risk">One typo in a config file can take every application offline</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A small company puts its shop and its booking page online through one frp server. After a TV report so many people visit at once that the server cannot take any more connections for a moment. The rush ends, but both sites stay offline: browsers keep loading and nothing appears. The server writes no error to its log, so nobody knows that it needs a restart.</p>
-            <p class="story__file"><a href="https://github.com/fatedier/frp/blob/5a499076f8e8/pkg/util/vhost/vhost.go#L161">vhost.go, line 161</a></p>
-            <pre class="turn__code"><code>conn, err := v.listener.Accept()
-<mark>if err != nil {</mark>
-<mark>	return</mark>
-<mark>}</mark>
-go v.handle(conn)
+            <p class="turn__said">1Panel runs applications with Docker, configured by a single settings file. One line in it points Docker to the data disk. An administrator edits the file by hand and misses a comma. Later, enabling an unrelated option in 1Panel rewrites the file without that line. Docker restarts, and every application is offline until the line is restored.</p>
+            <p class="story__file"><a href="https://github.com/1Panel-dev/1Panel/blob/8b6c65fd54c7/agent/app/service/docker.go#L294">docker.go, line 294</a></p>
+            <pre class="turn__code"><code><mark>_ = json.Unmarshal(file, &#38;daemonMap)</mark>
 </code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said">The server writes the problem to its log, waits a moment and tries again. Both sites are back as soon as the rush ends.</p>
-            <p class="turn__fix"><strong>The fix:</strong> In <code>Muxer.run</code>, wait a moment and try again when the error is temporary, as frp already does for its other connections.</p>
-            <pre class="turn__code"><code>conn, err := v.listener.Accept()
-if err != nil {
-<mark>	if temp, ok := err.(interface{ Temporary() bool }); ok &#38;&#38; temp.Temporary() {</mark>
-<mark>		log.Warnf(&#34;cannot accept a connection, trying again: %v&#34;, err)</mark>
-<mark>		time.Sleep(time.Second)</mark>
-<mark>		continue</mark>
-<mark>	}</mark>
-	return
-}
-go v.handle(conn)
+            <p class="turn__said">Enabling the option now fails with a message that the settings file is invalid, and nothing is changed. All applications stay online.</p>
+            <p class="turn__fix"><strong>The fix:</strong> When <code>json.Unmarshal</code> (Go&#39;s JSON parser) fails on a non-empty <code>daemon.json</code>, return an error that names the file instead of writing over it. The user then sees which file has a mistake, and the file and Docker stay as they were.</p>
+            <pre class="turn__code"><code><mark>if err := json.Unmarshal(file, &#38;daemonMap); err != nil &#38;&#38; len(bytes.TrimSpace(file)) &#62; 0 {</mark>
+<mark>	return fmt.Errorf(&#34;%s has a mistake: %w&#34;, constant.DaemonJsonPath, err)</mark>
+<mark>}</mark>
 </code></pre>
           </section>
         </div>
-        <p class="story__source">Apache-2.0 licence</p> </div>
+        <p class="story__source">GPL-3.0 licence</p> </div>
           <div class="explorer__panel story" id="panel-all-5">
         <a class="story__stars" href="https://github.com/freeCodeCamp/freeCodeCamp" title="460,119 GitHub stars on 9 Dec 2026">★ 460k</a>
         <h3 class="story__title"><a href="https://github.com/freeCodeCamp/freeCodeCamp">freeCodeCamp/freeCodeCamp</a> at commit 1c0f04a</h3>
@@ -915,14 +904,10 @@ except Exception:
         <input class="explorer__radio visually-hidden" type="radio" name="demo-go" id="demo-go-1" checked>
         <input class="explorer__radio visually-hidden" type="radio" name="demo-go" id="demo-go-2">
         <input class="explorer__radio visually-hidden" type="radio" name="demo-go" id="demo-go-3">
-        <input class="explorer__radio visually-hidden" type="radio" name="demo-go" id="demo-go-4">
-        <input class="explorer__radio visually-hidden" type="radio" name="demo-go" id="demo-go-5">
         <ul class="explorer__files" aria-label="Problems, the worst first">
           <li><label class="explorer__file" for="demo-go-1"><span class="explorer__dir">1Panel</span><span class="explorer__name">One typo in a config file can take every application offline</span></label></li>
-          <li><label class="explorer__file" for="demo-go-2"><span class="explorer__dir">frp</span><span class="explorer__name">A short rush of visitors can take every secure website offline until a restart</span></label></li>
-          <li><label class="explorer__file" for="demo-go-3"><span class="explorer__dir">Certimate</span><span class="explorer__name">One stuck renewal can let your TLS certificate expire</span></label></li>
-          <li><label class="explorer__file" for="demo-go-4"><span class="explorer__dir">Gitea</span><span class="explorer__name">A repository mirror can stop updating without notice</span></label></li>
-          <li><label class="explorer__file" for="demo-go-5"><span class="explorer__dir">AList</span><span class="explorer__name">One unresponsive storage blocks access to all of them</span></label></li>
+          <li><label class="explorer__file" for="demo-go-2"><span class="explorer__dir">Certimate</span><span class="explorer__name">One stuck renewal can let your TLS certificate expire</span></label></li>
+          <li><label class="explorer__file" for="demo-go-3"><span class="explorer__dir">AList</span><span class="explorer__name">One unresponsive storage blocks access to all of them</span></label></li>
         </ul>
         <div class="explorer__panels">
           <div class="explorer__panel story" id="panel-go-1">
@@ -950,41 +935,6 @@ except Exception:
         </div>
         <p class="story__source">GPL-3.0 licence</p> </div>
           <div class="explorer__panel story" id="panel-go-2">
-        <a class="story__stars" href="https://github.com/fatedier/frp" title="111,206 GitHub stars on 13 Dec 2026">★ 111k</a>
-        <h3 class="story__title"><a href="https://github.com/fatedier/frp">fatedier/frp</a> at commit 5a49907</h3>
-        <p class="story__what"><em>frp makes a computer at home or in the office reachable from the internet.</em></p>
-        <h4 class="story__risk">A short rush of visitors can take every secure website offline until a restart</h4>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A small company puts its shop and its booking page online through one frp server. After a TV report so many people visit at once that the server cannot take any more connections for a moment. The rush ends, but both sites stay offline: browsers keep loading and nothing appears. The server writes no error to its log, so nobody knows that it needs a restart.</p>
-            <p class="story__file"><a href="https://github.com/fatedier/frp/blob/5a499076f8e8/pkg/util/vhost/vhost.go#L161">vhost.go, line 161</a></p>
-            <pre class="turn__code"><code>conn, err := v.listener.Accept()
-<mark>if err != nil {</mark>
-<mark>	return</mark>
-<mark>}</mark>
-go v.handle(conn)
-</code></pre>
-          </section>
-          <section class="turn turn--after">
-            <h4 class="turn__name">After</h4>
-            <p class="turn__said">The server writes the problem to its log, waits a moment and tries again. Both sites are back as soon as the rush ends.</p>
-            <p class="turn__fix"><strong>The fix:</strong> In <code>Muxer.run</code>, wait a moment and try again when the error is temporary, as frp already does for its other connections.</p>
-            <pre class="turn__code"><code>conn, err := v.listener.Accept()
-if err != nil {
-<mark>	if temp, ok := err.(interface{ Temporary() bool }); ok &#38;&#38; temp.Temporary() {</mark>
-<mark>		log.Warnf(&#34;cannot accept a connection, trying again: %v&#34;, err)</mark>
-<mark>		time.Sleep(time.Second)</mark>
-<mark>		continue</mark>
-<mark>	}</mark>
-	return
-}
-go v.handle(conn)
-</code></pre>
-          </section>
-        </div>
-        <p class="story__source">Apache-2.0 licence</p> </div>
-          <div class="explorer__panel story" id="panel-go-3">
         <a class="story__stars" href="https://github.com/certimate-go/certimate" title="9,503 GitHub stars on 9 Dec 2026">★ 9.5k</a>
         <h3 class="story__title"><a href="https://github.com/certimate-go/certimate">certimate-go/certimate</a> at commit 4b98139</h3>
         <p class="story__what"><em>Certimate renews the security certificates of websites, so that browsers keep showing them as safe.</em></p>
@@ -1009,41 +959,7 @@ go v.handle(conn)
           </section>
         </div>
         <p class="story__source">MIT licence</p> </div>
-          <div class="explorer__panel story" id="panel-go-4">
-        <a class="story__stars" href="https://github.com/go-gitea/gitea" title="59,570 GitHub stars on 9 Dec 2026">★ 60k</a>
-        <h3 class="story__title"><a href="https://github.com/go-gitea/gitea">go-gitea/gitea</a> at commit 47805c4</h3>
-        <p class="story__what"><em>Gitea is a place where teams keep their code and project files.</em></p>
-        <h4 class="story__risk">A repository mirror can stop updating without notice</h4>
-        <div class="turns">
-          <section class="turn turn--before">
-            <h4 class="turn__name">Before</h4>
-            <p class="turn__said">A team uses a Gitea mirror, an automatically updated copy of a project hosted elsewhere, as its backup. On Monday the remote stalls in the middle of a large file. Gitea waits indefinitely and skips every later update. On Friday the team restores from the mirror and four days of work are missing.</p>
-            <p class="story__file"><a href="https://github.com/go-gitea/gitea/blob/47805c415130/modules/lfs/transferadapter.go#L45">transferadapter.go, line 45</a></p>
-            <pre class="turn__code"><code><mark>	return resp.Body, nil</mark>
-}
-</code></pre>
-          </section>
-          <section class="turn turn--after">
-            <h4 class="turn__name">After</h4>
-            <p class="turn__said">The remote stalls on the same file. After a minute Gitea abandons that transfer, and the next update brings the mirror current.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Wrap the body in a <code>stallReader</code> that closes it when a minute passes without a read, so the download fails and the next sync can run.</p>
-            <pre class="turn__code"><code><mark>	return &#38;stallReader{resp.Body, time.AfterFunc(time.Minute, func() { resp.Body.Close() })}, nil</mark>
-}
-<mark></mark>
-<mark>type stallReader struct {</mark>
-<mark>	io.ReadCloser</mark>
-<mark>	timer *time.Timer</mark>
-}
-<mark></mark>
-<mark>func (r *stallReader) Read(p []byte) (int, error) {</mark>
-<mark>	r.timer.Reset(time.Minute)</mark>
-<mark>	return r.ReadCloser.Read(p)</mark>
-}
-</code></pre>
-          </section>
-        </div>
-        <p class="story__source">MIT licence</p> </div>
-          <div class="explorer__panel story" id="panel-go-5">
+          <div class="explorer__panel story" id="panel-go-3">
         <a class="story__stars" href="https://github.com/AlistGo/alist" title="50,536 GitHub stars on 9 Dec 2026">★ 51k</a>
         <h3 class="story__title"><a href="https://github.com/AlistGo/alist">AlistGo/alist</a> at commit 92e7453</h3>
         <p class="story__what"><em>AList is a file-list website that shows all your cloud drives, such as OneDrive or Google Drive, together in one place.</em></p>

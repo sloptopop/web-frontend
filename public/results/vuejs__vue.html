@@ -5013,17 +5013,17 @@ body {
     <div class="story">
         <h3 class="story__title"><a href="https://github.com/vuejs/vue" rel="noopener noreferrer">vuejs/vue</a> at commit 9e88707</h3>
         <p class="story__what"><em>Vue is a toolkit that many websites use to build their pages.</em></p>
-        <h4 class="story__risk">One long style value can freeze a server-rendered site for seconds</h4>
+        <h4 class="story__risk">Two server-rendering files need each other to load</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said for-beginner">A community site lets members pick a custom look for their profile card, and the page is built on the server. The site hands that look to Vue as style text. One member saves a very long style value. The first time each server process builds that profile, it stops answering everyone for several seconds, and each new long value does it again.</p>
-            <p class="story__file"><a href="https://github.com/vuejs/vue/blob/9e88707940088cb1f4cd7dd210c9168a50dc347c/src/platforms/web/util/style.ts#L7" rel="noopener noreferrer">style.ts, line 7</a></p>
+            <p class="turn__said for-beginner">One file takes functions from the other, and the other takes fixed values back. It works today, but neither file can be loaded or moved on its own.</p>
+            <p class="story__file"><a href="https://github.com/vuejs/vue/blob/9e88707940088cb1f4cd7dd210c9168a50dc347c/packages/server-renderer/src/optimizing-compiler/codegen.ts#L21" rel="noopener noreferrer">codegen.ts, line 21</a></p>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said for-beginner">The long style value renders as fast as any other, and the site keeps answering everyone.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Split the style text in one pass that counts open brackets instead of the look-ahead regex <code>/;(?![^(]*\))/g</code>, so each character is read once.</p>
+            <p class="turn__said for-beginner">Both files import the shared values from the small file, and they no longer need each other in a circle.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Move the shared fixed values and their type into a small file of their own. Both files can then import from it, and the circle is gone.</p>
           </section>
         </div>
         <p class="story__source">MIT licence</p>
@@ -5031,19 +5031,9 @@ body {
   </div>
 
   <h2 class="projects__name" id="noticed">What the scan noticed</h2>
-  <p>The scan noticed 801 issues of 14 kinds. A machine noticed them, so some may not be real problems. Here are 7 of them, each read in the project's source, most serious first.</p>
+  <p>The scan noticed 801 issues of 14 kinds. A machine noticed them, so some may not be real problems. Here are 6 of them, each read in the project's source, most serious first.</p>
   <h3>Before it grows</h3>
   <ol class="projects">
-    <li class="project">
-      <div class="story" id="deps-circular">
-        <h4 class="story__title">Two server-rendering files need each other to load</h4>
-        <p class="for-beginner"><strong>Why it matters:</strong> One file takes functions from the other, and the other takes fixed values back. It works today, but neither file can be loaded or moved on its own.</p>
-        <p><strong>What to do:</strong> Move the shared fixed values and their type into a small file of their own. Both files can then import from it, and the circle is gone.</p>
-        <ul class="story__file">
-<li><a href="https://github.com/vuejs/vue/blob/9e88707940088cb1f4cd7dd210c9168a50dc347c/packages/server-renderer/src/optimizing-compiler/codegen.ts#L21">packages/server-renderer/src/optimizing-compiler/codegen.ts:21</a></li>
-        </ul>
-      </div>
-    </li>
     <li class="project">
       <div class="story" id="deps-layering">
         <h4 class="story__title">A helper imports the main list that also imports it</h4>
