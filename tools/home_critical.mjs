@@ -307,8 +307,9 @@ function loadEsbuild() {
 const js = loadEsbuild().transformSync(readFileSync(join(root, '..', 'pages', 'hero.js'), 'utf8'), { minify: true, target: 'es2020' }).code.trim();
 if (/<\/script/i.test(js)) throw new Error('hero.js contains </script');
 const icon = 'data:image/svg+xml,' + readFileSync(join(root, '..', 'pages', 'favicon-inline.svg'), 'utf8').trim().replace(' aria-hidden="true" focusable="false"', ' xmlns="http://www.w3.org/2000/svg"').replace(/"/g, "'").replace(/#/g, '%23');
-if (!next.includes('<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">')) throw new Error('favicon link not found');
-next = next.replace('<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">', `<link rel="icon" href="${icon}">`);
+const iconLink = /<link rel="icon" href="\/assets\/favicon\.svg(?:\?v=\d+)?" type="image\/svg\+xml">/;
+if (!iconLink.test(next)) throw new Error('favicon link not found');
+next = next.replace(iconLink, () => `<link rel="icon" href="${icon}">`);
 if (!next.includes('</body>')) throw new Error('no </body>');
 next = next.replace('</body>', `<script>${js}</script></body>`);
 const sha = (s) => 'sha256-' + createHash('sha256').update(s, 'utf8').digest('base64');
