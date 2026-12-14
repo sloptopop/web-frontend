@@ -7,6 +7,7 @@
 
 
 
+
 <title>Bugs in Prowler: what our code scan found · sloptopop</title>
 <meta name="description" content="What a code scan of Prowler (prowler-cloud/prowler) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
 <link rel="canonical" href="https://sloptopop.dev/results/prowler-cloud__prowler">
@@ -21,7 +22,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="sloptopop: catch AI slop before it ships">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sloptopop.dev/"},{"@type":"ListItem","position":2,"name":"Results","item":"https://sloptopop.dev/results"},{"@type":"ListItem","position":3,"name":"Prowler","item":"https://sloptopop.dev/results/prowler-cloud__prowler"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://sloptopop.dev/","name":"Home","position":1},{"@type":"ListItem","item":"https://sloptopop.dev/results","name":"Results","position":2},{"@type":"ListItem","item":"https://sloptopop.dev/results/prowler-cloud__prowler","name":"Prowler","position":3}]}]}</script>
 
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffd400">
@@ -5011,17 +5012,24 @@ body {
     <div class="story">
         <h3 class="story__title"><a href="https://github.com/prowler-cloud/prowler" rel="noopener noreferrer">prowler-cloud/prowler</a> at commit 4756a6f</h3>
         <p class="story__what"><em>Prowler checks cloud and GitHub accounts for security and compliance problems.</em></p>
-        <h4 class="story__risk">The workflow security check says &#34;all clear&#34; for repositories it never scanned</h4>
+        <h4 class="story__risk">A security check can say &#34;passed&#34; for projects it never looked at</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said for-beginner">A company connects its GitHub organisation with a GitHub App and runs the GitHub Actions workflow security check. All its repositories are private, none can be cloned, and the report shows a green PASS for every one. A workflow hole that lets anyone opening a pull request steal deployment secrets stays, and the compliance report says it was checked.</p>
-            <p class="story__file"><a href="https://github.com/prowler-cloud/prowler/blob/4756a6f43e0c8410a5a4ca2d937c37e180e7cf52/prowler/providers/github/services/githubactions/githubactions_service.py#L120" rel="noopener noreferrer">githubactions_service.py, line 120</a></p>
+            <p class="turn__said for-beginner">A company lets Prowler check whether strangers could misuse the automatic jobs that build and publish its software. All its projects are private, and Prowler is connected as a GitHub App. With that kind of connection this check cannot download private projects, so it skips them. The report still shows a green PASS for every one. The company trusts it, and a real hole stays open.</p>
+            <p class="story__file"><a href="https://github.com/prowler-cloud/prowler/blob/4756a6f43e0c8410a5a4ca2d937c37e180e7cf52/prowler/providers/github/services/githubactions/githubactions_service.py#L56" rel="noopener noreferrer">githubactions_service.py, line 56</a></p>
+            <pre class="turn__code"><code>if not temp_dir:
+    continue
+</code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said for-beginner">The report marks the private repositories as not scanned, so the team sees the check did not run and fixes its access.</p>
-            <p class="turn__fix"><strong>The fix:</strong> Record every repository whose clone or scan failed (an unexpected exit status, unreadable output or an error) and report it as <code>MANUAL</code> with &#34;could not be scanned&#34; instead of <code>PASS</code>.</p>
+            <p class="turn__said for-beginner">The report says which projects could not be checked. The team sees it the same day and fixes the access.</p>
+            <p class="turn__fix"><strong>The fix:</strong> Remember every project that could not be downloaded or scanned, and report it as <code>MANUAL</code> with &#34;could not be checked&#34; instead of <code>PASS</code>.</p>
+            <pre class="turn__code"><code>if not temp_dir:
+<mark>    self.not_scanned.add(repo_id)</mark>
+    continue
+</code></pre>
           </section>
         </div>
         <p class="story__source">Apache-2.0 licence</p>

@@ -21,7 +21,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="sloptopop: catch AI slop before it ships">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sloptopop.dev/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://sloptopop.dev/docs"},{"@type":"ListItem","position":3,"name":"Report format","item":"https://sloptopop.dev/docs/report-format"}]},{"@type":"TechArticle","headline":"Report format","description":"Explore the sloptopop Report v2 schema, example findings and export formats.","url":"https://sloptopop.dev/docs/report-format","inLanguage":"en","image":"https://sloptopop.dev/assets/share.png","author":{"@type":"Organization","name":"sloptopop","url":"https://sloptopop.dev/"},"publisher":{"@type":"Organization","@id":"https://sloptopop.dev/#org","name":"sloptopop","legalName":"sloptopop LLC","url":"https://sloptopop.dev/","logo":"https://sloptopop.dev/assets/apple-touch-icon.png"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://sloptopop.dev/","name":"Home","position":1},{"@type":"ListItem","item":"https://sloptopop.dev/docs","name":"Docs","position":2},{"@type":"ListItem","item":"https://sloptopop.dev/docs/report-format","name":"Report format","position":3}]},{"@type":"TechArticle","author":{"@type":"Organization","name":"sloptopop","url":"https://sloptopop.dev/"},"description":"Explore the sloptopop Report v2 schema, example findings and export formats.","headline":"Report format","image":"https://sloptopop.dev/assets/share.png","inLanguage":"en","publisher":{"@id":"https://sloptopop.dev/#org","@type":"Organization","legalName":"sloptopop LLC","logo":"https://sloptopop.dev/assets/apple-touch-icon.png","name":"sloptopop","url":"https://sloptopop.dev/"},"url":"https://sloptopop.dev/docs/report-format"}]}</script>
 
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffd400">
@@ -5019,7 +5019,7 @@ body {
   <section class="docs-section" id="example" aria-labelledby="example-title">
     <h2 id="example-title">A real finding, annotated</h2>
     <p>Examples come only from public repositories that are not archived.</p>
-    <p>One element of a Report's <code>findings</code>, as a hosted Free run wrote it, with each check under our name, for <a href="https://github.com/teng-lin/notebooklm-py/blob/4188d7e26a07/examples/chat.py#L19" rel="noopener noreferrer">teng-lin/notebooklm-py @ 4188d7e</a>:</p>
+    <p>One element of a Report's <code>findings</code>, as a hosted run wrote it, with each check under our name, for <a href="https://github.com/teng-lin/notebooklm-py/blob/4188d7e26a07/examples/chat.py#L19" rel="noopener noreferrer">teng-lin/notebooklm-py @ 4188d7e</a>:</p>
     <pre class="code docs-json" tabindex="0" aria-label="A finding as Report v2 JSON"><code>{
   &#34;line&#34;: 19,
   &#34;message&#34;: &#34;Too many statements (55 &#62; 50)&#34;,
@@ -5044,7 +5044,7 @@ body {
       <dt><code>path</code></dt><dd>The file, from the repository&#39;s root.</dd>
       <dt><code>remediation</code></dt><dd>How to fix it.</dd>
       <dt><code>rule</code></dt><dd>The rule that found it; its page in the rule reference explains it.</dd>
-      <dt><code>severity</code></dt><dd>error, warning or info. The dashboard shows a security rule&#39;s error as critical and its warning as high, any other rule&#39;s error as high and its warning as medium.</dd>
+      <dt><code>severity</code></dt><dd>error, warning or info. For a security rule, error is critical (Fix now in the dashboard) and warning is high (Fix soon); for any other rule, error is high and warning is medium (Before it grows).</dd>
       <dt><code>origins[].component</code></dt><dd>A digest of the build that ran.</dd>
       <dt><code>origins[].rule</code></dt><dd>Our id of what the check found.</dd>
       <dt><code>origins[].source</code></dt><dd>server when the hosted run started the check; client when a report was read.</dd>
@@ -5089,6 +5089,7 @@ body {
     <table class="docs-table">
       <thead><tr><th scope="col">Member</th><th scope="col">Type</th><th scope="col">Always there</th><th scope="col">What it holds</th></tr></thead>
       <tbody>
+        <tr><th scope="row"><code>absent</code></th><td>always true</td><td>No</td><td>True when the repository has no file at path: the finding asks for it, so there is nothing to open or link to. Optional: left out when it is there, or on a Report written before this member.</td></tr>
         <tr><th scope="row"><code>analyzerFix</code></th><td>analyzerFix</td><td>No</td><td></td></tr>
         <tr><th scope="row"><code>automatic</code></th><td>object</td><td>No</td><td>Whether the change the finding asks for can be made automatically, and why or why not. Optional: absent where nothing tells it.</td></tr>
         <tr><th scope="row"><code>context</code></th><td>object</td><td>No</td><td>What reaches the finding, where it ends up and what is at stake, with the rule&#39;s own severity (base) and the reasons the context moved it. Plain notes only, never a value or a secret. Optional: absent where nothing tells it.</td></tr>
@@ -5133,7 +5134,7 @@ body {
         <tr><th scope="row"><code>data</code></th><td>array of object</td><td>No</td><td>The vulnerability data the kept results were made with, and how old it was on the day of the run: one entry for each analyzer and ecosystem that had packages to compare. stale: the data is older than 7 days or its day is not known, so vulnerabilities published since are not in the result; note then says so in words. Never show a stale entry as clean. Absent when no kept result read such data.</td></tr>
         <tr><th scope="row"><code>failed</code></th><td>array of tool</td><td>Yes</td><td>The plan&#39;s analyzers that started and were left out, for none of the not-run reasons; each has its cause in rerunsLeftOut.</td></tr>
         <tr><th scope="row"><code>notRun</code></th><td>array of object</td><td>Yes</td><td></td></tr>
-        <tr><th scope="row"><code>packages</code></th><td>array of object</td><td>No</td><td>What became of the packages an ecosystem&#39;s analyzers compile against, when they were not sent to them (CSHARP-NOBUILD: a prototype run&#39;s NuGet reference assemblies): the analyzers ran without them, so projects that use them may not have compiled (partial); reason says why, never silently. Absent when the packages were sent, nothing was said of them, or none of those analyzers was started.</td></tr>
+        <tr><th scope="row"><code>packages</code></th><td>array of object</td><td>No</td><td>What became of the packages an ecosystem&#39;s analyzers compile against, when they were not sent to them: the analyzers ran without them, so projects that use them may not have compiled (partial); reason says why, never silently. Absent when the packages were sent, nothing was said of them, or none of those analyzers was started.</td></tr>
         <tr><th scope="row"><code>partial</code></th><td>array of object</td><td>No</td><td>The analyzers of ran whose result covers only part of the files they were started on, with the files left out: never shown or counted as clean. Absent when there is none.</td></tr>
         <tr><th scope="row"><code>ran</code></th><td>array of tool</td><td>Yes</td><td></td></tr>
         <tr><th scope="row"><code>unchecked</code></th><td>array of string</td><td>Yes</td><td>Ecosystems of this Report one of whose plan analyzers did not run for any reason but not-applicable, started and was left out, or kept a result short of some dependency files; * when such an analyzer covers every ecosystem or a short file names none: never shown or counted as clean.</td></tr>
@@ -5153,6 +5154,24 @@ body {
     <p>Free looks for a basic set of finding types and exports JSON only; Detect looks for all types.</p>
   </section>
 
+  <section class="docs-section" id="not-run" aria-labelledby="not-run-title">
+    <h2 id="not-run-title">Why a check did not run</h2>
+    <p>Each check that did not run has one reason in your data export, the first that applies in this order:</p>
+    <table class="docs-table">
+      <thead><tr><th scope="col">Reason</th><th scope="col">What it means</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>not-applicable</code></th><td>The commit has no file this check reads.</td></tr>
+        <tr><th scope="row"><code>licence-frozen</code></th><td>Held back for a licence review, on our side.</td></tr>
+        <tr><th scope="row"><code>advisory-data-refused</code></th><td>The vulnerability data failed our checks, on our side. The schema has another name for this reason.</td></tr>
+        <tr><th scope="row"><code>no-component</code></th><td>Not available yet, on our side.</td></tr>
+        <tr><th scope="row"><code>needs-build</code></th><td>Needs your project built. Hosted runs never build your code.</td></tr>
+        <tr><th scope="row"><code>needs-modules</code></th><td>Needs Go modules that were not in the run.</td></tr>
+        <tr><th scope="row"><code>needs-history</code></th><td>Needs the Git history, which the run did not have.</td></tr>
+        <tr><th scope="row"><code>config-loads-code</code></th><td>Its configuration would run code from your repository. Hosted runs never do.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
   <section class="docs-section" id="sarif" aria-labelledby="sarif-title">
     <h2 id="sarif-title">The SARIF export</h2>
     <p>On Detect, a run's findings export as SARIF 2.1.0, one run per file. These are the fields sloptopop fills:</p>
@@ -5162,13 +5181,17 @@ body {
         <tr><th scope="row"><code>runs[].tool.driver</code></th><td><code>name</code> is sloptopop, <code>informationUri</code> https://sloptopop.dev.</td></tr>
         <tr><th scope="row"><code>driver.rules[].id</code></th><td>Each rule id among the findings, once. A problem without a rule of its own has <code>analyzer.finding</code>.</td></tr>
         <tr><th scope="row"><code>driver.rules[].helpUri</code></th><td>The rule's page in these docs, when it has one.</td></tr>
+        <tr><th scope="row"><code>driver.rules[].shortDescription.text</code></th><td>What the rule is called, in plain words.</td></tr>
         <tr><th scope="row"><code>runs[].versionControlProvenance</code></th><td>The repository's GitHub address, the commit that was checked and its branch.</td></tr>
         <tr><th scope="row"><code>results[].ruleId</code></th><td>The finding's rule.</td></tr>
         <tr><th scope="row"><code>results[].level</code></th><td><code>error</code> for critical and high, <code>warning</code> for medium, <code>note</code> for low and info.</td></tr>
-        <tr><th scope="row"><code>results[].message.text</code></th><td>The finding's message.</td></tr>
-        <tr><th scope="row"><code>results[].locations[].physicalLocation</code></th><td>The file as <code>artifactLocation.uri</code>, and <code>region.startLine</code> when the finding has a line.</td></tr>
+        <tr><th scope="row"><code>results[].message.text</code></th><td>The finding's title, then its message.</td></tr>
+        <tr><th scope="row"><code>results[].locations[].physicalLocation</code></th><td>The file as <code>artifactLocation.uri</code>, and, when the finding has a line, <code>region</code> with <code>startLine</code>, <code>endLine</code> when it spans several lines, and the line of code as <code>snippet.text</code> (never for a secret).</td></tr>
         <tr><th scope="row"><code>results[].partialFingerprints["sloptopop/v1"]</code></th><td>The finding's fingerprint, in hexadecimal: SHA-256 of its rule, its file and its source line with whitespace collapsed, so it stays the same when the line moves. Where no line is kept (a secret, or a finding without a line) its message with the digits blanked stands in for the line. Dismissals follow the same fingerprint from run to run.</td></tr>
-        <tr><th scope="row"><code>results[].properties.helpUri</code></th><td>A page that explains the problem, when there is one.</td></tr>
+        <tr><th scope="row"><code>results[].baselineState</code></th><td><code>new</code> or <code>unchanged</code> against the earlier run; left out when the two can't be compared.</td></tr>
+        <tr><th scope="row"><code>results[].suppressions[]</code></th><td>Present on a finding you ignored, with your reason as <code>justification</code>.</td></tr>
+        <tr><th scope="row"><code>results[].properties</code></th><td><code>sloptopop/fixAdvice</code>: how to fix it. <code>sloptopop/howSure</code>: how sure the finding is. <code>sloptopop/issueType</code> and <code>sloptopop/subtype</code>: its kind and narrower kind. Each only when there is one.</td></tr>
+        <tr><th scope="row"><code>runs[].properties</code></th><td><code>sloptopop/dataAttribution</code>: the credit for the vulnerability data, when it was used. <code>sloptopop/truncated</code>: how many findings are in the file and how many there are, when the plan shows fewer.</td></tr>
       </tbody>
     </table>
   </section>

@@ -7,6 +7,7 @@
 
 
 
+
 <title>Bugs in frp: what our code scan found · sloptopop</title>
 <meta name="description" content="What a code scan of frp (fatedier/frp) found: up to 10 varied examples in plain words, each with its place in the code and the fix.">
 <link rel="canonical" href="https://sloptopop.dev/results/fatedier__frp">
@@ -21,7 +22,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="sloptopop: catch AI slop before it ships">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sloptopop.dev/"},{"@type":"ListItem","position":2,"name":"Results","item":"https://sloptopop.dev/results"},{"@type":"ListItem","position":3,"name":"frp","item":"https://sloptopop.dev/results/fatedier__frp"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://sloptopop.dev/","name":"Home","position":1},{"@type":"ListItem","item":"https://sloptopop.dev/results","name":"Results","position":2},{"@type":"ListItem","item":"https://sloptopop.dev/results/fatedier__frp","name":"frp","position":3}]}]}</script>
 
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffd400">
@@ -5011,17 +5012,30 @@ body {
     <div class="story">
         <h3 class="story__title"><a href="https://github.com/fatedier/frp" rel="noopener noreferrer">fatedier/frp</a> at commit 5a49907</h3>
         <p class="story__what"><em>frp makes a computer at home or in the office reachable from the internet.</em></p>
-        <h4 class="story__risk">One busy moment can quietly switch off every secure website behind the server</h4>
+        <h4 class="story__risk">A short rush of visitors can take every secure website offline until a restart</h4>
         <div class="turns">
           <section class="turn turn--before">
             <h4 class="turn__name">Before</h4>
-            <p class="turn__said for-beginner">A small company publishes its websites through one tunnel server. During a traffic spike the server briefly runs out of connection slots. When the spike ends, the plain web addresses work again, but every https site just spins until it times out, and the logs show nothing.</p>
+            <p class="turn__said for-beginner">A small company puts its shop and its booking page online through one frp server. After a TV report so many people visit at once that the server cannot take any more connections for a moment. The rush ends, but both sites stay offline: browsers keep loading and nothing appears. The server writes no error to its log, so nobody knows that it needs a restart.</p>
             <p class="story__file"><a href="https://github.com/fatedier/frp/blob/5a499076f8e89fd98d1afe5749cff90d44db0b6f/pkg/util/vhost/vhost.go#L161" rel="noopener noreferrer">vhost.go, line 161</a></p>
+            <pre class="turn__code"><code>if err != nil {
+	return
+}
+</code></pre>
           </section>
           <section class="turn turn--after">
             <h4 class="turn__name">After</h4>
-            <p class="turn__said for-beginner">After the spike the https sites come back by themselves, and the log says what happened.</p>
-            <p class="turn__fix"><strong>The fix:</strong> In <code>Muxer.run</code>, log a failed <code>Accept</code> and retry temporary errors after a short, growing pause, as the TCP proxy loop of the same server already does, instead of returning.</p>
+            <p class="turn__said for-beginner">The server writes the problem to its log, waits a moment and tries again. Both sites are back as soon as the rush ends.</p>
+            <p class="turn__fix"><strong>The fix:</strong> In <code>Muxer.run</code>, wait a moment and try again when the error is temporary, as frp already does for its other connections.</p>
+            <pre class="turn__code"><code>if err != nil {
+<mark>	if temp, ok := err.(interface{ Temporary() bool }); ok &#38;&#38; temp.Temporary() {</mark>
+<mark>		log.Warnf(&#34;cannot accept a connection, trying again: %v&#34;, err)</mark>
+<mark>		time.Sleep(time.Second)</mark>
+<mark>		continue</mark>
+<mark>	}</mark>
+	return
+}
+</code></pre>
           </section>
         </div>
         <p class="story__source">Apache-2.0 licence</p>
