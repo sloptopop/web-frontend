@@ -306,7 +306,7 @@ function loadEsbuild() {
 }
 const js = loadEsbuild().transformSync(readFileSync(join(root, '..', 'pages', 'hero.js'), 'utf8'), { minify: true, target: 'es2020' }).code.trim();
 if (/<\/script/i.test(js)) throw new Error('hero.js contains </script');
-const icon = 'data:image/svg+xml,' + readFileSync(join(root, '..', 'pages', 'favicon-inline.svg'), 'utf8').trim().replace(' aria-hidden="true" focusable="false"', ' xmlns="http://www.w3.org/2000/svg"').replace(/"/g, "'").replace(/#/g, '%23');
+const icon = 'data:image/png;base64,' + readFileSync(join(root, 'assets', 'logo-yellow.png')).toString('base64');
 const iconLink = /<link rel="icon" href="\/assets\/favicon\.svg(?:\?v=\d+)?" type="image\/svg\+xml">/;
 if (!iconLink.test(next)) throw new Error('favicon link not found');
 next = next.replace(iconLink, () => `<link rel="icon" href="${icon}">`);
