@@ -1344,7 +1344,7 @@ except Exception:
 <div class="s">
 <section class="c o">
 <h4 class="b">Before</h4>
-<p class="d">A store moves its product images from the database to disk with one button in the settings. The disk fills after 2,000 of 5,000 images, but the store reports success. Moving them back with the same button leaves the other 3,000 images empty, with no copy left.</p>
+<p class="d">A store moves 5,000 product photos from its database to disk. The disk is full after 2,000, so 3,000 stay in the database, yet the store reports success. Later the owner moves everything back. The store finds no file for those 3,000 and wipes their only copy.</p>
 <p class="e"><a href="https://github.com/nopSolutions/nopCommerce/blob/59c20bedbe75/src/Libraries/Nop.Services/Media/PictureService.cs#L1139">PictureService.cs, line 1139</a></p>
 <pre class="a"><code><mark>var pictureBinary = await LoadPictureBinaryAsync(picture, !isStoreInDb);</mark>
 </code></pre>
@@ -1357,7 +1357,7 @@ except Exception:
 </section>
 <section class="c p">
 <h4 class="b">After</h4>
-<p class="d">The disk fills after 2,000 of 5,000 images, and the store reports the error. Moving them back restores all 5,000.</p>
+<p class="d">The disk is full after 2,000 photos, and the store reports the error. Moving everything back keeps all 5,000.</p>
 <p class="t"><strong>The fix:</strong> Skip pictures whose data is already in the database or whose loaded data is empty, and throw a <code>NopException</code> instead of ignoring a failed move. The admin then sees an error and no good copy is overwritten.</p>
 <pre class="a"><code><mark>if (isStoreInDb &#38;&#38; (await GetPictureBinaryByPictureIdAsync(picture.Id))?.BinaryData?.Length &#62; 0)</mark>
 <mark>    continue;</mark>
