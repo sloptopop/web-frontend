@@ -7,11 +7,15 @@
 // while Compliance is ticked. A plain form post can do neither, so the forms'
 // buttons start disabled and this script enables them, checks the input, and
 // sends it to this site itself. No third parties, no inline code;
-// replies are set as text only.
+// replies are set as text only. The 202 carries {email}, the address as the
+// control plane keeps it: the form and its lead line are then hidden and the
+// box's confirmation names that address and takes the focus. It stays until
+// the page is reloaded. A refusal keeps the form and the typed address.
 "use strict";
 
 (() => {
   const PLANS = ["transform", "enterprise"];
+  const NAMES = { transform: "Transform", enterprise: "Enterprise" };
   const MAX_EMAIL = 254;
   const MAX_STANDARDS = 20;
   // Without an answer by then the form says so instead of waiting for ever.
@@ -28,10 +32,44 @@
     }
   };
 
-  const answer = (status) => {
-    if (status === 202) {
-      return ["Thank you! We will let you know when it opens.", "sent"];
+  // The address the control plane kept, from its 202; an answer without
+  // one (an older control plane) falls back to the typed address, put the
+  // way it is kept (trimmed, lowercase).
+  const kept = async (response, typed) => {
+    try {
+      const body = await response.json();
+      if (body && typeof body.email === "string" && body.email.length > 0) {
+        return body.email;
+      }
+    } catch {
+      // No JSON body: the typed address below.
     }
+    return typed.toLowerCase();
+  };
+
+  // Hides the form and its lead line, names the address in the box's
+  // confirmation and moves the focus there (it is a status region too).
+  const done = (form, plan, email) => {
+    const box = form.closest(".interest-box");
+    const confirmation = box ? box.querySelector(".interest__done") : null;
+    const text = "Thank you! We will e-mail you at " + email + " when " + NAMES[plan] + " opens.";
+    if (!confirmation) {
+      say(form, text, "sent");
+      form.reset();
+      return;
+    }
+    const lead = box.querySelector(".interest-box__lead");
+    if (lead) {
+      lead.hidden = true;
+    }
+    say(form, "", "sent");
+    form.reset();
+    form.hidden = true;
+    confirmation.textContent = text;
+    confirmation.focus();
+  };
+
+  const answer = (status) => {
     if (status === 429) {
       return ["Too many requests from your network. Please try again later.", "error"];
     }
@@ -81,11 +119,12 @@
         signal: AbortSignal.timeout(TIMEOUT_MS),
         body: JSON.stringify({ email, plan, interests, standards }),
       });
+      if (response.status === 202) {
+        done(form, plan, await kept(response, email));
+        return;
+      }
       const [text, kind] = answer(response.status);
       say(form, text, kind);
-      if (kind === "sent") {
-        form.reset();
-      }
     } catch {
       say(form, "Could not reach sloptopop. Please try again in a few minutes.", "error");
     } finally {
